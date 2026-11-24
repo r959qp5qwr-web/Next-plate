@@ -307,7 +307,8 @@
 #app .linkbtn:not(:has(svg)){text-decoration:underline;text-underline-offset:3px}                   /* a text link looks like one (R2-B2 022-1, R2-B5 065-1, 076-1) */
 #app .rail .panel{flex:1 0 100%;margin:4px 0 6px}                                                    /* a setting's panel opens under its own pill, with its question (R2-B2 027-1) */
 #app .rail .panel>.cap{margin:0 0 6px}#app .rail .panel>.fine{margin:-2px 0 8px}
-#app .empty-card h2{text-wrap:balance}#app .lede{text-wrap:pretty}                                   /* R2-B3 034-2, R2-B5 073-3 */
+#app .empty-card h2{text-wrap:balance}
+#app #meds-hold h2{text-wrap:pretty}#app .empty-card .logrow{padding:2px 0 0}   /* the hold card's heading uses the card's width; the log row lines up with the card's text (Critic round 44, c3, c4) */#app .lede{text-wrap:pretty}                                   /* R2-B3 034-2, R2-B5 073-3 */
 #app .tile .tick{flex:none;width:22px;height:22px;margin-left:auto;border-radius:5px;box-shadow:inset 0 0 0 1.5px currentColor;display:inline-flex;align-items:center;justify-content:center}
 #app .tile .tick svg.i{width:16px;height:16px}
 #app .meal svg.skipx{display:inline-block;width:13px;height:13px;margin-left:4px;vertical-align:-1px}   /* a skipped meal's tab (R2-B2 021-2) */

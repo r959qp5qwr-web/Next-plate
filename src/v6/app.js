@@ -152,7 +152,7 @@ function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(functi
 function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var at=swapAt(m,"base"),gi=at>=0?vw.items[at]:null;
   var pp=hookProf(C.meal);
   var cited=(m.planned||[]).map(function(id){return {id:id,tag:r.hooks&&r.hooks[id]};}).filter(function(h){return !!h.tag;});
-  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,PL,pp,mealName(C.meal).toLowerCase());}
+  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase());}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
 function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";
   var gone=!!g&&!v.items.some(function(it){return sameName(it.food,g)||it.tag==="swapped"&&m.swaps.base.some(function(s){return s.food===it.food;});});
   return composedWhy(v.n,m,{meal:meal,grainGone:gone,plate:true});}
@@ -164,7 +164,7 @@ function refuse(why){toast("Not changed. "+why,true);}
    (Critic round 38, finding 4); otherwise the referral is the heading */
 /* the Plate's referral card: it quotes the ask it answers (R2-B5 072-1); an urgent symptom adds the line to get help now (B1) */
 function referCard(r){var e=el("div","empty-card"),si=el("span","safe-ic");e.id="refer-card";si.appendChild(ic("shield"));add(e,si);if(r.ask)e.appendChild(el("p","asked","\u201C"+r.ask+"\u201D"));referHead(e,r);
-  var bb=btn("btn","Back to my plates",null,"back");bb.addEventListener("click",function(){STORE.shown[C.meal]=null;render();});e.appendChild(bb);return e;}
+  if(!medsHeld()){var bb=btn("btn","Back to my plates",null,"back");bb.addEventListener("click",function(){STORE.shown[C.meal]=null;render();});e.appendChild(bb);}return e;}   /* under the hold there are no plates to go back to: the hold card under it carries the next step (Critic round 44, F1) */
 /* Rescue's referral card: it quotes the dish it answers (R2-B6 088-1) */
 function referCardR(r){var e=el("div","empty-card"),s=el("span","safe-ic");e.id="refer-card-r";s.appendChild(ic("shield"));add(e,s);if(r.ask)e.appendChild(el("p","asked","\u201C"+r.ask+"\u201D"));referHead(e,r);return e;}
 function referHead(e,r){if(r.urgent){e.appendChild(el("h2","urgent",URGENTLINE));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
@@ -600,7 +600,7 @@ function loggedCard(s){
   var row=el("div","pick-acts"),ch=btn("btn","Reopen "+nm.toLowerCase(),null,"slot-change");ch.addEventListener("click",act(null,function(){clearSlot(s.meal);STORE.shown[s.meal]=STORE.shown[s.meal]||null;render();toast(nm+" reopened.");}));row.appendChild(ch);
   /* on a partial body nothing can be planned (no request leaves the phone), so "Plan snack" is not offered: the body card under this one carries the next step, and the meal chips above reach another meal's log (Critic r21 follow-up) */
   var held=P.done&&!!bodyNeed(),nf=held?{meal:"",low:false}:nextOffer(),nx=nf.meal;if(nf.low){var lw=el("p","tsub","Little is left for a snack today.");lw.id="snack-low";c.appendChild(lw);}
-  if(nx){var go=btn("btn primary","Plan "+mealName(nx).toLowerCase(),"chev","slot-next");go.addEventListener("click",function(){pickMeal(nx);render();$("scroll").scrollTop=0;});row.appendChild(go);}
+  if(nx){var go=btn(medsHeld()?"btn":"btn primary","Plan "+mealName(nx).toLowerCase(),"chev","slot-next");   /* under the hold "Add it in My food" is the one primary button (Critic round 44, c2) */go.addEventListener("click",function(){pickMeal(nx);render();$("scroll").scrollTop=0;});row.appendChild(go);}
   c.appendChild(row);return c;
 }
 function heroCard(m,v,r){
@@ -677,7 +677,7 @@ function heroCard(m,v,r){
   var tr=btn("btn","Change the mix","lab","try");tr.addEventListener("click",function(){show("build");});
   var hv=btn("btn primary","I'll have this","check","have");
   hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[]});unAsk();render();$("scroll").scrollTop=0;toast("Counted for "+mealName(C.meal).toLowerCase()+". Your next meals adjust to it.");}));
-  add(acts,hv,nx,tr);card.appendChild(acts);
+  add(acts,hv,nx,medsHeld()?null:tr);card.appendChild(acts);   /* under the hold the Builder shows the hold card: no "Change the mix" (Critic round 44, c1) */
   card.appendChild(logRow());
   return card;
 }
@@ -739,7 +739,7 @@ function renderPlate(){
       if(UI.eretry!==false){var ar=btn("btn primary","Try again","refresh","ask-retry");ar.addEventListener("click",function(){var x=UI.lastAsk||"";UI.err="";makePlates(x);});et.appendChild(ar);}
       en.appendChild(et);v.appendChild(en);}
     if(asked){var rl=el("div","readline");rl.appendChild(el("p","asked","“"+r.ask+"”"));if(r.read)rl.appendChild(el("p","ans-read",r.read));
-      var back=btn("linkbtn","Back to my plates",null,"back");back.addEventListener("click",function(){STORE.shown[C.meal]=null;UI.sel=0;UI.alc={};render();});rl.appendChild(back);v.appendChild(rl);}
+      if(!medsHeld()){var back=btn("linkbtn","Back to my plates",null,"back");back.addEventListener("click",function(){STORE.shown[C.meal]=null;UI.sel=0;UI.alc={};render();});rl.appendChild(back);}v.appendChild(rl);}   /* not under the hold (F1) */
     var m=curMeal();if(plateWhy(m)){UI.alc={};UI.swp=0;UI.swb=0;}var vw=viewOf(m);   /* a tap state that no longer holds is cleared at render */
     var made=curKey()+"@"+r.at+"#"+UI.sel;if(REMADE[C.meal]===1)REMADE[C.meal]=made;if(REMADE[C.meal]&&REMADE[C.meal]!==made)delete REMADE[C.meal];   /* the note is for the plates made again only; it goes once they change (R2-B1 013-1) */
     if(REMADE[C.meal]&&!asked){var rn=el("div","note");rn.id="remade";rn.setAttribute("role","note");rn.appendChild(ic("info"));rn.appendChild(el("p",null,REMADEWHY[C.meal]==="answers"?"Your answers changed since this plate was made, so this plate is new.":"Plates were updated after an app change, so this plate is new."));v.appendChild(rn);}
@@ -799,8 +799,9 @@ function holdSlot(){var s=$("ratio-slot"),mk=$("make-ratio");if(!s||!mk)return;
   UI.slotB=Math.round(mk.getBoundingClientRect().height)-16;s.style.bottom=UI.slotB+"px";}
 function renderBuild(){
   var v=$("v-build");v.textContent="";
-  panelHead(v,"02 · Builder",blocked()?"":"Build the plate");
-  if(blocked()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();v.appendChild(blockedCard());return;}
+  panelHead(v,"02 · Builder",blocked()||medsHeld()?"":"Build the plate");
+  if(blocked()||medsHeld()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();}   /* no "Build the plate" over a card with nothing to build (Critic round 44, c6) */
+  if(blocked()){v.appendChild(blockedCard());return;}
   if(P.done&&bodyNeed()){v.appendChild(bodyCard());return;}
   if(medsHeld()){v.appendChild(medsCard());return;}   /* one hold for every tab (owner, 23 Nov: "All tabs (Recommended)") */
   if(!UI.ratio){UI.ratio=C.ratio||MODEPLATE[C.mode];
