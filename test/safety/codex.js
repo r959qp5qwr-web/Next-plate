@@ -45,7 +45,7 @@ test('Builder stays in bounds and the ratio is accepted unchanged', () => { load
   for (const key of [...Array(8).fill('carbs'), ...Array(8).fill('fats')]) { const nx = a.rebalance(ratio, key, 5); if (nx) ratio = nx; }
   const c = a.readCtx({ meal: 'lunch', ratio }, 'meals'); return Object.values(ratio).every(v => v >= 5) && Object.values(ratio).reduce((x, y) => x + y, 0) === 100 && !!c.ratio && ['protein', 'greens', 'carbs', 'fats'].every(k => c.ratio[k] === ratio[k]); });
 // figures agree: the 740 / 474 and 1000 / 280 compositions, through the app's own viewOf and composedWhy
-load('viewOf', 'swapAt', 'composedWhy', 'plateWhy');
+load('guardOut', 'viewOf', 'swapAt', 'composedWhy', 'plateWhy');
 const z = { deltaKcal: 0, deltaProtein: 0, deltaCarbs: 0, deltaFats: 0, deltaFiber: 0 };
 a.C = { meal: 'lunch' }; a.has = c => false; a.profileOut = () => base; a.UI = { swp: 0, swb: 0, alc: {} };
 test('740 / 474: no combination a client can tap disagrees, and composedWhy refuses the inconsistent figures', () => {

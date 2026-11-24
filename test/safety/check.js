@@ -846,7 +846,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
   // the app (src/v6/app.js, or NP_APP): every tap state on this plate, with the colliding swaps handed to it as a kept plate from an older build
   const app = fs.readFileSync(process.env.NP_APP || path.join(__dirname, '../../src/v6/app.js'), 'utf8');
   const grab = (name) => { const i = app.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = app.indexOf('{', i); for (; j < app.length; j++) { if (app[j] === '{') d++; else if (app[j] === '}') { d--; if (!d) break; } } return app.slice(i, j + 1); };
-  const src = ['has', 'profileOut', 'viewOf', 'swapAt', 'composedWhy', 'plateWhy'].map(grab);
+  const src = ['has', 'profileOut', 'guardOut', 'viewOf', 'swapAt', 'composedWhy', 'plateWhy'].map(grab);   // guardOut: round 10 ("Block them"; no hold stored here)
   const A = safe(() => new Function('P', 'C', 'UI', src.join('\n') + '\nreturn {viewOf, plateWhy};'), null);
   add('S10 app functions found', !!A && src.every(Boolean), 'viewOf, swapAt, composedWhy or plateWhy was not found in app.js');
   const sum = (b, ds) => { const n = { kcal: b.kcal, protein: b.protein, carbs: b.carbs, fats: b.fats }; ds.forEach(d => { n.kcal += d.deltaKcal; n.protein += d.deltaProtein; n.carbs += d.deltaCarbs; n.fats += d.deltaFats; }); return n; };
@@ -896,7 +896,8 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
   // stand-ins for the page around it. A missing function is a FAIL, not a skip.
   { const run = (names, ctx, ret) => { const code = names.map(grab); if (code.some(c => !c)) return null;
       // round 9: the store is read before every write and send (storeCheck, commit); a cell that does not test the store gets a store that never moves
-      if (!('storeCheck' in ctx)) ctx.storeCheck = () => true; if (!('rules' in ctx) && names.indexOf('rules') < 0) ctx.rules = () => ''; if (!('commit' in ctx)) ctx.commit = (f) => { if (f) f(); if (typeof ctx.save === 'function') ctx.save(); return true; };
+      if (!('storeCheck' in ctx)) ctx.storeCheck = () => true; if (!('rules' in ctx) && names.indexOf('rules') < 0) ctx.rules = () => ''; if (!('guardOut' in ctx) && names.indexOf('guardOut') < 0) ctx.guardOut = () => (typeof ctx.profileOut === 'function' ? ctx.profileOut() : {});   // round 10: no hold stored in these cells
+      if (!('commit' in ctx)) ctx.commit = (f) => { if (f) f(); if (typeof ctx.save === 'function') ctx.save(); return true; };
       return safe(() => new Function('ctx', 'with (ctx) { ' + code.join('\n') + '\n return ' + ret + '; }')(ctx), null); };
     const appP = (o) => Object.assign({ conds: [], leave: [], region: 'n', focus: 'none', sex: 'f', age: 47, cm: 158, kg: 72, act: 'low' }, BASE, o);
     // the kept-plate rule at load and render (fix-r14, found by the mutation run): pruneKept takes off every kept plate whose base fails its
@@ -919,10 +920,10 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
     // m3, A5 and A9: a tap after the day changed redraws for the new day, and a tap whose composed result fails is refused, not run
     { let redrawn = 0; const ctx = { DAY: 'yesterday', dayOf: () => 'today', refresh: () => { redrawn++; ctx.DAY = 'today'; }, render: () => {}, $: () => ({}) }; const f = run(['dayMoved'], ctx, 'dayMoved');
       add('m3 app S12: dayMoved sees a new day and redraws', !!f && f() === true && redrawn === 1 && f() === false, f ? `redrawn ${redrawn}` : 'dayMoved not found');
-      let ran = 0, refused = ''; const c2 = { dayMoved: () => false, refuse: (w) => { refused = w; }, render: () => {} }; const a = run(['act'], c2, 'act');
+      let ran = 0, refused = ''; const c2 = { dayMoved: () => false, refuse: (w) => { refused = w; }, render: () => {}, STAMP: { r: 3 }, UI: { drawnR: 3 }, ERRS: {} }; const a = run(['act'], c2, 'act');   // round 10: the screen is current (STAMP.r is the drawn revision)
       if (a) { a(() => 'not offered', () => { ran++; })(); a(() => '', () => { ran += 10; })(); }
       add('m3 app: act() refuses a tap whose check fails, and runs one that passes', !!a && ran === 10 && refused === 'not offered', a ? `ran ${ran}, refused "${refused}"` : 'act not found');
-      let ranAfter = 0; const c3 = { dayMoved: () => true, refuse: () => {}, render: () => {} }; const a3 = run(['act'], c3, 'act'); if (a3) a3(() => '', () => { ranAfter++; })();
+      let ranAfter = 0; const c3 = { dayMoved: () => true, refuse: () => {}, render: () => {}, STAMP: { r: 3 }, UI: { drawnR: 3 }, ERRS: {} }; const a3 = run(['act'], c3, 'act'); if (a3) a3(() => '', () => { ranAfter++; })();
       add('m3 app S12: act() does not run a tap made after the day changed', !!a3 && ranAfter === 0, a3 ? `ran ${ranAfter}` : 'act not found'); }
     // m3, A11: a tab open past 4 am drops yesterday's Rescue and log answers
     { const UI = { rres: { status: 'ok' }, rmoves: { 0: true }, rtext: 'x', lres: { status: 'ok' }, ltext: 'x', lerr: 'x' };
