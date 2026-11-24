@@ -21,15 +21,16 @@ const res = {}; const add = (id, ok, ex) => { const r = res[id] = res[id] || { n
 const w = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function open(b, o) { o = o || {}; const ctx = await b.newContext(); const H = { ctx, LOG: [], mode: {} };
-  const seed = JSON.stringify({ p: Object.assign({}, PROFILE, o.profile || {}), c: {}, ev: [], k: 'x' });
+  const seed = JSON.stringify({ p: Object.assign({}, PROFILE, o.profile || {}), c: {}, ev: o.ev || [], k: 'x' });
   // the store is seeded once, after the first load, and never again (a removal must stay removed)
   await ctx.route('http://np.test/**', async r => { const u = new URL(r.request().url()); if (u.pathname === '/') return r.fulfill({ status: 200, contentType: 'text/html', body: HTML });
     const kind = u.pathname.slice(5), body = JSON.parse(r.request().postData() || '{}'), pl = A.plan(kind, body);
     let out = pl.error ? { code: pl.error } : pl.reply ? pl.reply : kind === 'meals' ? pl.check(J(MEALS)) : kind === 'rescue' ? pl.check(J(RESC)) : { status: 'fail' };
     if (H.mode[kind] === 'fail') out = { status: 'fail' };
+    if (H.mode.slow && kind === 'meals') await new Promise(x => setTimeout(x, H.mode.slow));
     if (H.mode[kind] === 'nograin' && kind === 'meals') { const m = J(MEALS); m.meals[0].items = m.meals[0].items.filter(i => i.group !== 'carbs'); m.meals[0].grain = null; m.meals[0].contains = ['plain']; out = pl.check(m); }
     if (H.mode[kind] === 'paneer' && kind === 'meals') { const m = J(MEALS); m.meals[0].title = 'Paneer bhurji and bajra rotla'; m.meals[0].items[0] = { food: 'Paneer bhurji', grams: 150, group: 'protein', contains: ['dairy'] }; m.meals[0].contains = ['grain', 'dairy']; out = pl.check(m); }
-    H.LOG.push({ kind, text: body.ctx && body.ctx.text, meds: body.profile && body.profile.meds, leave: body.profile && body.profile.leave, floor: pl.prompt ? /at least \d+ kcal, never below/.test(pl.prompt) : null });
+    H.LOG.push({ tab: r.request().frame().page() === H.p ? 'A' : 'B', kind, text: body.ctx && body.ctx.text, meds: body.profile && body.profile.meds, leave: body.profile && body.profile.leave, floor: pl.prompt ? /at least \d+ kcal, never below/.test(pl.prompt) : null });
     return r.fulfill({ status: pl.error ? 400 : 200, contentType: 'application/json', body: JSON.stringify(out) }); });
   H.p = await ctx.newPage(); await H.p.clock.install({ time: new Date('2026-11-23T13:10:00') }); await H.p.goto('http://np.test/');
   await H.p.evaluate(([s, m]) => { localStorage.setItem('np6', s); if (m != null) localStorage.setItem('np6meds', m); }, [seed, o.meds == null ? null : o.meds]); await H.p.reload(); await w(900); H.LOG = []; return H; }
@@ -147,6 +148,40 @@ const vis = async (p, sel) => { const l = p.locator(sel); let n = 0; for (let i 
       await A1.click('#myfood'); await w(300); await A1.click('#leave-dairy'); await A1.click('#sheet-done'); await w(1500); const after = /Paneer/.test(await view(B1, '#v-plate'));
       await A1.fill('#askin', 'I take insulin, what lunch?'); await A1.press('#askin', 'Enter'); await w(1200); const plate = await vis(B1, '#plate-card'), card = await vis(B1, '#meds-hold');
       add('q7: with no tap in tab B, a dairy left out and a hold raised in tab A are drawn in tab B at once', before && !after && plate === 0 && card === 1, `paneer before ${before}, after ${after}; B after the hold: plate ${plate}, card ${card}`); await H.ctx.close(); }
+    // round 10 (safety audit of f6a1c0c; owner, 24 Nov), on the served page:
+    const stopEvents = async (X) => X.evaluate(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true));   // the storage event missed in this tab
+    const plateNoStore = async (H) => { H.mode.meals = 'paneer'; await H.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('np6')); delete s.store; localStorage.setItem('np6', JSON.stringify(s)); }); await H.p.reload(); await w(1500); };
+    // "Block them (Recommended)": under the stored hold the one typed dish gets no "eat less" move under the usual size (audit c8)
+    for (const [what, prof, meds] of [['set-up none, the hold stored', { health: 'none', conds: [], meds: '' }, '{"at":1}'], ['control: diabetes, medicines Yes', { meds: 'yes' }, null]]) {
+      const H = await open(b, { profile: prof, meds, ev: [{ t: new Date('2026-11-23T09:00:00').getTime(), type: 'other', meal: 'breakfast', title: 'Big breakfast', kcal: 1400, protein: 30, carbs: 180, fats: 60, fiber: 5 }] }), p = H.p;
+      await p.click('#tab-rescue'); await w(300); await p.fill('#rin', 'chole bhature, full plate'); await p.press('#rin', 'Enter'); await w(900);
+      const mv = await p.evaluate(() => [...document.querySelectorAll('#v-rescue [id^="move-"]')].map(e => e.innerText.replace(/\s+/g, ' ')));
+      add('Block them: under the stored hold the one typed dish gets no "eat less" move under the usual size, as for a client on medicines', !mv.some(x => /leave the rest/i.test(x)), `${what}: ${JSON.stringify(mv)}`); await H.ctx.close(); }
+    // "Save only changes (Recommended)": My food open in B, nothing changed; A saves Leave out dairy or Kidney; B closes or taps Done: A's tick stays (audit c7, s7)
+    for (const [tick, how] of [['leave-dairy', 'Escape'], ['health-kidney', 'Done']]) {
+      const H = await open(b), A1 = H.p; await plateNoStore(H); const B1 = await tab(H); await B1.click('#myfood'); await w(400);
+      await A1.click('#myfood'); await w(300); await A1.click('#' + tick); await A1.click('#sheet-done'); await w(1200); H.LOG = [];
+      if (how === 'Done') await B1.click('#sheet-done'); else await B1.keyboard.press('Escape'); await w(1800);
+      const st = await A1.evaluate(() => JSON.parse(localStorage.getItem('np6')).p), tB = await view(B1, '#v-plate'), bl = H.LOG.filter(x => x.tab === 'B');
+      const ok = tick === 'leave-dairy' ? JSON.stringify(st.leave) === '["dairy"]' && !/Paneer/.test(tB) && bl.every(x => JSON.stringify(x.leave) === '["dairy"]') : st.conds.indexOf('kidney') >= 0 && /coach and doctor/i.test(tB) && bl.filter(x => x.kind !== 'log').length === 0;
+      add('Save only changes: Done or a close in a My food sheet where nothing changed writes nothing; the other tab\'s tick stays and this tab draws it', ok, `${tick}, B ${how}: stored ${JSON.stringify({ leave: st.leave, conds: st.conds })}, B requests ${JSON.stringify(bl.map(x => x.kind))}: ${tB.slice(0, 90)}`); await H.ctx.close(); }
+    // "Send nothing (Recommended)": a plates reply that lands while My food is open sends no tune; after the sheet closes the page asks with the saved set-up (audit c3)
+    { const H = await open(b), p = H.p; H.mode.slow = 1500; await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('np6')); delete s.store; localStorage.setItem('np6', JSON.stringify(s)); });
+      await p.reload(); await w(300); await p.click('#myfood'); await w(2500); const open1 = H.LOG.filter(x => x.kind !== 'meals').map(x => x.kind); H.mode.slow = 0;
+      await p.keyboard.press('Escape'); await w(1500); const after = H.LOG.map(x => x.kind);
+      add('Send nothing: a reply that lands while My food is open sends nothing more until the sheet closes', open1.length === 0 && after.indexOf('tune') >= 0, `while open ${JSON.stringify(open1)}, all ${JSON.stringify(after)}`); await H.ctx.close(); }
+    // m1 (audit c1): the storage event missed in B; A leaves out dairy; B opens and closes My food with nothing changed; "I'll have this" logs no paneer plate
+    { const H = await open(b), A1 = H.p; await plateNoStore(H); const B1 = await tab(H); await stopEvents(B1);
+      await A1.click('#myfood'); await w(300); await A1.click('#leave-dairy'); await A1.click('#sheet-done'); await w(1200);
+      await B1.click('#myfood'); await w(400); await B1.keyboard.press('Escape'); await w(600); if (await B1.locator('#have').count()) { await B1.click('#have'); await w(800); }
+      const ev = await A1.evaluate(() => (JSON.parse(localStorage.getItem('np6')).ev || []).filter(e => e.type === 'had').map(e => e.title));
+      add('m1: with the storage event missed, a sheet opened and closed takes the store in, and "I\'ll have this" logs no plate the store bars', !ev.some(t => /Paneer/i.test(t)), JSON.stringify(ev)); await H.ctx.close(); }
+    // the epoch in two tabs: the storage event missed in B, My food open there with a tick; A removes the data and a new set-up is written; B taps Done: nothing old is written
+    { const H = await open(b), A1 = H.p, B1 = await tab(H); await stopEvents(B1); await B1.click('#myfood'); await w(400); await B1.click('#leave-nut'); await w(200);
+      await A1.click('#myfood'); await w(300); await A1.click('#wipe'); await w(200); await A1.click('#wipe-yes'); await w(1500);
+      await A1.evaluate(() => { const s = JSON.parse(localStorage.getItem('np6')); localStorage.setItem('np6', JSON.stringify({ p: { goal: 'hold', focus: 'none', meds: '', diet: 'vegan', health: 'bp', conds: ['bp'], region: 'n', leave: [], sex: 'm', age: 50, cm: 170, kg: 80, act: 'low', done: true }, c: {}, ev: [], k: s.k, s: { e: s.s.e, r: s.s.r + 1 } })); });
+      await B1.click('#sheet-done').catch(() => {}); await w(1500); const st = await A1.evaluate(() => JSON.parse(localStorage.getItem('np6')).p);
+      add('epoch: after "Remove my data" and a new set-up, a tab that missed the event writes none of its old answers with Done', st && st.diet === 'vegan' && JSON.stringify(st.leave) === '[]', JSON.stringify(st)); await H.ctx.close(); }
   } finally { await b.close(); }
   let fail = 0;
   for (const [id, r] of Object.entries(res)) { console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${id}: ${r.n} checks, ${r.bad.length} counter-examples`); r.bad.slice(0, 8).forEach(x => console.log('       ' + x)); fail += r.bad.length; }

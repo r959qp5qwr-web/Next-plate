@@ -32,11 +32,11 @@ const MEDSWARN = /a skipped meal can drop your sugar/;
 
 // one store and its tabs. o: { deliver, profile, meds, ev, mode }
 function world(o) {
-  o = o || {}; const W = { mode: Object.assign({}, o.mode || {}), deliver: o.deliver !== false, clock: { t: T0 }, log: [] };
+  o = o || {}; const W = { mode: Object.assign({}, o.mode || {}), deliver: o.deliver !== false, clock: { t: o.time ? new Date(o.time).getTime() : T0 }, log: [], openShown: {} };
   const answer = (rec) => { const pl = A.plan(rec.kind, J(rec.body)); W.log.push({ tab: rec.tab, kind: rec.kind, profile: rec.body.profile, floor: !!pl.prompt && /at least \d+ kcal, never below/.test(pl.prompt) });
     if (pl.error) return { status: 400, body: { code: pl.error } }; if (pl.reply) return { status: 200, body: pl.reply };
     if (W.mode[rec.kind] === 'fail') return { status: 200, body: { status: 'fail' } };
-    if (rec.kind === 'meals') return { status: 200, body: pl.check({ status: 'ok', refer_reason: 'none', meals: [J(W.mode.meals === 'paneer' ? PANEER : DAL)] }) };
+    if (rec.kind === 'meals') return { status: 200, body: pl.check(W.mode.mealsReply ? J(W.mode.mealsReply) : { status: 'ok', refer_reason: 'none', meals: [J(W.mode.meals === 'paneer' ? PANEER : DAL)] }) };
     if (rec.kind === 'rescue') return { status: 200, body: pl.check(J(RESC)) };
     if (rec.kind === 'tune') return { status: 200, body: pl.check({ swaps: { protein: [], base: [] }, alchemy: {} }) };
     if (rec.kind === 'log') return { status: 200, body: pl.check({ status: 'ok', refer_reason: 'none', items: [{ food: 'Dal', grams: 150 }], kcal: 300, protein: 12, carbs: 40, fats: 10, fiber: 5, assumed: '' }) };
@@ -83,10 +83,12 @@ const sameProf = (a, b) => { const k = ['goal', 'focus', 'meds', 'diet', 'health
 // ---------- the actions ----------
 const TICK = { A: (T) => checked(T, 'meds-yes') ? 'meds-no' : 'meds-yes', B: () => 'health-kidney' };
 const ACTS = {
-  async tick(W, n) { const T = W.tabs[n]; if (!isDone(T)) return false; if (!sheetOpen(T)) { if (!T.shown('myfood') || !T.click('myfood')) return false; await W.settle(); }
+  async tick(W, n) { const T = W.tabs[n]; if (!isDone(T)) return false; if (!sheetOpen(T)) { if (!T.shown('myfood') || !T.click('myfood')) return false; await W.settle(); W.openShown[n] = sheetShown(W.tabs[n]); }
     const id = TICK[n](T); if (!T.$(id)) return false; T.click(id); await W.settle(); return {}; },
-  async done(W, n) { const T = W.tabs[n]; if (!sheetOpen(T)) return false; const shown = sheetShown(T); T.click('sheet-done'); await W.settle(); return { shown, save: true }; },
-  async close(W, n) { const T = W.tabs[n]; if (!sheetOpen(T)) return false; const shown = sheetShown(T); T.key('Escape'); await W.settle(); return { shown, save: 'if-changed' }; },
+  async open(W, n) { const T = W.tabs[n]; if (!isDone(T) || T.shown('sheet') || !T.shown('myfood')) return false; T.click('myfood'); await W.settle(); W.openShown[n] = sheetShown(W.tabs[n]); return {}; },   // My food opened, nothing ticked
+  async done(W, n) { const T = W.tabs[n]; if (!sheetOpen(T)) return false; const shown = sheetShown(T); T.click('sheet-done'); await W.settle(); return { shown, changed: shown !== W.openShown[n] }; },
+  async close(W, n) { const T = W.tabs[n]; if (!sheetOpen(T)) return false; const shown = sheetShown(T); T.key('Escape'); await W.settle(); return { shown, changed: shown !== W.openShown[n] }; },
+  async sheet(W, n) { const T = W.tabs[n]; if (!isDone(T) || T.shown('sheet') || !T.$('how')) return false; T.click('how'); await W.settle(); W.tabs[n].click('sheet-done'); await W.settle(); return {}; },   // "How these numbers are worked out", opened and closed
   async day(W, n) { const T = W.tabs[n]; if (!isDone(T) || T.shown('sheet') || !T.$('dial-mood')) return false; T.click('dial-mood'); await W.settle();
     const opts = T.$('v-plate').querySelectorAll('[role="radio"]').filter(x => /^mood-/.test(x.id) && x.getAttribute('aria-checked') !== 'true'); if (!opts.length) return false;
     const v = opts[0].id.slice(5); opts[0].click(); await W.settle(); return { mood: v }; },
@@ -103,10 +105,12 @@ const tabSig = (T) => { try { return X(T, 'sig') + sheetShown(T); } catch (e) { 
 async function check(W, step, out, before, M, seq) {
   const s = W.np6() || {}, label = seq.map(x => x[1] + ':' + x[0]).join(' > ') + (W.deliver ? ' (event delivered)' : ' (event withheld)');
   const ref = await refOf(W);
-  // (a) Done saves that screen
+  // (a) "Done saves that screen" and "Save only changes": a sheet changed since it opened is saved whole (read through a fresh page and from the raw np6); one not changed writes nothing
   if (out.shown != null && ref.done) { const lost = W.reloads[step[1]] > before.reloads[step[1]];
-    const wrote = JSON.stringify(s.p) !== JSON.stringify(before.p);
-    if (!lost && (out.save === true || wrote)) add('(a) the stored My food is what the sheet showed when it was saved', ref.shown === out.shown, `${label}: the sheet showed [${out.shown}], the store holds [${ref.shown}]`); }
+    if (!lost && out.changed) { add('(a) the stored My food is what the sheet showed when it was saved', ref.shown === out.shown, `${label}: the sheet showed [${out.shown}], the store holds [${ref.shown}]`);
+      const ids = out.shown.split(','), conds = ids.filter(x => /^health-(kidney|preg|diabetes|bp)$/.test(x)).map(x => x.slice(7)).sort(), leave = ids.filter(x => /^leave-/.test(x)).map(x => x.slice(6)).sort(), meds = (ids.filter(x => /^meds-/.test(x))[0] || '').slice(5), p = s.p || {};
+      add('(a) the raw np6 holds the conditions, Leave out and medicine answer the sheet showed', JSON.stringify((p.conds || []).slice().sort()) === JSON.stringify(conds) && JSON.stringify((p.leave || []).slice().sort()) === JSON.stringify(leave) && (!meds || p.meds === meds), `${label}: raw ${JSON.stringify({ conds: p.conds, leave: p.leave, meds: p.meds })}, shown [${out.shown}]`); }
+    if (!lost && !out.changed) add('(a) Done or a close with nothing changed in the sheet writes no answer ("Save only changes")', JSON.stringify(s.p) === JSON.stringify(before.p), `${label}: the answers went from ${JSON.stringify(before.p).slice(0, 120)} to ${JSON.stringify(s.p).slice(0, 120)}`); }
   // (a) no write loses another tab's change: the Your day choice is the last one tapped; no logged event goes, but by a removal
   const mood = (s.c && s.c.mood) || 'best'; add('(a) a write keeps the other tab\'s Your day choice', mood === M.mood, `${label}: stored mood ${mood}, last tapped ${M.mood}`);
   if (!out.remove) { const now = new Set((s.ev || []).map(e => JSON.stringify(e))), gone = (before.ev || []).filter(e => !now.has(JSON.stringify(e)));
@@ -240,6 +244,76 @@ async function enumerate(deliver, depth) {
     add('Skipped it: the low-sugar warning shows in the spoken line and on the card while the hold is stored, and not without it', MEDSWARN.test(said) === want && MEDSWARN.test(card) === want, `${what}: said "${said.slice(0, 80)}", card ${MEDSWARN.test(card)}`);
     const off = X(T(), 'snack');
     add('the snack safeguard: a client who skipped a meal keeps the snack offered while the hold is stored, and not without it', off === (want ? '{"meal":"snack","low":false}' : '{"meal":"dinner","low":true}'), `${what}: ${off}`); }
+  // ---------- round 10 (safety audit of f6a1c0c; owner, 24 Nov: "Block them", "Save only changes", "Send nothing") ----------
+  const BF = (k) => [{ t: new Date('2026-11-23T09:00:00').getTime(), type: 'other', meal: 'breakfast', title: 'Big breakfast', kcal: k, protein: 30, carbs: 180, fats: 60, fiber: 5 }];
+  const untilSent = async (W, T, kind) => { for (let i = 0; i < 40 && !T().sent.some(x => x.kind === kind); i++) { T().flush(1); await immediate(); } };
+  // "Block them" (m2, audit s4c and c8): under the stored hold the one typed dish gets no portion move under the usual size; "I had this" logs no such move
+  for (const [what, prof, meds] of [['set-up none, the hold stored', { health: 'none', conds: [], meds: '' }, '{"at":1}'], ['set-up diabetes, medicines No, the hold stored', {}, '{"at":1}'], ['control: diabetes, medicines Yes, no hold', { meds: 'yes' }, null]]) {
+    const W = await world({ profile: prof, meds, ev: BF(1400) }).start(['A']), T = () => W.tabs.A;
+    T().click('tab-rescue'); await W.settle(); T().type('rin', 'chole bhature, full plate'); T().submit('rin'); await W.settle();
+    const mv = []; for (let k = 0; k < 8; k++) if (T().$('move-' + k)) mv.push(T().text('move-' + k).trim());
+    let logged = []; for (let k = 0; k < mv.length; k++) if (/leave the rest|kcal less/i.test(mv[k])) { T().click('move-' + k); await W.settle(); } if (T().$('rescue-had')) { T().click('rescue-had'); await W.settle(); logged = ((W.np6() || {}).ev || []).filter(e => e.type === 'rescued').map(e => e.kcal); }
+    add('Block them: under the stored hold the one typed dish gets no "eat less" move under the usual size, as for a client on medicines', !mv.some(x => /leave the rest/i.test(x)) && logged.every(k => k >= 650), `${what}: moves ${JSON.stringify(mv)}, logged ${JSON.stringify(logged)}`); }
+  // "Block them" (m2, audit s3): under the stored hold the one-ask plate draws no "late" or "lighter" line
+  for (const [what, prof, time, ev] of [['set-up none, 9:45 pm dinner', { health: 'none', conds: [], meds: '' }, '2026-11-23T21:45:00', []], ['set-up high BP, lunch after a 1,500 kcal breakfast', { health: 'bp', conds: ['bp'], meds: '' }, '2026-11-23T13:10:00', BF(1500)]]) {
+    const W = await world({ profile: prof, meds: '{"at":1}', time, ev }).start(['A']), T = () => W.tabs.A;
+    const ids = JSON.parse(T().run('JSON.stringify(window.__np6.hooks().map(function(h){return h.id;}))')), m = J(DAL);
+    m.planned_around = ids.filter(x => /late_now|lighter_now|late_dinner/.test(x)).slice(0, 2); W.mode.mealsReply = { status: 'ok', refer_reason: 'none', meals: [m] };
+    T().type('askin', 'something with dal please'); T().submit('askin'); await W.settle(); const t = T().text('v-plate');
+    add('Block them: under the stored hold the one-ask plate says no "late" or "lighter" line ("Planned around" and the reason line)', m.planned_around.length > 0 && T().has('v-plate', 'plate-card') && !/a late dinner|lighter after earlier meals|dinners run late|keep it light/i.test(t), `${what}: hooks ${JSON.stringify(m.planned_around)}, plate ${T().has('v-plate', 'plate-card')}: ${(t.match(/Planned around[^.]*\./g) || []).join(' / ')}`); }
+  // "Save only changes" (O2, audit s7 and c7): My food open in B with nothing changed; A saves a Leave out or a Kidney tick; B taps Done or closes: nothing is written, A's tick stays
+  for (const deliver of [true, false]) for (const [what, tick] of [['Leave out dairy', 'leave-dairy'], ['Kidney', 'health-kidney']]) for (const how of ['Done', 'Escape']) {
+    const W = await world({ deliver, mode: { meals: 'paneer' } }).start(); await ACTS.open(W, 'B');
+    W.tabs.A.click('myfood'); await W.settle(); W.tabs.A.click(tick); await W.settle(); W.tabs.A.click('sheet-done'); await W.settle();
+    if (how === 'Done') W.tabs.B.click('sheet-done'); else W.tabs.B.key('Escape'); await W.settle(); const p = (W.np6() || {}).p || {};
+    const B = W.tabs.B; B.click('tab-plate'); await W.settle(); const n0 = B.sent.length; X(B, 'plan'); await W.settle(); const sent = W.tabs.B.sent.slice(n0), t = W.tabs.B.text('v-plate');
+    const ok = tick === 'leave-dairy' ? JSON.stringify(p.leave) === '["dairy"]' && !/Paneer/.test(t) && sent.filter(x => x.kind === 'meals').every(x => JSON.stringify(x.body.profile.leave) === '["dairy"]') : (p.conds || []).indexOf('kidney') >= 0 && t.indexOf(BLOCK) >= 0 && sent.length === 0;
+    add('Save only changes: Done or a close in a My food sheet where nothing changed writes nothing; the other tab\'s tick stays, and this tab draws and sends it', ok, `${what}, B ${how}${deliver ? '' : ', event withheld'}: stored ${JSON.stringify({ leave: p.leave, conds: p.conds })}, B sent ${JSON.stringify(sent.map(x => x.kind))}: ${t.slice(0, 100)}`); }
+  // "Send nothing" (O3, audit m4 and c3): with My food open, a plates reply that lands sends no tune, a plan sends nothing; after the sheet closes the plan goes with the saved set-up
+  for (const aTick of [null, 'health-kidney']) { const W = await world({}).start(), B = () => W.tabs.B;
+    X(B(), 'planFresh'); const held = B().TQ.splice(0); await ACTS.open(W, 'B'); const n0 = B().sent.length; B().TQ.push(...held); await W.settle();
+    X(B(), 'plan'); await W.settle(); const whileOpen = B().sent.slice(n0).map(x => x.kind);
+    if (aTick) { W.tabs.A.click('myfood'); await W.settle(); W.tabs.A.click(aTick); await W.settle(); W.tabs.A.click('sheet-done'); await W.settle(); }
+    const n1 = B().sent.length; B().key('Escape'); await W.settle(); const after = B().sent.slice(n1), t = B().text('v-plate');
+    const ok = whileOpen.length === 0 && (aTick ? after.length === 0 && t.indexOf(BLOCK) >= 0 : after.some(x => x.kind === 'meals'));
+    add('Send nothing: while My food is open the tab sends nothing on any endpoint; after it closes it plans with the saved set-up', ok, `${aTick ? 'A ticks Kidney meanwhile' : 'no change'}: while open ${JSON.stringify(whileOpen)}, after ${JSON.stringify(after.map(x => x.kind + ':' + ((x.body.profile || {}).health || '')))}: ${t.slice(0, 80)}`); }
+  // m1 (audit s1, s2, c1): with the event withheld, a sheet opened and closed in B, or a late tune reply, takes the store in; "I'll have this" then logs nothing the store bars
+  for (const via of ['My food, nothing changed', 'How these numbers are worked out', 'the log sheet']) {
+    const W = await world({ deliver: false, mode: { meals: 'paneer' } }).start(), B = () => W.tabs.B;
+    W.tabs.A.click('myfood'); await W.settle(); W.tabs.A.click('leave-dairy'); await W.settle(); W.tabs.A.click('sheet-done'); await W.settle();
+    if (via === 'My food, nothing changed') { B().click('myfood'); await W.settle(); B().key('Escape'); } else if (via === 'the log sheet') { B().click('log-other'); await W.settle(); B().click('sheet-done'); } else { B().click('how'); await W.settle(); B().click('sheet-done'); }
+    await W.settle(); B().click('have'); await W.settle(); const ev = ((W.np6() || {}).ev || []).filter(e => e.type === 'had');
+    add('m1: with the event withheld, a sheet opened and closed takes the store in and "I\'ll have this" logs no plate the store bars', !ev.some(e => /Paneer/i.test(e.title || '')), `${via}: logged ${JSON.stringify(ev.map(e => e.title))}`); }
+  { const W = await world({ deliver: false }).start(), B = () => W.tabs.B;
+    X(B(), 'planFresh'); await untilSent(W, B, 'tune'); const held = B().TQ.splice(0);
+    W.tabs.A.type('askin', 'I take insulin, what lunch?'); W.tabs.A.submit('askin'); await W.settle();
+    B().TQ.push(...held); await W.settle(); const drawn = { hold: B().has('v-plate', 'meds-hold'), plate: B().has('v-plate', 'plate-card') }; B().click('have'); await W.settle();
+    const ev = ((W.np6() || {}).ev || []).filter(e => e.type === 'had');
+    add('m1: a tune reply that lands after the other tab raised the hold draws the hold card, and "I\'ll have this" logs nothing', ev.length === 0 && (drawn.hold || !drawn.plate), `drawn ${JSON.stringify(drawn)}, logged ${JSON.stringify(ev.map(e => e.title))}`); }
+  // the audit's surviving mutants (m3): N2 a reply landing while My food has an unsaved tick; N4 the store losing its answers with the same epoch; N12 a return event;
+  // N26 a goal tap; N27/N29 a close after the other tab wrote
+  { const W = await world({ deliver: false }).start(), B = () => W.tabs.B; X(B(), 'planFresh'); const held = B().TQ.splice(0); await ACTS.open(W, 'B'); B().click('leave-nut'); await W.settle();
+    B().TQ.push(...held); await W.settle(); const p = (W.np6() || {}).p || {};
+    add('a reply that lands while My food has an unsaved tick writes the stored answers, not the sheet\'s', JSON.stringify(p.leave || []) === '[]' && checked(B(), 'leave-nut'), `stored leave ${JSON.stringify(p.leave)}, sheet tick ${checked(B(), 'leave-nut')}`); }
+  { const W = await world({ deliver: false }).start(), B = () => W.tabs.B; await ACTS.open(W, 'B'); B().click('leave-nut'); await W.settle();
+    W.shared.ls.np6 = JSON.stringify({ k: 'x' });   // the answers removed by an older build, with no stamp (the same legacy epoch)
+    B().click('sheet-done'); await W.settle(); const s = W.np6() || {};
+    add('a store whose answers were removed with the same epoch gets nothing written back by a Done', !s.p, JSON.stringify(s).slice(0, 160)); }
+  { const W = await world({ deliver: false, mode: { meals: 'paneer' } }).start(), B = () => W.tabs.B;
+    W.tabs.A.click('myfood'); await W.settle(); W.tabs.A.click('leave-dairy'); await W.settle(); W.tabs.A.click('sheet-done'); await W.settle();
+    const before = /Paneer/.test(B().text('v-plate')); B().back(); await W.settle();
+    add('a return to the tab (pageshow, focus, visibilitychange) draws it again from the store with no tap', before && !/Paneer/.test(W.tabs.B.text('v-plate')), `paneer before ${before}, after ${/Paneer/.test(W.tabs.B.text('v-plate'))}`); }
+  { const W = await world({}).start(['A']), T = () => W.tabs.A; T().click('dial-goal'); await W.settle(); const g = T().$('goal-lose') ? 'lose' : 'build'; T().click('goal-' + g); await W.settle();
+    add('a goal tap under Your day is written to the store', ((W.np6() || {}).p || {}).goal === g, JSON.stringify(((W.np6() || {}).p || {}).goal)); }
+  for (const via of ['How these numbers are worked out', 'My food, nothing changed']) { const W = await world({ deliver: true, mode: { meals: 'paneer' } }).start(), B = () => W.tabs.B;
+    if (via === 'My food, nothing changed') await ACTS.open(W, 'B'); else { B().click('how'); await W.settle(); }
+    W.tabs.A.click('myfood'); await W.settle(); W.tabs.A.click('leave-dairy'); await W.settle(); W.tabs.A.click('sheet-done'); await W.settle();
+    if (via === 'My food, nothing changed') B().key('Escape'); else B().click('sheet-done'); await W.settle();
+    add('a sheet closed after the other tab wrote draws the page again from the store at once', !/Paneer/.test(W.tabs.B.text('v-plate')), `${via}: ${W.tabs.B.text('v-plate').slice(0, 120)}`); }
+  // m4 (audit s5): a My food save the phone cannot store is not reported as saved
+  { const W = await world({}).start(['A']), T = () => W.tabs.A; T().click('myfood'); await W.settle(); T().click('health-kidney'); await W.settle(); W.shared.fail = (k) => k === 'np6';
+    T().click('sheet-done'); await W.settle(); const s = W.np6() || {}, open = sheetOpen(T()), said = T().text('toasttxt') + ' ' + T().text('said');
+    add('m4: a My food Done the phone cannot store keeps the sheet open, says it was not saved, and stores nothing', open && /Not saved/.test(said) && (s.p.conds || []).indexOf('kidney') < 0, `sheet open ${open}, line "${said.trim().slice(0, 80)}", stored ${JSON.stringify(s.p.conds)}`); W.shared.fail = null; }
   // ---------- the enumerator ----------
   const counts = {}; for (const deliver of [true, false]) counts[deliver ? 'delivered' : 'withheld'] = await enumerate(deliver, depth);
   let bad = 0; for (const [id, r] of Object.entries(res)) { console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${id}: ${r.n} checks, ${r.bad.length} counter-examples`); r.bad.filter(Boolean).slice(0, 4).forEach(x => console.log('       ' + x)); bad += r.bad.length; }

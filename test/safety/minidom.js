@@ -94,7 +94,7 @@ function openTab(o) {
   class FDate extends Date { constructor(...a) { if (a.length === 0) super(NOW()); else super(...a); } static now() { return NOW(); } }
   const ls = {
     getItem(k) { return Object.prototype.hasOwnProperty.call(shared.ls, k) ? shared.ls[k] : null; },
-    setItem(k, v) { const old = this.getItem(k); shared.ls[k] = String(v); shared.emit(T, k, old, String(v)); },
+    setItem(k, v) { if (shared.fail && shared.fail(k)) { const e = new Error('The quota has been exceeded.'); e.name = 'QuotaExceededError'; throw e; } const old = this.getItem(k); shared.ls[k] = String(v); shared.emit(T, k, old, String(v)); },
     removeItem(k) { const old = this.getItem(k); if (old === null) return; delete shared.ls[k]; shared.emit(T, k, old, null); },
     clear() { Object.keys(shared.ls).forEach(k => this.removeItem(k)); }, key(i) { return Object.keys(shared.ls)[i] || null; }, get length() { return Object.keys(shared.ls).length; } };
   const ss = { getItem(k) { return k in T.session ? T.session[k] : null; }, setItem(k, v) { T.session[k] = String(v); }, removeItem(k) { delete T.session[k]; }, clear() { Object.keys(T.session).forEach(k => delete T.session[k]); } };

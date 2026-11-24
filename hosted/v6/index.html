@@ -3974,7 +3974,7 @@ function tune(key,i){
   var r=STORE.res[key],m=r&&r.meals&&r.meals[i];if(!m||m.tuned||TUNING[key+"#"+i])return;TUNING[key+"#"+i]=1;
   var sent=ansSig()+"|"+DAY;
   api("/api/tune",{profile:profileOut(),slot:r.meal,meal:{title:m.title,subtitle:m.subtitle,cuisine:m.cuisine,prepMinutes:m.minutes,minutes:m.minutes,items:m.items,grain:m.grain,contains:m.contains,kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber,why:[]}},function(s,j){
-    delete TUNING[key+"#"+i];if(j.code==="sheet")return;   /* My food is open: the plate asks again when it is drawn after the sheet closes */
+    delete TUNING[key+"#"+i];if(j.code==="sheet"){sheetWait(function(){tune(key,i);});return;}   /* My food is open: asked for when it closes ("Send nothing") */
     if(ansSig()+"|"+dayOf(Date.now())!==sent){if(UI.view==="plate"&&!UI.busy)render();return;}   /* swaps and changes made for other answers are not shown (S11) */
     var r2=STORE.res[key],m2=r2&&r2.meals&&r2.meals[i];if(!m2||m2.title!==m.title){if(UI.view==="plate"&&!UI.busy&&!UI.sheet)render();return;}   /* the plate as the store holds it now; gone (the other tab's hold or change): the screen is drawn again from the store (safety audit of f6a1c0c, m1) */
     if(s===200&&j.status==="ok"){m2.swaps=j.swaps;m2.alchemy=j.alchemy;m2.tuned=true;save();}else m2.tuneFailed=true;
