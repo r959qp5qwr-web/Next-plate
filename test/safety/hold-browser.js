@@ -107,7 +107,7 @@ const vis = async (p, sel) => { const l = p.locator(sel); let n = 0; for (let i 
         `${kind}: stored ${JSON.stringify({ meds: np6.meds, leave: np6.leave })}, tab A requests ${JSON.stringify(m)}, paneer shown ${/Paneer/.test(t)}`); await H.ctx.close(); }
     // round 9 (safety audit of a109dd1, B1; ports of q8 and q8b; owner, 24 Nov, "Done saves that screen (Recommended)"): tab B ticks in an open My food sheet; tab A makes
     // one Your day tap, then a My food change and Done; tab B taps Done. What tab B showed is saved, and both tabs draw and send it
-    const tab = async (H) => { const B1 = await H.ctx.newPage(); await B1.clock.install({ time: new Date('2026-11-23T13:10:00') }); await B1.goto('http://np.test/'); await w(1200); return B1; };
+    const tab = async (H, stop) => { const B1 = await H.ctx.newPage(); if (stop) await B1.addInitScript(() => { window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true); }); await B1.clock.install({ time: new Date('2026-11-23T13:10:00') }); await B1.goto('http://np.test/'); await w(1200); return B1; };
     const moodTap = async (X) => { await X.evaluate(() => { const x = [...document.querySelectorAll('#v-plate button')].find(e => /Mood/.test(e.textContent)); if (x) x.click(); }); await w(300);
       await X.evaluate(() => { const x = [...document.querySelectorAll('[id^="mood-"]')].find(e => e.getAttribute('aria-checked') !== 'true'); if (x) x.click(); }); await w(900); };
     const pressed = async (X, id) => X.evaluate((i) => { const x = document.getElementById(i); return !!x && (x.getAttribute('aria-checked') === 'true' || x.getAttribute('aria-pressed') === 'true'); }, id);
@@ -149,7 +149,6 @@ const vis = async (p, sel) => { const l = p.locator(sel); let n = 0; for (let i 
       await A1.fill('#askin', 'I take insulin, what lunch?'); await A1.press('#askin', 'Enter'); await w(1200); const plate = await vis(B1, '#plate-card'), card = await vis(B1, '#meds-hold');
       add('q7: with no tap in tab B, a dairy left out and a hold raised in tab A are drawn in tab B at once', before && !after && plate === 0 && card === 1, `paneer before ${before}, after ${after}; B after the hold: plate ${plate}, card ${card}`); await H.ctx.close(); }
     // round 10 (safety audit of f6a1c0c; owner, 24 Nov), on the served page:
-    const stopEvents = async (X) => X.evaluate(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true));   // the storage event missed in this tab
     const plateNoStore = async (H) => { H.mode.meals = 'paneer'; await H.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('np6')); delete s.store; localStorage.setItem('np6', JSON.stringify(s)); }); await H.p.reload(); await w(1500); };
     // "Block them (Recommended)": under the stored hold the one typed dish gets no "eat less" move under the usual size (audit c8)
     for (const [what, prof, meds] of [['set-up none, the hold stored', { health: 'none', conds: [], meds: '' }, '{"at":1}'], ['control: diabetes, medicines Yes', { meds: 'yes' }, null]]) {
@@ -171,13 +170,13 @@ const vis = async (p, sel) => { const l = p.locator(sel); let n = 0; for (let i 
       await p.keyboard.press('Escape'); await w(1500); const after = H.LOG.map(x => x.kind);
       add('Send nothing: a reply that lands while My food is open sends nothing more until the sheet closes', open1.length === 0 && after.indexOf('tune') >= 0, `while open ${JSON.stringify(open1)}, all ${JSON.stringify(after)}`); await H.ctx.close(); }
     // m1 (audit c1): the storage event missed in B; A leaves out dairy; B opens and closes My food with nothing changed; "I'll have this" logs no paneer plate
-    { const H = await open(b), A1 = H.p; await plateNoStore(H); const B1 = await tab(H); await stopEvents(B1);
+    { const H = await open(b), A1 = H.p; await plateNoStore(H); const B1 = await tab(H, true);   // the storage event missed in B (stopped before the page's own listener)
       await A1.click('#myfood'); await w(300); await A1.click('#leave-dairy'); await A1.click('#sheet-done'); await w(1200);
-      await B1.click('#myfood'); await w(400); await B1.keyboard.press('Escape'); await w(600); if (await B1.locator('#have').count()) { await B1.click('#have'); await w(800); }
+      const stale = /Paneer/.test(await view(B1, '#v-plate')); await B1.click('#myfood'); await w(400); await B1.keyboard.press('Escape'); await w(600); const have = await B1.locator('#have').count(); if (have) { await B1.click('#have'); await w(800); }
       const ev = await A1.evaluate(() => (JSON.parse(localStorage.getItem('np6')).ev || []).filter(e => e.type === 'had').map(e => e.title));
-      add('m1: with the storage event missed, a sheet opened and closed takes the store in, and "I\'ll have this" logs no plate the store bars', !ev.some(t => /Paneer/i.test(t)), JSON.stringify(ev)); await H.ctx.close(); }
+      add('m1: with the storage event missed, a sheet opened and closed takes the store in, and "I\'ll have this" logs no plate the store bars', stale && have > 0 && !ev.some(t => /Paneer/i.test(t)), `B still drew paneer ${stale}, "I'll have this" there ${have}, logged ${JSON.stringify(ev)}`); await H.ctx.close(); }
     // the epoch in two tabs: the storage event missed in B, My food open there with a tick; A removes the data and a new set-up is written; B taps Done: nothing old is written
-    { const H = await open(b), A1 = H.p, B1 = await tab(H); await stopEvents(B1); await B1.click('#myfood'); await w(400); await B1.click('#leave-nut'); await w(200);
+    { const H = await open(b), A1 = H.p, B1 = await tab(H, true); await B1.click('#myfood'); await w(400); await B1.click('#leave-nut'); await w(200);
       await A1.click('#myfood'); await w(300); await A1.click('#wipe'); await w(200); await A1.click('#wipe-yes'); await w(1500);
       await A1.evaluate(() => { const s = JSON.parse(localStorage.getItem('np6')); localStorage.setItem('np6', JSON.stringify({ p: { goal: 'hold', focus: 'none', meds: '', diet: 'vegan', health: 'bp', conds: ['bp'], region: 'n', leave: [], sex: 'm', age: 50, cm: 170, kg: 80, act: 'low', done: true }, c: {}, ev: [], k: s.k, s: { e: s.s.e, r: s.s.r + 1 } })); });
       await B1.click('#sheet-done').catch(() => {}); await w(1500); const st = await A1.evaluate(() => JSON.parse(localStorage.getItem('np6')).p);

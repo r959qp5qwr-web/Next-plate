@@ -3709,7 +3709,7 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     var s={e:STAMP.e,r:STAMP.r+1};
     localStorage.setItem("np6",JSON.stringify({p:p,c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,ratio:C.ratio},ev:EV,app:{day:DAY,v:APP},store:storeOut(),k:KEYCODE,s:s}));
     STAMP={e:s.e,r:s.r,p:!!p};if(fresh&&tk!=="moved")UI.drawnR=s.r;}   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
-  catch(e){if(ui){UI.saveFail=1;setTimeout(function(){if(UI.saveFail){UI.saveFail=0;toast(SAVEFAIL,true);}},0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4) */
+  catch(e){if(ui&&!o.bg){UI.saveFail=1;setTimeout(function(){if(UI.saveFail){UI.saveFail=0;toast(SAVEFAIL,true);}},0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4) */
   return true;}
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
@@ -3717,7 +3717,7 @@ if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 stor
 try{var qk=new URLSearchParams(location.search).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
 /* after "Remove my data" the page reloads on set-up; it says once that the data went (screen review B3) */
 try{if(sessionStorage.getItem("np-removed")){REMOVED=true;sessionStorage.removeItem("np-removed");}}catch(e){}
-function logEv(type,o,meal){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];commit(function(){EV.push(e);});}
+function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
 var UI={open:"",view:"plate",sel:0,alc:{},swp:0,swb:0,adj:false,busy:"",err:"",step:0,fresh:true,hab:{veg:false,walk:false,lemon:false},ratio:null,preset:"mode",
   rtext:"",rres:null,rbusy:false,rerr:"",rmoves:{},sheet:"",ltext:"",lres:null,lbusy:false,lerr:""};
 var FILE=null,PL=null,HOOKS=[];
@@ -3769,7 +3769,7 @@ function refresh(){storeCheck();now=new Date();hr=now.getHours()+now.getMinutes(
 function dayMoved(){if(dayOf(Date.now())===DAY)return false;refresh();render();try{$("scroll").scrollTop=0;}catch(e){}return true;}
 function wake(){if(P.done&&dayOf(Date.now())!==DAY){refresh();render();}}
 /* a tab coming back (pageshow, a back/forward restore among them, focus, visibilitychange) reads the store again before anything else (owner, 24 Nov, "Done saves that screen") */
-function onReturn(){if(document.hidden)return;if(storeCheck()==="moved"&&!UI.sheet)render();wake();}
+function onReturn(){if(document.hidden)return;if(storeCheck()==="moved"&&UI.sheet!=="food")render();wake();}
 ["visibilitychange","focus","pageshow"].forEach(function(t){(t==="visibilitychange"?document:window).addEventListener(t,onReturn);});
 /* ---------- one check on the composed result (audit B7, B8, B9): the plate after any swap and change, a Rescue dish after any tick or
    untick, and kept plates against the current rules and body figures. It runs on every tap, at render and again just before anything is
@@ -3782,7 +3782,7 @@ function composedWhy(n,base,o){o=o||{};var meal=o.meal||C.meal;
   return "";}
 /* "Why this plate, today", rebuilt from the plate as it now is (after any swap or change), by the engine's own reasonLine: the figures and the
    grain it names are always the ones on screen (usefulness brief) */
-function hookProf(meal){var g=guardOut();return {health:has("diabetes")||g.health==="diabetes"?"diabetes":"none",medsUsual:medsUsual(g,meal)};}   /* "Block them": under the hold no lighter or late line */
+function hookProf(meal){return {health:has("diabetes")?"diabetes":"none",medsUsual:medsUsual(guardOut(),meal)};}   /* "Block them": under the hold no lighter or late line (the usual size is set; the condition stays the saved one, so no diabetes wording is added) */
 /* the "Planned around" lines leave out the hooks the reason line leaves out, by the engine's one rule (final audit c1) */
 function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(function(id){return typeof hookSaid!=="function"||hookSaid(id,pp);}).map(function(id){return tags&&tags[id];}).filter(Boolean);}
 function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var at=swapAt(m,"base"),gi=at>=0?vw.items[at]:null;
@@ -3959,7 +3959,7 @@ function makePlates(text,again,typed){
     if(askedFor()!==sent){refresh();if(C.meal===meal&&!blocked()&&!slotOf(meal))makePlates(text||"",true);else render();return;}
     if(s===200&&(j.status==="ok"||j.status==="refer")){
       STORE.res[key]={meal:meal,once:!!j.once,status:j.status,read:j.read||"",urgent:j.urgent?URGENTLINE:"",meals:j.meals||[],hooks:j.hooks||{},ask:text||"",at:Date.now(),rules:rs};   /* stamped with the rules it was asked under (second audit B4) */STORE.shown[meal]=key;
-      UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.lastAsk="";UI.lock="";UI.moved="";if(j.meals&&j.meals.length)logEv("shown",{titles:j.meals.map(function(m){return m.title;})},meal);save();tune(key,0);
+      UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.lastAsk="";UI.lock="";UI.moved="";if(j.meals&&j.meals.length)logEv("shown",{titles:j.meals.map(function(m){return m.title;})},meal,true);commit(null,{bg:true});tune(key,0);
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
@@ -3977,7 +3977,7 @@ function tune(key,i){
     delete TUNING[key+"#"+i];if(j.code==="sheet"){sheetWait(function(){tune(key,i);});return;}   /* My food is open: asked for when it closes ("Send nothing") */
     if(ansSig()+"|"+dayOf(Date.now())!==sent){if(UI.view==="plate"&&!UI.busy)render();return;}   /* swaps and changes made for other answers are not shown (S11) */
     var r2=STORE.res[key],m2=r2&&r2.meals&&r2.meals[i];if(!m2||m2.title!==m.title){if(UI.view==="plate"&&!UI.busy&&!UI.sheet)render();return;}   /* the plate as the store holds it now; gone (the other tab's hold or change): the screen is drawn again from the store (safety audit of f6a1c0c, m1) */
-    if(s===200&&j.status==="ok"){m2.swaps=j.swaps;m2.alchemy=j.alchemy;m2.tuned=true;save();}else m2.tuneFailed=true;
+    if(s===200&&j.status==="ok"){m2.swaps=j.swaps;m2.alchemy=j.alchemy;m2.tuned=true;commit(null,{bg:true});}else m2.tuneFailed=true;
     if(UI.view==="plate"&&curKey()===key&&UI.sel===i&&!UI.busy)render();});
 }
 /* a swap's biggest change, in words: protein for the main protein, carbs (then fibre, then energy) for the grain (screen review B2) */
@@ -4606,7 +4606,7 @@ function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)closeSheet();});
 /* another tab changed the store or the medicine hold: read it now and redraw. This only makes it sooner: every write, every request and every redraw reads the store first */
-function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(!UI.sheet)render();}}
+function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text){
@@ -4677,7 +4677,7 @@ window.__np6={ev:function(){return EV;},file:function(){return FILE;},plan:funct
   /* read by the safety tests (test/safety/two-tabs.js) under names the minifier keeps, so the same cells run on the served page; each reads, or does what a tap does */
   t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT]);},done:function(){return !!P.done;},held:function(){return medsHeld();},ok:function(){return medsSetupOK();},
     prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
-    snack:function(){var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
+    snack:function(){/* reads the snack offer at lunch with 40 kcal left, then puts snackRoom back */var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
 render();
 })();
 </script>

@@ -423,6 +423,18 @@ const STATES = [
       return { card: !!c, logged: !!l, below: !!c && !!l && c.getBoundingClientRect().top < l.getBoundingClientRect().top, warn: !!l && w.test(l.innerText), said: w.test(document.getElementById('said').textContent), plate: !!document.querySelector('#v-plate #plate-card') }; });
     if (!r.card || !r.logged || !r.below || !r.warn || !r.said || r.plate) throw new Error('Skipped it under the hold does not show the warning under the hold card: ' + JSON.stringify(r));
     await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
+  // round 10 (owner, 24 Nov, "Block them (Recommended)"): under the stored hold the one typed dish on Rescue draws no move that takes it under the usual size
+  ['rescue-meds-hold-one-ask', seed({ p: Object.assign({}, P, { health: 'none', meds: '', conds: [] }) }), async (p, h) => { await h.plate(p); await p.fill('#askin', 'I take insulin, what lunch?'); await p.press('#askin', 'Enter');
+    await p.waitForSelector('#v-plate #meds-hold', { timeout: 20000 }); await p.click('#tab-rescue'); await h.settle(300); await p.fill('#rin', 'Chole bhature, full plate'); await p.press('#rin', 'Enter');
+    await p.waitForSelector('#v-rescue #meds-hold-note', { timeout: 20000 }); await h.settle(1500);
+    const r = await p.evaluate(() => ({ note: !!document.querySelector('#v-rescue #meds-hold-note'), moves: [...document.querySelectorAll('#v-rescue [id^="move-"]')].map(e => e.innerText) }));
+    if (!r.note || r.moves.some(t => /leave the rest/i.test(t))) throw new Error('the one typed dish under the hold offers a move under the usual size: ' + JSON.stringify(r));
+    await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
+  // round 10 (safety audit of f6a1c0c, m4): a My food save the phone cannot store keeps the sheet open and says so (new sentence, for the owner's sign-off)
+  ['sheet-not-saved', seed(), async (p, h) => { await h.plate(p); await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
+    await p.click('#myfood'); await h.settle(300); await p.click('#leave-nut'); await h.settle(200); await p.click('#sheet-done'); await h.settle(600);
+    const r = await p.evaluate(() => ({ sheet: !document.getElementById('sheet').hidden, toast: !document.getElementById('toast').hidden ? document.getElementById('toasttxt').textContent : '' }));
+    if (!r.sheet || !/^Not saved\. This phone could not store that change\.$/.test(r.toast)) throw new Error('a save the phone could not store is not shown as not saved: ' + JSON.stringify(r)); }],
   // owner, 23 Nov, "Hide all three (Recommended)": under the hold card no meal figure (the day note, the appetite slider), no example asks, no common-dish chips
   ['meds-hold-hidden', seed({ p: Object.assign({}, P, { health: 'none', meds: '', conds: [] }) }), async (p, h) => { await h.plate(p); await p.fill('#askin', 'I take metformin, a light lunch'); await p.press('#askin', 'Enter');
     await p.waitForSelector('#v-plate #meds-hold', { timeout: 20000 }); await h.settle(300); await holdOnly(p, 'v-plate', true); await p.click('#dial-appetite'); await h.settle(300);
