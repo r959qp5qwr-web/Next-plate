@@ -175,6 +175,13 @@ const vis = async (p, sel) => { const l = p.locator(sel); let n = 0; for (let i 
       const stale = /Paneer/.test(await view(B1, '#v-plate')); await B1.click('#myfood'); await w(400); await B1.keyboard.press('Escape'); await w(600); const have = await B1.locator('#have').count(); if (have) { await B1.click('#have'); await w(800); }
       const ev = await A1.evaluate(() => (JSON.parse(localStorage.getItem('np6')).ev || []).filter(e => e.type === 'had').map(e => e.title));
       add('m1: with the storage event missed, a sheet opened and closed takes the store in, and "I\'ll have this" logs no plate the store bars', stale && !ev.some(t => /Paneer/i.test(t)), `B still drew paneer ${stale}, "I'll have this" there ${have}, logged ${JSON.stringify(ev)}`); await H.ctx.close(); }
+    // the refused tap (audit m2's q2 in Chromium): the storage event missed in B; A leaves out dairy; B taps "I'll have this" on the paneer plate it still draws: the tap is
+    // refused with the approved sentence and nothing is logged
+    { const H = await open(b), A1 = H.p; await plateNoStore(H); const B1 = await tab(H, true);
+      await A1.click('#myfood'); await w(300); await A1.click('#leave-dairy'); await A1.click('#sheet-done'); await w(1200);
+      const stale = /Paneer/.test(await view(B1, '#v-plate')); if (await B1.locator('#have').count()) { await B1.click('#have'); await w(800); }
+      const ev = await A1.evaluate(() => (JSON.parse(localStorage.getItem('np6')).ev || []).filter(e => e.type === 'had').map(e => e.title)), said = await B1.evaluate(() => document.getElementById('toasttxt').textContent);
+      add('refused tap: with the storage event missed, "I\'ll have this" on a plate the other tab\'s change barred is refused with the approved sentence and logs nothing', stale && !ev.some(t => /Paneer/i.test(t)) && /Your answers changed in another tab\. Try again\./.test(said), `B drew paneer ${stale}, logged ${JSON.stringify(ev)}, line "${said}"`); await H.ctx.close(); }
     // the epoch in two tabs: the storage event missed in B, My food open there with a tick; A removes the data and a new set-up is written; B taps Done: nothing old is written
     { const H = await open(b), A1 = H.p, B1 = await tab(H, true); await B1.click('#myfood'); await w(400); await B1.click('#leave-nut'); await w(200);
       await A1.click('#myfood'); await w(300); await A1.click('#wipe'); await w(200); await A1.click('#wipe-yes'); await w(1500);
