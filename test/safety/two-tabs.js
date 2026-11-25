@@ -310,10 +310,27 @@ async function enumerate(deliver, depth) {
     W.tabs.A.click('myfood'); await W.settle(); W.tabs.A.click('leave-dairy'); await W.settle(); W.tabs.A.click('sheet-done'); await W.settle();
     if (via === 'My food, nothing changed') B().key('Escape'); else B().click('sheet-done'); await W.settle();
     add('a sheet closed after the other tab wrote draws the page again from the store at once', !/Paneer/.test(W.tabs.B.text('v-plate')), `${via}: ${W.tabs.B.text('v-plate').slice(0, 120)}`); }
-  // m4 (audit s5): a My food save the phone cannot store is not reported as saved
-  { const W = await world({}).start(['A']), T = () => W.tabs.A; T().click('myfood'); await W.settle(); T().click('health-kidney'); await W.settle(); W.shared.fail = (k) => k === 'np6';
-    T().click('sheet-done'); await W.settle(); const s = W.np6() || {}, open = sheetOpen(T()), said = T().text('toasttxt') + ' ' + T().text('said');
-    add('m4: a My food Done the phone cannot store keeps the sheet open, says it was not saved, and stores nothing', open && /Not saved/.test(said) && (s.p.conds || []).indexOf('kidney') < 0, `sheet open ${open}, line "${said.trim().slice(0, 80)}", stored ${JSON.stringify(s.p.conds)}`); W.shared.fail = null; }
+  // "Use it for now (Recommended)" (owner, 25 Nov; audit m4): with np6 writes failing, a My food change closes the sheet and is used for this page's life; the line
+  // "Not saved. This phone could not store that change." stays until a save succeeds; a reload brings the saved answers back; the next successful save writes the answers in use
+  for (const how of ['Done', 'Escape']) { const W = await world({}).start(['A']), T = () => W.tabs.A; W.shared.fail = (k) => k === 'np6';
+    T().click('myfood'); await W.settle(); T().click('health-kidney'); await W.settle(); const n0 = T().sent.length; if (how === 'Done') T().click('sheet-done'); else T().key('Escape'); await W.settle();
+    const s = W.np6() || {}, t = T().text('v-plate'), sent = T().sent.slice(n0).map(x => x.kind);
+    add('Use it for now: a Kidney tick the phone cannot store closes My food, is referred at once, sends nothing and shows the not-saved line; the store keeps the saved answers', !sheetOpen(T()) && t.indexOf(BLOCK) >= 0 && sent.length === 0 && T().has('v-plate', 'not-saved') && /Not saved\. This phone could not store that change\./.test(T().text('not-saved')) && (s.p.conds || []).indexOf('kidney') < 0,
+      `${how}: sheet open ${sheetOpen(T())}, referral ${t.indexOf(BLOCK) >= 0}, sent ${JSON.stringify(sent)}, line ${T().has('v-plate', 'not-saved')}, stored ${JSON.stringify(s.p.conds)}`);
+    T().click('tab-rescue'); await W.settle(); const lineR = T().has('v-rescue', 'not-saved') || T().text('v-rescue').indexOf(BLOCK) >= 0; T().click('tab-plate'); await W.settle();
+    W.reloadTab('A'); await W.settle(); const t2 = T().text('v-plate');
+    add('Use it for now: after a reload the saved answers come back (no kidney, no line)', t2.indexOf(BLOCK) < 0 && !T().has('v-plate', 'not-saved') && lineR, `${how}: after reload ${t2.slice(0, 100)}; line or referral on Rescue ${lineR}`); W.shared.fail = null; }
+  { const W = await world({ meds: '{"at":1}' }).start(['A']), T = () => W.tabs.A; W.shared.fail = (k) => k === 'np6';
+    T().click('myfood'); await W.settle(); T().click('meds-yes'); await W.settle(); T().click('sheet-done'); await W.settle(); const n0 = T().sent.length; X(T(), 'plan'); await W.settle();
+    const m = T().sent.slice(n0).filter(x => x.kind === 'meals'), off = !T().has('v-plate', 'meds-hold'), fl = W.log.filter(x => x.kind === 'meals').slice(-1)[0];
+    W.reloadTab('A'); await W.settle(); const back = T().has('v-plate', 'meds-hold'), fact = W.held();
+    add('Use it for now: medicines Yes the phone cannot store switches the hold off while it is in use (plates with the floor); after a reload the hold is back', off && m.length === 1 && !!fl && fl.floor && back && fact, JSON.stringify({ off, sent: m.length, floor: fl && fl.floor, back, fact })); W.shared.fail = null; }
+  { const W = await world({ mode: { meals: 'paneer' } }).start(['A']), T = () => W.tabs.A; W.shared.fail = (k) => k === 'np6';
+    T().click('myfood'); await W.settle(); T().click('leave-dairy'); await W.settle(); T().click('sheet-done'); await W.settle(); T().click('tab-plate'); await W.settle();
+    const n0 = T().sent.length; X(T(), 'plan'); await W.settle(); const m = T().sent.slice(n0).filter(x => x.kind === 'meals'), t = T().text('v-plate');
+    add('Use it for now: a Leave out the phone cannot store is honoured for this page: no paneer plate, the next plan leaves out dairy', !/Paneer/.test(t) && m.length === 1 && JSON.stringify(m[0].body.profile.leave) === '["dairy"]' && T().has('v-plate', 'not-saved'), `plan ${JSON.stringify(m.map(x => x.body.profile.leave))}, paneer ${/Paneer/.test(t)}`);
+    W.shared.fail = null; T().click('myfood'); await W.settle(); T().click('leave-nut'); await W.settle(); T().click('sheet-done'); await W.settle(); const p = (W.np6() || {}).p || {};
+    add('Use it for now: with storage back, the next My food change saves the answers in use with it, and the line goes', JSON.stringify((p.leave || []).slice().sort()) === '["dairy","nut"]' && !T().has('v-plate', 'not-saved'), `stored leave ${JSON.stringify(p.leave)}, line ${T().has('v-plate', 'not-saved')}`); }
   // ---------- the enumerator ----------
   const counts = {}; for (const deliver of [true, false]) counts[deliver ? 'delivered' : 'withheld'] = await enumerate(deliver, depth);
   let bad = 0; for (const [id, r] of Object.entries(res)) { console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${id}: ${r.n} checks, ${r.bad.length} counter-examples`); r.bad.filter(Boolean).slice(0, 4).forEach(x => console.log('       ' + x)); bad += r.bad.length; }

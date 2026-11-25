@@ -3690,7 +3690,7 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   if(!raw){old=JSON.parse(localStorage.getItem("np5")||"null");if(old){raw={p:old.p,c:old.c,k:old.k};MIGRATED=true;}}
   if(!raw)return;adopt(raw,false);
 }catch(e){if(!STAMP)STAMP={e:"",r:0,p:false};}})();
-function keepNow(){return typeof UI==="object"&&!!UI&&UI.sheet==="food"||!P.done;}   /* My food or the set-up is open: its answers stay as shown */
+function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or My food answers the phone could not store are in use: those answers stay */
 function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
 function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cur.raw.p)){storeLost();return false;}
@@ -4044,6 +4044,7 @@ function render(){
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
+  if(UI.unsaved){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}   /* My food answers in use that the phone could not store: said on every tab until a save succeeds ("Use it for now") */
 }
 
 /* ---------- setup: goal and food, health, body. Asked once, kept on this phone ---------- */
@@ -4594,15 +4595,16 @@ function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.ac
    and writes every My food answer from what the sheet shows, whole; another tab's write since the sheet opened is taken in for everything else. With nothing changed in the
    sheet, Done or a close saves nothing and the page is drawn again from the store, so another tab's Kidney, pregnancy or Leave out tick stays (owner, 24 Nov, "Save only
    changes (Recommended)"). After a save the hold check reads that saved set-up: insulin, sugar tablets or not sure switch the hold off (its fact stays stored: "Hold returns").
-   A save the phone could not store keeps the sheet open, with the answers as shown, and says so. While My food is open this tab sends nothing ("Send nothing (Recommended)");
+   A save the phone could not store closes the sheet too; its answers are used for this page's life and a line says so until a save succeeds (owner, 25 Nov, "Use it for now (Recommended)"). While My food is open this tab sends nothing ("Send nothing (Recommended)");
    what waited is asked for here, with the saved set-up. */
 var BODY0=[0,0,0];
 function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY0[0];P.cm=BODY0[1];P.kg=BODY0[2];}
   var fd=food&&answers()!==ANS0;UI.sheet="";UI.wipe=false;
   if(fd){var sf=rules()!==SAFE0,ok=commit(function(){if(sf)STORE.res={};STORE.shown={};pruneStale();UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});   /* an answer made under the old rules is not shown again (M9) */
-    if(ok===false){if(STOREGONE)return;UI.sheet="food";renderSheet();toast(SAVEFAIL,true);return;}   /* not stored: the sheet stays, as shown */
+    if(ok===false){if(STOREGONE)return;UI.unsaved=true;}   /* not stored (owner, 25 Nov, "Use it for now (Recommended)"): the sheet closes and its answers are used for this page's life; the line stays until a save succeeds */
+    else UI.unsaved=false;   /* stored: the answers in use are the store's */
     if(medsFact()&&medsSetupOK())medsHoldOff();}
-  else if(food){var cur=storeRead();if(cur&&storeTake(cur,false,true)===false)return;}   /* nothing changed here: nothing is written; the store is taken in as it is */
+  else if(food){var cur=storeRead();if(cur&&storeTake(cur,!!UI.unsaved,true)===false)return;}   /* nothing changed here: nothing is written; the store is taken in as it is (answers in use that could not be stored stay) */
   $("sheet").hidden=true;behind(false);if(SHEETFROM&&SHEETFROM.focus)try{SHEETFROM.focus({preventScroll:true});}catch(e){}SHEETFROM=null;
   if(fd||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
