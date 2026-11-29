@@ -53,7 +53,7 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   if(!raw){old=JSON.parse(localStorage.getItem("np5")||"null");if(old){raw={p:old.p,c:old.c,k:old.k};MIGRATED=true;}}
   if(!raw)return;adopt(raw,false);
 }catch(e){if(!STAMP)STAMP={e:"",r:0,p:false};}})();
-function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or My food answers the phone could not store are in use: those answers stay */
+function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or answers the phone could not store (a My food change or a finished set-up) are in use: those answers stay */
 function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
 function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cur.raw.p)){storeLost();return false;}
@@ -407,7 +407,7 @@ function render(){
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
-  if(UI.unsaved){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}   /* My food answers in use that the phone could not store: said on every tab until a save succeeds ("Use it for now") */
+  if(UI.unsaved){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}   /* answers in use that the phone could not store (a My food change or a finished set-up): said on every tab until a save succeeds ("Use it for now") */
 }
 
 /* ---------- setup: goal and food, health, body. Asked once, kept on this phone ---------- */
@@ -504,7 +504,7 @@ function renderSetup(){
     v.appendChild(el("p","fine","Choose "+(miss.length>1?miss.slice(0,-1).join(", ")+" and "+miss[miss.length-1]:miss[0])+" to go on."));}
   if(!ok&&UI.step===1&&has("diabetes")&&!P.meds)v.appendChild(el("p","fine","Answer the medicine question to go on."));
   var go=btn("btn primary",refer?"Done":UI.step<2?"Next":"Show my plate",null,"setup-next");if(!ok){go.disabled=true;go.style.opacity=".5";}
-  go.addEventListener("click",function(){if(!setupOK())return;   /* read live at the tap, never the value captured when the step was drawn (Critic r21 F1) */if(UI.step<2&&!refer){UI.step++;render();$("scroll").scrollTop=0;return;}P.done=true;commit(null,{whole:true});show("plate");});
+  go.addEventListener("click",function(){if(!setupOK())return;   /* read live at the tap, never the value captured when the step was drawn (Critic r21 F1) */if(UI.step<2&&!refer){UI.step++;render();$("scroll").scrollTop=0;return;}P.done=true;var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");});   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, pending the owner: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
   row.appendChild(go);v.appendChild(row);if(UI.step===2)bodyGate();
   v.appendChild(el("p","fine disc","Meals are planned by AI (Google Gemini) from your choices and your day. Numbers are estimates. General food guidance, not medical advice."));
 }
