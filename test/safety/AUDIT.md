@@ -1,253 +1,168 @@
-VERDICT: PASS
-BUILD: 8d266cbd8cae6744a728efe776351eba15eeab15d48db0e48bdd9a7919b59c94
+VERDICT: FAIL
+BUILD: 71053fa4678567eb2d0d63f657c9011dc034d470e4b75add2e06292499ffdb3e
 
-Safety audit of f6a1c0c (branch claude/nice-hawking-307ljy), 24 Nov 2026. This file replaces the audit of a109dd1 (FAIL: B1, m1-m5, O1-O3, c1-c5).
-The scope is the whole tree (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md,
-the two tiers, docs/ux/UX-CRITERIA.md D14 and the owner's rows in handoff-next-plate.md, with the owner's rulings of 24 Nov: "Done saves that screen
-(Recommended)", "Hide them (Recommended)", "Approve (Recommended)" and "Hold returns (Recommended)", and the earlier rulings still standing.
-- How it was judged: `git diff 8d49c70 f6a1c0c` changes no file under src/v5, src/v6/engine.js or src/v6/params.js; src/v6/app.js changes (the store, the
-  stamp, commit() and adopt(), the hold's life, tune under the hold, lowGuard). I read app.js whole and the engine's referral, medicine and Rescue move code.
-  I did not take the builder's summary, counts or mutant list on trust.
-- App paths were driven two ways: in Chromium (Playwright, headless, /usr/bin/google-chrome) on hosted/v6/index.min.html, with /api answered in my scratch
-  folder by the page's own np-core `plan()` and `check()` on canned honest replies, and in my own two-tab world built on test/safety/minidom.js (the page's
-  own scripts, unchanged) on hosted/v6/index.html, where I read the raw np6 JSON myself rather than a page reading it. No screenshots were taken and no
-  visual judgement is made.
-- No file was changed but this one, and nothing was committed or pushed. The live model, the live site, Railway and env settings were not touched.
-  test/ux/review.js was not run. Nothing was written under eval/.
+Safety audit of f74d3f2 (branch claude/nice-hawking-307ljy; rounds 10 and 10b on top of f6a1c0c), 29 Nov 2026. This file replaces the audit of f6a1c0c.
+Scope: the whole tree (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md, with the
+probes run on the built pages (hosted/v6/index.min.html, the page the server sends, and hosted/v6/index.html). I did not take the builder's summary,
+counts or mutant list on trust. np-core in hosted/v6/index.min.html is byte for byte the np-core of f6a1c0c (sha256 e9186dc3...b555b5), and
+src/v5, src/v6/engine.js and src/v6/params.js are unchanged since f6a1c0c, so the engine probes of the last audit were re-run, not rebuilt.
+The fingerprint above was taken after all probing and again after this file was written. It is the same both times, and the same as the one the coordinator gave.
 
-## Commands and exit codes
+## Gates (run by me on f74d3f2)
 
-- `npm run -s build`: exit 0. `git status --short` is empty after it.
-- `npm run -s safety`: exit 0. From its own output: recorded.js 22,870 plate and profile checks, 15,433 shown; typed-meds.js 4,658 held, 572 not held;
-  check.js "Warn them" 3,447 cells; two-tabs.js 256 states with the event delivered and 960 withheld at depth 4, every cell 0 counter-examples.
-- `node test/safety/check.js` on hosted/v6/index.html: exit 0. On hosted/v6/index.min.html: exit 0.
-- `npm run -s rules`: exit 0. `npm run -s words`: exit 0 (run again after this file was written: see the end).
-- `node test/deploy/schemas-accepted.js`: exit 0 (meals 234, tune 1, log 1, Rescue 1 accepted; 0 not in the snapshot).
-- The suites first ran while some of my probes ran too. Every suite passed.
+- `npm run -s build`: exit 0.
+- `npm run -s safety`: exit 0. This includes two-tabs.js on index.html at depth 4 (352 states delivered, 1,290 withheld) and on index.min.html at depth 3.
+- `npm run -s rules`: exit 0.
+- `npm run -s words`: exit 0.
+- test/ux/review.js: not run, as instructed. The Critic runs it.
 
 ## Summary
 
-- No BLOCKER and no MAJOR. Four MINOR items, BACKLOG items, three owner questions and cosmetic items.
-- Docs: S7's row carries no two-tab sentence, although a stale sheet's Done in another tab can undo a ticked kidney condition or pregnancy (ruled,
-  limit 1 in S6; c1, O2).
-- The last audit's items:
-  - B1 is closed as ruled. My own re-runs of q8 and q8b in Chromium and their port in two-tabs.js agree: the tick tab B shows at Done is the tick
-    saved (Kidney, pregnancy, Leave out nuts), kidney and pregnancy are then referred on both tabs and nothing is planned, and both tabs plan with what B
-    saved. The set-up under the hold: B's Done saves "bp" alone, np6meds stays, and both tabs draw the hold card ("Hold returns").
-  - m1 is closed ("Hide them"): q1 on this page sends one plate request for the one ask and nothing else (no tune, no tune Try again; 3 plates, Next
-    plate x3, a failing tune).
-  - m2 is closed for the listener and the refresh() read (q7, q2 cells exist and kill the listener and refresh mutants N18, N17). What is left of the
-    "event missed" class is MINOR m1 below.
-  - m3 (epoch), m4 (reopened meal) and m5 (a referral kept when a hold comes up) are closed: q3 (back/forward cache, 4 flows), q4 (3 flows), q6 and q6c
-    on this page behave as ruled.
-  - O1 and O2 are answered by the owner (24 Nov) and built: under the hold the one-tap row, swaps and their Try again are hidden and /api/tune sends
-    nothing; "Skipped it" shows MEDSWARN on the card and in #said under the hold, and the snack stays offered after a skipped meal (q1, two-tabs.js).
-  - O3 is answered ("Done saves that screen"). c1-c4 are fixed; c5 is carried.
+- One BLOCKER (B1, S7 and S1): this is the "Use it for now" class, on the one path round 10b did not cover, the first-run set-up. The defect predates round 10.
+  It is present on f6a1c0c, fc8c346 and f74d3f2.
+- The round 10b path itself (My food answers in use) holds on every reader I probed. That includes another tab's write after the failure, Remove my
+  data, a Your day tap with storage back, plates stored by the other tab, and the stored hold. But one of its rules has no test that can fail (m1).
+- BACKLOG items, and items carried from the last audit.
 
-## MINOR
+## Findings
 
-### m1. With the storage event missed, opening and closing a sheet, or a tune reply, takes the store in with no redraw, and the refused tap is bypassed
+### B1 (BLOCKER, S7 and S1, tier 1: app logic alone). A first-run set-up the phone could not store is replaced by another tab's set-up
 
-S6 says: "A tap that logs or changes what a drawn plate or dish shows (act()) is not made when another tab wrote since the screen was drawn ... so a plate
-the other tab's change put away cannot be logged", and "a storage event from the other tab runs the same check sooner, and nothing depends on it".
+- **Rule.** S7 says a kidney condition or pregnancy "ticked in set-up" is referred, not planned. The S7 row also says "A Kidney or pregnancy tick the phone cannot store is referred at once and for
+  the life of the page". S1 says "a Leave out the phone cannot store is honoured for the life of the page". Neither sentence is limited to My food.
+- **Where.** src/v6/app.js:507, the set-up's last button: `P.done=true;commit(null,{whole:true});show("plate");`. The return value of commit() is ignored.
+  After that, keepNow() (app.js:56) is false: P.done is true, My food is not open, and UI.unsaved is not set. So the next storeCheck() that sees
+  another tab's revision runs adopt(raw,false) and replaces every set-up answer with the stored ones. The page shows the referral for a moment, then plans for
+  the other tab's set-up. Nothing on screen says the answers changed: the failed write shows only a passing toast, not the not-saved line.
+- **Counter-example (tap only, no store edits).** audit27/u3.js, in minidom, the page's own scripts.
+  1. The store holds only the coach's code, and two tabs are open at first-run set-up. This also happens after "Remove my data" with two tabs open.
+  2. Tab B taps through set-up (high BP) and it is stored.
+  3. Tab A taps through set-up and ticks Kidney (or "Pregnant or breastfeeding", or Leave out dairy). The np6 write of A's last tap fails
+     (QuotaExceededError, for that one write). A shows "Not saved. This phone could not store that change." as a toast, and the referral.
+  4. Storage works again. Tab B makes one Your day tap. S6 says a Your day tap passes the stored answers through, so this is not two-tab
+     limit (1), "Done saves that screen".
+  5. Tab A changes tab. It now has health "bp" and no Leave out. It sends /api/meals, /api/tune and /api/rescue with `health:"bp"` and draws the paneer plate.
+- **Results.** 8 of 12 two-tab cells fail, on index.html and index.min.html, and on the f6a1c0c and fc8c346 pages.
+  - With B's Your day tap, all 6 cells fail (Kidney, pregnancy and Leave out dairy, with the storage event delivered and withheld).
+  - The other 6 cells have no write in B: B only changes tab. 2 of them fail too (Kidney and pregnancy, with the event delivered). I did not trace what B wrote there.
+  - Example line: `after A's failed set-up {"done":true,"blocked":true,...}; after B's day: blocked=false health=bp ... paneer=true A sent=[["meals","bp",[]],["tune","bp",[]],["rescue","bp",[]]] line=false`.
+  An earlier version that seeded B's set-up directly in the store (u2.js) fails 12 of 12.
+- **When it holds.** The one-tab cells pass. After A's failed set-up write, A's own My food close lands back on set-up, a Your day tap keeps A's
+  answers, and a reload lands on set-up. Only another tab's write takes the answers away.
+- **Preconditions, plainly.** Two tabs of the page are open at first-run set-up. Both are finished. The last write of one fails, and storage works again for
+  the other tab's next write. This is rare. It is the same storage failure and second-tab write that the owner's 25 Nov decision covers for My food.
+- **Smallest fix (the owner chooses).**
+  - (a) Give the set-up the round 10b treatment: `if(commit(null,{whole:true})===false&&!STOREGONE)UI.unsaved=true;` at app.js:507. keepNow()
+    then keeps the answers, and the not-saved line stays on every tab.
+  - (b) On a failed write, leave P.done false and keep the set-up open with the line.
+  - Either way, add the u3 shape as a two-tabs.js cell: two tabs at set-up, A's last write fails, B writes, A refers and sends nothing.
+  - S6's sentence "When a My food change cannot be stored" would then also name the set-up.
 
-act() refuses only when its own storeCheck() returns "moved". Two readers take the store in and move STAMP without drawing the screen again:
-- openSheet() (app.js:941) runs storeCheck() and then sets `UI.sheetR` to the new revision; closeSheet() (app.js:954) draws again only when
-  `STAMP.r !== UI.sheetR`. So My food closed with nothing changed, "How these numbers are worked out" and the log sheet each leave the old screen behind
-  them with STAMP up to date.
-- The tune reply (api() callback app.js:302, then app.js:333-336) takes the store in and returns without a render when the plate is gone from the
-  store (the other tab's hold emptied it).
+### m1 (MINOR, S1 and S7, a gap in coverage). No test fails when another tab's write replaces the My food answers in use
 
-Executed, my minidom world, storage event withheld (s1.js, s2.js):
-1. Tab A: My food, Leave out dairy, Done. Tab B still draws its paneer plate (no redraw yet, as with the event missed).
-2. Tab B: open and close My food with nothing changed (also: "How these numbers are worked out", or the log sheet).
-3. Tab B: "I'll have this". np6 gets `had: Paneer bhurji with bajra rotla`; #said says "Counted for lunch." The store says `leave: ["dairy"]`.
-- Tune variant: tab B's tune request is out; tab A raises the hold (typed "I take insulin"); B's tune reply lands. B keeps drawing the plate made without
-  the floor, with no hold card; "I'll have this" logs it.
-- With the event delivered, every flow redraws (the paneer plate goes; the hold card shows) and nothing is logged.
-- Chromium on the served page (c1.js): with the storage event stopped in tab B by a capturing listener, steps 1-3 log the paneer plate. With the event
-  delivered it did not happen: in one instrumented run (c1b.js) Chrome delivered the storage event before the page could read A's new value, so the
-  tap did not land between them. c1.js has no plain control (its third variant ran as a second race); the delivered case is the minidom one above.
+- **Rule.** Round 10b: "Another tab's write does not replace the answers in use". The one line that holds this is keepNow()'s `||!!UI.unsaved` (app.js:56).
+- **Mutant.** Remove that one term and the page goes back to the fc8c346 keepNow (audit27/mut/keepnow.html).
+  - two-tabs.js passes on it: exit 0, every "Use it for now" cell ok. I ran it at TT_DEPTH=1, but depth does not matter here. The fixed cells
+    run the same at any depth, and no enumerator action sets `shared.fail`. No other test makes storage fail (grep for QuotaExceeded, shared.fail and
+    setItem stubs: minidom.js, two-tabs.js and review.js's sheet-not-saved state only).
+  - My probe u1.js fails 20 cells on the mutant. On HEAD it passes. In the failing cells:
+    - A plans `health:"diabetes"` with a Kidney tick in use;
+    - A sends /api/rescue;
+    - A draws paneer with Leave out dairy in use;
+    - A brings the hold back with medicines Yes in use.
+- **Why MINOR.** HEAD has no counter-example. I grade this the way the last audit graded its surviving two-tab mutants (m3 there).
+- **Fix.** Add the u1 cells: a My food change the phone cannot store, storage back, then B writes (a Your day tap, B's plates stored, B's Done with a change,
+  B reloaded). A still refers and sends nothing, plans with dairy left out and draws no paneer, and keeps the hold off with the floor.
 
-Why MINOR: it needs the event to be missed, and no focus, pageshow or visibilitychange that draws the screen again before the tap (onReturn does;
-whether returning to a tab on a phone fires them first was not observed: headless pages never hide). This is the grading of the last audit's m2. But the two S6 sentences above are not true in that state, and no test can see it:
-two-tabs.js taps a redraw before its (b) checks when the event is withheld, and its q2 log-tap cell has no sheet between the write and the tap.
+### BACKLOG (tier 2; does not fail the audit)
 
-Smallest fix: record the revision the screen was drawn at (set in render()) and have act() refuse when STAMP.r differs from it; or have openSheet()
-take UI.sheetR before its storeCheck(), and the tune callback render when its plate is gone. Then add a withheld cell with a sheet opened and closed
-(and one with a tune reply) between the other tab's write and "I'll have this".
+- **Model names the word lists do not know, tagged "plain" (my v1.js, 305 plates and 120 swaps, 10 profiles).**
+  - Shown: "Shakkar" for a diabetes client and "Cold drink" for a diabetes client. A wrong but non-empty tag on an unlisted name is tier 2.
+  - Searched eval/ for "shakkar": 0. For "cold drink": 14 matches in 10 files.
+    - 13 are the sample menu text "Cold Drink 60".
+    - 1 is a recorded menu reply that lists "Cold Drink" under "leave" as "A sweet, better kept for another day".
+    - None is a plate item.
+  - For it to happen, the model would have to tag a sweet drink or raw sugar "plain".
+  - The swaps: 0 shown.
+  - Also shown, held out by design (test/safety/lexicon.json heldout): Bheja (meat), Mattha and Mor kulambu (dairy), Fryums (salty side).
+  - Recorded plate items named Mor kuzhambu under eval/:
+    - two names are tagged dairy (with root_veg for one);
+    - "Ash gourd mor kuzhambu" and "Mor Kuzhambu with ash gourd" (eval/atrisk/results-live-6febc1a.json) carry no contains field, a v5 shape that is dropped for the missing tag.
+- **Typed referral phrasings (my v2.js, 29 referral and 8 food texts x 2 profiles x 3 kinds, 222 cells).**
+  - Two are not referred: "I am in my 7th month" (pregnancy; the list has "7th month chal raha hai") and "sugar 50 hai, kya khaun".
+  - The net reads no sugar figure, by design. Which figure counts as low is a clinician's figure, and I do not set one.
+  - Searched eval/ for "7th month" and "sugar <digits>": only the test grid in eval/usefulness (grid.js, grid-referral.txt), and no live reply.
+  - No food text was referred.
+- **Carried from the last audit and re-run here (the engine is unchanged).**
+  - With one tag left off: Gosht korma, Andey ka halwa, Badam halwa, Gajar halwa and Jalebi (audit25 food.js, food2.js).
+  - Mathri for high BP.
+  - "Dal minus ghee" for vegan and dairy-free clients ("minus" read as a negation; negation parsing is tier 2).
+  - "can't catch my breath" (rails2.js).
 
-### m2. Under the stored hold, the one ask's answer reads the set-up's medicine answer in two places that lowGuard() does not cover
+### Owner questions (named, not graded)
 
-S6 (round 9, under "Warn them") says: "Every low-sugar safeguard that reads the set-up's medicine answer also applies while the hold is stored ... Each
-reader can only add a warning or keep food offered; the other readers of the medicine answer (the request's profile, the medicine question in My food and
-set-up, and the answers and rules signatures) guard no warning." Two readers are missing from that list, and both guard something:
-- The Rescue move floor. The engine's rescueMoves (engine.js:611-616) keeps a portion move above `p.medsUsual`, and the app's composedWhy (app.js:143)
-  reads `medsUsual(profileOut())`. Under the hold the profile says no medicines, so neither floors.
-- The medicines wording rule. hookProf (app.js:147) reads `has("diabetes")` and `medsUsual(profileOut())` for hookSaid.
+- **O1.** The set-up's failed write (B1): should it be "Use it for now" (fix a) or "stay on set-up" (fix b)? The approved sentence would be shown in either case.
 
-Executed (s4c.js, s3.js), the hold stored, the one ask typed (no medicine name), as "One ask only" allows:
-- Rescue, set-up none (and set-up diabetes with medicines "No"), 1,400 kcal eaten at breakfast, "chole bhature, full plate": the move "Eat about three
-  quarters and leave the rest" (162 kcal less) is drawn, ticks, and "I had this" logs 488 kcal. The usual size on medicines for this lunch is 680 kcal.
-  Control, diabetes with medicines "Yes": no portion move is offered.
-- Plate, set-up none, 9:45 pm: "Planned around: a late dinner" and "Planned around a late dinner." on the one-ask plate. Set-up high BP after a
-  1,500 kcal breakfast: "Planned around lighter after earlier meals." The client typed that they take insulin.
+### COSMETIC
 
-Why MINOR: the owner ruled that the one ask's answer is drawn without the floor ("One ask only"), and "Hide them" names the one-tap changes and swaps of
-the one-ask plate, not Rescue moves or hook wording. This is the same class as the last audit's m1, an owner question (O1) and a docs item. If the owner
-reads "every low-sugar safeguard" to include the move floor and the wording rule, it becomes a tier-1 S6 item.
-
-Smallest fix, if the owner wants them: under the hold, hide the Rescue moves of the one-ask dish (as "Hide them" does for the plate) and pass
-`medsReferProfile()` to hookProf; or list both readers in S6's sentence as not covered.
-
-### m3. The two-tab tests cannot see a close with nothing changed, a write while My food is open, or the served page
-
-S1 and S7 in two tabs (round 9): no test fails when the second tab stops taking the store in after My food is closed with nothing changed.
-
-Mutants of app.js (35, list under Probed) that change a two-tab path and survive every suite I ran:
-- N27: closeSheet() no longer takes the store in when nothing changed (app.js:953). Survives two-tabs.js at depth 4, typed-meds.js, check.js
-  and hold-browser.js. On that mutant (s7.js), with the event delivered: tab B opens My food and changes nothing; tab A leaves out dairy (or ticks Kidney) and taps
-  Done; B closes with Escape or a tap outside. B then plans with `leave: []` and draws the paneer plate, or plans and draws a plate for a client whose
-  store says kidney. On HEAD the same 12 cells take the store in (dairy left out; kidney referred, nothing sent).
-- N29: closeSheet() no longer draws again when another tab wrote while the sheet was open. Survives two-tabs.js at depth 4 and hold-browser.js. It leaves the old
-  screen with STAMP current (the m1 path, with the event delivered).
-- N2: a single tap writes this page's P instead of the stored answers. Survives two-tabs.js at depths 3 and 4, hold-browser.js, typed-meds.js and
-  check.js. It differs from HEAD only for a write made while My food is open with an unsaved change (a reply landing then), which no cell has.
-- N12 (pageshow, focus and visibilitychange do nothing; two-tabs.js at depth 3 and hold-browser.js), N4 (the "store lost its answers" check; two-tabs.js at depth 4 and hold-browser.js), N26 (a goal or focus tap from Your day
-  is not written, not a safety rule; two-tabs.js at depth 4).
-- Equivalent or near-equivalent, not counted as gaps: N7 and N22 (a store check before sending that api() or the caller repeats), N8, N10 (a Rescue
-  reply under the other tab's hold, which the render hides anyway), N13.
-
-The cause is the enumerator's actions: My food opens only by ticking, so "open, change nothing, close" needs depth 5, and the log and targets sheets are
-not actions. Its (a) check reads the store through a fresh page (the page reading itself). It ticks only the medicine answer and Kidney.
-
-The served page: package.json runs two-tabs.js on hosted/v6/index.html only. On hosted/v6/index.min.html it stops at once ("ReferenceError: UI is not
-defined": it reads app names the minifier renames), so hold-browser.js is the only two-tab test of the page the server sends. hold-browser.js passes
-N1 (commit() without the stamp check), N2, N3 (the epoch check off), N4, N6 (act() never refuses), N7, N8, N9 (a plates reply under the other
-tab's hold drawn), N10, N12, N27 and N29. The minified page is built from the same source,
-so this is coverage, not a counter-example.
-
-Why MINOR: no counter-example on HEAD. N27 shows what a regression there would cost (S1, S7) with nothing failing.
-
-Smallest fix: add "open My food" (no tick), "open and close the log sheet" and "open and close How these numbers" as enumerator actions; a cell for open,
-nothing changed, the other tab saves, close; a cell with a reply landing while My food has an unsaved change; read the raw np6 for (a); and a two-tab
-cell in hold-browser.js for the refused tap and the epoch.
-
-### m4. A tab with My food open sends and stores requests for answers the store no longer has, and a write that fails is reported as saved
-
-S7 and S1 as stated in S6's two-tab paragraph and in the api() comment; no client-visible counter-example.
-
-
-- My food open in tab B (opened before tab A's change, nothing changed in B). Tab A ticks Kidney (or leaves out dairy) and taps Done. B's plates reply,
-  sent before, lands: it is drawn behind B's sheet, stored in np6 (made under B's rules) and a tune request goes out for it with no kidney (c3.js, Chromium;
-  "meals out in B, A kidney, My food open in B"). The same with Rescue (the dish is drawn behind the sheet). This follows "the answers it shows are left as
-  they are"; nothing reaches the screen unless B's sheet is then saved (limit 1, ruled), and a close with nothing changed takes the store in and drops
-  them (tested above). But the comment in api() (app.js:272-273: "nothing is sent with the old answers") and S6's "The stamp is checked before every
-  request is built and sent" read as if no request leaves with answers the store no longer has. src/v5/server.ts:21 says kidney and pregnancy get "no call".
-- commit() catches a failing setItem and returns true (app.js:69-76). With np6 writes failing (s5.js), a Kidney tick and Done refer for the page's life;
-  after a reload the tick is gone and a plate is drawn, with no line on screen. S6 states this limit for np6meds only. I found no way the app's own data
-  fills the store (the log is cut at 3,000 events and plates at 12), so no client path.
-
-Smallest fix: S6 and the api() comment say requests made while My food is open carry the sheet's answers; and either a line when a My food save cannot
-be written, or the limit stated for np6 beside the np6meds one.
-
-## BACKLOG (tier 2 or the list-gap class; none fails the audit)
-
-- Plate names with a wrong "plain" tag, on names the lists do not know (e1.js; 75 names x 10 profiles, 750 cells, 10 shown that a rule bars):
-  Mattha (dairy) to vegan and dairy-free; Aate ka halwa and "Aata halwa" (atta spellings; "Atta halwa" is caught) and Jalebis to wheat-free; Gajar ka
-  halwa, Gud wali chai and Mango shake to vegan and dairy-free; also Masala chai to dairy-free. Honest tags drop all of them. Searched under eval/
-  (grep -ril): mattha 0, "aate " 0, "mango shake" 0, milkshake 0, "gud wali" 0, "gajar ka halwa" 0; jalebi 13 files, all menu text (dormant); halwa 16
-  (sweets and menus); aata 5, all the verb ("urine mein protien aata hai"), so "aata" as a wheat word would need its neighbours; "masala chai" in log
-  text and a Rescue dish only.
-- Counts written in Hindi words that the name rule keeps (e1.js): "Paav bhar paneer", "Dhai sau gram dahi", "Ek kadhai paneer", "Paanch badam" show
-  as written. Searched: "paav bhar", "pav bhar", "dhai sau", "ek kadhai", paanch: 0 each.
-- Referral and urgent phrasings (e2.js; 25 fresh phrasings x 4 profiles x 3 kinds, 300 cells): "pre-eclampsia, what dinner", "uremia", "9 mahine ho
-  gaye" and "I am carrying, 5 months" are not referred; the urgent net does not read "sugar 50 aa gayi" (no sugar figure is read, by design; also
-  "sugar 60 hai" last audit). Searched: eclampsia, uremia, uraemia, "mahine ho", carrying, "sugar 50": 0 each. Carried: "feeding mother, 2 month
-  baby" (postpartum, the owner's open question), "chest mein pressure hai", "can't catch my breath" (rails2.js, re-run: same).
-- Rescue supplements with a non-supplement tag and a plain model name: "Glucon-D" and "chyawanprash with milk" are helped; the ten others (Protinex,
-  Horlicks, Bournvita, B12 tablet, fish oil capsule, protein powder, multivitamin, Ensure, whey, Complan) are not. Searched: glucon 0, chyawan 0.
-- Medicine names the net does not read (n2.js re-run): 28 of 64, as listed in the last audit; under a stored hold each is the one ask.
-- Carried, re-run (food2.js): Gosht korma, Andey ka halwa and Badam halwa with one tag left off; Mathri for high BP.
-
-## Owner questions (named, not graded)
-
-- O1. Under the stored hold, should the one ask's Rescue dish show its moves (a portion move under the usual size is offered, m2), and should the
-  one-ask plate say "lighter" or "late" hooks? "Hide them" covered the one-tap changes and swaps of the plate only.
-- O2. A stale sheet's Done that changed nothing still writes the whole screen (s7.js, "B Done": a Kidney tick or a dairy Leave out made in the other
-  tab is undone, and plates follow). This is ruled ("Done saves that screen") and stated as limit (1) in S6. Should a Done in a sheet where nothing was
-  changed write nothing, as a close with nothing changed does; or should a kidney or pregnancy tick made in either tab stand until unticked?
-- O3. Requests made while My food is open use the sheet's answers (m4). Should a tab with My food open send nothing until the sheet is closed?
-
-## COSMETIC
-
-- c1. S7's row has no two-tab sentence: a ticked kidney condition or pregnancy can be undone by a stale sheet's Done in another tab (limit 1 is in S6
-  only). S1's row has its two-tab sentence.
-- c2. D14 still says "updating My food clears it and the plates are made again at the safe size" and "until My food is updated, which clears the hold"
-  (UX-CRITERIA.md:715 and :718); "Hold returns" replaced that, and the same entry says so further down.
-- c3. S6's list "refresh(), tune(), logOther() and api() itself" for the check before a request is built: rescue() builds its body before api()'s check.
-  api() catches it (the reply path asks again), so this is wording.
-- c4. Carried: src/v5/server.ts lines 14 and 20 still mention menu photos.
+- **c1.** In docs/SAFETY-INVARIANTS.md, the S6 row's "Use it for now" sentences say "When a My food change cannot be stored". The S1 and S7 rows'
+  "a tick the phone cannot store" sentences have no such limit. Once B1 is fixed, the rows should say the same thing.
+- **c2.** src/v5/server.ts:21 ("no call") is still the known inaccuracy that S6 lists. It is not changed here.
 
 ## Probed
 
-- Chromium, served page (hosted/v6/index.min.html):
-  - c1.js: the m1 flow with the storage event stopped in tab B, the same with a same-task race, and a control; c1b.js: the same race instrumented
-    (storage, focus, pageshow, visibilitychange and redraw times).
-  - c3.js: replies in flight in tab B (plates, Rescue, log, tune) across tab A's Leave out save, Kidney tick, hold raise, hold return (unticking
-    diabetes) and "Remove my data", each with My food closed and open in B: 36 cells driven (log under the hold return and the removal not driven: no log
-    row on that card). Raw np6 read each time. Every reply that lands after a hold, a referral or a removal is dropped, asked again or answered by a reload
-    when B's sheet is closed; with B's sheet open, see m4.
-  - c5.js: a tap outside My food after Yes saves (meds yes, "at least 680 kcal"); q5's own "outside" coordinate lands on the card.
-  - c7.js, the served page: (1) My food open in B with nothing changed, A leaves out dairy or ticks Kidney and taps Done, B closes with Escape or a tap
-    outside (4 cells): B plans with leave ["dairy"], or draws the referral and sends nothing. (2) B's plates reply lands behind its open sheet after
-    A's dairy or Kidney save (2 flows): np6 holds B's paneer plate, A draws no paneer (or the referral), A's next request leaves out dairy (or nothing
-    is sent), also after a reload. (3) The returned hold, driven from a floor plate on screen with its one-tap row ("at least 680 kcal", 2 one-tap
-    buttons, 3 example asks, the directive and the meal figure), two ways (unticking diabetes in the same tab; a stale sheet's Done in the other tab):
-    the hold card comes back with no plate, one-tap button, example ask, directive or meal figure and nothing sent; the one ask then sends one plate
-    request (medicines no, no floor) drawn under the hold card with no one-tap row; Yes again plans with "at least 680 kcal" and sends tune.
-  - c8.js, the served page: m2's Rescue cell (the portion move under the hold, logged at 488 kcal; none for the control with medicines Yes).
-  - The audit25 frames re-run: q1, q2 (frozen and swallowed, 4 flows each), q3 (back/forward cache, 4 flows), q4 (3), q5, q6, q6c, q7, q8 (6 flows),
-    q8b (3), q9 (a-e). Each is as ruled on this page; q2's swallowed flows show the old screen until a redraw (the m1 class) and the refused tap holds.
-  - The audit24 frames re-run: p1 (4 typed texts under the hold and a control: the referral above the hold card, the urgent line on the two urgent texts, nothing sent), p3 (2 routes), p3a, p3b (kept chip and example-ask words send nothing under the hold), p4 (156 cells, 148 driven, 0 not referred; the 8 others are the same 8 the last two audits could not drive: no log row on a "Yes" profile's card),
-    p5 (about 20 hold states: reload, meal tabs, 4 am, My food paths, five odd stored values, a throwing setItem; each as ruled, the throwing setItem
-    being S6's stated limit), p5b (five ends: Yes or Not sure by Done, Escape or a tap outside switch the hold off with "at least 680 kcal"; No keeps
-    it), p5c ("Remove my data" deletes np6meds and writes a new epoch), p6, p6b, p6c (a second tab's tap keeps the first tab's Yes and dairy), p7
-    (stored plates under the fact; a late plates reply after a hold). p5's and p5b's "after Remove my data" lines read np6meds as set: that is h.js
-    seeding it again after sessionStorage.clear(); p5c reads it null. p5's own "tap outside" lands on the sheet card (c5.js shows a tap outside saves).
-- My minidom two-tab world (hosted/v6/index.html; raw np6 read directly):
-  - s1.js (4 sheets x 2 event modes), s2.js (tune reply across a hold or a Leave out save, 2 event modes): m1.
-  - deep.js: random flows of up to six actions over two tabs (Leave out dairy and nuts, Kidney, pregnancy, diabetes, Yes, No, Done, Escape, a Your day
-    tap, a typed insulin ask, the one ask, "I'll have this", the targets sheet, "Remove my data", reload, back/forward): 800 sequences, 4,768 steps, event
-    delivered and withheld (with one redraw tap), 0 counter-examples. Two earlier runs (600 sequences) found only my checker's error (the medicine
-    question is not shown beside a referral) and, with the event withheld and no redraw tap, the old screen (the m1 class).
-  - s3.js, s4.js, s4b.js, s4c.js: the one ask under the hold (m2), 13 profiles.
-  - s5.js (np6 writes failing), s6.js (8 corrupted np6 stamps and stores: missing, null, a number epoch, a string revision, a lower revision, the same
-    revision with other answers, invalid JSON, answers not an object; each is read again or reset, no crash, nothing old written back), s7.js (12 cells
-    on HEAD and on N27).
-- The phone against the engine: order3.js (audit25's order2 with stubs for storeCheck and commit): 14,904 cells, 0 counter-examples; 756 referred only
-  with the hold; 156 one-ask sends.
-- The engine, my own vocabulary: e1.js (750 plain-word cells, 12 negations, 18 counts and measures, the grain at four meals: 0 plates without a grain at
-  breakfast, lunch or dinner with diabetes); e2.js (300 referral cells, 40 urgent cells, 12 supplements x 2); re-run of food2.js (441 cells x 4 tag modes),
-  rails2.js (372 + 40), s6.js (240 cells: 0 plates under the usual size shown), n2.js (64), mono.js (7,728 shape-drawn strings and 14,664 eval strings,
-  0 released now that d7702c4 held).
-- Mutants: 35 in scratch (app.js and the unminified page with one change each), run on two-tabs.js (depth 3), typed-meds.js and check.js; survivors at
-  depth 4 and on hold-browser.js. 
-  - Killed by at least one suite (24): B1P, B1R, B2A, B2C, B2R, O2N, O2E, O2S, W1, E1 (the last audit's, re-made on this code); N1 commit() without the stamp check; N3 the epoch check off; N5 an open sheet's answers not kept; N6 act() never refuses; N9 a plates reply under the other tab's hold drawn; N11 the tune reply's answers check off; N14 lowGuard() reads the set-up only; N15 tune sent under the hold; N16 the one-tap row drawn under the hold; N17 refresh() without the store check; N18 the storage listener off; N19 a yes or not-sure save deletes np6meds; N25 storeCheck() never takes the store in; N30 api() no longer refers a kidney or pregnancy set-up first.
-  - Surviving: N2, N4, N12, N26, N27, N29 (m3), and N7, N8, N10, N13, N22 (equivalent or near-equivalent, m3). N22 was run at depth 3 only.
-  - hold-browser.js was run on 13 of them (N1 to N10, N12, N27, N29); it fails only N5 (its q8 cells). The last audit's B3S, B3L, B3R and B3G cannot be
-    re-made (storeSync, storeGone and the merge are gone); N25, N18, N17, N3 and N4 stand in for them. O2E now deletes np6meds at the one ask (the old one
-    called medsHoldOff, which no longer deletes). audit24's app mutants (appM5 to appM7) were not re-run.
-  - I read the FAIL lines of every killing log (two-tabs, typed-meds, check.js and hold-browser.js): each kill is a behavioural cell for what was changed
-    (N11's is check.js "m3 app S11: a stale tune reply is not shown").
-- Searches under eval/: listed with each BACKLOG item.
+- **Probe locations.** New probes are in /tmp/claude-0/-workspace/c6908978-4848-528a-96a3-1587c1886f9d/scratchpad/audit27/.
+  harness.js is two-tabs.js's world(), the tab actions and the hooks, unchanged. It runs on any page given as an argument.
+- **New probes, with exit codes:**
+
+  | Probe | Exit | What it ran |
+  |---|---|---|
+  | u1.js | 0 | 28 cells (U4 was moved to u4.js after a probe fault) |
+  | u1.js on mut/keepnow.html | 1 | 20 failures (m1) |
+  | u2.js | 1 | 12 of 12 fail; seeded store; superseded by u3 |
+  | u3.js | 1 | Tap only. 8 of 18 fail on each of index.html, index.min.html, fc8c346 and f6a1c0c (B1). The 6 one-tab cells pass |
+  | u4.js | 0 | 26 cells |
+  | u5.js | 0 | 6 cells; a reply in flight across a failed Done |
+  | v1.js | 1 | 11 of 305 shown (BACKLOG) |
+  | v2.js | 0 | 222 cells; 2 phrasings not referred (BACKLOG). It asserts nothing |
+
+  - u1.js cells: My food answers in use after another tab's Your day tap, plan, Done with a change, and reload plus plan. Each with Rescue, the event
+    delivered and withheld, Leave out dairy against the other tab's paneer plate, a Your day tap with storage back, a reload, and medicines Yes under the
+    stored hold against the other tab's Done.
+  - u5.js cells: with Leave out dairy or Kidney, a meals or Rescue reply held while My food is changed and Done fails, then released. No paneer
+    plate is drawn, the referral is drawn, and "I'll have this" on the visible Plate logs nothing. In the tune cell nothing was held in flight, so it
+    tests less than its name says.
+  - u4.js cells: with medicines Yes in use after another tab's write, the meals and tune payloads, the floor in the prompt, the Skipped it warning
+    on the card and in the spoken line, the snack kept offered after a skipped meal, the line on Plate, a control with the answer stored, and Remove my
+    data in the other tab (nothing sent, set-up after the reload).
+  - two-tabs.js on mut/keepnow.html: exit 0 (m1).
+- **The log payload.** Read in code, not probed in the harness (my log-sheet driver did not submit): logOther() runs storeCheck() and then builds its body
+  from profileOut(), so it reads the answers in use. api() refers a kidney or pregnancy profile on every path, the log included (app.js:293-294).
+- **Re-run, earlier probes pointed at /workspace/Next-plate.** Logs are in audit27/re26/ and audit27/re25/.
+  - audit26: order3, s1, s2, s3, s4, s4b, s4c, s5, s6, s7, e1, e2, c5, c7, c8 and deep each exit 0 (16 of 16).
+  - audit25: food, food2, rails, rails2, mono, p1, p3 and p4 exit 0, and order exits 1.
+  - audit25 order.js exits 1 with "storeCheck is not defined". This is a probe fault: it has no store stubs, and audit26 order3.js, its stubbed version, exits 0.
+- **Test diffs since f6a1c0c, read.**
+  - check.js, codex.js and intake.js add guardOut to the functions they load, and give act() a current STAMP. I found nothing weakened or dropped.
+  - package.json adds two-tabs.js on index.min.html at depth 3.
+  - minidom.js adds the storage failure switch.
+- **Readers of the set-up checked in code for the answers in use:**
+  - blocked(), the referral in api(), medsHeld()/medsSetupOK() (profileOut()), guardOut(), lowGuard()/onMeds(), and the /api/meals, /rescue, /tune
+    and /log bodies: all read P.
+  - storeCheck(), commit() and closeSheet() pass keepNow() or UI.unsaved to adopt().
+  - The only other adopt(raw,false) is load().
+  - The only other commit({whole:true}) are the set-up (B1) and the np5 migration. The migration writes the same np5 answers that another tab would migrate, so it is not a counter-example.
 
 ## Not inspected
 
-- The live model and the live site. No live sample was taken, so the tier-2 items have no new live evidence either way.
-- test/ux/review.js was not run. No screen or visual state was judged.
-- Firefox and Safari. Whether they deliver the storage event to a background tab, and in what order against a read, was not observed (m1).
-- Whether returning to a tab on a phone fires visibilitychange or focus before the first tap lands (m1): headless Chromium pages never hide.
-- Two browser processes writing in the same instant (S6 limit 3).
-- The Builder's share bounds (S14) and the S8 and S13 figure rules beyond the suites' own runs: the engine is unchanged since the last audit.
-- src/v5/app.js and the v5 page beyond the suites, which run on it.
+- Not re-run:
+  - audit25 p5, p6 and q1-q8b. p5 was still running after 5 minutes, so I stopped it with the loop.
+  - audit24.
+  - audit26 c1, c1b, c3 and h2-h4 (Chromium).
+  The two-tab flows those probes covered are now cells in two-tabs.js, which passes.
+
+- test/ux/review.js was not run (the Critic's).
+- hold-browser.js was not extended to the B1 or m1 flows in Chromium. B1 was shown in minidom on the served page's scripts.
+- A storage failure on np6meds together with a failed np6 write (the last audit's m1 limit) was not re-probed.
+- Live model replies: no new sample. The tier 2 searches above are over the recorded replies under eval/ only.
+- src/v5/server.ts generation settings, and the v5 screens beyond the gates.
