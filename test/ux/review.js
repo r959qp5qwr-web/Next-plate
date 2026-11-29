@@ -749,6 +749,14 @@ const STATES = [
   // R2-B1 008-1: the screens of setup-2-referred are step 2 before Done; Done itself is this state
   ['setup-2-referred-done', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-diabetes'); await p.click('#health-kidney'); await h.settle();
     await p.click('#setup-next'); await h.settle(); if (await p.$('#body-age') || !/kidney condition/.test(await p.textContent('#v-plate'))) throw new Error('Done does not end set-up on the referral'); }],
+  // round 11 (safety audit of f74d3f2, B1; fix a, pending the owner: "Use it for now (Recommended)" applied to set-up): the set-up's last write fails; the referral shows at once with the not-saved line above it
+  ['setup-not-saved', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-kidney'); await h.settle();
+    await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
+    await p.click('#setup-next'); await h.settle(600);
+    const r = await p.evaluate(() => { const l = document.querySelector('#v-plate #not-saved'), v = document.getElementById('v-plate'), c = v && [...v.children].find(x => x.id !== 'not-saved' && x.offsetParent !== null);
+      return { setup: !document.getElementById('v-setup').hidden, line: l ? l.innerText.trim() : '', refer: !!v && /kidney condition/.test(v.innerText), plate: !!document.querySelector('#v-plate #plate-card'), above: !!l && !!c && l.getBoundingClientRect().top <= c.getBoundingClientRect().top }; });
+    if (r.setup || r.line !== 'Not saved. This phone could not store that change.' || !r.refer || r.plate || !r.above) throw new Error('a set-up the phone could not store does not show the referral with the not-saved line above it: ' + JSON.stringify(r));
+    await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
   ['setup-after-remove', seed(), async (p, h) => { await h.plate(p); await p.click('#myfood'); await h.settle(); await p.click('#wipe'); await h.settle();
     await p.evaluate(() => { const c = sessionStorage.clear.bind(sessionStorage); sessionStorage.clear = () => { c(); sessionStorage.setItem('seeded', '1'); }; });   // the review re-seeds a page whose session is cleared
     await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.click('#wipe-yes')]); await h.settle(600);
