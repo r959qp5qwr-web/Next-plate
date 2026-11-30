@@ -504,7 +504,7 @@ const FIRSTALPHA = [['setup', 'A'], ['setup', 'B'], ['fail', '-'], ['open', 'A']
     const n0 = A().sent.length; X(A(), 'planFresh'); await W.settle(); const m = A().sent.slice(n0).filter(x => x.kind === 'meals'), fl = W.log.filter(x => x.kind === 'meals' && x.tab === 'A').slice(-1)[0];
     add('round 11 (u1): medicines Yes in use under the stored hold, the phone could not store it, B saves a change: A keeps the hold off and plans with the floor; B shows the hold', !A().has('v-plate', 'meds-hold') && m.length === 1 && !!fl && fl.floor && B().has('v-plate', 'meds-hold'),
       `${deliver ? 'event delivered' : 'event withheld'}: A hold ${A().has('v-plate', 'meds-hold')}, sent ${m.length}, floor ${fl && fl.floor}, B hold ${B().has('v-plate', 'meds-hold')}`); }
-  // ---------- round 12 (safety audit of 66704b7, B1; "Use it for now (Recommended)" applied to logs, pending the owner): event changes the phone could not store ----------
+  // ---------- round 12 (safety audit of 66704b7, B1; owner, 30 Nov: "Use it for now (Recommended)" for a log the phone could not store): event changes the phone could not store ----------
   const failing = async (W, f) => { W.shared.fail = (k) => k === 'np6'; try { await f(); } finally { W.shared.fail = null; } };
   const meals = (T) => JSON.parse(T.run('JSON.stringify(window.__np6.file().today.meals.map(function(m){return m.meal+":"+m.kind;}))'));
   const lunchKind = (evs) => slotKind(evs, 'lunch', A.dayOf(T0));

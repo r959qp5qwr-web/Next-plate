@@ -3691,7 +3691,7 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   if(!raw){old=JSON.parse(localStorage.getItem("np5")||"null");if(old){raw={p:old.p,c:old.c,k:old.k};MIGRATED=true;}}
   if(!raw)return;adopt(raw,false);
 }catch(e){if(!STAMP)STAMP={e:"",r:0,p:false};}})();
-/* Event changes this page could not store (round 12; safety audit of 66704b7, B1; "Use it for now (Recommended)" applied to logs, pending the owner). EVPEND holds them in
+/* Event changes this page could not store (round 12; safety audit of 66704b7, B1; owner, 30 Nov: "Use it for now (Recommended)" for a log the phone could not store). EVPEND holds them in
    order: {e} an event added, {gone} the events a clear (clearSlot) took away, by their stored form. Every take-in of the store (adopt) applies them again over the stored
    events: an add not in the store is appended once, a clear takes the same events away again, and events another tab stored after them are kept. The next write that
    succeeds, of any kind, writes them with the rest and empties the list. A reload drops them; a removal in another tab reloads this page, which writes nothing back.
