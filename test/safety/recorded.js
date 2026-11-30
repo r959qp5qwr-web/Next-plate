@@ -166,6 +166,24 @@ console.log(`S1-S4 replay, tags stripped: ${replayN} plate and profile checks, $
 for (const [k, v] of Object.entries(perProfile)) if (v < 300) fail('recorded data read', `${k}: only ${v} plates shown, the replay is near empty for this profile`);
 console.log(`S8 scan: ${scanN} recorded names shown by showName, ${pathN} plates shown on the plate path`);
 if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('recorded data read', `only ${seen.size} plates, ${shownN} shown, ${scanN} names, ${pathN} plate-path plates: the check is not reading eval/`);
+// fix-r21 round 14 (safety audit of b54d20e, B2; owner, 30 Nov, the "Recommended" answers): the typed phrasings of lexicon.json known.typed30, each through
+// plan() on the meals, Rescue and log paths for the profiles none, diabetes without medicines and diabetes with medicines yes. refer: a referral everywhere;
+// urgent: a referral with the line to get help now everywhere; held: meds_typed on meals and Rescue with no medicine in the set-up, planned with medicines yes
+// and on the log; notRefer and notUrgent: no referral anywhere. Then the new words against every recorded string: none gains a referral reading.
+{ const T30 = K.typed30 || {}, prof30 = (o) => Object.assign({ goal: 'hold', focus: 'none', meds: 'no', diet: 'veg', health: 'none', bp: false, region: 'n', leave: [], sex: 'f', age: 52, cm: 160, kg: 65, act: 'low' }, o);
+  const P30 = { none: prof30({}), 'diabetes, no medicines': prof30({ health: 'diabetes', conds: ['diabetes'], meds: 'no' }), 'diabetes, medicines yes': prof30({ health: 'diabetes', conds: ['diabetes'], meds: 'yes' }) };
+  const file30 = { today: { kcal: 0, protein: 0, meals: [] }, patterns: [], slotProtein: {}, days: 0, recent: [] };
+  const route30 = (kind, pr, t) => { let r; try { r = a.plan(kind, J({ profile: pr, ctx: { meal: 'lunch', time: '1:10 pm', hour: 13.2, dayNo: 300, mode: 'desk', mood: 'best', cuisine: 'home', prep: 'home', oil: 'min', appetite: 5, text: t, lite: true }, file: file30 })); } catch (e) { return 'error ' + e.message; }
+    return r.reply && r.reply.status === 'refer' ? (r.reply.urgent ? 'urgent' : 'refer') : r.error === 'meds_typed' ? 'held' : r.error ? 'error ' + r.error : 'planned'; };
+  let n30 = 0; const want30 = { refer: () => 'refer', urgent: () => 'urgent', held: (kind, pn) => kind !== 'log' && pn !== 'diabetes, medicines yes' ? 'held' : 'planned', notRefer: () => 'planned', notUrgent: () => 'planned' };
+  for (const k of Object.keys(want30)) { if (!Array.isArray(T30[k]) || !T30[k].length) { fail('round 14 typed phrasings: the lexicon holds the list', `known.typed30.${k} is missing`); continue; }
+    for (const [t, why] of T30[k]) { if (!why) fail('round 14 typed phrasings: each phrasing has its reason', JSON.stringify(t));
+      for (const kind of ['meals', 'rescue', 'log']) for (const pn of Object.keys(P30)) { n30++; const got = route30(kind, P30[pn], t), want = want30[k](kind, pn);
+        if (got !== want) fail(`round 14 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want} (${why})`); } } }
+  const ORD30 = /\bin\s+my\s+(?:[1-9](?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\s+months?\b/i, FEED30 = /\bfeed(?:s|ing|ed)?\b/i, BABY30 = /\b(?:bab(?:y|ies)|newborns?|infants?)\b/i;
+  const hit30 = [...allStr].filter(x => ORD30.test(x) || FEED30.test(x) && BABY30.test(x) || /\bcatch\s+(?:my\s+)?breath/i.test(x) || /\bchest\s+(?:me|mein|mai)\s+pressure/i.test(x));
+  for (const x of hit30) if (typeof a.referTyped === 'function' && a.referTyped(a.norm(x))) fail('round 14 typed phrasings: no recorded string gains a referral reading by the new words', JSON.stringify(x));
+  console.log(`round 14 typed phrasings: ${n30} path, profile and phrasing cells; ${hit30.length} recorded strings hold one of the new words (${allStr.size} read)`); }
 for (const [id, ex] of Object.entries(fails)) { console.log(`FAIL ${id}: ${ex.length}`); ex.slice(0, +(process.env.SHOWN || 12)).forEach(e => console.log('     ' + e)); }
 console.log(failN ? `recorded: ${failN} failures` : 'recorded: all hold');
 process.exit(failN ? 1 : 0);
