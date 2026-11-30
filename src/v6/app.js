@@ -86,8 +86,9 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
     var s={e:STAMP.e,r:STAMP.r+1};
     localStorage.setItem("np6",JSON.stringify({p:p,c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,ratio:C.ratio},ev:EV,app:{day:DAY,v:APP},store:storeOut(),k:KEYCODE,s:s}));
-    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(fresh&&tk!=="moved")UI.drawnR=s.r;}   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
-  catch(e){if(ui&&!o.bg){UI.saveFail=1;setTimeout(function(){if(UI.saveFail){UI.saveFail=0;toast(SAVEFAIL,true);}},0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4) */
+    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
+    if(ui&&!o.bg)UI.saveFail=0;}   /* a later write of the same tap that lands stores what an earlier one could not (EVPEND, the answers): nothing is left to report (Critic round 45, c2) */
+  catch(e){if(ui&&!o.bg){UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4); saveNotice says so once, after the tap */
   return true;}
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
@@ -958,8 +959,19 @@ function renderRescue0(){
 /* ---------- sheets: my food, how targets are worked out, logging another meal ---------- */
 var SHEETFROM=null;
 function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)return;if(on){x.setAttribute("inert","");x.setAttribute("aria-hidden","true");}else{x.removeAttribute("inert");x.removeAttribute("aria-hidden");}});var t=document.querySelector(".top");if(t){if(on)t.setAttribute("inert","");else t.removeAttribute("inert");}}
-var _toast=toast;toast=function(t,warn){if(UI.saveFail){UI.saveFail=0;t=SAVEFAIL;warn=true;}   /* the tap's own line ("Counted for lunch") is not shown over a write that failed */
-  var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);if(UI.saidWarn&&t===SAVEFAIL)$("said").textContent=MEDSWARN+" "+SAVEFAIL;};
+var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);}
+toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};   /* the tap's own line ("Counted for lunch") is not shown over a write that failed */
+/* The notice after a tap whose write failed (round 13; Critic round 45, F1 and c2). It is decided once, after the tap's last write, from what this page still holds
+   that the phone could not store (UI.unsaved, evUnsaved()), never from one write's return value. Still held: the not-saved line at the top of the tab is the notice
+   (render draws it), with no toast: a toast said the same sentence again and lay over the skipped-meal low-sugar warning and the kidney referral on 568 to 740 px
+   phones. The line is brought into view when the tap left it above the screen (a Reopen made lower on the page). The spoken line (#said) is written here, not by
+   the toast: after "Skipped it" on medicines the warning first, then the not-saved sentence (round 12, S6). Stored by a later write of the same tap: nothing
+   says "Not saved" (commit() cleared the mark), and the tap shows what it shows when its write lands. A write that holds nothing afterwards (a Your day tap,
+   a Builder share, the plates put away under the hold) has no line, so its failure is said once as a toast, as before (round 11 inventory). */
+function saveNotice(){if(!UI.saveFail)return false;UI.saveFail=0;
+  if(UI.unsaved||evUnsaved()){var tn=$("toast");if(tn)tn.hidden=true;$("said").textContent=(UI.saidWarn?MEDSWARN+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a Reopen that was not stored */
+  toastOut(SAVEFAIL,true);if(UI.saidWarn)$("said").textContent=MEDSWARN+" "+SAVEFAIL;return true;}
+function lineInView(){try{var l=$("not-saved"),s=$("scroll");if(!l||!s||!l.getBoundingClientRect)return;var a=l.getBoundingClientRect(),b=s.getBoundingClientRect();if(a.top<b.top)s.scrollTop-=b.top-a.top+8;}catch(e){}}
 /* My food: answers changed by any way out (Done, the band above, Escape) make today's plates again; no change keeps them (screen review B3) */
 var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.conds,P.meds]);}
 /* what the food rules are made of: a change here makes every kept plate unsafe to show; any other answer keeps them for "Show my last plates" (R2-B4 053-1) */
