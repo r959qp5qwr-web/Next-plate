@@ -1146,6 +1146,7 @@ async function drill(b, base) {
     document.body.style.background = '#0B1211';
     const m = document.querySelector('meta[name=viewport]'); m.setAttribute('content', m.getAttribute('content') + ',user-scalable=no');
   });
+  await new Promise(r => setTimeout(r, 500));   // the planted toast starts at opacity 0; let its entry finish before the audit reads it
   const res = await p.evaluate(audit, C.T); const hidden = !(await inViewCheck(p, '#planted-answer'));
   const step = await stepCheck(p, { has: ['#planted-retry'], hasNot: ['#planted-noname'], value: [['#rin', 'planted dish']], text: 'planted message' }); await ctx.close();
   const has = (rule, txt) => res.some(v => v.rule === rule && (v.el + ' ' + v.detail).includes(txt));
