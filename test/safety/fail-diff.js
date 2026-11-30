@@ -102,7 +102,8 @@ async function observe(W, tag) { const T = W.tabs.A, o = {};
 // the changes this page holds that the phone could not store, by the page's test hook (null on a page from before round 12): taps only, not a plate shown by itself
 const PEND = (W) => { const p = W.tabs.A.run('window.__np6.t.pend?window.__np6.t.pend():null'); return p == null ? null : JSON.parse(p).filter(x => !x.bg).length; };
 // the writers whose failed write the line names until a save succeeds: the tapped logs and clears (round 12) and a My food change (owner, 25 Nov); a Your day tap,
-// a Builder share and the page's own plates say it once, as a toast (round 11 inventory)
+// a Builder share and the hold's plate drop showed it once as a toast (round 11 inventory); since round 14 they show the line too, with no toast
+// (owner, 30 Nov, "Line at the top, no toast"; test/safety/notice.js holds that rule), and this sweep asserts the line for LINEWR only
 const LINEWR = /^(I'll have this|Skipped it|I had something else|Next plate|a plate from Also for|Reopen|Rescue|an ask|My food Done)/;
 const LINE = (W) => W.tabs.A.has('v-plate', 'not-saved') || W.tabs.A.has('v-build', 'not-saved') || W.tabs.A.has('v-rescue', 'not-saved');
 async function arm(pn, xn, bn, deliver, fail) {
