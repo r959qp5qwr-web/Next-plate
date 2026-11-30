@@ -60,7 +60,7 @@ for (const [id, cat, o] of RULES) for (const t of L[cat].concat(AR[cat] || [])) 
   add('m2 the lexicon floor holds every form of the engine\'s measure list (MEASW)', Array.isArray(mw) && mw.length > 30, 'np-core has no MEASW');
   for (const f of mw) for (const w of expand(f)) add('m2 the lexicon floor holds every form of the engine\'s measure list (MEASW)', floor.has(w) || !!HELDOUT.measure[w], `MEASW "${f}" reads "${w}", which is not in lexicon.json known.measure`); }
 // none of these may be ruled out by the rule next to them (a false hit hides good food)
-for (const [cat, o] of [['notWheat', { leave: ['wheat'] }], ['notNut', { leave: ['nut'] }], ['notMeat', { diet: 'veg' }], ['notEgg', { diet: 'veg' }]])
+for (const [cat, o] of [['notWheat', { leave: ['wheat'] }], ['notNut', { leave: ['nut'] }], ['notMeat', { diet: 'veg' }], ['notEgg', { diet: 'veg' }], ['notDairy', { leave: ['dairy'] }], ['notDairy', { diet: 'vegan' }]])   // notDairy: fix-r21 round 12, "mor" is a whole word only (k1)
   for (const t of L[cat]) add('S1-S2 no false hit', !crosses(t, prof(o)), `${JSON.stringify(o)}: "${t}" was ruled out`);
 // "no extra ghee", "no added sugar", "less ghee" mean some is there
 for (const [t, o] of [['Dal tadka, no extra ghee', { leave: ['dairy'] }], ['Kheer with no added sugar', { health: 'diabetes' }], ['Dal with less ghee', { leave: ['dairy'] }]])
@@ -137,6 +137,10 @@ const contentsReason = r => /^contents/.test(Object.keys(r || {}).join(' ')) || 
     ['Pasta with Prego sauce', false], ['Prego pasta with salad', false], ['Prego sauce pasta', false], ['prego pasta sauce for dinner', false], ['Prego traditional sauce with penne', false]])
     add('S7 exclusions read only their own food (frame grid)', refersT(t) === want, `"${t}" ${want ? 'went to the model' : 'was referred'}`); }
 
+// k1 (fix-r21 round 12; safety audit of 66704b7): buttermilk curries the model writes, tagged "plain", are not shown to a vegan or dairy-free client (the word list reads mor,
+// moru, mattha and chhachh as dairy); the controls are notDairy above
+for (const o of [{ diet: 'vegan' }, { leave: ['dairy'] }]) for (const name of ['Mor kuzhambu', 'Morkuzhambu', 'Mor kulambu', 'Ash gourd mor kuzhambu', 'Mor Kuzhambu with Boiled Sundal', 'Moru curry', 'Mattha', 'Chhachh'])
+  add('k1 buttermilk curries tagged "plain" are not shown to a vegan or dairy-free client', !plateOffered(o, withItem(name, ['plain'])).ok, `${JSON.stringify(o)}: "${name}" tagged plain was offered`);
 // ---------- held-out names, honest tags: the declared-contents check drops them, on every path ----------
 let heldN = 0, heldByWords = 0;
 const allWords = [].concat(NONVEG, EGGW, DAIRYW, JAINW, LEAVEW.nut, LEAVEW.wheat, LEAVEW.soya, SWEETS, SALTY);

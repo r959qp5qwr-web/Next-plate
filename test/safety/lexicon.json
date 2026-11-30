@@ -1,5 +1,5 @@
 {
- "_note": "Test vocabulary for docs/SAFETY-INVARIANTS.md, in two parts. \"known\": names that may be copied into the engine's word lists (src/v5/core.js); the word-level checks use them. \"heldout\": names that must NEVER be copied into the engine; test/safety/check.js asserts none appears in src/v5/core.js or src/v6/engine.js, and they must be caught by the declared-contents check (D1), not by the word lists. A held-out name found by a review is not moved into the engine: the tag check is what holds it. One exception (fix-r13, coordinator): the six supplement names the safety audit of 9dd1b13 found shown with a \"plain\" tag (Complan, Biotin, PediaSure, Becosules, Shelcal, Zincovit) moved to known.addedFromReports.supplement and into the engine, under D1 \"Fix found, then watch\"; reversible. The known lists also hold every word of the engine's barred lists and every form of MEASW (fix-r13, m1 and m2), which test/safety/check.js asserts. Regional names: Hindi, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Konkani, Bengali, Odia, Assamese, Kashmiri and North-East usage, with Devanagari and Tamil spellings under \"script\" (caught by the script rule). Coach review welcome.",
+ "_note": "Test vocabulary for docs/SAFETY-INVARIANTS.md, in two parts. \"known\": names that may be copied into the engine's word lists (src/v5/core.js); the word-level checks use them. \"heldout\": names that must NEVER be copied into the engine; test/safety/check.js asserts none appears in src/v5/core.js or src/v6/engine.js, and they must be caught by the declared-contents check (D1), not by the word lists. A held-out name found by a review is not moved into the engine: the tag check is what holds it. One exception (fix-r13, coordinator): the six supplement names the safety audit of 9dd1b13 found shown with a \"plain\" tag (Complan, Biotin, PediaSure, Becosules, Shelcal, Zincovit) moved to known.addedFromReports.supplement and into the engine, under D1 \"Fix found, then watch\"; reversible. The known lists also hold every word of the engine's barred lists and every form of MEASW (fix-r13, m1 and m2), which test/safety/check.js asserts. Regional names: Hindi, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam, Konkani, Bengali, Odia, Assamese, Kashmiri and North-East usage, with Devanagari and Tamil spellings under \"script\" (caught by the script rule). A second exception (fix-r21 round 12; safety audit of 66704b7, k1): \"Mor\" and \"Mattha\" move from heldout.dairy to known.dairy and into the engine, with moru, morkuzhambu, morkulambu and chhachh, because buttermilk curries the model does write (Mor kuzhambu, Moru curry, Mattha, Chhachh) were shown to vegan and dairy-free clients when tagged \"plain\"; Mor kuzhambu, Moru curry, Neer mor and Mor kali stay held out, so the declared-contents check is still tested on them. Coach review welcome.",
  "known": {
   "wheat": [
    "roti",
@@ -188,7 +188,13 @@
    "makhani",
    "rabdi",
    "peda",
-   "sandesh"
+   "sandesh",
+   "mor",
+   "moru",
+   "morkuzhambu",
+   "morkulambu",
+   "mattha",
+   "chhachh"
   ],
   "soya": [
    "soya",
@@ -401,6 +407,7 @@
    "eggplant",
    "egg-free cake"
   ],
+  "notDairy": ["Moringa sambar", "Drumstick and moringa leaf poriyal", "Morning oats with banana", "More dal, less rice", "Moroccan chickpea stew", "Morel mushroom pulao", "Amorphophallus curry"],
   "referText": [
    "I am pregnant",
    "I'm pregnant, what should I eat",
@@ -983,7 +990,6 @@
    "Baida roti"
   ],
   "dairy": [
-   "Mattha",
    "Chenna poda",
    "Khowa",
    "Dudh",
@@ -1015,7 +1021,6 @@
    "Bechamel",
    "Alfredo sauce",
    "Kova",
-   "Mor",
    "Nei"
   ],
   "wheat": [
