@@ -757,7 +757,7 @@ const STATES = [
   // R2-B1 008-1: the screens of setup-2-referred are step 2 before Done; Done itself is this state
   ['setup-2-referred-done', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-diabetes'); await p.click('#health-kidney'); await h.settle();
     await p.click('#setup-next'); await h.settle(); if (await p.$('#body-age') || !/kidney condition/.test(await p.textContent('#v-plate'))) throw new Error('Done does not end set-up on the referral'); }],
-  // round 11 (safety audit of f74d3f2, B1; fix a, pending the owner: "Use it for now (Recommended)" applied to set-up): the set-up's last write fails; the referral shows at once with the not-saved line above it
+  // round 11 (safety audit of f74d3f2, B1; fix a; owner, 29 Nov: "Use it for now (Recommended)" applied to set-up): the set-up's last write fails; the referral shows at once with the not-saved line above it
   ['setup-not-saved', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-kidney'); await h.settle();
     await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
     await p.click('#setup-next'); await h.settle(600);

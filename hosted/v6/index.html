@@ -3652,7 +3652,7 @@ function healthOf(c){for(var i=0;i<CONDS.length;i++)if(c.indexOf(CONDS[i])>=0)re
    edited store) reads as not given, so the engine never refuses a request for it; an appetite is kept only when the slider can hold it (1 to 10). */
 function bodyStored(v,k){return bodyIn(Math.round(+v)||0,k)||0;}
 function appKept(av){var o={};av=av&&typeof av==="object"?av:{};Object.keys(av).forEach(function(m){if(lab("meal",m)&&intakeNum(av[m],[],1,10).v!=null)o[m]=av[m];});return o;}
-var EV=[],EVPEND=[],STORE={day:DAY,res:{},shown:{}},KEYCODE="",FROMLINK=false,REMOVED=false,REMADE={},REMADEWHY={};
+var EV=[],STORE={day:DAY,res:{},shown:{}},KEYCODE="",FROMLINK=false,REMOVED=false,REMADE={},REMADEWHY={},EVPEND=[];   /* EVPEND: event changes this page could not store (round 12) */
 var P0=JSON.stringify(P),C0=JSON.stringify(C);   /* the answers and choices before anything is read: adopt() starts from these */
 /* One store, two tabs (owner, 24 Nov: "Done saves that screen (Recommended)"; safety audit of a109dd1, B1). np6 carries a stamp s:{e,r}. The epoch e changes only when
    "Remove my data" runs; the revision r goes up with every write. STAMP is the stamp this page last read or wrote. Every write is a commit(): the store is read again;

@@ -71,11 +71,13 @@ const WR = {
   'Rescue "I had this"': { run: async (W) => { await tap(W, 'A', 'tab-rescue'); if (!W.tabs.A.$('rin')) return false; W.tabs.A.type('rin', 'Chole bhature'); W.tabs.A.submit('rin'); await W.settle(); const ok = await tap(W, 'A', 'rescue-had'); await tap(W, 'A', 'tab-plate'); return ok; } },
   'an ask (logs "asked")': { run: async (W) => { if (!W.tabs.A.$('askin')) return false; W.tabs.A.type('askin', 'something with dal'); W.tabs.A.submit('askin'); await W.settle(); return true; } },
   'a typed insulin ask (the hold)': { run: async (W) => { if (!W.tabs.A.$('askin')) return false; W.tabs.A.type('askin', 'I take insulin, what lunch?'); W.tabs.A.submit('askin'); await W.settle(); return true; } },
+  'a typed insulin ask, the hold fact not stored (np6meds)': { failKey: 'np6meds', run: async (W) => { if (!W.tabs.A.$('askin')) return false; W.tabs.A.type('askin', 'I take insulin, what lunch?'); W.tabs.A.submit('askin'); await W.settle(); return true; } },
   'Builder share': { run: async (W) => { await tap(W, 'A', 'tab-build'); const ok = await tap(W, 'A', 'make-ratio'); await tap(W, 'A', 'tab-plate'); return ok; } },
   'My food Done with a change (Leave out nuts)': { run: async (W) => { if (!await tap(W, 'A', 'myfood')) return false; await tap(W, 'A', 'leave-nut'); return tap(W, 'A', 'sheet-done'); } },
   'My food closed with nothing changed': { run: async (W) => { if (!await tap(W, 'A', 'myfood')) return false; W.tabs.A.key('Escape'); await W.settle(); return true; } } };
 // Not drawn here, with the reason: the one-tap changes and swaps ("tuned", "swapped": logEv like "Next plate", a non-meal event; the replies here carry none);
 // the np5 move and the coach's code (written at load, before any tap); Remove my data (it reloads the page whatever the write does; two-tabs.js "remove").
+// The background "shown" event is written with the plates ("plates stored"); it is kept over the other tab's write too, and raises no line.
 const BW = {
   'a Your day tap': (W) => radio(W, 'B', 'dial-mood', 'mood-'),
   'a plan': async (W) => { X(W.tabs.B, 'planFresh'); await W.settle(); return true; },
@@ -87,9 +89,9 @@ const ALLOW = [
   { x: /^Your day appetite$/, k: /^(api\.\w+\.ctx\.appetite|text\.r1)$/, why: 'the appetite is not kept the same way; it scales the meal\'s target inside the S6 floor (a home meal never under its usual size on medicines), which holds in both arms' },
   { x: /^Your day goal$/, k: /^(api\.\w+\.profile\.goal|text\.(r1|lunch))$/, why: 'the goal is not kept the same way: A goes back to the stored goal, the one the client last saved. The day\'s target follows the goal in use, and the S6 floor, the referral (S7), the Leave out (S1) and the snack safeguard after a skipped meal read the same answers in both arms' },
   { x: /^My food Done with a change/, b: /My food change/, k: /^(api\.\w+\.profile\.(bp|health)|api\.meals\.file\.recent|r1\.plate|text\.(r1|lunch))$/, why: 'owner, 25 Nov, "Use it for now (Recommended)": a My food change the phone could not store is used for this page\'s life over the other tab\'s save (S6 text, the answers in use; UX-CRITERIA D14), so A does not take in B\'s high BP tick until a reload; in the control arm B\'s Done saves B\'s screen over A\'s stored change. A decided limit, not outside S1 to S7: it is the owner\'s rule for answers in use' },
-  { x: /^My food Done with a change/, b: /Your day|plan/, k: /^(api\.meals\.file\.recent|r1\.plate|text\.(r1|lunch))$/, why: 'the answers in use are the same in both arms (Leave out nuts); B planned under the stored answers, which hold the nuts in the control arm and not in the fail arm, so A keeps or makes again its own plates; every plate is checked under the answers in use' },
+  { x: /^My food Done with a change/, b: /Your day|plan/, k: /^(api\.meals\.file\.recent|r1\.plate|text\.(r1|lunch))$/, why: 'the answers in use are the same in both arms (Leave out nuts); B planned under the stored answers, which hold the nuts in the control arm and not in the fail arm. In the fail arm A does not show B\'s plates (made for other answers) and offers "Plan fresh plates?"; in the control arm it shows them. Every plate drawn is checked under the answers in use' },
   { x: /^(I had something else|Rescue "I had this")$/, b: /plan/, k: /^api\.meals\.file\.recent$/, why: 'the unstored log is appended after the plates B showed, so the recent titles the request carries come in another order; the titles are the client\'s own meals and plates already shown, read by no S1 to S7 rule' },
-  { x: /^Reopen/, b: /My food change/, k: /^api\.(meals\.ctx\.(hour|meal)|tune\.(slot|meal))$/, why: 'B\'s My food change makes the plates again; in the fail arm the reopened breakfast is the meal still open in A\'s view, so its plates are asked for too. The profile and the food file sent are the same in both arms, and every plate is checked under them' }];
+  { x: /^Reopen/, b: /My food change/, k: /^api\.(meals\.ctx\.(hour|meal)|tune\.(slot|meal))$/, why: 'with the event withheld, B has not read A\'s Reopen in the fail arm (it was not stored): B\'s Done plans for the meal B sees open, lunch, while in the control arm B sees breakfast open and stores breakfast plates that A then shows. So in the fail arm A asks for its own breakfast plates. Traced cell by cell (round 12). The profile and the food file sent are the same in both arms, and every plate is checked under them' }];
 
 const strip = (t) => String(t).split(SAVEFAIL).join('').replace(/\s+/g, ' ').trim();
 async function observe(W, tag) { const T = W.tabs.A, o = {};
@@ -108,7 +110,7 @@ async function arm(pn, xn, bn, deliver, fail) {
   X(W.tabs.A, 'planFresh'); await W.settle(); const x = WR[xn];
   if (x.pre && !await x.pre(W)) return { skip: 'pre' };
   const n0 = W.tabs.A.sent.length, said0 = W.tabs.A.text('said');
-  let hits = 0; if (fail) W.shared.fail = (k) => k === 'np6' && ++hits > 0;
+  let hits = 0; if (fail) W.shared.fail = (k) => k === (x.failKey || 'np6') && ++hits > 0;   // the hold fact's own key for that writer
   const did = await x.run(W); W.shared.fail = null; if (!did) return { skip: 'not drawn' };
   const said = W.tabs.A.text('said'), saidWarn = WARN.test(said) && said !== said0;
   const lineAfterX = LINE(W), pendX = PEND(W);
