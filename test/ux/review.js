@@ -26,6 +26,14 @@ if (WIDTHS.length) VIEWPORTS.splice(0, VIEWPORTS.length, ...VIEWPORTS.filter(v =
 const SCHEMES = ['light', 'dark'];
 const BIGTEXT = [[360, 740]];                                                                // Android text scaling, simulated at 130 %
 
+// round 13 (Critic round 45, F1): when the not-saved line is drawn, the toast does not say it again; the line is the notice
+const SAVEFAIL = 'Not saved. This phone could not store that change.';
+const NOTSAVED = (p) => p.evaluate(() => { const l = document.getElementById('not-saved'), t = document.getElementById('toast'), s = document.getElementById('scroll');
+  const r = l && l.getBoundingClientRect(), sr = s.getBoundingClientRect(), bars = [...document.querySelectorAll('#tabs,.composer')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().top);
+  return { line: l ? l.innerText.trim() : '', inView: !!r && r.top >= sr.top - 0.5 && r.bottom <= Math.min(innerHeight, sr.bottom, ...bars) + 0.5, toast: t && !t.hidden ? document.getElementById('toasttxt').textContent : '', said: document.getElementById('said').textContent }; });
+// a finding, not a stop: the state is still measured, so the toast check (toast-covers) runs on the same screen
+const NOTSAVEDOK = (p, r, what) => { if (r.line !== SAVEFAIL || !r.inView || r.toast.indexOf('Not saved') >= 0 || r.said.indexOf(SAVEFAIL) < 0) (p.__late = p.__late || []).push({ rule: 'notice-twice', el: '#not-saved', detail: what + ': the not-saved line is not the one notice in view, or the spoken line does not say it: ' + JSON.stringify(r) }); };
+
 // ---------- the day the states are seeded with ----------
 const NOW = new Date('2026-11-12T13:10:00+05:30').getTime(), H = 36e5, D = 864e5;
 const P = { goal: 'lose', focus: 'iron', diet: 'veg', health: 'diabetes', meds: 'no', region: 'n', leave: [], sex: 'f', age: 47, cm: 158, kg: 72, act: 'low', done: true };
@@ -441,7 +449,8 @@ const STATES = [
     await p.click('#myfood'); await h.settle(300); await p.click('#leave-nut'); await h.settle(200); await p.click('#sheet-done'); await h.settle(600);
     const r = await p.evaluate(() => ({ sheet: !document.getElementById('sheet').hidden, line: (document.querySelector('#v-plate #not-saved') || { innerText: '' }).innerText.trim(), toast: !document.getElementById('toast').hidden ? document.getElementById('toasttxt').textContent : '' }));
     // owner, 25 Nov, "Use it for now (Recommended)": My food closes, its answers are used for this page, and the line stays on the screen until a save succeeds
-    if (r.sheet || r.line !== 'Not saved. This phone could not store that change.') throw new Error('a save the phone could not store does not close My food with the not-saved line on the page: ' + JSON.stringify(r)); }],
+    if (r.sheet || r.line !== 'Not saved. This phone could not store that change.') throw new Error('a save the phone could not store does not close My food with the not-saved line on the page: ' + JSON.stringify(r));
+    NOTSAVEDOK(p, await NOTSAVED(p), 'My food Done the phone could not store'); }],
   // round 12 (safety audit of 66704b7, B1; owner, 30 Nov: "Use it for now (Recommended)" for a log the phone could not store): a "Skipped it" the phone cannot store, on medicines yes.
   // The skipped card keeps the low-sugar warning, the not-saved line is at the top of the page, and the spoken line says the warning, then the not-saved sentence
   ['plate-skip-not-saved', seed({ p: Object.assign({}, P, { meds: 'yes' }) }), async (p, h) => { await h.plate(p); await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
@@ -449,6 +458,20 @@ const STATES = [
     const r = await p.evaluate(() => ({ line: (document.querySelector('#v-plate #not-saved') || { innerText: '' }).innerText.trim(), card: (document.querySelector('#v-plate .logged .note') || {}).textContent || '', said: document.getElementById('said').textContent }));
     const warn = /a skipped meal can drop your sugar/;
     if (r.line !== 'Not saved. This phone could not store that change.' || !warn.test(r.card) || !warn.test(r.said) || !/Not saved\./.test(r.said)) throw new Error('a "Skipped it" the phone could not store does not show the line with the warning on the card and in the spoken line: ' + JSON.stringify(r));
+    // round 13 (Critic round 45, F1): the line is the one notice and it is in view; the spoken line says the warning first, then the not-saved sentence
+    const n = await NOTSAVED(p); NOTSAVEDOK(p, n, 'a "Skipped it" the phone could not store'); if (n.said.indexOf('a skipped meal can drop your sugar') > n.said.indexOf(SAVEFAIL)) throw new Error('the spoken line does not say the warning first: ' + n.said);
+    await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
+  // round 13 (Critic round 45, c2; the auditor's c2): only the first of the skip's two writes fails (the clear), and the skip's own write lands with it. The skip is
+  // stored, so nothing says "Not saved": no line, no toast, and the spoken line is the warning alone. The failure is armed in the same step as the tap, so no
+  // write the page makes by itself in between uses it up
+  ['plate-skip-first-write-fails', seed({ p: Object.assign({}, P, { meds: 'yes' }) }), async (p, h) => { await h.plate(p);
+    await p.evaluate(() => { const o = Storage.prototype.setItem; let n = 0; Storage.prototype.setItem = function (k, v) { if (k === 'np6' && ++n === 1) throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; document.getElementById('log-skip').click(); });
+    await h.settle(900);
+    const r = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('np6')), t = document.getElementById('toast');
+      return { stored: (st.ev || []).filter(e => e.type === 'skipped' && e.meal === 'lunch').length, line: !!document.getElementById('not-saved'), page: /Not saved/.test(document.getElementById('app').innerText),
+        toast: t && !t.hidden ? document.getElementById('toasttxt').textContent : '', said: document.getElementById('said').textContent, card: (document.querySelector('#v-plate .logged .note') || {}).textContent || '' }; });
+    if (r.stored !== 1 || r.line || r.page || /Not saved/.test(r.toast) || /Not saved/.test(r.said) || !/a skipped meal can drop your sugar/.test(r.said) || !/a skipped meal can drop your sugar/.test(r.card))
+      throw new Error('a "Skipped it" whose first write failed and whose last write stored it still says "Not saved", or lost the warning: ' + JSON.stringify(r));
     await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
   // owner, 23 Nov, "Hide all three (Recommended)": under the hold card no meal figure (the day note, the appetite slider), no example asks, no common-dish chips
   ['meds-hold-hidden', seed({ p: Object.assign({}, P, { health: 'none', meds: '', conds: [] }) }), async (p, h) => { await h.plate(p); await p.fill('#askin', 'I take metformin, a light lunch'); await p.press('#askin', 'Enter');
@@ -764,6 +787,7 @@ const STATES = [
     const r = await p.evaluate(() => { const l = document.querySelector('#v-plate #not-saved'), v = document.getElementById('v-plate'), c = v && [...v.children].find(x => x.id !== 'not-saved' && x.offsetParent !== null);
       return { setup: !document.getElementById('v-setup').hidden, line: l ? l.innerText.trim() : '', refer: !!v && /kidney condition/.test(v.innerText), plate: !!document.querySelector('#v-plate #plate-card'), above: !!l && !!c && l.getBoundingClientRect().top <= c.getBoundingClientRect().top }; });
     if (r.setup || r.line !== 'Not saved. This phone could not store that change.' || !r.refer || r.plate || !r.above) throw new Error('a set-up the phone could not store does not show the referral with the not-saved line above it: ' + JSON.stringify(r));
+    NOTSAVEDOK(p, await NOTSAVED(p), 'the end of a set-up the phone could not store');
     await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
   ['setup-after-remove', seed(), async (p, h) => { await h.plate(p); await p.click('#myfood'); await h.settle(); await p.click('#wipe'); await h.settle();
     await p.evaluate(() => { const c = sessionStorage.clear.bind(sessionStorage); sessionStorage.clear = () => { c(); sessionStorage.setItem('seeded', '1'); }; });   // the review re-seeds a page whose session is cleared
@@ -935,6 +959,34 @@ async function servers() {
   kids.forEach(k => k.kill()); throw new Error('server did not start');
 }
 
+// Critic round 45, F1: the A3 overlap check below leaves out the toast and compares boxes within one layer, so a toast over the skipped-meal low-sugar
+// warning or over a referral was not seen. This check reads it on its own: the text lines of every warning, referral and hold card (the skipped-meal
+// warning note, a card with the shield mark: the referral cards, the kidney and pregnancy card and the hold card; the hold note), clipped to what their
+// scroll areas let through, against the toast's box. It runs at the end of every state and, through toastWatch (an init script in every page the
+// review opens), each time a toast shows, after its entry animation, so a toast that is gone by the end of the state is measured too.
+function toastCover() {
+  const t = document.getElementById('toast'); if (!t || t.hidden) return [];
+  const cs = getComputedStyle(t); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return [];
+  const tr = t.getBoundingClientRect(); if (tr.width < 1 || tr.height < 1) return [];
+  const WARN = /skipped meal can drop your sugar/, out = [];
+  const keep = (e) => { let r = { left: -1e9, top: -1e9, right: 1e9, bottom: 1e9 }; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a);
+    if (s.display === 'none' || a.hidden) return null; if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY)) { const q = a.getBoundingClientRect(); r = { left: Math.max(r.left, q.left), top: Math.max(r.top, q.top), right: Math.min(r.right, q.right), bottom: Math.min(r.bottom, q.bottom) }; } } return r; };
+  const prot = [...document.querySelectorAll('.empty-card, .note')].filter(e => !e.closest('#toast') && (e.querySelector('.safe-ic') || e.id === 'meds-hold-note' || WARN.test(e.textContent)));
+  for (const e of prot) { const k = keep(e); if (!k) continue; let lines = 0; const wk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n;
+    while ((n = wk.nextNode())) { if (!n.nodeValue.trim()) continue; const pe = n.parentElement, ps = pe && getComputedStyle(pe); if (!pe || ps.visibility === 'hidden' || ps.display === 'none') continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) { const L = Math.max(q.left, k.left, tr.left), R = Math.min(q.right, k.right, tr.right), T = Math.max(q.top, k.top, tr.top), B = Math.min(q.bottom, k.bottom, tr.bottom); if (R - L > 1 && B - T > 1) lines++; } }
+    if (lines) out.push({ el: (e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/).join('.')) + ' "' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) + '"', lines, toast: (document.getElementById('toasttxt') || t).textContent.trim().slice(0, 60) }); }
+  return out; }
+// an init script: each time the toast shows (its hidden mark goes, or its text changes), it is measured once its entry has settled; what it covered is kept for the audit
+function toastWatch(cover) { window.__toastCover = cover; window.__toastHits = [];
+  const go = () => { const t = document.getElementById('toast'), tx = document.getElementById('toasttxt'); if (!t) return;
+    const look = () => setTimeout(() => { try { cover().forEach(h => window.__toastHits.push(h)); } catch (e) {} }, 350);
+    new MutationObserver(() => { if (!t.hidden) look(); }).observe(t, { attributes: true, attributeFilter: ['hidden', 'style'] });
+    if (tx) new MutationObserver(() => { if (!t.hidden) look(); }).observe(tx, { childList: true, characterData: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }
+const TOASTWATCH = { content: '(' + toastWatch.toString() + ')(' + toastCover.toString() + ');' };
+
 // ---------- the checks, run inside the page ----------
 function audit(T) {
   const out = [], W = innerWidth, VH = innerHeight;
@@ -988,6 +1040,10 @@ function audit(T) {
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, ra, fa] = boxes[i], [b, rb, fb] = boxes[j]; if (fa !== fb) continue; if (a.contains(b) || b.contains(a)) continue;
     const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
     if (ox > T.overlapPx && oy > T.overlapPx) add('overlap', a, `overlaps ${desc(b)} by ${Math.round(ox)}x${Math.round(oy)}px`); }
+  // 3b a toast never lies over a warning, a referral or the hold card (Critic round 45, F1): measured now, and each time a toast showed in this state (toastWatch)
+  { const seen = new Set(), hits = (window.__toastHits || []).concat(window.__toastCover ? window.__toastCover() : []);
+    if (!window.__toastCover) out.push({ rule: 'toast-covers', el: '#toast', detail: 'the toast check (toastWatch) is not installed on this page' });
+    hits.forEach(x => { const k = x.el + '|' + x.toast; if (seen.has(k)) return; seen.add(k); out.push({ rule: 'toast-covers', el: x.el, detail: `${x.lines} text line(s) under the toast "${x.toast}"` }); }); }
   // 4 type size and face
   texty.forEach(e => { const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), fam = cs.fontFamily.toLowerCase();
     const isInput = e.matches('input,textarea,select');
@@ -1061,7 +1117,7 @@ async function inViewCheck(p, sel) { return p.evaluate((s) => { const e = docume
 // A12 drill: plant one fault per rule on a ready page and require the review to catch each one (BD-91)
 async function drill(b, base) {
   const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
-  await ctx.addInitScript(s => localStorage.setItem('np6', s), JSON.stringify(seed()));
+  await ctx.addInitScript(s => localStorage.setItem('np6', s), JSON.stringify(seed())); await ctx.addInitScript(TOASTWATCH);
   const p = await ctx.newPage(); await p.goto(base); await p.waitForSelector('#plate-card:not(.wait)', { timeout: 20000 }); await new Promise(r => setTimeout(r, 600));
   await p.evaluate(() => {
     const v = document.getElementById('v-plate'), mk = (h) => { const d = document.createElement('div'); d.innerHTML = h; v.prepend(d.firstChild); };
@@ -1080,6 +1136,9 @@ async function drill(b, base) {
     mk('<div style="overflow:hidden;width:180px"><div style="display:grid;grid-template-columns:60px 60px 60px"><div><span style="display:flex;white-space:nowrap;font-size:22px"><span style="display:block">planted nested band</span></span></div><div>a</div><div>b</div></div></div>');
     mk('<button id="mcam" style="min-width:160px;min-height:48px;font-size:16px">Read the menu</button>');   // menu reading was removed (owner, 17 Nov)
     mk('<svg viewBox="0 0 320 40" style="width:160px" role="img" aria-label="planted chart"><text x="4" y="20" style="font-size:12px">planted tiny chart label</text></svg>');
+    // a toast over the skipped-meal warning (Critic round 45, F1): the warning note is put where the toast shows
+    { const t = document.getElementById('toast'), tr = (t.hidden = false, document.getElementById('toasttxt').textContent = 'planted toast', t.getBoundingClientRect()), w = document.createElement('div');
+      w.className = 'note'; w.style.cssText = 'position:fixed;left:16px;right:16px;top:' + Math.round(tr.top) + 'px;font-size:16px;z-index:1'; w.innerHTML = '<p>planted warning: a skipped meal can drop your sugar</p>'; document.body.appendChild(w); }
     const last = document.createElement('p'); last.style.cssText = 'font-size:16px;margin-bottom:-600px'; last.textContent = 'planted last line'; v.appendChild(last);
     const ans = document.createElement('p'); ans.id = 'planted-answer'; ans.style.cssText = 'font-size:16px;margin-top:2400px'; ans.textContent = 'planted answer'; v.insertBefore(ans, last);
     document.body.style.background = '#0B1211';
@@ -1091,7 +1150,7 @@ async function drill(b, base) {
   const want = [['text-too-small', 'planted small text'], ['off-screen', 'planted wide box'], ['overflow-x', 'content'], ['contrast', 'planted faint text'], ['target-small', '"x"'],
     ['no-name', 'planted-noname'], ['text-clipped', 'planted clipped text'], ['overlap', 'planted over'], ['handwriting-figures', 'planted 450 kcal'], ['handwriting-too-small', 'planted pencil note'],
     ['placeholder-clipped', 'planted hint far'], ['input-zoom', 'planted small input'], ['text-overflow', 'planted run-on figure'], ['text-clipped', 'planted nested band'], ['text-too-small', 'chart text'],
-    ['covered-at-end', 'planted last line'], ['palette', 'body'], ['zoom-blocked', 'user-scalable'], ['menu-entry', 'mcam']];
+    ['covered-at-end', 'planted last line'], ['toast-covers', 'planted warning'], ['palette', 'body'], ['zoom-blocked', 'user-scalable'], ['menu-entry', 'mcam']];
   const missed = want.filter(([r, t]) => !has(r, t)).map(([r, t]) => r + ' (' + t + ')');
   if (!hidden) missed.push('feedback-hidden (planted answer)');
   if (step.length !== 4) missed.push('next-step (planted missing retry, offered retry, lost text, wrong message: ' + step.length + ' of 4 caught)');
@@ -1119,6 +1178,7 @@ async function drill(b, base) {
   const jobs = []; for (const run of runs) for (const st of STATES) jobs.push([run, st]);
   const one = async ([run, [name, sd, go, pre]]) => {
     const ctx = await b.newContext({ viewport: { width: run.w, height: run.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: run.scheme, timezoneId: 'Asia/Kolkata', locale: 'en-IN', reducedMotion: 'reduce' });
+    await ctx.addInitScript(TOASTWATCH);
     await ctx.addInitScript(([s, now]) => { if (!sessionStorage.getItem('seeded')) { if (s !== 'null') localStorage.setItem('np6', s); sessionStorage.setItem('seeded', '1'); } const D0 = Date; }, [JSON.stringify(sd), NOW]);
     await ctx.clock.install({ time: new Date(NOW) }); await ctx.clock.resume();
     const p = await ctx.newPage(); p.on('pageerror', e => pageErrors.push(name + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && !/favicon|fonts\.g/.test(m.text()) && !(pre && /Failed to load resource/.test(m.text()))) pageErrors.push(name + ': ' + m.text()); });
