@@ -4339,7 +4339,7 @@ function logRow(){
   var lg=el("div","logrow");var o=btn("linkbtn","I had something else","plus","log-other");o.addEventListener("click",function(){
     /* opened again for the same meal, the words, a wait or an estimate not yet counted stay (second screen review, R2-B4 055-2, 057-1) */
     if(UI.lmeal!==C.meal){UI.ltext="";UI.lres=null;UI.lbusy=false;}UI.lmeal=C.meal;UI.lerr=UI.lock?errText(UI.lock,"log"):"";UI.lretry=false;openSheet("log");});
-  var sk=btn("linkbtn","Skipped it","x","log-skip");sk.addEventListener("click",act(null,function(){clearSlot(C.meal);logEv("skipped",{});unAsk();render();$("scroll").scrollTop=0;if(lowGuard())$("said").textContent=MEDSWARN;   /* the card leads with the warning; a toast on top of it said the same twice */}));add(lg,o,sk);  return lg;
+  var sk=btn("linkbtn","Skipped it","x","log-skip");sk.addEventListener("click",act(null,function(){clearSlot(C.meal);logEv("skipped",{});unAsk();render();$("scroll").scrollTop=0;if(lowGuard()){$("said").textContent=MEDSWARN;UI.saidWarn=1;setTimeout(function(){UI.saidWarn=0;},0);}   /* the card leads with the warning; a toast on top of it said the same twice. A write that failed in this tap says its line after the warning, never in its place (round 12, fail-diff.js: the spoken warning was replaced by "Not saved", S6) */}));add(lg,o,sk);  return lg;
 }
 function lockLine(){return /^limit_/.test(UI.lock)?"New asks open again at "+resetAt()+".":UI.lock==="not_set_up"?"Asks open once your coach switches meal planning on.":KEYCODE?"Asks open once you open the new link from your coach.":"Asks open once your coach's link is opened on this phone.";}
 /* the example asks (owner, 14 Nov, option survey); a diet or a food left out still removes an ask that crosses it */
@@ -4596,7 +4596,7 @@ function renderRescue0(){
 var SHEETFROM=null;
 function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)return;if(on){x.setAttribute("inert","");x.setAttribute("aria-hidden","true");}else{x.removeAttribute("inert");x.removeAttribute("aria-hidden");}});var t=document.querySelector(".top");if(t){if(on)t.setAttribute("inert","");else t.removeAttribute("inert");}}
 var _toast=toast;toast=function(t,warn){if(UI.saveFail){UI.saveFail=0;t=SAVEFAIL;warn=true;}   /* the tap's own line ("Counted for lunch") is not shown over a write that failed */
-  var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);};
+  var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);if(UI.saidWarn&&t===SAVEFAIL)$("said").textContent=MEDSWARN+" "+SAVEFAIL;};
 /* My food: answers changed by any way out (Done, the band above, Escape) make today's plates again; no change keeps them (screen review B3) */
 var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.conds,P.meds]);}
 /* what the food rules are made of: a change here makes every kept plate unsafe to show; any other answer keeps them for "Show my last plates" (R2-B4 053-1) */
