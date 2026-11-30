@@ -971,7 +971,9 @@ function toastCover() {
   const WARN = /skipped meal can drop your sugar/, out = [];
   const keep = (e) => { let r = { left: -1e9, top: -1e9, right: 1e9, bottom: 1e9 }; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a);
     if (s.display === 'none' || a.hidden) return null; if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY)) { const q = a.getBoundingClientRect(); r = { left: Math.max(r.left, q.left), top: Math.max(r.top, q.top), right: Math.min(r.right, q.right), bottom: Math.min(r.bottom, q.bottom) }; } } return r; };
-  const prot = [...document.querySelectorAll('.empty-card, .note')].filter(e => !e.closest('#toast') && (e.querySelector('.safe-ic') || e.id === 'meds-hold-note' || WARN.test(e.textContent)));
+  // the body card (#body-card, "Add your height and weight too, or leave all three empty.") carries the same mark but is an ask for a figure, not a warning,
+  // a referral or the hold: it is left out here, and the success toasts over it at 320 to 375 (round 13 survey of e1908a8) are reported, not ruled on
+  const prot = [...document.querySelectorAll('.empty-card, .note')].filter(e => !e.closest('#toast') && e.id !== 'body-card' && (e.querySelector('.safe-ic') || e.id === 'meds-hold-note' || WARN.test(e.textContent)));
   for (const e of prot) { const k = keep(e); if (!k) continue; let lines = 0; const wk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n;
     while ((n = wk.nextNode())) { if (!n.nodeValue.trim()) continue; const pe = n.parentElement, ps = pe && getComputedStyle(pe); if (!pe || ps.visibility === 'hidden' || ps.display === 'none') continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
