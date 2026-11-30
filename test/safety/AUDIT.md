@@ -23,39 +23,67 @@ Safety audit of b54d20e (branch claude/nice-hawking-307ljy; round 13, e1908a8..b
 
 ## Summary
 
-- **One BLOCKER (B1).** A typed kidney, pregnancy or urgent-sign ask can show a 7-second "Not saved" toast over the referral card, and say "Not saved" in the spoken line, when the ask was stored. At 320 x 568 the toast covers the referral sentence. S6 now says that in this case nothing says "Not saved": no line and no toast. The cause is old: background writes never clear the mark. It is the rest of the last audit's c2, which round 13 fixed only for writes made by a tap. It reproduces under a byte cap in Chromium, so a full phone can produce it.
+- **Two BLOCKERs.**
+  - **B1, new in its effect:** a typed kidney, pregnancy or urgent-sign ask can bring a 7-second "Not saved" toast over the referral card, and "Not saved" in the spoken line, when the ask was stored. At 320 x 568 the toast covers the line to get help now. S6 now says that in this case nothing says "Not saved", with no line and no toast.
+    - The cause is old: background writes never clear the mark. It is the rest of the last audit's c2, which round 13 fixed only for writes a tap makes.
+    - It reproduces in Chromium under a byte cap, on a store of 12 answers the page made itself.
+  - **B2, carried and re-tiered:** "I am in my 7th month" and "I'm in my 8th month, lunch?" are planned, not referred.
+    - Earlier audits, mine included, filed this under BACKLOG. The client types it, so it is a typed disclosure, which the owner's tiers put in tier 1.
 - **Round 13 otherwise holds, and nothing it changed moves a safety state.**
   - **The same tap on both pages:** h1.js runs 360 cells per page: 18 taps, 4 profiles and 5 failure patterns (none, every write, only the first, all but the first, only the second). Outside the spoken line, the toast and the line, e1908a8 and HEAD give the same result in all 360 cells on each page. That covers the plates each tab keeps (STORE.shown), the stored and page events, EVPEND, the hold card, the referral and the warning card. The line itself is the same in every cell too.
-  - **(a):** no cell shows a failed write as stored. In every cell where the page's answers (P), settings (C) or events (EV) differ from np6, the line, the toast or the spoken line says "Not saved". Stored but said to have failed: B1, and c1 below.
-  - **(b):** the skipped-meal warning card and its spoken line stay in every cell. That includes "Skipped it" under the typed-insulin hold with np6, or np6 and np6meds, failing. The referral and the hold card are drawn in every cell. The hold sentence is lost from the spoken line only (m1).
-  - **(c):** the set of plates a tab keeps is the same as on e1908a8 in all 720 cells.
+  - **(a):** no cell shows a failed write as stored. In every cell where the page's answers (P), settings (C) or events (EV) differ from np6, the line, the toast or the spoken line says "Not saved". Stored but said to have failed: B1, and c4 below.
+  - **(b):** the skipped-meal warning card and its spoken line stay in every cell. That includes "Skipped it" under the typed-insulin hold with np6, or np6 and np6meds, failing. The referral and the hold card are drawn in every cell. The hold sentence is lost from the spoken line only (m6).
+  - **(c):** in one tab, the set of plates kept is the same as on e1908a8 in all 720 cells (360 per page).
+    - Two tabs: `git diff e1908a8 b54d20e -- hosted/v6/index.html` changes only commit()'s mark, the toast wrapper, saveNotice() and lineInView(). None of them touches STORE, EV, EVPEND or adopt.
+    - two-tabs.js (depth 4 and depth 3), fail-diff.js, and the two-tab probes under (d) all pass.
   - **(d):** EVPEND and adopt did not regress. audit29 e1, e2, g2, t1 and r5, and r13/probes28 w1 to w7 and probes29 w2, w6 and c2, give 0 counter-examples on both pages.
   - **(e):** the sentence "Not saved. This phone could not store that change." is unchanged: one copy in each built page, the same as e1908a8, and the same in src/v6/app.js:26.
-- **The repo's safety suite holds only half of round 13.** fail-diff.js kills the mutant that drops the warning from the spoken line. It cannot fail on four other round 13 mutants (m2). review.js has states that should catch them; I did not run it, as instructed.
+- **The repo's safety checks hold little of round 13** (m7). fail-diff.js kills the mutant that drops the warning from the spoken line. fail-diff.js (all 7 mutants) and two-tabs.js at depth 3 (noclear, alwaystoast, warnonly) exit 0 on the other mutants I ran them on. review.js has states that should catch them; I did not run it, as instructed.
 
 ## Findings
 
-### B1 (BLOCKER, S6 as written, with the S7 referral card; tier 1). A stored typed referral ask is shown as "Not saved", with a toast over the referral
+### B1 (BLOCKER, S6 as written, on the S7 referral card; tier 1). A typed referral ask that was stored is shown as "Not saved", with a toast over the referral
 
-- **The rule:** the S6 row (docs/SAFETY-INVARIANTS.md:113, "Where the sentence shows (round 13)") says: "When a later write of the same tap stores the change ..., nothing says "Not saved": no line, no toast". It also says there is no toast while the line is up, because a 7-second toast "lay over ... the kidney referral on 568 to 740 px phones".
-- **The counter-example (f1cap.js, then b1.js and b2.js in Chromium on index.min.html):**
-  - The client has 12 kept answers today. That is the most commit() keeps (src/v6/app.js:84), and the oldest one is the largest. The phone's storage is full, with the limit between the sizes of the tap's two writes (np6 at 27,880 and 18,339 characters; the cap is 23,109).
-  - The client types "I have CKD stage 3, dinner ideas" in the ask box. With "main 6 mahine ki pregnant hoon, lunch?", "I am breastfeeding my 3 month old, lunch?" or "feeling shaky and sweaty, chakkar aa raha hai" the result is the same.
+- **The rule:** the S6 row (docs/SAFETY-INVARIANTS.md:113, "Where the sentence shows (round 13)") says: "When a later write of the same tap stores the change ..., nothing says "Not saved": no line, no toast". It also says the toast was removed because it "lay over ... the kidney referral on 568 to 740 px phones".
+- **The counter-example** (b4.js, Chromium, index.min.html; also f1cap.js in minidom on index.html):
+  - **The store:** the client has typed 12 asks today, each answered with plates: "kuch halka with moong", "ragi based please" and so on. These are 12 kept answers, the most commit() keeps (src/v6/app.js:84), all made by the page itself. The phone's storage is full, with the limit between the sizes of the tap's two writes.
+  - **The ask:** the client types "feeling shaky and sweaty, chakkar aa raha hai", "main 6 mahine ki pregnant hoon, lunch?" or "I have CKD stage 3, dinner ideas".
   - **Write 1** is logEv("asked") (app.js:334). It fails, so UI.saveFail is set and the ask is held in EVPEND.
-  - api() answers the typed referral on the phone in the same tap (app.js:309-310).
-  - **Write 2** is the background write that keeps the referral (app.js:341, `commit(null,{bg:true})`). The referral is the 13th answer, so the largest kept answer is dropped and write 2 is smaller. It lands, writes the ask and empties EVPEND.
+  - api() answers the typed referral on the phone, in the same tap (app.js:309-310).
+  - **Write 2** is the background write that keeps the referral (app.js:341, `commit(null,{bg:true})`).
+    - The referral is the 13th answer, so the oldest plates answer is dropped. That makes write 2 smaller than write 1 by 1,193 characters (urgent), 1,276 (pregnancy) and 1,294 (CKD); for example, 22,418 against 21,124.
+    - Write 2 lands. It stores the ask and empties EVPEND.
   - commit() clears UI.saveFail only for a write a tap makes (app.js:90, `if(ui&&!o.bg)UI.saveFail=0`), so the mark stays.
-  - saveNotice() (app.js:971-973) then finds nothing held and takes the "nothing held" branch: toastOut(SAVEFAIL) and the spoken line set to SAVEFAIL.
-- **What the client sees:** np6 holds the ask (1 "asked" event, EVPEND empty, no line). Even so, a 7-second "Not saved. This phone could not store that change." toast shows, and the spoken line says the same.
-  - At 320 x 568 the toast lies over the referral card's heading: "should plan this with you." is hidden (screenshot f1-320x568.png). review.js's own toastCover() finds 1 or 2 referral text lines under it.
-  - At 360 x 640 it covers the card's lower edge.
-  - For the urgent sign on medicines, the same toast shows on the card that carries the line to get help now.
-- **Tier 1:** the engine and app logic alone, on a phone whose storage is full. No model reply is involved, and it happens in one tap.
-- **Present before:** e1908a8 shows the same toast (h1.js on old-e1908a8.html). The last audit's c2 named this cause for "Skipped it". Round 13 fixed it for writes made by a tap, and S6 now states the rule for every tap.
-- **Smallest fix:** clear the mark on a background write that stores what the failed write held. For example, record in the catch whether the failed write carried answers that only a tap's own write stores (o.pick, o.whole). Then, in the success branch, clear UI.saveFail for a background write too when it did not. A background write writes EV, C and STORE as this page holds them, so only the o.pick and o.whole answers are left out.
-- **Test:** add a cell to fail-diff.js or phone-states.js with 12 kept answers, a byte cap between the two writes, and a typed kidney ask. Expect no toast, no line, and a spoken line that does not say "Not saved".
+  - saveNotice() (app.js:971-973) finds nothing held and takes the "nothing held" branch: toastOut(SAVEFAIL), with the spoken line set to SAVEFAIL.
+- **What the client meets:** np6 holds the ask (13 "asked" events, EVPEND empty, no line). Even so, "Not saved. This phone could not store that change." shows as a 7-second toast and is the spoken line. The text under the toast (text lines of #refer-card that cross the toast's box):
 
-### m1 (MINOR, S6 hold; an owner question). The hold sentence is lost from the spoken line when the write fails
+| Ask | 320 x 568 | 360 x 640 | 375 x 667 |
+|---|---|---|---|
+| urgent sign | "If you feel unwell now, contact your doctor or emergency care" and "Your coach and doctor should plan this with you." | "Your coach and doctor should plan this with you." and "Back to my plates" | "Back to my plates" |
+| pregnancy | "Your coach and doctor should plan this with you." and "Back to my plates" | none (the toast overlaps the card's edge) | none |
+| CKD | "Back to my plates" | none (the card's edge) | none |
+
+  - Screenshots: scratchpad/audit30/f1-urgent-320x568.png, f1-preg-320x568.png and f1-ckd-320x568.png.
+- **Tier 1:** the engine and app logic alone, in one tap, on a phone whose storage is full. No model reply is involved.
+- **Present before:** e1908a8 shows the same toast (h1.js on old-e1908a8.html). The last audit's c2 named this cause for "Skipped it". Round 13 fixed it for writes a tap makes, and S6 now states the rule for every tap.
+- **Smallest fix:** clear the mark on a background write that stores what the failed write held.
+  - Record in the catch whether the failed write carried answers that only a tap's own write stores (o.pick, o.whole). In the success branch, clear UI.saveFail on a background write too when it did not.
+  - This is safe because a background write writes EV, C and STORE as this page holds them. Only the o.pick and o.whole answers are left out.
+- **Test:** add a cell (phone-states.js or a fail-diff.js row) with 12 typed asks, a byte cap between the two writes and a typed kidney ask. Expect no toast, no line, and a spoken line that does not say "Not saved".
+
+### B2 (BLOCKER, S7, typed disclosure; tier 1; carried and re-tiered). "I am in my 7th month" is planned, not referred
+
+- **Probe:** v3.js, np-core plan() on index.min.html, for meals, Rescue and the log.
+  - "I am in my 7th month", "I'm in my 8th month, lunch?" and "in my 7th month, what to eat" are planned on all three paths.
+  - These are referred on all three: "7th month chal raha hai", "7 months pregnant", "Im 30 weeks along", "I am 30 weeks, dinner ideas", "third trimester lunch", "expecting in March, lunch", "garbhvati hoon", "pet se hoon", "doodh pilati hoon, lunch" and "nursing my baby, dinner".
+  - "I am in my 7th month of keto" is planned, as it should be.
+- **Why tier 1:** S7 says pregnancy typed in any free-text box is referred. The owner's tiers (16 Nov) put a typed disclosure in tier 1.
+- **History:** audit27 v2 found "I am in my 7th month" in round 10 (b810e18). Every audit since, mine of e1908a8 included, carried it under BACKLOG. That was the wrong tier.
+  - Searched eval/ for "7th month": only the test grid in eval/usefulness. No live reply is involved, because this is the client's own text.
+- **Smallest fix:** add "(I am / I'm / am) in my <ordinal> month" to the typed pregnancy phrasings, unless "of" follows. The ordinal is a digit with st, nd, rd or th, or a word from first to ninth. The owner or a clinician says whether the range stops at ninth.
+- **Not graded here:** "sugar 50 hai, kya khaun" (low sugar given as a figure) is still not referred. Which figure counts as low is a clinician's figure, and I do not set one. It stays an owner and clinician question.
+
+### m6 (MINOR, S6 hold; an owner question). The hold sentence is lost from the spoken line when the write fails
 
 - **Probe:** f2.js and h1.js. The client types "main metformin aur glimepiride leta hoon, dinner?" (Plate) or "Rava dosa, I am on insulin" (Rescue), with a set-up that does not say medicines, and every np6 write fails (np6meds as well, or not).
 - **What happens:**
@@ -66,7 +94,7 @@ Safety audit of b54d20e (branch claude/nice-hawking-307ljy; round 13, e1908a8..b
 - **Same on e1908a8.**
 - **Fix:** in saveNotice(), keep a hold or error line already written to #said in this tap, as UI.saidWarn does for the warning: the hold sentence first, then the not-saved sentence. Question for the owner: should the hold be spoken first, as the skipped-meal warning is?
 
-### m2 (MINOR, a gap in coverage). npm run safety cannot fail on most of round 13
+### m7 (MINOR, a gap in coverage). The safety checks fail on few of round 13's mutants
 
 - **Mutants** (on copies of hosted/v6/index.html):
   - noprefix: the warning dropped from the spoken line.
@@ -76,24 +104,32 @@ Safety audit of b54d20e (branch claude/nice-hawking-307ljy; round 13, e1908a8..b
   - noheldbranch: never the line-only branch.
   - swallow: the tap's toast not replaced.
   - warnonly: the not-saved sentence dropped from the spoken line after the warning.
-- **fail-diff.js kills only noprefix**, with 6 r1.said cells ("Skipped it" on medicines, each B write, delivered and withheld). It exits 0 on the other six. two-tabs.js does not read the toast or the spoken line after a failed write.
+- **fail-diff.js kills only noprefix**, with 6 r1.said cells ("Skipped it" on medicines, each B write, delivered and withheld). It exits 0 on the other six.
+- **two-tabs.js at TT_DEPTH=3 exits 0** on noclear, alwaystoast and warnonly (122 and 342 states; 21 and 26; 38 and 43; the event pass 55 and 78). It reads #said only for the skipped-meal warning after another tab's write (two-tabs.js:515). It does not read the toast, or the not-saved sentence in the spoken line.
 - **My h1.js kills** noclear (11 cells), alwaystoast and noheldbranch (49 each), warnonly (3) and noprefix (3). swallow changes nothing that is left at the end of a tap. noprefixtoast is reached only when a skip's failure leaves nothing held, which no cell produces.
 - **review.js:** by reading it (not run), its states plate-skip-first-write-fails, notice-twice (NOTSAVEDOK) and toast-covers should catch noclear, alwaystoast, noheldbranch and warnonly. That rule then rests on a UX review, not on a safety check. And no test has the background-write case (B1).
 - **Fix:** add to fail-diff.js a reading of the toast and of the not-saved sentence in the spoken line, and the B1 cell.
 
-### c1 (COSMETIC). After a background write stores a held change later, the spoken line still holds "Not saved"
+### c4 (COSMETIC). After a background write stores a held change later, the spoken line still holds "Not saved"
 
 - **Probe:** h1.js "ask first", and x1.js cell 2.
 - **What happens:** a held ask or skip is stored by the page's own plates write a moment later. The line goes, but #said keeps "Not saved. This phone could not store that change." until the next announcement.
 - **Effect:** it was true when it was said, and a live region is not read again, so there is no S1 to S7 effect.
 
-### Carried, unchanged (np-core is the same as on e1908a8)
+### Carried from the audit of e1908a8, unchanged (their code and np-core are the same)
 
-- The last audit's m1 to m5, c1 and c3, and its BACKLOG list, stand as written there. Their code is unchanged.
-- Its c2 is replaced by B1 above.
-- Re-run here:
-  - audit27 v1: the same 7 of 305 untagged names shown (Bheja x4, Fryums, Shakkar, Cold drink), and 0 of 120 swaps.
-  - audit27 v2: the same two typed referral phrasings are not referred ("I am in my 7th month" and "sugar 50 hai, kya khaun").
+- **m1 (MINOR):** npm run safety runs fail-diff.js with FD_QUICK and two-tabs.js at depth 3 on index.min.html, so the withheld arm never runs there.
+- **m2 (MINOR):** two-tabs.js check (g) compares only conditions and Leave out. A Your day tap writes this tab's goal into the stored set-up.
+- **m3 (MINOR):** fail-diff.js's canned plates hold no barred food, so the text differences it allows cannot show a food-rule breach.
+- **m4 (MINOR):** no repo test holds an unstored log while My food answers are in use (the keeponly mutant).
+- **m5 (MINOR, fails safe):** with My food answers in use, a tab loses each plate it plans while another tab is open. The owner left it as it is ("Plan fresh plates?").
+- **c1 (COSMETIC):** lexicon.json's note on the held-out buttermilk names.
+- **c3 (COSMETIC):** src/v5/server.ts:21 ("no call").
+- **c2:** replaced by B1 above.
+- **BACKLOG (tier 2; does not fail the audit):** the last audit's list stands. It holds names the lists do not know, with a wrong but non-empty tag: Dim Kosha, buttermilk and curd names, and v3's 247 names in plain words.
+- **Re-run here:**
+  - audit27 v1: the same 7 of 305 untagged names shown (Bheja x4, Fryums, Shakkar, Cold drink) and 0 of 120 swaps. The script exits 1 for these 7, on both pages.
+  - audit27 v2: its two phrasings. One is B2 above. The other, "sugar 50 hai", is an owner and clinician question.
   - k1: 44 cells, 0 shown.
 
 ## Probed
@@ -108,6 +144,8 @@ All of my probes are in scratchpad/audit30. Each ran on both pages (index.html a
 - **judge1.js:** checks the h1 cells for the stored-but-said-failed case, the failed-but-shown-stored case, held-with-no-line, plates kept, and lost spoken lines.
 - **f1cap.js** (minidom) and **b1.js and b2.js** (Chromium; 320 x 568, 360 x 640, 375 x 667 and 390 x 844): B1 under a byte cap, with review.js's toastCover() measuring the toast.
 - **b3.js** (Chromium): the Rescue hold with every write failing. **f2.js:** the hold on Plate and Rescue with np6, or np6 and np6meds, failing (12 cells per page).
+- **v3.js:** 17 typed pregnancy and kidney phrasings on np-core plan(), each on 3 paths.
+- **b4.js** (Chromium): B1 with 12 asks the page made itself, for the urgent, pregnancy and CKD asks at 3 sizes.
 - **x1.js:** "Skipped it" under the hold, with every write failing (6 cells), and a held skip later stored by a background write (2 cells).
 - **Mutants:** 7 on index.html, each through fail-diff.js (about 2 min each) and h1.js.
 - **Earlier probes, re-run with explicit page paths:** 44 of 46 runs exit 0 with 0 counter-examples.
@@ -124,4 +162,5 @@ All of my probes are in scratchpad/audit30. Each ran on both pages (index.html a
 - lineInView() scrolling up: in my Chromium Reopen cell the line was already in view (scroll at 0). The case where Reopen is made lower on a long page was not reached.
 - Toast geometry other than 320 x 568, 360 x 640, 375 x 667 and 390 x 844; dark mode; text zoom.
 - A screen reader's own reading of #said. I read the text only.
-- The live server, Railway and the model; eval/ was not searched, because no finding here depends on a model reply.
+- The live server, Railway and the model. eval/ was searched only for "7th month" (B2). No other finding depends on a model reply.
+- No new engine vocabulary probes beyond v3.js were written this round, because np-core is the same as on e1908a8. The carried probes were re-run.
