@@ -84,12 +84,30 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     var keys=Object.keys(STORE.res);if(keys.length>12)keys.sort(function(a,b){return STORE.res[a].at-STORE.res[b].at;}).slice(0,keys.length-12).forEach(function(k){delete STORE.res[k];});
     var sp=cur&&cur.raw&&cur.raw.p&&typeof cur.raw.p==="object"?cur.raw.p:null,p=o.whole||!cur?P:sp?JSON.parse(JSON.stringify(sp)):undefined;
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
-    var s={e:STAMP.e,r:STAMP.r+1};
-    localStorage.setItem("np6",JSON.stringify({p:p,c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,ratio:C.ratio},ev:EV,app:{day:DAY,v:APP},store:storeOut(),k:KEYCODE,s:s}));
+    var s={e:STAMP.e,r:STAMP.r+1},d=dayOut();
+    localStorage.setItem("np6",JSON.stringify({p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s}));
     STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
-    if(ui&&!o.bg)UI.saveFail=0;}   /* a later write of the same tap that lands stores what an earlier one could not (EVPEND, the answers): nothing is left to report (Critic round 45, c2) */
-  catch(e){if(ui&&!o.bg){UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4); saveNotice says so once, after the tap */
+    if(ui)lineSync(false);}   /* a write that lands, a background one too, takes the line and the spoken "Not saved" away once the store holds every change they named (safety audit of b54d20e, c4) */
+  catch(e){if(ui&&!o.bg){LOST.day=1;if(o.whole)LOST.p=1;if(o.pick)o.pick.forEach(function(k){LOST["p."+k]=1;});UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4): LOST names what it carried, and saveNotice decides after the tap, from the store */
   return true;}
+/* what every write carries besides the My food answers: the settings, the events, the day's plates and the code */
+function dayOut(){return {c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,ratio:C.ratio},ev:EV,app:{day:DAY,v:APP},store:storeOut(),k:KEYCODE};}
+/* The not-saved notice reads the store (round 14; safety audit of b54d20e, B1, m6, c4). LOST names what a tap's write that failed carried: "day", the part every write
+   carries (dayOut), and the My food answers only that kind of tap writes ("p" for Done and the end of set-up, o.whole; "p.goal" and "p.focus" for a Your day tap, o.pick).
+   It is read for the notice only: keepNow(), adopt and the plates never read it. lostNow() reads np6 as stored and drops each part the store now holds as this page holds
+   it, so a write the page makes by itself (a plate shown, which passes the stored answers through) clears "day" and never a My food answer it did not write. A store that
+   cannot be read, or that another tab wrote since this page read it, counts as not stored, the side that says "Not saved". */
+var LOST={};
+function canon(x){var srt=function(v){if(Array.isArray(v))return v.map(srt);if(v&&typeof v==="object"){var o={};Object.keys(v).sort().forEach(function(k){o[k]=srt(v[k]);});return o;}return v;};
+  return JSON.stringify(srt(JSON.parse(JSON.stringify(x===undefined?null:x))));}
+function lostNow(){if(!Object.keys(LOST).length)return false;var raw;try{raw=JSON.parse(localStorage.getItem("np6")||"null");}catch(e){return true;}
+  if(!raw||typeof raw!=="object")return true;var s=stampOf(raw);if(!STAMP||s.e!==STAMP.e||s.r!==STAMP.r)return true;
+  var rp=raw.p&&typeof raw.p==="object"?raw.p:{};
+  Object.keys(LOST).forEach(function(f){var d=f==="day"?dayOut():null;
+    if(d?["c","ev","app","store","k"].every(function(x){return canon(d[x])===canon(raw[x]);}):f==="p"?canon(P)===canon(raw.p):canon(P[f.slice(2)])===canon(rp[f.slice(2)]))delete LOST[f];});
+  return Object.keys(LOST).length>0;}
+/* a change this page holds that the store does not: answers in use (UI.unsaved), event changes (EVPEND), or a part a failed tap write carried that no write has stored since */
+function heldNow(){return !!(typeof UI==="object"&&UI&&UI.unsaved)||evUnsaved()||lostNow();}
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
 /* the code from the coach's link is kept on the phone at once, so a reload or a closed tab during set-up keeps it (Critic round 34) */
@@ -422,8 +440,15 @@ function render(){
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
-  if(UI.unsaved||evUnsaved()){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}   /* answers in use that the phone could not store (a My food change or a finished set-up): said on every tab until a save succeeds ("Use it for now"); and event changes the phone could not store (a log, a skip, a clear), until any save succeeds (round 12) */
+  lineSync(true);   /* the not-saved line: answers in use that the phone could not store (a My food change or a finished set-up), said on every tab until a save succeeds ("Use it for now"); event changes it could not store (a log, a skip, a clear); and any other tapped change the store does not hold (round 14) */
 }
+/* the not-saved line at the top of the tab shown, drawn from heldNow() (round 14). With nothing held it is taken away, with the not-saved sentence in the spoken
+   line (safety audit of b54d20e, c4: a later write stored the change). ins: draw it when it is missing (render and the notice after a tap; a write only takes it away) */
+function lineSync(ins){var h=heldNow(),v=P.done&&UI.view?$("v-"+UI.view):null,all=document.querySelectorAll("#not-saved");
+  if(!h){all.forEach(function(n){n.remove();});var sd=$("said");if(sd&&sd.textContent.indexOf(SAVEFAIL)>=0)sd.textContent=sd.textContent.split(SAVEFAIL).join("").trim();return false;}
+  if(!ins)return true;all.forEach(function(n){if(!v||n.parentNode!==v)n.remove();});
+  if(v&&!v.hidden&&!$("not-saved")){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}
+  return true;}
 
 /* ---------- setup: goal and food, health, body. Asked once, kept on this phone ---------- */
 function tiles(host,k,isOn,set,multi,iconOf,subs){
@@ -568,7 +593,7 @@ function ctxBlock(host){
   /* the open setting's panel goes right under its pill, with the question it answers (second screen review, R2-B2 027-1) */
   var pan=el("div","panel"),HOST=host;host=pan;
   function title(t,sub){var c=el("p","cap",t);pan.appendChild(c);if(sub)pan.appendChild(el("p","fine",sub));pan.setAttribute("role","group");pan.setAttribute("aria-label",t);}
-  function changed(what){STORE.shown[C.meal]=null;if(!medsHeld())UI.err="";UI.open="";UI.moved=what||"setting";commit(null,{pick:["goal","focus"]});render();var rk=$("remake");if(rk)rk.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});}   /* the next step, Plan my plates, comes into view */
+  function changed(what){STORE.shown[C.meal]=null;if(!medsHeld())UI.err="";UI.open="";UI.moved=what||"setting";commit(null,{pick:["goal","focus"]});render();var rk=$("remake");if(rk&&!heldNow())rk.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});}   /* the next step, Plan my plates, comes into view; a change the store does not hold leaves the not-saved line at the top in view (round 14) */
   function radios(list,isOn,set,iconOf,cls){var g=el("div",cls||"grid2");g.setAttribute("role","radiogroup");
     list.forEach(function(o){var b=el("button",cls==="choice-row"||cls==="lows"?"choice":"tile");b.type="button";b.id=o.id;b.setAttribute("role","radio");b.setAttribute("aria-checked",isOn(o.v)?"true":"false");if(iconOf)b.appendChild(ic(iconOf(o.v)));var tx=el("span",null,o.t);if(o.s)tx.appendChild(el("small",null,o.s));b.appendChild(tx);
       b.addEventListener("click",function(){if(storeCheck()===false)return;set(o.v);});g.appendChild(b);});host.appendChild(g);}   /* the store is read before the one change is made (owner, 24 Nov) */
@@ -960,17 +985,16 @@ function renderRescue0(){
 var SHEETFROM=null;
 function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)return;if(on){x.setAttribute("inert","");x.setAttribute("aria-hidden","true");}else{x.removeAttribute("inert");x.removeAttribute("aria-hidden");}});var t=document.querySelector(".top");if(t){if(on)t.setAttribute("inert","");else t.removeAttribute("inert");}}
 var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);}
-toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};   /* the tap's own line ("Counted for lunch") is not shown over a write that failed */
-/* The notice after a tap whose write failed (round 13; Critic round 45, F1 and c2). It is decided once, after the tap's last write, from what this page still holds
-   that the phone could not store (UI.unsaved, evUnsaved()), never from one write's return value. Still held: the not-saved line at the top of the tab is the notice
-   (render draws it), with no toast: a toast said the same sentence again and lay over the skipped-meal low-sugar warning and the kidney referral on 568 to 740 px
-   phones. The line is brought into view when the tap left it above the screen (a Reopen made lower on the page). The spoken line (#said) is written here, not by
-   the toast: after "Skipped it" on medicines the warning first, then the not-saved sentence (round 12, S6). Stored by a later write of the same tap: nothing
-   says "Not saved" (commit() cleared the mark), and the tap shows what it shows when its write lands. A write that holds nothing afterwards (a Your day tap,
-   a Builder share, the plates put away under the hold) has no line, so its failure is said once as a toast, as before (round 11 inventory). */
-function saveNotice(){if(!UI.saveFail)return false;UI.saveFail=0;
-  if(UI.unsaved||evUnsaved()){var tn=$("toast");if(tn)tn.hidden=true;$("said").textContent=(UI.saidWarn?MEDSWARN+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a Reopen that was not stored */
-  toastOut(SAVEFAIL,true);if(UI.saidWarn)$("said").textContent=MEDSWARN+" "+SAVEFAIL;return true;}
+toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};   /* the tap's own line ("Counted for lunch") is not shown over a change the store does not hold */
+/* The notice after a tap whose write failed (round 13; round 14, safety audit of b54d20e, B1, m6 and c4). It is decided once, after the tap's last write, background
+   writes of the same run included (a typed referral is answered and kept in the same tap), from the store: heldNow() asks whether the store holds the change, never one
+   write's return value. Still not stored: the not-saved line at the top of the tab is the one notice, with no toast, whatever the change was (owner, 30 Nov, "Line at
+   the top, no toast": a Your day tap, a Builder share, the plates put away when the hold comes up). A toast said the sentence again and lay over the
+   skipped-meal low-sugar warning, the kidney referral and the hold card on 568 to 740 px phones. The line is brought into view when the tap left it above the screen.
+   The spoken line (#said) is written here, not by a toast: after "Skipped it" on medicines the warning first, then the not-saved sentence (round 12, S6). Stored by
+   then: nothing says "Not saved", and the tap shows what it shows when its write lands. A later write that stores it takes the line and the sentence away (lineSync). */
+function saveNotice(){if(!UI.saveFail)return false;UI.saveFail=0;if(!heldNow())return false;
+  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);$("said").textContent=(UI.saidWarn?MEDSWARN+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
 function lineInView(){try{var l=$("not-saved"),s=$("scroll");if(!l||!s||!l.getBoundingClientRect)return;var a=l.getBoundingClientRect(),b=s.getBoundingClientRect();if(a.top<b.top)s.scrollTop-=b.top-a.top+8;}catch(e){}}
 /* My food: answers changed by any way out (Done, the band above, Escape) make today's plates again; no change keeps them (screen review B3) */
 var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.conds,P.meds]);}

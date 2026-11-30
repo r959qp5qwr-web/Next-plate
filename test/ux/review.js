@@ -34,6 +34,8 @@ const NOTSAVED = (p) => p.evaluate(() => { const l = document.getElementById('no
 // a finding, not a stop: the state is still measured, so the toast check (toast-covers) runs on the same screen
 const NOTSAVEDOK = (p, r, what) => { if (r.line !== SAVEFAIL || !r.inView || r.toast.indexOf('Not saved') >= 0 || r.said.indexOf(SAVEFAIL) < 0) (p.__late = p.__late || []).push({ rule: 'notice-twice', el: '#not-saved', detail: what + ': the not-saved line is not the one notice in view, or the spoken line does not say it: ' + JSON.stringify(r) }); };
 
+// round 14: the 12 asks typed before the typed referral ask under a full store (the auditor's audit30/b4.js)
+const REFASKS = ['kuch halka with moong', 'ragi based please', 'jowar roti wala', 'something with lauki', 'paneer-free option', 'bajra khichdi type', 'tinda sabzi with roti', 'chana dal and rice', 'methi thepla style', 'sprouts salad and roti', 'dalia upma', 'rajma with brown rice'];
 // ---------- the day the states are seeded with ----------
 const NOW = new Date('2026-11-12T13:10:00+05:30').getTime(), H = 36e5, D = 864e5;
 const P = { goal: 'lose', focus: 'iron', diet: 'veg', health: 'diabetes', meds: 'no', region: 'n', leave: [], sex: 'f', age: 47, cm: 158, kg: 72, act: 'low', done: true };
@@ -473,6 +475,34 @@ const STATES = [
     if (r.stored !== 1 || r.line || r.page || /Not saved/.test(r.toast) || /Not saved/.test(r.said) || !/a skipped meal can drop your sugar/.test(r.said) || !/a skipped meal can drop your sugar/.test(r.card))
       throw new Error('a "Skipped it" whose first write failed and whose last write stored it still says "Not saved", or lost the warning: ' + JSON.stringify(r));
     await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
+  // round 14 (safety audit of b54d20e, B1; owner, 30 Nov: the notice is read from the store): 12 asks typed and answered, then a typed urgent ask while the phone's
+  // storage is full, with the limit between the ask's write and the smaller write that keeps the referral (the oldest answer is let go). The ask and the referral
+  // are stored, so nothing says "Not saved": no line, no toast, nothing in the spoken line. A toast over the line to get help now is a toast-covers finding
+  ['plate-ask-referral-full', seed({ p: Object.assign({}, P, { health: 'none', meds: '', conds: [] }) }), async (p, h) => { await h.plate(p);
+    for (const a of REFASKS) { await p.fill('#askin', a); await p.press('#askin', 'Enter');
+      await p.waitForFunction((t) => Object.keys((JSON.parse(localStorage.getItem('np6')).store || {}).res || {}).some(k => k.endsWith('|' + t)), a.toLowerCase(), { timeout: 20000 }); await h.settle(300); }
+    await p.evaluate(() => { const cap = localStorage.getItem('np6').length + 40, o = Storage.prototype.setItem; window.__sz = [];
+      Storage.prototype.setItem = function (k, v) { if (k === 'np6') { window.__sz.push([v.length, v.length > cap]); if (v.length > cap) throw new DOMException('full', 'QuotaExceededError'); } return o.call(this, k, v); }; });
+    await p.fill('#askin', 'feeling shaky and sweaty, chakkar aa raha hai'); await p.press('#askin', 'Enter'); await p.waitForSelector('#v-plate .empty-card #back', { timeout: 20000 }); await h.settle(900);
+    const r = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('np6')), t = document.getElementById('toast');
+      return { sizes: window.__sz, asked: (st.ev || []).filter(e => e.type === 'asked').length, line: !!document.getElementById('not-saved'), page: /Not saved/.test(document.getElementById('app').innerText),
+        toast: t && !t.hidden ? document.getElementById('toasttxt').textContent : '', said: document.getElementById('said').textContent, urgent: /contact your doctor or emergency care/.test(document.getElementById('v-plate').innerText) }; });
+    if (!(r.sizes.length >= 2 && r.sizes[0][1] && !r.sizes[1][1])) throw new Error('the limit does not sit between the ask\'s write and the later write: ' + JSON.stringify(r.sizes));
+    if (r.asked !== 13 || !r.urgent) throw new Error('the typed urgent ask is not stored with the line to get help now: ' + JSON.stringify(r));
+    if (r.line || r.page || /Not saved/.test(r.toast) || /Not saved/.test(r.said)) (p.__late = p.__late || []).push({ rule: 'notice-twice', el: '#said', detail: 'a typed referral ask the phone stored by its later write still says "Not saved": ' + JSON.stringify(r) });
+    await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
+  // round 14 (safety audit of b54d20e, m6; owner, 30 Nov: "Line at the top, no toast"): on Rescue a typed insulin dish raises the hold while no
+  // write can be stored. The plates put away are not stored, so the not-saved line is at the top of the tab, in view, with no toast over the hold card
+  ['rescue-meds-hold-not-saved', seed({ p: Object.assign({}, P, { health: 'diabetes', meds: 'no', conds: ['diabetes'] }) }), async (p, h) => { await h.plate(p); await p.click('#tab-rescue'); await h.settle();
+    await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
+    await p.fill('#rin', 'Rava dosa, I am on insulin'); await p.press('#rin', 'Enter'); await p.waitForSelector('#v-rescue #add-meds', { timeout: 20000 }); await h.settle(900);
+    NOTSAVEDOK(p, await NOTSAVED(p), 'the plates put away when the hold comes up on Rescue, not stored'); }],
+  // round 14 (owner, 30 Nov: "Line at the top, no toast"): a Your day goal tap the phone cannot store shows the not-saved line at the top, in view
+  // (the page does not scroll down to Plan my plates over it), with no toast
+  ['plate-goal-not-saved', seed(), async (p, h) => { await h.plate(p); await p.click('#dial-goal'); await h.settle(300);
+    await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
+    await p.click('#goal-hold'); await h.settle(900);
+    NOTSAVEDOK(p, await NOTSAVED(p), 'a Your day goal tap the phone could not store'); }],
   // owner, 23 Nov, "Hide all three (Recommended)": under the hold card no meal figure (the day note, the appetite slider), no example asks, no common-dish chips
   ['meds-hold-hidden', seed({ p: Object.assign({}, P, { health: 'none', meds: '', conds: [] }) }), async (p, h) => { await h.plate(p); await p.fill('#askin', 'I take metformin, a light lunch'); await p.press('#askin', 'Enter');
     await p.waitForSelector('#v-plate #meds-hold', { timeout: 20000 }); await h.settle(300); await holdOnly(p, 'v-plate', true); await p.click('#dial-appetite'); await h.settle(300);
