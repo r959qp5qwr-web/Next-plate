@@ -15,7 +15,7 @@ function healthOf(c){for(var i=0;i<CONDS.length;i++)if(c.indexOf(CONDS[i])>=0)re
    edited store) reads as not given, so the engine never refuses a request for it; an appetite is kept only when the slider can hold it (1 to 10). */
 function bodyStored(v,k){return bodyIn(Math.round(+v)||0,k)||0;}
 function appKept(av){var o={};av=av&&typeof av==="object"?av:{};Object.keys(av).forEach(function(m){if(lab("meal",m)&&intakeNum(av[m],[],1,10).v!=null)o[m]=av[m];});return o;}
-var EV=[],STORE={day:DAY,res:{},shown:{}},KEYCODE="",FROMLINK=false,REMOVED=false,REMADE={},REMADEWHY={};
+var EV=[],EVPEND=[],STORE={day:DAY,res:{},shown:{}},KEYCODE="",FROMLINK=false,REMOVED=false,REMADE={},REMADEWHY={};
 var P0=JSON.stringify(P),C0=JSON.stringify(C);   /* the answers and choices before anything is read: adopt() starts from these */
 /* One store, two tabs (owner, 24 Nov: "Done saves that screen (Recommended)"; safety audit of a109dd1, B1). np6 carries a stamp s:{e,r}. The epoch e changes only when
    "Remove my data" runs; the revision r goes up with every write. STAMP is the stamp this page last read or wrote. Every write is a commit(): the store is read again;
@@ -41,6 +41,7 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   var rc=raw.c||{},c0=JSON.parse(C0);["mode","mood","cuisine","prep","oil"].forEach(function(k){C[k]=c0[k];var v=optNow(k,rc[k]);if(lab(k,v))C[k]=v;});   /* a choice kept from before the owner's 14 Nov decisions is read as today's */
   C.ratio=ratioOK(rc.ratio);   /* a saved share out of the engine's bounds (an older build could save one) is dropped at load (B2) */   /* the chosen share is kept on the phone (R2-B5 076-3) */
   EV=Array.isArray(raw.ev)?raw.ev.filter(function(e){return e&&typeof e.t==="number"&&EVTYPES.indexOf(e.type)>=0;}):[];
+  if(EVPEND.length)evReplay();   /* the event changes this page could not store are kept over the stored events (round 12) */
   APP=raw.app&&raw.app.day===DAY?appKept(raw.app.v):{};
   STORE=raw.store&&raw.store.day===DAY&&raw.store.res&&typeof raw.store.res==="object"?raw.store:{day:DAY,res:{},shown:{}};if(!STORE.shown||typeof STORE.shown!=="object")STORE.shown={};
   if(typeof raw.k==="string")KEYCODE=raw.k;
@@ -53,6 +54,19 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   if(!raw){old=JSON.parse(localStorage.getItem("np5")||"null");if(old){raw={p:old.p,c:old.c,k:old.k};MIGRATED=true;}}
   if(!raw)return;adopt(raw,false);
 }catch(e){if(!STAMP)STAMP={e:"",r:0,p:false};}})();
+/* Event changes this page could not store (round 12; safety audit of 66704b7, B1; "Use it for now (Recommended)" applied to logs, pending the owner). EVPEND holds them in
+   order: {e} an event added, {gone} the events a clear (clearSlot) took away, by their stored form. Every take-in of the store (adopt) applies them again over the stored
+   events: an add not in the store is appended once, a clear takes the same events away again, and events another tab stored after them are kept. The next write that
+   succeeds, of any kind, writes them with the rest and empties the list. A reload drops them; a removal in another tab reloads this page, which writes nothing back.
+   Same meal in two tabs: the event appended last is the one the food file reads (buildFile), so this page's change wins, except that a "Skipped it" stored by another tab
+   and never cleared here stays last for its meal: the snack stays offered and the skipped-meal warning stays (lowGuard, S6). The not-saved line shows while the list holds
+   a change made by a tap (not a plate the page shows by itself). UI.unsaved is not set for events: keepNow() reads it, and it would hold My food's answers. */
+function evKey(e){return JSON.stringify(e);}
+function evReplay(){var slots={};EVPEND.forEach(function(op){
+    if(op.gone){EV=EV.filter(function(e){return op.gone.indexOf(evKey(e))<0;});return;}
+    var k=evKey(op.e);if(!EV.some(function(e){return evKey(e)===k;}))EV.push(op.e);if(isMealEv(op.e))slots[dayOf(op.e.t)+"|"+op.e.meal]=1;});
+  Object.keys(slots).forEach(function(sl){for(var j=EV.length-1;j>=0;j--){var e=EV[j];if(e.type==="skipped"&&dayOf(e.t)+"|"+e.meal===sl){if(!EVPEND.some(function(op){return op.e&&evKey(op.e)===evKey(e);}))EV.push(EV.splice(j,1)[0]);return;}}});}
+function evUnsaved(){return EVPEND.some(function(op){return !op.bg;});}
 function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or answers the phone could not store (a My food change or a finished set-up) are in use: those answers stay */
 function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
@@ -72,7 +86,7 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
     var s={e:STAMP.e,r:STAMP.r+1};
     localStorage.setItem("np6",JSON.stringify({p:p,c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,ratio:C.ratio},ev:EV,app:{day:DAY,v:APP},store:storeOut(),k:KEYCODE,s:s}));
-    STAMP={e:s.e,r:s.r,p:!!p};if(fresh&&tk!=="moved")UI.drawnR=s.r;}   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
+    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(fresh&&tk!=="moved")UI.drawnR=s.r;}   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
   catch(e){if(ui&&!o.bg){UI.saveFail=1;setTimeout(function(){if(UI.saveFail){UI.saveFail=0;toast(SAVEFAIL,true);}},0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4) */
   return true;}
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
@@ -81,7 +95,7 @@ if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 stor
 try{var qk=new URLSearchParams(location.search).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
 /* after "Remove my data" the page reloads on set-up; it says once that the data went (screen review B3) */
 try{if(sessionStorage.getItem("np-removed")){REMOVED=true;sessionStorage.removeItem("np-removed");}}catch(e){}
-function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
+function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);EVPEND.push(bg?{e:e,bg:true}:{e:e});},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
 var UI={open:"",view:"plate",sel:0,alc:{},swp:0,swb:0,adj:false,busy:"",err:"",step:0,fresh:true,hab:{veg:false,walk:false,lemon:false},ratio:null,preset:"mode",
   rtext:"",rres:null,rbusy:false,rerr:"",rmoves:{},sheet:"",ltext:"",lres:null,lbusy:false,lerr:""};
 var FILE=null,PL=null,HOOKS=[];
@@ -372,7 +386,7 @@ function swapAt(m,kind){var g=m.grain&&m.grain.food,at=-1;for(var i=0;i<m.items.
      log a plate that is not the one shown (S10; final audit M1) */
   return kind==="protein"&&at>=0&&at===swapAt(m,"base")?-1:at;}
 function curMeal(){var r=curRes();if(!r||!r.meals||!r.meals.length)return null;if(UI.sel>=r.meals.length)UI.sel=0;return r.meals[UI.sel];}
-function clearSlot(meal){var d=DAY;commit(function(){EV=EV.filter(function(e){return !(dayOf(e.t)===d&&e.meal===meal&&(isMealEv(e)||e.type==="skipped"));});});}
+function clearSlot(meal){var d=DAY;commit(function(){var gone=[];EV=EV.filter(function(e){var x=dayOf(e.t)===d&&e.meal===meal&&(isMealEv(e)||e.type==="skipped");if(x)gone.push(evKey(e));return !x;});if(gone.length)EVPEND.push({gone:gone});});}   /* a clear the phone could not store is kept in EVPEND */
 /* an asked plate, once the meal is logged, gives way so the logged card shows (screen review B2) */
 function unAsk(){if(STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0)STORE.shown[C.meal]=null;}
 /* the next meal still open: a later one first, then an earlier main meal, then an earlier snack; none only when all four are logged or
@@ -407,7 +421,7 @@ function render(){
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
-  if(UI.unsaved){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}   /* answers in use that the phone could not store (a My food change or a finished set-up): said on every tab until a save succeeds ("Use it for now") */
+  if(UI.unsaved||evUnsaved()){var ns=el("div","note err");ns.id="not-saved";ns.setAttribute("role","status");ns.appendChild(ic("info"));ns.appendChild(el("p",null,SAVEFAIL));v.insertBefore(ns,v.firstChild);}   /* answers in use that the phone could not store (a My food change or a finished set-up): said on every tab until a save succeeds ("Use it for now"); and event changes the phone could not store (a log, a skip, a clear), until any save succeeds (round 12) */
 }
 
 /* ---------- setup: goal and food, health, body. Asked once, kept on this phone ---------- */
@@ -1042,7 +1056,7 @@ $("myfood").addEventListener("click",function(){openSheet("food");});
 ["plate","build","rescue"].forEach(function(v){$("tab-"+v).addEventListener("click",function(){show(v);});});
 window.__np6={ev:function(){return EV;},file:function(){return FILE;},plan:function(){return PL;},hooks:function(){return HOOKS;},
   /* read by the safety tests (test/safety/two-tabs.js) under names the minifier keeps, so the same cells run on the served page; each reads, or does what a tap does */
-  t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT]);},done:function(){return !!P.done;},held:function(){return medsHeld();},ok:function(){return medsSetupOK();},
+  t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},ok:function(){return medsSetupOK();},
     prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
     snack:function(){/* reads the snack offer at lunch with 40 kcal left, then puts snackRoom back */var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
 render();
