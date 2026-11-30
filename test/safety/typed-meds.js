@@ -286,18 +286,18 @@ for (const h of ['kidney', 'preg']) for (const [bl, pv, extra] of [['a whole bod
     'medsFact', 'medsSetupOK', 'medsHeld', 'medsHoldOn', 'medsHoldOff', 'medsNamed', 'medsCard', 'medsNote', 'medsBtn', 'logRow', 'makePlates', 'rescue', 'renderPlate', 'renderBuild', 'renderRescue0', 'renderRescue',
     'askBlock', 'lockLine', 'errText', 'RETRY', 'curRes', 'lastForMeal', 'closeSheet', 'unAsk', 'onMeds',
     'composer', 'referCard', 'referCardR', 'referHead', 'medsOneAsk', 'boxAsk', 'boxDish', 'storeOut', 'medsReferProfile',   // round 8 (safety audit of 3ee7b41)
-    'stampOf', 'storeRead', 'pruneStale', 'adopt', 'keepNow', 'storeLost', 'storeTake', 'storeCheck', 'commit', 'lowGuard', 'tune', 'ansSig'];   // the app's own tune(), so a count of what is sent counts the swaps too (owner, 24 Nov, "Hide them")   // round 9 (safety audit of a109dd1): the stamped store
+    'stampOf', 'storeRead', 'pruneStale', 'adopt', 'keepNow', 'storeLost', 'storeTake', 'storeCheck', 'commit', 'lowGuard', 'tune', 'ansSig', 'dayOut', 'canon', 'lostNow', 'heldNow', 'lineSync', 'evUnsaved'];   // round 14: the notice read from the store   // the app's own tune(), so a count of what is sent counts the swaps too (owner, 24 Nov, "Hide them")   // round 9 (safety audit of a109dd1): the stamped store
   const pmiss = PFNS.filter(n => !grab(n)); add('hold page: the app\'s functions are in src/v6/app.js', pmiss.length === 0, 'not found: ' + pmiss.join(', '));
   const line = (re) => (re.exec(appSrc) || [''])[0];
   const GLOB = [/^var now=new Date\(\)[^\n]*$/m, /^var CLOCK=[^\n]*$/m, /^var DAY=[^\n]*$/m, /^var P=\{[^\n]*\};$/m, /^var C=\{[^\n]*\};$/m, /^var APP=\{\};[^\n]*$/m, /^var CONDS=[^\n]*$/m, /^var EV=\[\],STORE=[^\n]*$/m,
     /^var FILE=null,PL=null,HOOKS=\[\];[^\n]*$/m, /^var MEDSKEY=[^\n]*;$/m, /^var MEDSTYPED=[^\n]*;$/m, /^var MEDSOTHER=[^\n]*;$/m, /^var NORETRY=[^\n]*;$/m, /^var PROMPTS=[^\n]*$/m, /^var DISHES=[^\n]*$/m,
-    /^var REFUSED=[^\n]*$/m, /^var LOSTIT=[^\n]*$/m, /^var P0=[^\n]*$/m, /^var STAMP,STOREGONE[^\n]*$/m].map(line).join('\n') + '\nvar ERRS={};';
+    /^var REFUSED=[^\n]*$/m, /^var LOSTIT=[^\n]*$/m, /^var P0=[^\n]*$/m, /^var STAMP,STOREGONE[^\n]*$/m, /^var LOST=\{\};$/m].map(line).join('\n') + '\nvar ERRS={};';
   const li = appSrc.indexOf('(function load(){try{'), le = appSrc.indexOf('})();', li) + 5, LOAD = li < 0 ? '' : appSrc.slice(li, le);
   const STUB = `function N(tag,cls,text){var o={tag:tag,cls:cls||"",text:text==null?"":String(text),id:"",kids:[],attrs:{},style:{setProperty:function(){}},on:{},hidden:false,disabled:false,value:"",parent:null,
       appendChild:function(c){if(c&&typeof c==="object")c.parent=this;this.kids.push(c);return c;},setAttribute:function(k,v){this.attrs[k]=v;},removeAttribute:function(){},addEventListener:function(t,f){this.on[t]=f;},remove:function(){},scrollTo:function(){},focus:function(){},blur:function(){},
       querySelector:function(q){var f=function(n){for(var i=0;i<n.kids.length;i++){var k=n.kids[i];if(q[0]==="."?(" "+k.cls+" ").indexOf(" "+q.slice(1)+" ")>=0:("#"+k.id)===q)return k;var r=f(k);if(r)return r;}return null;};return f(this);}};
     Object.defineProperty(o,"textContent",{get:function(){return o.text;},set:function(x){o.kids=[];o.text=x;}});return o;}
-    var document={createTextNode:function(t){return N("#text",null,t);},querySelector:function(){return null;},activeElement:null},VIEWS={},TQ=[],SENT=[],OPENED=[];
+    var document={createTextNode:function(t){return N("#text",null,t);},querySelector:function(){return null;},querySelectorAll:function(){return [];},activeElement:null},VIEWS={},TQ=[],SENT=[],OPENED=[];
     function $(id){return VIEWS[id]||(VIEWS[id]=N("main"));}
     function el(t,c,x){return N(t,c,x);}function btn(c,l,i,id){var b=N("button",c,l);b.id=id||"";return b;}function ic(){return N("svg");}function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p;}
     var UI={view:"plate",sel:0,alc:{},swp:0,swb:0,rmoves:{},err:"",busy:"",sheet:""},KEYCODE="K",REMADE={},REMADEWHY={},FROMLINK=false,ANS0="",SAFE0="",BODY0=[0,0,0],SHEETFROM=null,RM=true,window={},TUNING={};
