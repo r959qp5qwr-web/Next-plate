@@ -50,7 +50,8 @@ function world(o) {
     if (rec.kind === 'log') return { status: 200, body: pl.check({ status: 'ok', refer_reason: 'none', items: [{ food: 'Dal', grams: 150 }], kcal: 300, protein: 12, carbs: 40, fats: 10, fiber: 5, assumed: '' }) };
     return { status: 200, body: { status: 'fail' } }; };
   const seed = { np6: JSON.stringify(o.firstRun ? { k: 'x' } : { p: Object.assign({}, PROFILE, o.profile || {}), c: {}, ev: o.ev || [], k: 'x' }) }; if (o.meds) seed.np6meds = o.meds;   // firstRun: only the coach's code is stored, both tabs open on set-up
-  W.shared = { ls: seed, pending: [], emit(from, key, oldValue, newValue) { if (W.deliver) W.shared.pending.push({ from, key, oldValue, newValue }); } };
+  W.writes = {};   // np6 writes that were stored, by tab (round 12: the test's own record of when a tab's write lands)
+  W.shared = { ls: seed, pending: [], emit(from, key, oldValue, newValue) { if (key === 'np6' && from && from.name) W.writes[from.name] = (W.writes[from.name] || 0) + 1; if (W.deliver) W.shared.pending.push({ from, key, oldValue, newValue }); } };
   W.open = (name, session) => { const T = M.openTab({ html: HTML, scripts: SCRIPTS, shared: W.shared, clock: W.clock, name, session: session || {}, answer: (rec) => { rec.tab = name; return answer(rec); } });
     // a fixed random source, so a sequence replays to the same state
     let sd = 7 + name.charCodeAt(0); T.run('(function(){var r=' + sd + ';Math.random=function(){r=(r*16807)%2147483647;return r/2147483647;};})()'); return T; };
@@ -117,6 +118,19 @@ async function setupTap(W, n, o) { const T = () => W.tabs[n]; if (isDone(T()) ||
   if (!await last()) return false; return { setup: { conds: [tick.slice(7)].filter(c => c !== 'none'), leave: o.dairy ? ['dairy'] : [] } }; }
 ACTS.setup = (W, n) => setupTap(W, n, { tick: SETUPTICK[n] });
 ACTS.fail = async () => ({ fail: true });
+// round 12 (safety audit of 66704b7, B1): the log, skip and clear taps, used by the bounded event pass below. Each names the meal it changes and what that meal is
+// then in the test's own record: skipped, had, other (a log), or open (Reopen).
+const mealOf = (T) => ['breakfast', 'lunch', 'snack', 'dinner'].find(m => checked(T, 'meal-' + m)) || '';
+// a tap refused on a screen the store has moved past (act(): "Your answers changed in another tab. Try again.") changes nothing: it is no slot change in the record
+const MOVED = /changed in another tab/;
+const tapped = async (W, n, id) => { const tt = W.tabs[n].$('toasttxt'); if (tt) tt.textContent = ''; W.tabs[n].click(id); await W.settle(); return !MOVED.test(W.tabs[n].text('toasttxt')); };
+const slotTap = (id, kind) => async (W, n) => { const T = W.tabs[n]; if (!isDone(T) || T.shown('sheet') || !T.$(id)) return false; const meal = mealOf(T); return (await tapped(W, n, id)) ? { slot: { meal, kind } } : { refused: true }; };
+ACTS.skip = slotTap('log-skip', 'skipped');
+ACTS.have = slotTap('have', 'had');
+ACTS.reopen = slotTap('slot-change', 'open');
+ACTS.log = async (W, n) => { const T = W.tabs[n]; if (!isDone(T) || T.shown('sheet') || !T.$('log-other')) return false; const meal = mealOf(T); if (!await tapped(W, n, 'log-other')) return { refused: true };
+  if (!W.tabs[n].$('login')) return false; W.tabs[n].type('login', 'two rotis and arhar dal'); W.tabs[n].submit('login'); await W.settle(); if (!W.tabs[n].$('log-ok')) return false;
+  return (await tapped(W, n, 'log-ok')) ? { slot: { meal, kind: 'other' } } : { refused: true }; };
 // the answers a tab finished with, from what its sheet showed (conditions, Leave out, the medicine answer), and the profile the page sends for them
 const answersOf = (shown) => { const ids = String(shown || '').split(','); return { conds: ids.filter(x => /^health-(kidney|preg|diabetes|bp)$/.test(x)).map(x => x.slice(7)).sort(), leave: ids.filter(x => /^leave-/.test(x)).map(x => x.slice(6)).sort(), meds: (ids.filter(x => /^meds-/.test(x))[0] || '').slice(5) }; };
 const sigOf = (a) => JSON.stringify([(a.conds || []).slice().sort(), (a.leave || []).slice().sort()]);
@@ -125,7 +139,7 @@ const profMatches = (pr, want) => { if (!pr) return false; const c = want.conds 
   const health = c.indexOf('kidney') >= 0 ? pr.health === 'kidney' || pr.health === 'preg' && c.indexOf('preg') >= 0 : c.indexOf('preg') >= 0 ? pr.health === 'preg' : c.length ? c.indexOf(pr.health) >= 0 : pr.health === 'none';
   return health && !!pr.bp === (c.indexOf('bp') >= 0) && JSON.stringify((pr.leave || []).slice().sort()) === JSON.stringify((want.leave || []).slice().sort()) && (!want.meds || c.indexOf('diabetes') < 0 || pr.meds === want.meds); };
 // (e) answers the phone could not store stay in use on that tab for the page's life, whatever another tab writes (owner, 25 Nov, "Use it for now (Recommended)";
-// the set-up's case is pending the owner). What is expected is the test's own record of what the tab finished with when its write failed, never read from the page.
+// applied to set-up by the owner, 29 Nov: "Use it for now (Recommended)"). What is expected is the test's own record of what the tab finished with when its write failed, never read from the page.
 async function inUseOK(W, M, label, after) {
   for (const n of Object.keys(M.inUse)) { const u = M.inUse[n]; if (W.reloads[n] !== u.reloads) continue; let T = W.tabs[n]; if (T.shown('sheet')) continue;
     if (!W.deliver && !after) { T.click('tab-plate'); await W.settle(); T = W.tabs[n]; if (T.shown('sheet')) continue; }   // one redraw-only tap
@@ -139,6 +153,40 @@ async function inUseOK(W, M, label, after) {
     const n0 = T.sent.length; try { X(T, 'plan'); } catch (e) {} await W.settle(); T = W.tabs[n]; const sent = T.sent.slice(n0);
     if (referOf(u.want)) add('(e) with a Kidney or pregnancy in use that the phone could not store, that tab sends nothing', sent.length === 0, `${lb}: tab ${n} sent ${sent.map(x => x.kind)}`);
     else add('(e) that tab\'s next plate request carries the answers in use', sent.filter(x => x.kind === 'meals').every(x => profMatches(x.body.profile, u.want)), `${lb}: tab ${n} sent ${JSON.stringify(sent.map(x => x.body.profile && [x.kind, x.body.profile.health, x.body.profile.leave]))} against ${JSON.stringify(u.want)}`); } }
+
+// round 12: the event changes a tab could not store, in the test's own record (M.ev): pend[tab] is the one slot tap whose write failed, with what the other tab stored
+// for that meal after it; cleared holds every stored event a slot tap took away (a slot tap clears its meal first), which a later write may drop.
+const SLOTEV = (e) => ['had', 'other', 'rescued', 'ordered', 'skipped'].indexOf(e.type) >= 0;
+const slotKind = (evs, meal, day) => { let k = 'open'; (evs || []).forEach(e => { if (e && SLOTEV(e) && e.meal === meal && A.dayOf(e.t) === day) k = e.type === 'rescued' || e.type === 'ordered' ? 'other' : e.type; }); return k; };
+// what the meal should read while the change is held, and what the store should hold once that tab's next write lands: this tab's change, but a "Skipped it" the
+// other tab stored after it stays (fails safe); a Reopen shows what the other tab stored after it
+const evDup = (evs) => { const k = (evs || []).map(e => JSON.stringify(e)); return k.length !== new Set(k).size; };   // the same event written twice
+const evWant = (p) => p.kind === 'open' ? (p.otherLast || 'open') : p.otherSkip ? 'skipped' : p.kind;
+function evRecord(W, M, step, out, before, lost, n) {
+  if (out.remove) { M.ev = { pend: {}, cleared: [] }; return; }
+  Object.keys(M.ev.pend).forEach(k => { if (W.reloads[k] !== M.ev.pend[k].reloads) delete M.ev.pend[k]; });
+  const day = A.dayOf(W.clock.t);
+  if (out.slot && !lost) { const meal = out.slot.meal;
+    (before.ev || []).forEach(e => { if (e && SLOTEV(e) && e.meal === meal && A.dayOf(e.t) === day) { const j = JSON.stringify(e); if (M.ev.cleared.indexOf(j) < 0) M.ev.cleared = M.ev.cleared.concat([j]).sort(); } });
+    if (out.failed) M.ev.pend[n] = { meal, kind: out.slot.kind, w: W.writes[n] || 0, reloads: W.reloads[n], otherSkip: false, otherLast: null };
+    else { const own = M.ev.pend[n]; if (own && !own.landed && own.meal === meal) delete M.ev.pend[n];
+      Object.keys(M.ev.pend).forEach(k => { const p = M.ev.pend[k]; if (k !== n && !p.landed && p.meal === meal) { p.otherSkip = out.slot.kind === 'skipped'; p.otherLast = out.slot.kind; } }); } }
+  // a tab's write that lands after its failed one stores the change: the store then holds what the meal should read
+  Object.keys(M.ev.pend).forEach(k => { const p = M.ev.pend[k]; if (!p.landed && (W.writes[k] || 0) > p.w) { p.landed = true; p.want = evWant(p); p.stored = slotKind((W.np6() || {}).ev, p.meal, day); p.dup = evDup((W.np6() || {}).ev); } }); }
+async function evCheck(W, M, label) { const day = A.dayOf(W.clock.t);
+  for (const n of Object.keys(M.ev.pend)) { const p = M.ev.pend[n]; if (W.reloads[n] !== p.reloads) continue;
+    if (p.landed) { add('(h) a log, skip or clear the phone could not store is written by that tab\'s next write that lands, once, as the meal should read', p.stored === p.want && !p.dup, `${label}: tab ${n} ${p.meal}: stored ${p.stored}, should be ${p.want}${p.dup ? '; an event is stored twice' : ''}`);
+      let T = W.tabs[n]; if (T.shown('sheet') || !isDone(T)) continue; if (!W.deliver) { T.click('tab-plate'); await W.settle(); T = W.tabs[n]; }
+      const line = T.has('v-plate', 'not-saved'), view = slotKind(JSON.parse(T.run('JSON.stringify(window.__np6.ev())')), p.meal, day), st = slotKind((W.np6() || {}).ev, p.meal, day);
+      add('(h) once that tab\'s write lands, the not-saved line goes and the tab reads the meal as the store does', !line && view === st, `${label}: tab ${n} ${p.meal}: line ${line}, reads ${view}, the store ${st}`); continue; }
+    let T = W.tabs[n]; if (T.shown('sheet') || !isDone(T)) continue;
+    if (!W.deliver) { T.click('tab-plate'); await W.settle(); T = W.tabs[n]; }
+    if ((W.writes[n] || 0) > p.w) { const st = slotKind((W.np6() || {}).ev, p.meal, day), want = evWant(p), dup = evDup((W.np6() || {}).ev);
+      add('(h) a log, skip or clear the phone could not store is written by that tab\'s next write that lands, once, as the meal should read', st === want && !dup, `${label}: tab ${n} ${p.meal} (landed on the redraw): stored ${st}, should be ${want}`); continue; }
+    const meals = JSON.parse(T.run('JSON.stringify(window.__np6.file().today.meals)')), m = meals.filter(x => x.meal === p.meal)[0], view = m ? (m.kind === 'rescued' || m.kind === 'ordered' ? 'other' : m.kind) : 'open', want = evWant(p), line = T.has('v-plate', 'not-saved');
+    add('(h) a log, skip or clear the phone could not store stays in that tab\'s food file whatever the other tab writes, with the not-saved line', view === want && line, `${label}: tab ${n} ${p.meal} reads ${view}, should be ${want}; line ${line}`);
+    if (want === 'skipped' && mealOf(T) === p.meal) { const warn = MEDSWARN.test(T.text('v-plate')), off = X(T, 'snack');
+      add('(h) on medicines yes, a "Skipped it" the phone could not store keeps the skipped-meal warning on the card and the snack offered after the other tab writes', warn && off === '{"meal":"snack","low":false}', `${label}: tab ${n}: warning ${warn}, snack ${off}`); } } }
 
 const tabSig = (T) => { try { return X(T, 'sig') + sheetShown(T); } catch (e) { return 'x'; } };
 
@@ -154,7 +202,7 @@ async function check(W, step, out, before, M, seq) {
     if (!lost && !out.changed) add('(a) Done or a close with nothing changed in the sheet writes no answer ("Save only changes")', JSON.stringify(s.p) === JSON.stringify(before.p), `${label}: the answers went from ${JSON.stringify(before.p).slice(0, 120)} to ${JSON.stringify(s.p).slice(0, 120)}`); }
   // (a) no write loses another tab's change: the Your day choice is the last one tapped; no logged event goes, but by a removal
   const mood = (s.c && s.c.mood) || 'best'; add('(a) a write keeps the other tab\'s Your day choice', mood === M.mood, `${label}: stored mood ${mood}, last tapped ${M.mood}`);
-  if (!out.remove) { const now = new Set((s.ev || []).map(e => JSON.stringify(e))), gone = (before.ev || []).filter(e => !now.has(JSON.stringify(e)));
+  if (!out.remove) { const now = new Set((s.ev || []).map(e => JSON.stringify(e))), gone = (before.ev || []).filter(e => !now.has(JSON.stringify(e)) && !(M.ev && M.ev.cleared.indexOf(JSON.stringify(e)) >= 0));   // round 12: an event a slot tap took away may go
     add('(a) a write keeps the other tab\'s logged events', gone.length === 0, `${label}: lost ${JSON.stringify(gone).slice(0, 160)}`); }
   // (c) the stored fact goes only with "Remove my data" ("Hold returns"), and comes up only from a typed ask; (b) below draws the hold whenever the fact is stored and the
   // saved set-up does not say insulin, sugar tablets or not sure
@@ -163,10 +211,12 @@ async function check(W, step, out, before, M, seq) {
   if (!before.held && heldNow) add('(c) the hold comes up only from a typed medicine', !!out.ask, `${label}`);
   // round 11: (e) the answers in use on a tab whose write failed; (f) with no set-up stored, a tab with none in use shows set-up, never a plate;
   // (g) a stored set-up is one a tab finished, never one made of empty or default answers
+  if (M.ev) await evCheck(W, M, label);
   const inUse = (n) => !!M.inUse && !!M.inUse[n] && W.reloads[n] === M.inUse[n].reloads;
   if (M.inUse) await inUseOK(W, M, label, false);
   if (M.finished && s.p && s.p.done) add('(g) a stored set-up is one a tab finished (never empty or default answers)', M.finished.indexOf(sigOf(s.p)) >= 0, `${label}: the store holds ${sigOf(s.p)}; finished ${M.finished.join(' ')}`);
-  if (!ref.done) { if (M.inUse) for (const n of Object.keys(W.tabs)) { const T = W.tabs[n]; if (inUse(n) || T.shown('sheet')) continue;
+  if (!ref.done) { if (M.inUse) for (const n of Object.keys(W.tabs)) { let T = W.tabs[n]; if (inUse(n) || T.shown('sheet')) continue;
+      if (!W.deliver) { T.click('tab-plate'); await W.settle(); T = W.tabs[n]; if (T.shown('sheet')) continue; }   // one redraw-only tap (round 12: a removal in the other tab with the event withheld)
       add('(f) with no set-up stored, a tab with no answers in use shows set-up (never a plate)', !isDone(T) && T.shown('v-setup'), `${label}: tab ${n} done ${isDone(T)}: ${T.text('v-plate').slice(0, 100)}`); }
     return; }
   // (b) and (d): each tab draws and sends what the store says
@@ -192,8 +242,8 @@ async function enumerate(deliver, depth, o) {
     for (const seq of frontier) for (const a of alpha) { const sq = seq.concat([a]), nf = sq.filter(x => x[0] === 'fail').length;
       if (nf > 1 || a[0] === 'fail' && d === depth) continue;
       if (o.fail && !o.firstRun && !nf && d >= depth - 1) continue;
-      const W = world({ deliver, firstRun: !!o.firstRun }); await W.start(); let ok = true, before = null, out = null, armed = false;
-      const M = { mood: 'best' }; if (o.fail || o.firstRun) { M.inUse = {}; M.finished = o.firstRun ? [] : [sigOf(PROFILE)]; M.pend = {}; M.armed = false; }
+      const W = world({ deliver, firstRun: !!o.firstRun, profile: o.profile, mode: o.mode }); await W.start(); let ok = true, before = null, out = null, armed = false;
+      const M = { mood: 'best' }; if (o.fail || o.firstRun) { M.inUse = {}; M.finished = o.firstRun ? [] : [sigOf(PROFILE)]; M.pend = {}; M.armed = false; } if (o.ev) M.ev = { pend: {}, cleared: [] };
       for (let i = 0; i < sq.length; i++) { const s0 = W.np6() || {}, n = sq[i][1]; before = { p: s0.p, ev: s0.ev, held: W.held(), reloads: Object.assign({}, W.reloads) };
         if (sq[i][0] === 'fail') { armed = true; out = { fail: true }; continue; }
         let hits = 0; if (armed) W.shared.fail = (k) => k === 'np6' && ++hits > 0;
@@ -204,7 +254,8 @@ async function enumerate(deliver, depth, o) {
         if (M.inUse) { const fin = out.setup || (out.shown != null && out.changed ? answersOf(out.shown) : null);
           if (fin && !lost) { const g = sigOf(fin); if (M.finished.indexOf(g) < 0) M.finished = M.finished.concat([g]).sort(); if (out.failed) M.inUse[n] = { want: fin, reloads: W.reloads[n] }; else delete M.inUse[n]; }
           // a Your day choice the phone could not store is written by that tab's next write that succeeds: from then on it is the last one stored
-          const sm = ((W.np6() || {}).c || {}).mood || 'best'; Object.keys(M.pend).forEach(k => { if (sm === M.pend[k] && sm !== M.mood) { M.mood = sm; delete M.pend[k]; } }); } }
+          const sm = ((W.np6() || {}).c || {}).mood || 'best'; Object.keys(M.pend).forEach(k => { if (sm === M.pend[k] && sm !== M.mood) { M.mood = sm; delete M.pend[k]; } }); }
+        if (M.ev) evRecord(W, M, sq[i], out, before, lost, n); }
       if (!ok) continue; if (M.inUse) M.armed = armed;
       const sig = JSON.stringify([W.shared.ls, tabSig(W.tabs.A), tabSig(W.tabs.B), M]); if (seen.has(sig)) continue; seen.add(sig);
       if (sq[sq.length - 1][0] !== 'fail' && (!o.fail || o.firstRun || nf)) { nodes++; await check(W, sq[sq.length - 1], out, before, M, sq); }
@@ -213,6 +264,10 @@ async function enumerate(deliver, depth, o) {
   return nodes; }
 // the bounded passes' alphabets (round 11): the saved start with the store failing, and the first-run start
 const FAILALPHA = [['fail', '-']].concat(...['A', 'B'].map(n => ['tick', 'done', 'close', 'day', 'reload'].map(a => [a, n])));
+// round 12 (safety audit of 66704b7, B1): the failing pass for the event log, on diabetes with medicines yes: "Skipped it", "I'll have this", Reopen and the log in tab A,
+// with the store failing once; the same taps, a Your day tap and "Remove my data" in tab B. Checked by (h) above, and by (a) with the events a slot tap took away.
+const BIGLUNCH = { status: 'ok', refer_reason: 'none', meals: [Object.assign(J(DAL), { kcal: 720, protein: 26, carbs: 95, fats: 24, fiber: 12, items: DAL.items.map(i => Object.assign({}, i, { grams: i.grams * 2 })), grain: Object.assign({}, DAL.grain, { grams: 120 }) })] };   // over the usual lunch, so it is offered on medicines yes (S6)
+const EVALPHA = [['fail', '-'], ['skip', 'A'], ['have', 'A'], ['reopen', 'A'], ['log', 'A'], ['day', 'A'], ['reload', 'A'], ['day', 'B'], ['skip', 'B'], ['have', 'B'], ['reopen', 'B'], ['remove', 'B']];
 const FIRSTALPHA = [['setup', 'A'], ['setup', 'B'], ['fail', '-'], ['open', 'A'], ['done', 'A'], ['close', 'A'], ['day', 'A'], ['day', 'B'], ['tick', 'B'], ['done', 'B'], ['reload', 'A'], ['reload', 'B']];
 
 (async () => {
@@ -399,7 +454,7 @@ const FIRSTALPHA = [['setup', 'A'], ['setup', 'B'], ['fail', '-'], ['open', 'A']
     add('Use it for now: a Leave out the phone cannot store is honoured for this page: no paneer plate, the next plan leaves out dairy', !/Paneer/.test(t) && m.length === 1 && JSON.stringify(m[0].body.profile.leave) === '["dairy"]' && T().has('v-plate', 'not-saved'), `plan ${JSON.stringify(m.map(x => x.body.profile.leave))}, paneer ${/Paneer/.test(t)}`);
     W.shared.fail = null; T().click('myfood'); await W.settle(); T().click('leave-nut'); await W.settle(); T().click('sheet-done'); await W.settle(); const p = (W.np6() || {}).p || {};
     add('Use it for now: with storage back, the next My food change saves the answers in use with it, and the line goes', JSON.stringify((p.leave || []).slice().sort()) === '["dairy","nut"]' && !T().has('v-plate', 'not-saved'), `stored leave ${JSON.stringify(p.leave)}, line ${T().has('v-plate', 'not-saved')}`); }
-  // ---------- round 11 (safety audit of f74d3f2, B1): a first-run set-up the phone could not store (fix a, pending the owner: "Use it for now (Recommended)" applied to set-up) ----------
+  // ---------- round 11 (safety audit of f74d3f2, B1): a first-run set-up the phone could not store (fix a; owner, 29 Nov: "Use it for now (Recommended)" applied to set-up) ----------
   // The auditor's u3: the store holds only the coach's code and two tabs are open on set-up. B taps through set-up (high BP) and it is stored. A taps through set-up with
   // Kidney, pregnancy or Leave out dairy, and the write of A's last tap fails. Storage works again. Then B makes a Your day tap, or A plans (A's own write: B takes it in and
   // writes its own plates by itself), or A opens My food and closes it with nothing changed. A refers and sends nothing, or plans with dairy left out and draws no paneer,
@@ -449,12 +504,63 @@ const FIRSTALPHA = [['setup', 'A'], ['setup', 'B'], ['fail', '-'], ['open', 'A']
     const n0 = A().sent.length; X(A(), 'planFresh'); await W.settle(); const m = A().sent.slice(n0).filter(x => x.kind === 'meals'), fl = W.log.filter(x => x.kind === 'meals' && x.tab === 'A').slice(-1)[0];
     add('round 11 (u1): medicines Yes in use under the stored hold, the phone could not store it, B saves a change: A keeps the hold off and plans with the floor; B shows the hold', !A().has('v-plate', 'meds-hold') && m.length === 1 && !!fl && fl.floor && B().has('v-plate', 'meds-hold'),
       `${deliver ? 'event delivered' : 'event withheld'}: A hold ${A().has('v-plate', 'meds-hold')}, sent ${m.length}, floor ${fl && fl.floor}, B hold ${B().has('v-plate', 'meds-hold')}`); }
+  // ---------- round 12 (safety audit of 66704b7, B1; "Use it for now (Recommended)" applied to logs, pending the owner): event changes the phone could not store ----------
+  const failing = async (W, f) => { W.shared.fail = (k) => k === 'np6'; try { await f(); } finally { W.shared.fail = null; } };
+  const meals = (T) => JSON.parse(T.run('JSON.stringify(window.__np6.file().today.meals.map(function(m){return m.meal+":"+m.kind;}))'));
+  const lunchKind = (evs) => slotKind(evs, 'lunch', A.dayOf(T0));
+  // the auditor's w6: at 09:00 A's "Skipped it" for breakfast is not stored; B makes a Your day tap; at 13:10 A logs a 1,000 kcal lunch: the snack stays offered, the warning stays
+  for (const deliver of [true, false]) { const BKF = { status: 'ok', refer_reason: 'none', meals: [Object.assign(J(DAL), { kcal: 520, protein: 18, carbs: 70, fats: 16, fiber: 9 })] };
+    const W = world({ deliver, profile: { meds: 'yes' }, time: '2026-11-23T09:00:00', mode: { mealsReply: BKF } }); await W.start(); const Aa = () => W.tabs.A;
+    X(Aa(), 'planFresh'); await W.settle(); await failing(W, async () => { Aa().click('log-skip'); await W.settle(); });
+    await ACTS.day(W, 'B'); Aa().click('tab-plate'); await W.settle(); const warn = MEDSWARN.test(Aa().text('v-plate')), said = MEDSWARN.test(Aa().text('said')), line = Aa().has('v-plate', 'not-saved');
+    W.clock.t = new Date('2026-11-23T13:10:00').getTime(); W.mode.mealsReply = { status: 'ok', refer_reason: 'none', meals: [Object.assign(J(DAL), { title: 'Rajma chawal', kcal: 1000, protein: 30, carbs: 140, fats: 33, fiber: 14, items: DAL.items.map(i => Object.assign({}, i, { grams: i.grams * 3 })), grain: Object.assign({}, DAL.grain, { grams: 180 }) })] };
+    Aa().back(); await W.settle(); Aa().click('meal-lunch'); await W.settle(); X(Aa(), 'planFresh'); await W.settle(); const had = Aa().click('have'); await W.settle();
+    const low = Aa().has('v-plate', 'snack-low'), offer = (/Plan (dinner|snack)/.exec(Aa().text('v-plate')) || [''])[0], st = W.np6() || {};
+    add('round 12 (w6): a "Skipped it" the phone could not store, then the other tab writes: the warning and the line stay, and after a 1,000 kcal lunch the snack is still offered; the lunch write stores the skip', warn && said && line && had && !low && offer === 'Plan snack' && slotKind(st.ev, 'breakfast', A.dayOf(T0)) === 'skipped',
+      `${deliver ? 'event delivered' : 'event withheld'}: warning ${warn}, spoken ${said}, line ${line}; lunch logged ${had}; snack passed over ${low}, offers "${offer}"; stored breakfast ${slotKind(st.ev, 'breakfast', A.dayOf(T0))}`); }
+  // the same-meal conflict: A holds an unstored lunch change and B stores another for the same lunch. nextOffer() reads the food file, where the event appended last for a
+  // meal wins (buildFile). Fails safe: A's unstored "Skipped it" wins over B's stored "I'll have this"; B's stored "Skipped it" wins over A's unstored "I'll have this"
+  for (const deliver of [true, false]) for (const [what, aTap, bTap] of [['A skips (not stored), B has it (stored)', 'log-skip', 'have'], ['A has it (not stored), B skips (stored)', 'have', 'log-skip']]) {
+    const W = await world({ deliver, profile: { meds: 'yes' }, mode: { mealsReply: BIGLUNCH } }).start(), Aa = () => W.tabs.A, Bb = () => W.tabs.B;
+    await failing(W, async () => { Aa().click(aTap); await W.settle(); }); const bOK = Bb().click(bTap); await W.settle();
+    Aa().click('tab-plate'); await W.settle(); const ka = meals(Aa()), warn = MEDSWARN.test(Aa().text('v-plate')), off = X(Aa(), 'snack'), line = Aa().has('v-plate', 'not-saved');
+    await ACTS.day(W, 'A'); const st = W.np6() || {}; Bb().click('tab-plate'); await W.settle(); const kb = meals(Bb());
+    add('round 12, same meal: the tab that holds or stores a "Skipped it" keeps the meal skipped, the warning and the snack offered; once A\'s next write lands both tabs read it skipped, with no event twice', bOK && ka.indexOf('lunch:skipped') >= 0 && warn && off === '{"meal":"snack","low":false}' && line && lunchKind(st.ev) === 'skipped' && kb.indexOf('lunch:skipped') >= 0 && !evDup(st.ev),
+      `${what}, ${deliver ? 'event delivered' : 'event withheld'}: A reads ${JSON.stringify(ka)}, warning ${warn}, snack ${off}, line ${line}; stored lunch ${lunchKind(st.ev)}, B reads ${JSON.stringify(kb)}, twice ${evDup(st.ev)}`); }
+  // "Remove my data" in B while A holds unstored events: A reloads on set-up and writes none of them back
+  for (const deliver of [true, false]) { const W = await world({ deliver, profile: { meds: 'yes' }, mode: { mealsReply: BIGLUNCH } }).start(), Aa = () => W.tabs.A;
+    await failing(W, async () => { Aa().click('log-skip'); await W.settle(); }); await ACTS.remove(W, 'B'); Aa().click('tab-plate'); await W.settle(); Aa().back(); await W.settle();
+    const st = W.np6() || {}, onSetup = !isDone(W.tabs.A) && W.tabs.A.shown('v-setup');
+    add('round 12: "Remove my data" in the other tab while a tab holds an unstored "Skipped it": that tab reloads on set-up and writes nothing back', onSetup && !(st.ev || []).length && !st.p && W.reloads.A >= 1, `${deliver ? 'event delivered' : 'event withheld'}: A on set-up ${onSetup}, reloads ${W.reloads.A}, stored ${JSON.stringify(st).slice(0, 120)}`); }
+  // no event twice: A's "I had something else" is not stored; storage works again; B writes; A's next writes (Your day taps, before and after B's next) store it once
+  for (const deliver of [true, false]) { const W = await world({ deliver, profile: { meds: 'yes' }, mode: { mealsReply: BIGLUNCH } }).start(), Aa = () => W.tabs.A;
+    await failing(W, async () => { await ACTS.log(W, 'A'); }); const n0 = ((W.np6() || {}).ev || []).filter(e => e.type === 'other').length;
+    await ACTS.day(W, 'B'); Aa().click('tab-plate'); await W.settle(); await ACTS.day(W, 'A'); await ACTS.day(W, 'B'); Aa().click('tab-plate'); await W.settle(); await ACTS.day(W, 'A'); const line = Aa().has('v-plate', 'not-saved'); W.reloadTab('A'); await W.settle();
+    const st = W.np6() || {}, n1 = (st.ev || []).filter(e => e.type === 'other').length;
+    add('round 12: a log the phone could not store is written once by the next write that lands, never twice, and the line goes', n0 === 0 && n1 === 1 && !evDup(st.ev) && lunchKind(st.ev) === 'other' && !line, `${deliver ? 'event delivered' : 'event withheld'}: stored before ${n0}, after ${n1}, twice ${evDup(st.ev)}, lunch ${lunchKind(st.ev)}, line before the reload ${line}`); }
+  // an unstored clear that comes back: lunch is logged and stored; A's Reopen is not stored; B writes; A's lunch stays open; A's next write removes the stored log
+  for (const deliver of [true, false]) { const W = await world({ deliver, profile: { meds: 'yes' }, mode: { mealsReply: BIGLUNCH } }).start(), Aa = () => W.tabs.A, Bb = () => W.tabs.B;
+    Aa().click('have'); await W.settle(); const had0 = lunchKind((W.np6() || {}).ev);
+    await failing(W, async () => { Aa().click('slot-change'); await W.settle(); }); await ACTS.day(W, 'B'); Aa().click('tab-plate'); await W.settle();
+    const ka = meals(Aa()), line = Aa().has('v-plate', 'not-saved'), had1 = lunchKind((W.np6() || {}).ev); await ACTS.day(W, 'A'); const st = W.np6() || {}; Bb().click('tab-plate'); await W.settle();
+    add('round 12: a Reopen the phone could not store stays reopened after the other tab writes (the stored log does not come back), and the next write that lands removes it', had0 === 'had' && had1 === 'had' && ka.indexOf('lunch:had') < 0 && line && lunchKind(st.ev) === 'open' && meals(Bb()).indexOf('lunch:had') < 0,
+      `${deliver ? 'event delivered' : 'event withheld'}: stored ${had0} then ${had1}; A reads ${JSON.stringify(ka)}, line ${line}; after A's write the store reads ${lunchKind(st.ev)}, B reads ${JSON.stringify(meals(Bb()))}`); }
+  // a log written by the next write that lands is not kept over later changes: A's "I'll have this" is not stored, A's next write stores it, B reopens lunch; A reads it open
+  for (const deliver of [true, false]) { const W = await world({ deliver, profile: { meds: 'yes' }, mode: { mealsReply: BIGLUNCH } }).start(), Aa = () => W.tabs.A, Bb = () => W.tabs.B;
+    await failing(W, async () => { Aa().click('have'); await W.settle(); }); await ACTS.day(W, 'A'); const st0 = lunchKind((W.np6() || {}).ev);
+    Bb().click('tab-plate'); await W.settle(); const ro = Bb().click('slot-change'); await W.settle(); await ACTS.day(W, 'B'); Aa().click('tab-plate'); await W.settle(); await ACTS.day(W, 'A');
+    const ka = meals(Aa()), st = lunchKind((W.np6() || {}).ev);
+    add('round 12: once a held log is stored the list is empty: the other tab\'s later Reopen stands in both tabs', st0 === 'had' && ro && ka.indexOf('lunch:had') < 0 && st === 'open', `${deliver ? 'event delivered' : 'event withheld'}: stored ${st0}, B reopened ${ro}, A reads ${JSON.stringify(ka)}, the store ${st}`); }
   // ---------- the enumerator ----------
   const counts = {}; for (const deliver of [true, false]) counts[deliver ? 'delivered' : 'withheld'] = await enumerate(deliver, depth);
   // round 11: two bounded passes with the store failing (at most once per sequence, arming the action after it) and the first-run start. TT_FAIL_DEPTH sets their depth.
   const fdepth = +process.env.TT_FAIL_DEPTH || Math.min(depth, 4), fcounts = {};
   for (const deliver of [true, false]) { const k = deliver ? 'delivered' : 'withheld'; fcounts[k] = [await enumerate(deliver, fdepth, { alpha: FAILALPHA, fail: true }), await enumerate(deliver, fdepth, { alpha: FIRSTALPHA, firstRun: true, fail: true })]; }
+  // round 12: the event pass (TT_EV_DEPTH; TT_DEPTH, at most 4, by default)
+  const edepth = +process.env.TT_EV_DEPTH || Math.min(depth, 4), ecounts = {}, te = Date.now();
+  for (const deliver of [true, false]) ecounts[deliver ? 'delivered' : 'withheld'] = await enumerate(deliver, edepth, { alpha: EVALPHA, fail: true, ev: true, profile: { meds: 'yes' }, mode: { mealsReply: BIGLUNCH } });
+  const evSecs = Math.round((Date.now() - te) / 1000);
   let bad = 0; for (const [id, r] of Object.entries(res)) { console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${id}: ${r.n} checks, ${r.bad.length} counter-examples`); r.bad.filter(Boolean).slice(0, 4).forEach(x => console.log('       ' + x)); bad += r.bad.length; }
-  console.log(`two tabs on one store: ${counts.delivered} states with the event delivered, ${counts.withheld} withheld, depth ${depth}; with the store failing once: ${fcounts.delivered[0]} and ${fcounts.withheld[0]} (saved start), ${fcounts.delivered[1]} and ${fcounts.withheld[1]} (first-run start), depth ${fdepth}; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
+  console.log(`two tabs on one store: ${counts.delivered} states with the event delivered, ${counts.withheld} withheld, depth ${depth}; with the store failing once: ${fcounts.delivered[0]} and ${fcounts.withheld[0]} (saved start), ${fcounts.delivered[1]} and ${fcounts.withheld[1]} (first-run start), depth ${fdepth}; the event pass: ${ecounts.delivered} and ${ecounts.withheld}, depth ${edepth}, ${evSecs} s; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
   if (bad) { console.log(`${bad} counter-example(s)`); process.exit(1); }
 })().catch(e => { console.log('two-tabs: ' + e.stack); process.exit(1); });

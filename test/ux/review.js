@@ -442,6 +442,14 @@ const STATES = [
     const r = await p.evaluate(() => ({ sheet: !document.getElementById('sheet').hidden, line: (document.querySelector('#v-plate #not-saved') || { innerText: '' }).innerText.trim(), toast: !document.getElementById('toast').hidden ? document.getElementById('toasttxt').textContent : '' }));
     // owner, 25 Nov, "Use it for now (Recommended)": My food closes, its answers are used for this page, and the line stays on the screen until a save succeeds
     if (r.sheet || r.line !== 'Not saved. This phone could not store that change.') throw new Error('a save the phone could not store does not close My food with the not-saved line on the page: ' + JSON.stringify(r)); }],
+  // round 12 (safety audit of 66704b7, B1; "Use it for now (Recommended)" applied to logs, pending the owner): a "Skipped it" the phone cannot store, on medicines yes.
+  // The skipped card keeps the low-sugar warning, the not-saved line is at the top of the page, and the spoken line says the warning, then the not-saved sentence
+  ['plate-skip-not-saved', seed({ p: Object.assign({}, P, { meds: 'yes' }) }), async (p, h) => { await h.plate(p); await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
+    await p.click('#log-skip'); await h.settle(900);
+    const r = await p.evaluate(() => ({ line: (document.querySelector('#v-plate #not-saved') || { innerText: '' }).innerText.trim(), card: (document.querySelector('#v-plate .logged .note') || {}).textContent || '', said: document.getElementById('said').textContent }));
+    const warn = /a skipped meal can drop your sugar/;
+    if (r.line !== 'Not saved. This phone could not store that change.' || !warn.test(r.card) || !warn.test(r.said) || !/Not saved\./.test(r.said)) throw new Error('a "Skipped it" the phone could not store does not show the line with the warning on the card and in the spoken line: ' + JSON.stringify(r));
+    await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
   // owner, 23 Nov, "Hide all three (Recommended)": under the hold card no meal figure (the day note, the appetite slider), no example asks, no common-dish chips
   ['meds-hold-hidden', seed({ p: Object.assign({}, P, { health: 'none', meds: '', conds: [] }) }), async (p, h) => { await h.plate(p); await p.fill('#askin', 'I take metformin, a light lunch'); await p.press('#askin', 'Enter');
     await p.waitForSelector('#v-plate #meds-hold', { timeout: 20000 }); await h.settle(300); await holdOnly(p, 'v-plate', true); await p.click('#dial-appetite'); await h.settle(300);
