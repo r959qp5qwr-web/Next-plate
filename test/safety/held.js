@@ -2,7 +2,7 @@
 // (Recommended)" and "Hold sentence first (Recommended)"). Promoted from the auditor's audit31 probes n1.js, r2c.js, d1.js and k4.js. One and two tabs of the
 // whole built page (test/safety/minidom.js: the page's own scripts), the storage event delivered and withheld, a plain profile and diabetes on medicines.
 // The oracle is what was tapped, read against np6: while np6 lacks a tapped choice the page keeps it (the screen and the next request) and the not-saved line
-// shows; once a write stores it, or the page reloads, the line goes.
+// shows; once a tap's write stores it (a background write never does: round 16), or the page reloads, the line goes.
 //   R1   a Your day goal tap fails in tab A; tab B makes a mood tap that lands; A takes it in (the event, or A's next plan): A keeps the goal, the pill and the
 //        line, and A's plan sends the tapped goal; np6 keeps the old goal.
 //   R1b  the same for the appetite and the Builder share.

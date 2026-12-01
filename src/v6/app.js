@@ -132,7 +132,8 @@ function dayOut(){return {c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.pr
 /* The not-saved notice reads the store (round 14; safety audit of b54d20e, B1, m6, c4). LOST names what a tap's write that failed carried: "day", the part every write
    carries (dayOut), and the My food answers only that kind of tap writes ("p" for Done and the end of set-up, o.whole; "p.goal" and "p.focus" for a Your day tap, o.pick).
    It is read for the notice only: keepNow(), adopt and the plates never read it. lostNow() reads np6 as stored and drops each part the store now holds as this page holds
-   it, so a write the page makes by itself (a plate shown, which passes the stored answers through) clears "day" and never a My food answer it did not write. A store that
+   it, so a write the page makes by itself (a plate shown, which passes the stored answers through and writes each held field as stored) clears "day" only when no held setting,
+   share or appetite is left, and never a My food answer it did not write. A store that
    cannot be read, or that another tab wrote since this page read it, counts as not stored, the side that says "Not saved". */
 var LOST={};
 function canon(x){var srt=function(v){if(Array.isArray(v))return v.map(srt);if(v&&typeof v==="object"){var o={};Object.keys(v).sort().forEach(function(k){o[k]=srt(v[k]);});return o;}return v;};
