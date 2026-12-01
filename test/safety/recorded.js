@@ -221,10 +221,10 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
     for (const [t, why] of T33[k]) { if (!why) fail('round 17 typed phrasings: each phrasing has its reason', JSON.stringify(t));
       for (const kind of ['meals', 'rescue', 'log']) for (const pn of Object.keys(P30)) { n33++; const got = route33(kind, P30[pn], t), want = want33[k](kind, pn);
         if (got !== want) fail(`round 17 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want} (${why})`); } } }
-  const CLF = ['monthClause', 'feedClause', 'kidClause', 'urgentClause', 'medsClause'].filter(f => typeof a[f] !== 'function');
+  const CLF = ['monthClause', 'feedClause', 'kidClause', 'urgentClause', 'medsClause', 'blurSign'].filter(f => typeof a[f] !== 'function');
   if (CLF.length) fail('round 17 typed phrasings: the clause reading is on the page', CLF.join(', '));
   else { const frame = (x) => a.REFERTXT.test(a.kidneyBeans(x)) || a.PREGO.test(a.pregoOut(x)) || a.REFERNL.test(x) || a.feedBaby(x) || a.monthSign(x) || a.URGENTTXT.test(x) || a.URGENTSIGN.test(x) && a.URGENTCTX.test(x) || a.signKinds(x) >= 2;
-    let c33 = 0; for (const x0 of allStr) { const x = a.norm(x0), xl = x.toLowerCase(), cl = a.monthClause(x) || a.feedClause(x) || a.kidClause(a.kidneyBeans(x)) || a.urgentClause(x);
+    let c33 = 0; for (const x0 of allStr) { const x = a.norm(x0), xl = x.toLowerCase(), cl = a.monthClause(x) || a.feedClause(x) || a.kidClause(a.kidneyBeans(x)) || a.urgentClause(x) || a.blurSign(x) && a.URGENTCTX.test(x);
       if (cl) { c33++; if (!frame(x)) fail('round 17 typed phrasings: no recorded string gains a referral or an urgent line by the clause reading', JSON.stringify(x0)); }
       if (a.medsClause(xl) && !a.MEDRX.test(xl)) fail('round 17 typed phrasings: no recorded string gains a medicine hold by the clause reading', JSON.stringify(x0)); }
     console.log(`round 17 typed phrasings: ${n33} path, profile and phrasing cells; ${c33} recorded strings read by the clause reading, each read by the frame rules too (${allStr.size} read)`); } }

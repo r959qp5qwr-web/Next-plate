@@ -11,6 +11,8 @@
 //       this" at dinner (after a dinner plan), the hold's plate drop (a typed insulin dish in Rescue, plain profile) and My food Done with Leave out wheat (a whole write). After each,
 //       np6 is the string B left, byte for byte, and no np6 write of A's landed; after each tap A shows the not-saved line. Then the reads work again and B plans:
 //       B refers (Kidney, Pregnancy) or draws no nut plate. Both profiles (plain, diabetes on medicines), with a held mood in A (a failed tap before) or none.
+//   H   a tap under a failed read is held against the store as this page last read or wrote it: after the reads work again and B stores another mood, A keeps
+//       the tapped mood with the line and np6 keeps B's.
 //   L   the read fails at load: a new tab opens on set-up (it read nothing), is tapped through, and writes nothing; np6 and B keep B's answers.
 //   C   the controls: no np6 at all (the coach's link opens the page: the code is written, then set-up saves; an np5 store from the older build is
 //       written to np6 at load); a first-run store (only the coach's code, no answers) still saves at set-up: np6 holds the finished set-up. And after "Remove my data" (np6 holds a
@@ -85,6 +87,17 @@ const WRITERS = [
     readFail(W, 'A', null); await plan(W, 'B'); const tb = W.tabs.B.text('v-plate');
     if (ans === 'leave-nut') want(`${D}, B plans`, !/Kaju paneer/.test(tb) && (/Rajma masala/.test(tb) || /You mentioned insulin/.test(tb)), `B: ${tb.slice(0, 600)}`);
     else want(`${D}, B plans`, W.tabs.B.has('v-plate', 'refer-card') || /coach and doctor/.test(tb), `B is not referred: ${tb.slice(0, 120)}`); }
+  // H: a tap under a failed read is held (SEEN): A's reads fail, A taps a mood; the reads work again, B stores another mood and A takes it in (the event, then
+  // A's plan): A keeps the tapped mood with the line, its plan's write does not store it (a background write), and np6 keeps B's mood
+  for (const mode of ['throw', 'text', 'null']) for (const pn of Object.keys(PROFS)) { const D = `H ${mode} ${pn}`;
+    const W = world(stored(pn)); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+    readFail(W, 'A', mode === 'text' ? '{"p":' : mode); const got = await radio(W, 'A', 'dial-mood', 'mood-', 'mood-quick'); readFail(W, 'A', null);
+    want(D, got === 'mood-quick', 'the mood option is not drawn'); want(`${D}, after the tap`, line(W, 'A'), 'no not-saved line');
+    await radio(W, 'B', 'dial-mood', 'mood-', 'mood-light'); await plan(W, 'A');
+    const C = JSON.parse(W.tabs.A.run('window.__np6.t.sig()'))[1], st = (JSON.parse(W.shared.ls.np6).c || {}).mood;
+    want(`${D}, after B's write and A's plan`, C.mood === 'quick', `A shows mood ${C.mood}, not the tapped "quick"`);
+    want(`${D}, after B's write and A's plan`, line(W, 'A'), 'np6 lacks the tapped mood and the line is gone');
+    want(`${D}, after B's write and A's plan`, st === 'light', `np6 holds mood ${st}, not B's "light"`); }
   // L: the read fails at load
   for (const mode of ['throw', 'text', 'null']) for (const pn of Object.keys(PROFS)) { const D = `L ${mode} ${pn}`;
     const W = world(stored(pn)); W.tabs.B = W.open('B'); await W.settle(); await tap(W, 'B', 'myfood'); await tap(W, 'B', 'health-kidney'); await tap(W, 'B', 'sheet-done');
