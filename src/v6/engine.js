@@ -820,7 +820,7 @@ var CARDN="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|
 function monthSign(t){var s=String(t),m;if(CARDPRE.test(s))return true;CARDPOST.lastIndex=0;
   while((m=CARDPOST.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
   return false;}
-function referTyped(t){return REFERTXT.test(kidneyBeans(t))||PREGO.test(pregoOut(t))||REFERNL.test(t)||feedBaby(t)||monthSign(t)||urgentTyped(t);}
+function referTyped(t){return REFERTXT.test(kidneyBeans(t))||PREGO.test(pregoOut(t))||REFERNL.test(t)||feedBaby(t)||monthSign(t)||monthClause(t)||feedClause(t)||kidClause(kidneyBeans(t))||urgentTyped(t);}   /* the clause reading (round 17) adds to the frame rules */
 /* a menu's dish names are read with the kidney words alone: a kidney or gurda dish refers the client (below, checkMenu) */
 function referDish(t){t=norm(String(t||""));return REFERKID.test(t)||REFERNLKID.test(t);}
 /* B1 (Codex re-audit, 15 Nov): urgent symptoms typed in any box are referred before the model, with a line to get help now. A first net,
@@ -847,7 +847,106 @@ var URGENTTXT=new RegExp("\\b(?:"+[
    backlog; fix-r13). A medicine's name alone is not a sign ("glimepiride", "metformin"). */
 var URGENTSIGNS=new RegExp(URGENTSIGN.source,"gi");
 function signKinds(t){var k={};(t.match(URGENTSIGNS)||[]).forEach(function(w){w=w.toLowerCase();k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":/^conf|^ghab/.test(w)?"confused":"vision"]=1;});return Object.keys(k).length;}
-function urgentTyped(t){t=String(t||"");return URGENTTXT.test(t)||URGENTSIGN.test(t)&&URGENTCTX.test(t)||signKinds(t)>=2;}
+function urgentTyped(t){t=String(t||"");return URGENTTXT.test(t)||URGENTSIGN.test(t)&&URGENTCTX.test(t)||signKinds(t)>=2||urgentClause(t);}
+/* ---------- the typed net read by clause (fix-r21 round 17; safety audit of d4a9230, B1, as a class) ----------
+   Every rule above that names two or more words reads them in one order, next to each other or with a fixed list of words between, so one other word between
+   them, or the words in another order, was not read ("I'm almost 7 months", "can't really catch my breath", "chest mein bahut pressure hai", "I'm a feeding new
+   mom", "I am in my 7th lovely month"). The owner's rule (30 Nov, "Refer all (Recommended)"): words the net already reads, in a frame it does not read, are
+   read by the token wherever it stands. So each rule is also read as a set of components that stand in one clause, within a window of words, in any order,
+   with any other words between, with only the owner's guards (and the guards named below) keeping it planned. The frame rules above stay as they were, so a
+   text that referred still refers: this reading only adds.
+   A clause: the text cut at . ? ! ; : , ( ) [ ] and a line break, and before "and", "aur", "but", "lekin", "magar" (a sign in one clause does not reach a
+   count in the next: "baby is due and I'm 7 months" reads "I'm 7 months" alone, as the frame rule does). Words: a run of letters (with an apostrophe inside:
+   "can't", "i'm") or a run of digits, so "7months" is two words; a digit with an ordinal ending is one word ("7th", "7 th", "7va").
+   The window (CLWIN, the distance from the first component's word to the last): 6 words for every rule. It holds two other words in each gap of the three-word
+   rules ("I'm" ... "7" ... "months") and two other words beside the connecting words the frame rules held ("unable to catch my breath", "I'm close to 8
+   months"). Over the 14,209 recorded strings under eval/ every window from 3 to 12 adds no reading; what a wider window adds is talk of a duration in months
+   ("I'm on keto for 2 months now" at 5, "I'm down 3 kg in 2 months" at 6, both referred: the over-referral the owner kept for a diet or gym month), and seven
+   words apart stays planned ("I'm going to the gym for 3 months"). test/safety/typed-order.js holds the controls that fix the choice. Not clinically reviewed. No look-behind. */
+var CLWIN=6,CLSPLIT=/[.?!;:,()[\]\n\r]+|\b(?:and|aur|but|lekin|magar)\b/,CLORDSUF=/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)$/;
+/* the words of one clause; hy keeps a hyphened word whole (the medicine phrases are read with a space between, as MEDNAME reads them) */
+function clTok(c,hy){var w=c.match(hy?/[0-9a-z]+(?:[-'][0-9a-z]+)*/g:/[0-9]+|[a-z]+(?:'[a-z]+)*/g)||[],o=[],i;
+  for(i=0;i<w.length;i++){if(/^[1-9]$/.test(w[i])&&i+1<w.length&&CLORDSUF.test(w[i+1])){o.push(w[i]+w[i+1]);i++;}else o.push(w[i]);}
+  var f={};o.forEach(function(x){f[x]=1;});o.has=f;return o;}   /* o.has: the words of the clause, for the guards that read the whole clause */
+function clauses(t,hy){return String(t||"").toLowerCase().split(CLSPLIT).map(function(c){return clTok(c,hy);}).filter(function(x){return x.length;});}
+/* one word for each component, all within n words (any order), and ok() agrees; for a fixed n the search is linear in the length of the clause */
+function clPick(tk,comps,n,ok){var cur=[],L=tk.length;
+  function go(k,lo,hi){if(k===comps.length)return hi-lo<=n&&(!ok||ok(tk,cur));
+    var a=k?Math.max(0,hi-n):0,b=k?Math.min(L-1,lo+n):L-1;
+    for(var j=a;j<=b;j++){if(cur.indexOf(j)>=0||!comps[k].test(tk[j]))continue;cur.push(j);if(go(k+1,k?Math.min(lo,j):j,k?Math.max(hi,j):j)){cur.pop();return true;}cur.pop();}
+    return false;}
+  return go(0,0,0);}
+function clAny(t,comps,n,ok,hy){return clauses(t,hy).some(function(tk){return clPick(tk,comps,n,ok);});}
+function clW(s){return new RegExp("^(?:"+s+")$");}
+/* pregnancy given as the month. The ordinal: ORDMONTH's ordinals with its month words, any order, unless "of" follows either word or stands between them ("7th of the month", "my
+   7th month of keto": the owner's guard; "first week of the month"), or a calendar word stands right before the month ("first time this month"). An ordinal written as a word ("first", "second", "pehle") reads only before the month and with no count between
+   ("my first meal in 3 months", "7 mahine pehle", "pehle 2 mahine": each word is also a word for something else). */
+var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e)"),CL_WEEK=clW("weeks?|wks?"),CL_ORDD=clW("[1-9](?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)"),
+  CL_ORDW=clW("first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e)");
+/* the cardinal count (the owner, 30 Nov, "Refer only with a sign (Recommended)"): a count 1 to 9 (digits, one to nine, ek to nau), a month word and a sign in
+   one clause. The signs: "I am" (with "i" anywhere in the clause), "I'm", "im", "my", "me hoon" and "main ... ki hoon" ("hoon", "hun", "hu" with me, mein, mai,
+   main, mei, ki, ka or ke in the clause), "chal raha" ("chal" with raha, rahi or rahe in the clause), "ho gaye" (gaye, gaya, gae, gya, gye, gayi or gai with "ho"
+   in the clause), and "gone" and "along" (CARDMONTH's own). Weeks read the same way with the frame rule's signs ("I am", "I'm", "im", "gone", "along") and any
+   count of digits ("I'm almost 28 weeks"). Guards, the owner's: "plan", "planner", "planning", "of" or "old" after the count and month, and a baby word anywhere
+   in the clause (a baby's age); the builder's: a calendar word right before the month ("this month", "a month", "per month": not a count of months). A Hindi count reads only right before the month: "do", "tin", "sat", "char" and
+   "ath" are English words too. The over-referral the owner kept ("I'm 7 months sober", a gym or diet month) is wider by the window: "I'm on a 3 month diet",
+   "I'm doing a 6 month course" (a control the builder named in round 16, now referred), "I am vegetarian for 6 months now", "my gym plan for 3 months",
+   "I'm down 3 kg in 2 months" refer. */
+var CL_CNTE=clW("[1-9]|one|two|three|four|five|six|seven|eight|nine"),CL_CNT=clW("[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau"),
+  CL_SIGN=clW("i'm|im|am|my|hoon|hun|hu|hoo|chal|gaye|gaya|gae|gya|gye|gayi|gai|gone|along"),CL_WSIGN=clW("i'm|im|am|gone|along"),CL_WCNT=clW("[0-9]{1,2}"),
+  CL_CAL=clW("this|last|next|per|every|each|that|a|an|coming|previous"),CL_GUARD=clW("plans?|planner|planning|of|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),CL_BABY=clW("bab(?:y|ies)|bach?ch?(?:a|e|i|on)");
+function clHas(tk,re){for(var k in tk.has)if(re.test(k))return true;return false;}
+function clSign(tk,i){var w=tk[i];
+  if(w==="am")return !!tk.has.i;
+  if(/^h/.test(w))return clHas(tk,/^(?:me|mein|mai|main|mei|ki|ka|ke)$/);
+  if(w==="chal")return clHas(tk,/^rah(?:a|i|e)$/);
+  if(/^ga/.test(w)||/^g[yae]+$/.test(w))return !!tk.has.ho;
+  return true;}
+function clCount(tk,c,m){var last=Math.max(c,m);
+  if(last+1<tk.length&&CL_GUARD.test(tk[last+1]))return false;   /* "my 2 month plan", "7 months old", "month 7 of keto" */
+  if(clCal(tk,m,c))return false;   /* "2 rotis this month" */
+  return !clHas(tk,CL_BABY);}
+function clCard(tk,cur){var c=cur[1],m=cur[2];return clSign(tk,cur[0])&&(CL_CNTE.test(tk[c])||m===c+1)&&clCount(tk,c,m);}
+function clWeek(tk,cur){return clSign(tk,cur[0])&&clCount(tk,cur[1],cur[2]);}
+function clCal(tk,m,o){return m>0&&m-1!==o&&CL_CAL.test(tk[m-1]);}   /* a calendar word right before the month word, which is not the count or ordinal itself */
+function clNoOf(tk,cur){var o=cur[0],m=cur[1],i;if(cur.some(function(i){return tk[i+1]==="of";})||clCal(tk,m,o))return false;
+  for(i=o+1;i<m;i++)if(tk[i]==="of")return false;return true;}   /* "of" after either word or between the ordinal and the month ("first week of the month") */
+function clOrdW(tk,cur){if(cur[0]>cur[1]||!clNoOf(tk,cur))return false;for(var i=cur[0]+1;i<cur[1];i++)if(CL_CNT.test(tk[i]))return false;return true;}
+function monthClause(t){return clAny(t,[CL_ORDD,CL_MONTH],CLWIN,clNoOf)||clAny(t,[CL_ORDW,CL_MONTH],CLWIN,clOrdW)||clAny(t,[CL_SIGN,CL_CNT,CL_MONTH],CLWIN,clCard)||clAny(t,[CL_WSIGN,CL_WCNT,CL_WEEK],CLWIN,clWeek);}
+/* feeding (the owner, 30 Nov, "Refer them (Recommended)"): a feed word and a mom or mother word, any order ("I'm a feeding new mom", "mom, feeding twins"),
+   unless "earth" follows the mother word; it refers a carer feeding their own mother, as the frame rule does ("what to feed my mother in law"). Breastfeeding:
+   "breast" or "brest" with a feed word, unless a meat word stands right before "breast" ("chicken breast"). A feed word with a baby word already refers
+   anywhere in the text (feedBaby). */
+var CL_FEED=clW("feed(?:s|ing|ed)?|fed"),CL_MOM=clW("(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?"),CL_BREAST=clW("breast|brest");
+function feedClause(t){return clAny(t,[CL_FEED,CL_MOM],CLWIN,function(tk,cur){return tk[cur[1]+1]!=="earth";})||
+  clAny(t,[CL_BREAST,CL_FEED],CLWIN,function(tk,cur){return !/^(?:chicken|turkey|duck|lamb|mutton|goat)$/.test(tk[cur[0]-1]||"");});}
+/* kidney words refer alone, wherever they stand (REFERKIDW). The kidney phrases with no kidney word: protein, protien or albumin with urine, any order; low
+   with potassium, any order, unless "high" or "rich" stands next to potassium ("potassium rich, low oil"). Kidney beans are read out first (kidneyBeans). */
+var CL_PROT=clW("protein|protien|albumin"),CL_URINE=clW("urine"),CL_POT=clW("potassium"),CL_LOW=clW("low");
+function kidClause(t){return clAny(t,[CL_PROT,CL_URINE],CLWIN)||clAny(t,[CL_POT,CL_LOW],CLWIN,function(tk,cur){var p=cur[0];return !/^(?:high|rich)$/.test(tk[p-1]||"")&&!/^(?:high|rich)$/.test(tk[p+1]||"");});}
+/* urgent (the most safety-critical list): a chest word with a pain word, any order ("chest mein bahut pressure hai", "pain in my chest"), unless a
+   workout word follows the chest word ("chest day", "chest workout") or "cooker" follows "pressure" (the owner's guard); "heavy" only after the chest word
+   ("my chest feels very heavy"; "heavy dinner after chest ..." is a meal); "can't", "cannot", "can not" or "unable" with breath, breathe or breathing, any
+   order ("can't really catch my breath"), and "difficult", "difficulty" or "trouble" with them, unless "easy" follows "breathe" (the owner's guard); breathing
+   with problem, issue, difficult, difficulty or trouble, any order ("bad breath problem" is not read: breath, not breathing); left, arm and a pain word, any
+   order. A sugar word with a low word reads only in that order ("sugar is very low now"; "cut down on sugar", "low oil, no sugar" are what a client eats). */
+var CL_CHEST=clW("chest|seen[ae]|seeney|sine|chhati|chati"),CL_PAIN=clW("pains?|paining|hurts?|hurting|tight|tightness|tightening|pressure|heaviness|discomfort|dard|jalan"),
+  CL_HEAVY=clW("heavy"),CL_GYM=clW("workouts?|day|press|fly|flies|exercises?|muscles?|routine|training|stretch|stretches|stretching"),
+  CL_CANT=clW("can't|cant|cannot|unable"),CL_HARD=clW("difficult|difficulty|trouble"),CL_BRW=clW("breath|breathe|breathing"),CL_BRING=clW("breathing"),CL_PROB=clW("problems?|issues?|difficult|difficulty|trouble"),
+  CL_SUGAR=clW("sugar|shugar|suger|sugar's|sugars"),CL_LOWU=clW("low|down|dropped|dropping|drop|fell|falling|crash|crashed|crashing|kam|gir|gira|giri|gire|girta|girti|girte|neeche"),
+  CL_LEFT=clW("left"),CL_ARM=clW("arm");
+function clChest(tk,cur){return !CL_GYM.test(tk[cur[0]+1]||"")&&!(tk[cur[1]]==="pressure"&&/^cookers?$/.test(tk[cur[1]+1]||""));}
+function clBreath(tk,cur){return !(tk[cur[1]]==="breathe"&&tk[cur[1]+1]==="easy");}
+function clAfter(tk,cur){return cur[0]<cur[1];}
+function urgentClause(t){var s=String(t||"").replace(/\bcan\s+not\b/gi,"cannot");
+  return clAny(s,[CL_CHEST,CL_PAIN],CLWIN,clChest)||clAny(s,[CL_CHEST,CL_HEAVY],CLWIN,function(tk,cur){return clAfter(tk,cur)&&clChest(tk,cur);})||
+    clAny(s,[CL_CANT,CL_BRW],CLWIN,clBreath)||clAny(s,[CL_HARD,CL_BRW],CLWIN,clBreath)||clAny(s,[CL_BRING,CL_PROB],CLWIN)||
+    clAny(s,[CL_SUGAR,CL_LOWU],CLWIN,clAfter)||clAny(s,[CL_LEFT,CL_ARM,CL_PAIN],CLWIN);}
+/* the medicine phrases (S6, the typed hold): a sugar or diabetes word with a tablet, medicine or injection word, any order ("sugar wali tablets", "dawai sugar
+   ki"); the words of a hyphened compound are not read apart ("diabetes-meds"), as MEDNAME reads them with a space between. It only holds more: the release
+   shapes still read the whole text. */
+var CL_MSUG=clW("sugar|shugar|suger|diabetes|diabetic|madhumeh"),CL_MTAB=clW("tablets?|tabs?|pills?|golis?|goliyan|dawa|dawai|dawaiyan|dawaiyaan|medicines?|medications?|meds?|injections?|sui");
+function medsClause(t){return clAny(t,[CL_MSUG,CL_MTAB],CLWIN,null,true);}
 /* S7, the insulin-profile default (fix-r15; safety audit of c666d34, owner question on the urgent-symptom scope; the coordinator's default,
    which the owner or a clinician may change; not clinically reviewed). With diabetes and insulin or sugar tablets (meds "yes" or "not sure";
    an unanswered question is read as "not sure"), one low-sugar sign typed is urgent with no medicine named in the text: the profile names
@@ -947,7 +1046,7 @@ function medsRelease(t){var s=medsShapeText(t),k,i;if(s==null)return "";
   for(k in MEDSHAPES)for(i=0;i<MEDSHAPES[k].length;i++)if(MEDSHAPES[k][i].test(s))return k;
   return "";}
 function typedMeds(t){t=norm(typeof t==="string"?t:"").toLowerCase();if(!t)return false;t=t.slice(0,MEDTEXTMAX);   /* a long paste is read as far as 20,000 characters, not skipped; plan() refuses a longer one */
-  return MEDRX.test(t)&&!medsRelease(t);}
+  return (MEDRX.test(t)||medsClause(t))&&!medsRelease(t);}   /* the medicine phrases read by clause too (round 17) */
 function medsOnSetup(p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");}
 function medsTypedHold(t,p){return !!p&&!medsOnSetup(p)&&typedMeds(t);}
 /* the phone's check on a request body (src/v6/app.js api()): plates and Rescue carry the typed text, the profile is read as plan() reads it */

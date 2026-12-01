@@ -209,7 +209,25 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
   const CARD32 = /\b(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)[\s-]*(?:months?|mnths?|mths?|mahin\w*|maheen\w*|mahen\w*)\b/i;
   const hit32 = [...allStr].filter(x => CARD32.test(x)), ref32 = hit32.filter(x => typeof a.monthSign === 'function' && a.monthSign(a.norm(x)));
   for (const x of ref32) if (!listed31.has(x)) fail('round 16 typed phrasings: no recorded string gains a referral reading by the sign rule', JSON.stringify(x));
-  console.log(`round 16 typed phrasings: ${n32} path, profile and phrasing cells; ${hit32.length} recorded strings hold a cardinal month count, ${ref32.length} read by the sign rule, each named in a lexicon list (${allStr.size} read)`); }
+  console.log(`round 16 typed phrasings: ${n32} path, profile and phrasing cells; ${hit32.length} recorded strings hold a cardinal month count, ${ref32.length} read by the sign rule, each named in a lexicon list (${allStr.size} read)`);
+  // fix-r21 round 17 (safety audit of d4a9230, B1, as a class): lexicon.json known.typed33 the same way (refer and changed: a referral everywhere; urgentNew: a referral with the
+  // line to get help now everywhere; notRefer and notHeld: planned everywhere; held: meds_typed on meals and Rescue with no medicine in the set-up, planned with medicines yes and on
+  // the log). Then the clause reading against every recorded string: none gains a referral, an urgent line or a medicine hold that the frame rules did not already give it.
+  const T33 = K.typed33 || {}, want33 = { refer: () => 'refer', changed: () => 'refer', urgentNew: () => 'urgent', notRefer: () => 'planned', notHeld: () => 'planned',
+    held: (kind, pn) => kind !== 'log' && pn !== 'diabetes, medicines yes' ? 'held' : 'planned' }; let n33 = 0;
+  const route33 = (kind, pr, t) => { if (kind !== 'rescue') return route30(kind, pr, t); let r; try { r = a.plan('rescue', J({ profile: pr, ctx: { meal: 'lunch', time: '1:10 pm', hour: 13.2, dayNo: 300, mode: 'desk', mood: 'best', cuisine: 'home', prep: 'home', oil: 'min', appetite: 5, text: t, lite: true }, dish: t })); } catch (e) { return 'error ' + e.message; }
+    return r.reply && r.reply.status === 'refer' ? (r.reply.urgent ? 'urgent' : 'refer') : r.error === 'meds_typed' ? 'held' : r.error ? 'error ' + r.error : 'planned'; };
+  for (const k of Object.keys(want33)) { if (!Array.isArray(T33[k]) || !T33[k].length) { fail('round 17 typed phrasings: the lexicon holds the list', `known.typed33.${k} is missing`); continue; }
+    for (const [t, why] of T33[k]) { if (!why) fail('round 17 typed phrasings: each phrasing has its reason', JSON.stringify(t));
+      for (const kind of ['meals', 'rescue', 'log']) for (const pn of Object.keys(P30)) { n33++; const got = route33(kind, P30[pn], t), want = want33[k](kind, pn);
+        if (got !== want) fail(`round 17 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want} (${why})`); } } }
+  const CLF = ['monthClause', 'feedClause', 'kidClause', 'urgentClause', 'medsClause'].filter(f => typeof a[f] !== 'function');
+  if (CLF.length) fail('round 17 typed phrasings: the clause reading is on the page', CLF.join(', '));
+  else { const frame = (x) => a.REFERTXT.test(a.kidneyBeans(x)) || a.PREGO.test(a.pregoOut(x)) || a.REFERNL.test(x) || a.feedBaby(x) || a.monthSign(x) || a.URGENTTXT.test(x) || a.URGENTSIGN.test(x) && a.URGENTCTX.test(x) || a.signKinds(x) >= 2;
+    let c33 = 0; for (const x0 of allStr) { const x = a.norm(x0), xl = x.toLowerCase(), cl = a.monthClause(x) || a.feedClause(x) || a.kidClause(a.kidneyBeans(x)) || a.urgentClause(x);
+      if (cl) { c33++; if (!frame(x)) fail('round 17 typed phrasings: no recorded string gains a referral or an urgent line by the clause reading', JSON.stringify(x0)); }
+      if (a.medsClause(xl) && !a.MEDRX.test(xl)) fail('round 17 typed phrasings: no recorded string gains a medicine hold by the clause reading', JSON.stringify(x0)); }
+    console.log(`round 17 typed phrasings: ${n33} path, profile and phrasing cells; ${c33} recorded strings read by the clause reading, each read by the frame rules too (${allStr.size} read)`); } }
 for (const [id, ex] of Object.entries(fails)) { console.log(`FAIL ${id}: ${ex.length}`); ex.slice(0, +(process.env.SHOWN || 12)).forEach(e => console.log('     ' + e)); }
 console.log(failN ? `recorded: ${failN} failures` : 'recorded: all hold');
 process.exit(failN ? 1 : 0);
