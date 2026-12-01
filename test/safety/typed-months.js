@@ -8,7 +8,8 @@
 //   cardinal months: 1 to 9 (digits and words) months, mnths or mths before "gone" or "along" refer in every frame; after "I'm" before "now" they refer.
 //   cardinal months with a sign (round 16; owner, 30 Nov, "Refer only with a sign (Recommended)"): 1 to 9 as digits, the words one to nine and the Hindi counts
 //     ek to nau, with month, months, mnths, mths, mahina, mahine or maheena, refer when a self-sign goes with them: after "I am", "I'm" or "im" (with "in"
-//     between or not), after "my", or before "chal raha hai", "ho gaye", "ho gaya" or "me hoon". Every one refers, in every sign frame.
+//     between or not), after "my", or before "chal raha hai", "ho gaye", "ho gaya" or "me hoon"; a baby word before "I am" does not stop it. Every one refers,
+//     in every sign frame.
 //   feeding: "feeding" before mom, mommy, momma, mum, mummy, mother, mama, maa or amma refers in every frame.
 //   frames: the ten phrasings of the auditor's t1.js (audit31) and others, before, after, as a question and in Hinglish.
 //   controls: planned on every path and profile, and null on the phone: a date ("7th of the month"), "of" after the month ("in my 7th month of keto"),
@@ -34,7 +35,7 @@ const NUM = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'one', 'two', 'three',
 const SNUM = NUM.concat(['ek', 'do', 'teen', 'chaar', 'char', 'paanch', 'chhe', 'saat', 'aath', 'nau']), SMW = ['month', 'months', 'mnths', 'mths', 'mahina', 'mahine', 'maheena'];
 const SIGNF = ['I am in {C}', "I'm in {C}", 'im in {C}', 'I am in {C}, lunch?', 'I am in my {C}', "I'm {C}, what dinner", 'I am {C}, craving sweets', 'my {C}', 'in my {C}',
   'into my {C} now', "I'm {C} running", 'my {C} running, dinner?', '{C} chal raha hai', 'mera {C} chal raha hai, kya khaun', '{C} ho gaye', 'mere {C} ho gaye, lunch?',
-  '{C} ho gaya', '{C} me hoon, dinner?'];
+  '{C} ho gaya', '{C} me hoon, dinner?', 'baby is due and I am in {C}', "baby clothes shopping and I'm {C}", 'the baby room is ready, I am in {C}'];   // a baby word before a sign before the count does not stop it
 const MOM = ['mom', 'mommy', 'momma', 'mum', 'mummy', 'mother', 'mama', 'maa', 'amma'];
 // the ten t1.js phrasings as frames, then others
 const FRAMES = ['I am in {T}', 'into my {T} now', 'in the {T}, what lunch', '{T} going on', '{T} running', '{T} me hoon', 'I am in my {T}', 'in my {T}',

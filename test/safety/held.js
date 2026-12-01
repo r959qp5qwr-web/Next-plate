@@ -37,6 +37,8 @@
 //        store (not by a list of writers): none may change the field from what np6 held before it. At the end np6 and B hold B's choice, and A keeps its
 //        tapped choice with the not-saved line. A cell where no write of A's landed after B's choice fails (it would test nothing). The goal is the control:
 //        it passed on 5357f24; the mood, the appetite and the share did not.
+//   R4t  a held goal is not released by A's own tap write that does not carry it ("Next plate" after a plan, a Builder share: they pass the stored goal through): np6 keeps
+//        the old goal; after B's write and A's plan, A keeps the tapped goal, the line, and sends it.
 //   M10  (m10) a stored focus that is not on the list (read as "none" by adopt): A's mood tap fails, which carries the goal and focus; B stores a focus; A takes it
 //        in: A reads B's focus (heldStored() reads a stored goal or focus through its label check, as adopt() does, so "none" against "none" was never held).
 // usage: node test/safety/held.js [hosted/v6/index.html]   (exit 1 on any counter-example)
@@ -283,6 +285,13 @@ const heldGoal = (tag, W, n, g) => { const r = read(W, n); want(tag, store(W).p.
     want(tag + ' at the end', JSON.stringify(sE) === JSON.stringify(tB) && JSON.stringify(F.page(rB)) === JSON.stringify(tB), `B tapped ${tB}; np6 holds ${sE}, B shows ${F.page(rB)}`);
     if (fn === 'share') want(tag + ' at the end', !rB.line, 'B shows the not-saved line');
     want(tag + ' at the end', JSON.stringify(F.page(rA)) === JSON.stringify(tA) && rA.line, `A tapped ${tA} (np6 never stored it from A): A shows ${F.page(rA)}, line ${rA.line}`); }
+  // R4t: a tap write that passes the stored goal through leaves the goal held
+  for (const pn of Object.keys(PROFS)) for (const [wn, run] of [['Next plate (after a plan)', async (W) => { await plan(W, 'A'); return tap(W, 'A', 'next'); }], ['a Builder share', async (W) => { await tap(W, 'A', 'tab-build'); await tap(W, 'A', 'make-ratio'); await tap(W, 'A', 'tab-plate'); return true; }]]) {
+    const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle(); const tag = `R4t ${pn} ${wn}`;
+    failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); const r0 = store(W).s.r; const did = await run(W);
+    want(tag, did && store(W).s.r > r0, `A's ${wn} tap did not land a write (drawn ${did}): the test needs it to`); heldGoal(`${tag} after A's own write`, W, 'A', 'lose');
+    await radio(W, 'B', 'dial-mood', 'mood-'); await plan(W, 'A'); heldGoal(`${tag} after B's write and A's plan`, W, 'A', 'lose'); const s = lastSent(W, 'A', 'meals');
+    want(tag, s && s.body.profile.goal === 'lose', `A's plan sends goal ${s && s.body.profile.goal}, not the tapped "lose"`); }
   // M10 (m10): a stored focus not on the list
   for (const pn of Object.keys(PROFS)) { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
     { const s1 = store(W); s1.p = Object.assign({}, s1.p, { focus: 'zinc' }); s1.s.r += 1; W.shared.ls.np6 = JSON.stringify(s1); }

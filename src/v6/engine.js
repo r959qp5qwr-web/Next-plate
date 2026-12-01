@@ -770,13 +770,13 @@ var REFEROTHER=/pre?gn\w*|pragn\w*|pregan[cs]\w*|morning\s+sickness|pregant\w*|p
    lunch", "7th month going on", "6th month me hoon"), unless "of" follows ("in my 7th month of keto" and "7th of the month" stay planned). The ordinal:
    a digit with st, nd, rd or th ("7 th" too) or with the Hinglish va, vaan, wa, ve; the words first to ninth (and "forth", "fith", "sevnth", "eigth",
    "nineth"); the Hinglish ordinals pehla to nauva in their common spellings ("satvan", "chhatha"). The month: month, mth, mnth, mahina, mahine,
-   maheena. A cardinal month count refers before "gone" or "along" ("I'm 7 months gone"), and after "I'm" before "now" ("I'm 7 months now, dinner?");
+   maheena. A cardinal month count refers before "gone" or "along" ("I'm 7 months gone"), and after "I'm" ("I'm 7 months now, dinner?": round 16, monthSign(), which reads every sign);
    a baby's age ("my baby is 7 months old") is not read here. It refers a diet's or a job's month too ("my 2nd month on keto"): the conservative side,
    by the owner's choice. The older "12th month chal" rule stays, so nothing that referred stops. */
 var ORDMONTH="(?:[1-9]\\s?(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)|first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth"+
   "|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)"+
   "|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e))[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))(?!\\s+of\\b)";
-var CARDMONTH="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)\\s*(?:months?|mnths?|mths?)\\s+(?:gone|along)|(?:i\\s*(?:am|'m)|im)\\s+(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)\\s*(?:months?|mnths?|mths?)\\s+now";
+var CARDMONTH="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)\\s*(?:months?|mnths?|mths?)\\s+(?:gone|along)";   /* "I'm 7 months now": monthSign() below (round 16) */
 /* (owner, 30 Nov, "Refer them (Recommended)"): "feeding mom", "feeding mother" with no baby word refers as breastfeeding; it refers bottle feeding
    and a carer feeding their own mother too, by the owner's choice; "feeding mother earth" is not read */
 var FEEDMOM="feeding\\s+(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?(?![\\s-]+earth\\b)";
@@ -807,18 +807,18 @@ function feedBaby(t){return FEEDW.test(t)&&FEEDBABY.test(t);}
    cardinal month count, 1 to 9 (digits, the words one to nine, the Hindi counts ek to nau), refers when a self-sign goes with it: after "I am", "I'm" or "im"
    (with "in", "in my" or "in the" between: "I am in 7 month", "I'm in 7 month", "I am 7 months, craving sweets"), after "my" ("my 7 month", "into my 7 months
    now"), or before "chal raha hai", "ho gaye", "ho gaya" or "me hoon" ("7 mahina chal raha hai", "7 mahine ho gaye", "saat mahine ho gaye", "7 months chal raha
-   hai"). It stays planned when "plan", "of", "old" or a baby word follows the month ("my 2 month plan", "my 2 month old sleeps", "my 7 month baby"), or a baby word
-   comes before the count in the same clause ("baby ko 7 mahine ho gaye"); with no sign ("2 month plan", "7 months running", "currently 7 months", "month 7 of
+   hai"). It stays planned when "plan", "of", "old" or a baby word follows the month ("my 2 month plan", "my 2 month old sleeps", "my 7 month baby"), or, for the
+   signs after the month, a baby word comes before the count in the same clause ("baby ko 7 mahine ho gaye"; "baby is due and I'm 7 months" refers); with no sign ("2 month plan", "7 months running", "currently 7 months", "month 7 of
    keto") it is not read. The conservative side for a sign about something else ("I'm 7 months sober", "my 2 months at the gym", "do mahine ho gaye diet karte"):
    it refers, the record names it (handoff-next-plate.md). */
 var CARDN="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)",
   CARDMW="[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))",
   CARDGUARD="(?![\\s-]+(?:plans?|planner|planning|of|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on))\\b)",
-  CARDSIGN=new RegExp("\\b(?:(?:(?:i\\s*am|i\\s*'\\s*m|im)\\s+(?:in\\s+(?:my\\s+|the\\s+)?)?|my\\s+)"+CARDN+CARDMW+CARDGUARD+"|"+CARDN+CARDMW+
-    "\\s+(?:chal\\s+rah(?:a|i|e)|ho\\s+(?:gaye|gaya|gae|gya|gye|gayi|gai)|(?:me|mein|mai|main|mei)\\s+(?:hoon|hun|hu|hoo)))\\b","gi"),
+  CARDPRE=new RegExp("\\b(?:(?:i\\s*am|i\\s*'\\s*m|im)\\s+(?:in\\s+(?:my\\s+|the\\s+)?)?|my\\s+)"+CARDN+CARDMW+CARDGUARD+"\\b","i"),
+  CARDPOST=new RegExp("\\b"+CARDN+CARDMW+"\\s+(?:chal\\s+rah(?:a|i|e)|ho\\s+(?:gaye|gaya|gae|gya|gye|gayi|gai)|(?:me|mein|mai|main|mei)\\s+(?:hoon|hun|hu|hoo))\\b","gi"),
   CARDBABY=/\b(?:bab(?:y|ies)|bach?ch?(?:a|e|i|on))\b/i;
-function monthSign(t){var s=String(t),m;CARDSIGN.lastIndex=0;
-  while((m=CARDSIGN.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
+function monthSign(t){var s=String(t),m;if(CARDPRE.test(s))return true;CARDPOST.lastIndex=0;
+  while((m=CARDPOST.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
   return false;}
 function referTyped(t){return REFERTXT.test(kidneyBeans(t))||PREGO.test(pregoOut(t))||REFERNL.test(t)||feedBaby(t)||monthSign(t)||urgentTyped(t);}
 /* a menu's dish names are read with the kidney words alone: a kidney or gurda dish refers the client (below, checkMenu) */

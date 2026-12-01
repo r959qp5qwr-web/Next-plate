@@ -101,8 +101,6 @@ function heldKeep(d,raw,own){raw=raw&&typeof raw==="object"?raw:{};d.c=Object.as
     if(t==="c")d.c[k]=v===undefined?null:JSON.parse(JSON.stringify(v));else if(t==="a"){if(v==null)delete d.app.v[k];else d.app.v[k]=v;}
     else if(own)own[k]=v;});   /* otherwise the stored answers pass through already */
   return d;}
-/* after a write the page made by itself lands: a held choice the store holds (another tab stored the same) is no longer held; every other hold stays */
-function heldSame(raw){Object.keys(HELD).forEach(function(f){if(canon(heldStored(raw,f))===canon(HELD[f].v))delete HELD[f];});}
 /* a write that landed: the held choices it carried are stored. pick: the My food answers it wrote over the stored ones (null: it wrote this page's answers whole) */
 function heldWritten(pick){Object.keys(HELD).forEach(function(f){if(f.charAt(0)!=="p"||!pick||pick.indexOf(f.slice(2))>=0)delete HELD[f];});}
 function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or answers the phone could not store (a My food change or a finished set-up) are in use: those answers stay */
@@ -125,7 +123,7 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     var self=!!(o.bg||o.self),own=self&&p===P?JSON.parse(JSON.stringify(P)):null;if(own)p=own;
     var s={e:STAMP.e,r:STAMP.r+1},d=self?heldKeep(dayOut(),cur&&cur.raw,own):dayOut(),w={p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s};   /* a write the page makes by itself never writes a held choice (heldKeep) */
     localStorage.setItem("np6",JSON.stringify(w));
-    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(self)heldSame(w);else heldWritten(p===P?null:p?o.pick||[]:[]);if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
+    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(!self)heldWritten(p===P?null:p?o.pick||[]:[]);   /* a write the page makes by itself releases no hold (a take-in whose store holds the tapped value does: heldOver) */if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
     if(ui)lineSync(false);}   /* a write that lands, a background one too, takes the line and the spoken "Not saved" away once the store holds every change they named (safety audit of b54d20e, c4) */
   catch(e){if(ui&&!o.bg){heldTake(cur,o);LOST.day=1;if(o.whole)LOST.p=1;if(o.pick)o.pick.forEach(function(k){LOST["p."+k]=1;});UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4): LOST names what it carried, and saveNotice decides after the tap, from the store */
   return true;}
