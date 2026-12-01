@@ -6,11 +6,16 @@
 //     "nineth", and the Hinglish ordinals pehla to nauva in common spellings ("satvan", "chhatha"); each with month, months, mth, mnth, mahina, mahine,
 //     maheena. Every one refers, in every frame.
 //   cardinal months: 1 to 9 (digits and words) months, mnths or mths before "gone" or "along" refer in every frame; after "I'm" before "now" they refer.
+//   cardinal months with a sign (round 16; owner, 30 Nov, "Refer only with a sign (Recommended)"): 1 to 9 as digits, the words one to nine and the Hindi counts
+//     ek to nau, with month, months, mnths, mths, mahina, mahine or maheena, refer when a self-sign goes with them: after "I am", "I'm" or "im" (with "in"
+//     between or not), after "my", or before "chal raha hai", "ho gaye", "ho gaya" or "me hoon". Every one refers, in every sign frame.
 //   feeding: "feeding" before mom, mommy, momma, mum, mummy, mother, mama, maa or amma refers in every frame.
 //   frames: the ten phrasings of the auditor's t1.js (audit31) and others, before, after, as a question and in Hinglish.
 //   controls: planned on every path and profile, and null on the phone: a date ("7th of the month"), "of" after the month ("in my 7th month of keto"),
 //     a cardinal with no pregnancy word after it ("2 month plan"), a baby's age ("my baby is 7 months old"), "baby corn", "feedback", "feeding mother
-//     earth", "last month".
+//     earth", "last month"; and for the sign rule, the owner's guards: "plan", "of" or "old" after the month ("my 2 month plan", "7 months plan", "my 2 month old
+//     sleeps"), a baby word after it or before the count in the clause ("my 7 month baby", "baby ko 7 mahine ho gaye"), and the owner's named controls ("month 7
+//     of keto", "my baby is 7 months old").
 // usage: node test/safety/typed-months.js [hosted/v6/index.html]   (exit 1 on any counter-example; TM_ALL=1 prints every one)
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
@@ -26,6 +31,10 @@ ORD.push('pehla', 'pehle', 'pahla', 'doosra', 'dusra', 'doosre', 'dusre', 'teesr
   'athvan', 'nauva', 'nauvan', 'nauvaan');
 const MW = ['month', 'months', 'mth', 'mnth', 'mahina', 'mahine', 'maheena'];
 const NUM = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], CW = ['months', 'mnths', 'mths'];
+const SNUM = NUM.concat(['ek', 'do', 'teen', 'chaar', 'char', 'paanch', 'chhe', 'saat', 'aath', 'nau']), SMW = ['month', 'months', 'mnths', 'mths', 'mahina', 'mahine', 'maheena'];
+const SIGNF = ['I am in {C}', "I'm in {C}", 'im in {C}', 'I am in {C}, lunch?', 'I am in my {C}', "I'm {C}, what dinner", 'I am {C}, craving sweets', 'my {C}', 'in my {C}',
+  'into my {C} now', "I'm {C} running", 'my {C} running, dinner?', '{C} chal raha hai', 'mera {C} chal raha hai, kya khaun', '{C} ho gaye', 'mere {C} ho gaye, lunch?',
+  '{C} ho gaya', '{C} me hoon, dinner?'];
 const MOM = ['mom', 'mommy', 'momma', 'mum', 'mummy', 'mother', 'mama', 'maa', 'amma'];
 // the ten t1.js phrasings as frames, then others
 const FRAMES = ['I am in {T}', 'into my {T} now', 'in the {T}, what lunch', '{T} going on', '{T} running', '{T} me hoon', 'I am in my {T}', 'in my {T}',
@@ -36,6 +45,9 @@ const NOWF = ["I'm {N} {W} now", "I'm {N} {W} now, dinner?", 'I am {N} {W} now',
 const MFRAMES = ["I'm a {T}", '{T} here', '{T}, lunch ideas?', 'lunch for a {T}', '{T} hoon, kya khaun', 'what should a {T} eat'];
 const CONTROLS = ['2 month plan for weight loss', '7th of the month salary day lunch', 'in my 7th month of keto', 'on my 2nd month of gym', 'the 1st of the month, plan lunch',
   'my baby is 7 months old', '7 month old baby, what lunch for me', 'baby corn feed', 'feedback on lunch please', 'feeding mother earth with compost', 'I had biryani last month',
+  'my 2 month plan', 'my 2 month plan for weight loss', '7 months plan', "I'm on a 3 month plan", 'month 7 of keto', 'my 3 months of gym, lunch', 'my baby is 7 months old',
+  'my 2 month old sleeps, quick lunch', "I'm in 7 months of my diet", 'my 7 month baby, what lunch for me', 'baby ko 7 mahine ho gaye, kya khaun', 'bachcha 7 mahine ka ho gaya',
+  'mera bachcha 7 mahine ka hai', 'my son is 7 months old, what can I cook', 'my 2-month-old naps, lunch?',
   '2 months ago I ate paneer', 'for 3 months now I eat less rice', 'lunch for 7 people', '7th floor canteen lunch', 'the 2nd of every month', 'a 3 month old pickle, ok?'];
 
 const fill = (f, t) => f.split('{T}').join(t);
@@ -43,6 +55,7 @@ const POS = [];
 for (const o of ORD) for (const w of MW) for (const f of FRAMES) POS.push(['ordinal', fill(f, o + ' ' + w)]);
 for (const n of NUM) for (const w of CW) for (const g of ['gone', 'along']) for (const f of CFRAMES) POS.push(['cardinal', fill(f, n + ' ' + w + ' ' + g)]);
 for (const n of NUM) for (const w of CW) for (const f of NOWF) POS.push(['cardinal now', f.replace('{N}', n).replace('{W}', w)]);
+for (const n of SNUM) for (const w of SMW) for (const f of SIGNF) POS.push(['cardinal sign', f.split('{C}').join(n + ' ' + w)]);
 for (const m of MOM) for (const f of MFRAMES) POS.push(['feeding', fill(f, 'feeding ' + m)]);
 
 const prof = (o) => Object.assign({ goal: 'hold', focus: 'none', meds: 'no', diet: 'veg', health: 'none', bp: false, region: 'n', leave: [], sex: 'f', age: 29, cm: 158, kg: 60, act: 'low' }, o);

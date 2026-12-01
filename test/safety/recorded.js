@@ -197,7 +197,19 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
   const listed31 = new Set(Object.values(K).filter(Array.isArray).flat().filter(x => typeof x === 'string'));
   const hit31 = [...allStr].filter(x => ORD31.test(x) || CARD31.test(x) || FEED31.test(x));
   for (const x of hit31) if (typeof a.referTyped === 'function' && a.referTyped(a.norm(x)) && !listed31.has(x)) fail('round 15 typed phrasings: no recorded string gains a referral reading by the month or feeding tokens', JSON.stringify(x));
-  console.log(`round 15 typed phrasings: ${n31} path, profile and phrasing cells; ${hit31.length} recorded strings hold a month or feeding token, ${hit31.filter(x => a.referTyped(a.norm(x))).length} referred, each named in a lexicon list (${allStr.size} read)`); }
+  console.log(`round 15 typed phrasings: ${n31} path, profile and phrasing cells; ${hit31.length} recorded strings hold a month or feeding token, ${hit31.filter(x => a.referTyped(a.norm(x))).length} referred, each named in a lexicon list (${allStr.size} read)`);
+  // fix-r21 round 16 (safety audit of 5357f24; owner, 30 Nov, "Refer only with a sign (Recommended)" and "Keep, refer (Recommended)"): lexicon.json known.typed32
+  // the same way (refer, changed and overRefer: a referral everywhere; notRefer: planned everywhere). Then a cardinal month count beside a sign word against every
+  // recorded string: one the sign rule refers is named in a lexicon list, or fails (no recorded string gains a referral reading unrecorded).
+  const T32 = K.typed32 || {}, want32 = { refer: 'refer', changed: 'refer', overRefer: 'refer', notRefer: 'planned' }; let n32 = 0;
+  for (const k of Object.keys(want32)) { if (!Array.isArray(T32[k]) || !T32[k].length) { fail('round 16 typed phrasings: the lexicon holds the list', `known.typed32.${k} is missing`); continue; }
+    for (const [t, why] of T32[k]) { if (!why) fail('round 16 typed phrasings: each phrasing has its reason', JSON.stringify(t));
+      for (const kind of ['meals', 'rescue', 'log']) for (const pn of Object.keys(P30)) { n32++; const got = route30(kind, P30[pn], t);
+        if (got !== want32[k]) fail(`round 16 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want32[k]} (${why})`); } } }
+  const CARD32 = /\b(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)[\s-]*(?:months?|mnths?|mths?|mahin\w*|maheen\w*|mahen\w*)\b/i;
+  const hit32 = [...allStr].filter(x => CARD32.test(x)), ref32 = hit32.filter(x => typeof a.monthSign === 'function' && a.monthSign(a.norm(x)));
+  for (const x of ref32) if (!listed31.has(x)) fail('round 16 typed phrasings: no recorded string gains a referral reading by the sign rule', JSON.stringify(x));
+  console.log(`round 16 typed phrasings: ${n32} path, profile and phrasing cells; ${hit32.length} recorded strings hold a cardinal month count, ${ref32.length} read by the sign rule, each named in a lexicon list (${allStr.size} read)`); }
 for (const [id, ex] of Object.entries(fails)) { console.log(`FAIL ${id}: ${ex.length}`); ex.slice(0, +(process.env.SHOWN || 12)).forEach(e => console.log('     ' + e)); }
 console.log(failN ? `recorded: ${failN} failures` : 'recorded: all hold');
 process.exit(failN ? 1 : 0);

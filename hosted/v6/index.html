@@ -3298,7 +3298,24 @@ var PREGOPRE=nbSet("with|in|of|and|or|use|using|buy|bought|add|"+PREGOFOODW,"a|t
 function pregoOut(t){return t.toLowerCase().replace(PREGOFOOD,function(m){var i=arguments[arguments.length-2],l=arguments[arguments.length-1];return nbFits(l,i,i+m.length,PREGOPRE,PREGOPOST)?" ":m;});}
 var FEEDW=/\bfeed(?:s|ing|ed)?\b/i,FEEDBABY=/\b(?:bab(?:y|ies)(?![\s-]*(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves)\b)|newborns?|infants?)\b/i;
 function feedBaby(t){return FEEDW.test(t)&&FEEDBABY.test(t);}
-function referTyped(t){return REFERTXT.test(kidneyBeans(t))||PREGO.test(pregoOut(t))||REFERNL.test(t)||feedBaby(t)||urgentTyped(t);}
+/* fix-r21 round 16 (safety audit of 5357f24, the cardinal forms; owner, 30 Nov, the option label word for word: "Refer only with a sign (Recommended)"): a bare
+   cardinal month count, 1 to 9 (digits, the words one to nine, the Hindi counts ek to nau), refers when a self-sign goes with it: after "I am", "I'm" or "im"
+   (with "in", "in my" or "in the" between: "I am in 7 month", "I'm in 7 month", "I am 7 months, craving sweets"), after "my" ("my 7 month", "into my 7 months
+   now"), or before "chal raha hai", "ho gaye", "ho gaya" or "me hoon" ("7 mahina chal raha hai", "7 mahine ho gaye", "saat mahine ho gaye", "7 months chal raha
+   hai"). It stays planned when "plan", "of", "old" or a baby word follows the month ("my 2 month plan", "my 2 month old sleeps", "my 7 month baby"), or a baby word
+   comes before the count in the same clause ("baby ko 7 mahine ho gaye"); with no sign ("2 month plan", "7 months running", "currently 7 months", "month 7 of
+   keto") it is not read. The conservative side for a sign about something else ("I'm 7 months sober", "my 2 months at the gym", "do mahine ho gaye diet karte"):
+   it refers, the record names it (handoff-next-plate.md). */
+var CARDN="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)",
+  CARDMW="[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))",
+  CARDGUARD="(?![\\s-]+(?:plans?|planner|planning|of|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on))\\b)",
+  CARDSIGN=new RegExp("\\b(?:(?:(?:i\\s*am|i\\s*'\\s*m|im)\\s+(?:in\\s+(?:my\\s+|the\\s+)?)?|my\\s+)"+CARDN+CARDMW+CARDGUARD+"|"+CARDN+CARDMW+
+    "\\s+(?:chal\\s+rah(?:a|i|e)|ho\\s+(?:gaye|gaya|gae|gya|gye|gayi|gai)|(?:me|mein|mai|main|mei)\\s+(?:hoon|hun|hu|hoo)))\\b","gi"),
+  CARDBABY=/\b(?:bab(?:y|ies)|bach?ch?(?:a|e|i|on))\b/i;
+function monthSign(t){var s=String(t),m;CARDSIGN.lastIndex=0;
+  while((m=CARDSIGN.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
+  return false;}
+function referTyped(t){return REFERTXT.test(kidneyBeans(t))||PREGO.test(pregoOut(t))||REFERNL.test(t)||feedBaby(t)||monthSign(t)||urgentTyped(t);}
 /* a menu's dish names are read with the kidney words alone: a kidney or gurda dish refers the client (below, checkMenu) */
 function referDish(t){t=norm(String(t||""));return REFERKID.test(t)||REFERNLKID.test(t);}
 /* B1 (Codex re-audit, 15 Nov): urgent symptoms typed in any box are referred before the model, with a line to get help now. A first net,
