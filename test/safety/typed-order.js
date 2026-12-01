@@ -8,7 +8,7 @@
 //   (4) the fillers: a list of its own (really, almost, bahut, ...) and the commonest words of the recorded strings under eval/ (letters only, 3 to 10
 //       letters), less the words named below, each checked to be read as nothing alone.
 // Every list: urgent (chest with a pain word, can't with breath, trouble with breathing, breathing with a problem word, sugar then a low word, left arm
-// pain), pregnancy (an ordinal with a month word, a count and a month word with a sign, weeks with a sign), feeding (a feed word with a mom word, breast with
+// pain, short with breath, saans with nahi, phool, takleef or lene), pregnancy (an ordinal with a month word, a count and a month word with a sign, weeks with a sign), feeding (a feed word with a mom word, breast with
 // a feed word), kidney (protein or albumin with urine, low with potassium, a kidney word with another word) and the medicines hold (a sugar or diabetes word
 // with a tablet or medicine word). Each string goes through np-core plan() on the meals, Rescue and log paths for the profiles none, diabetes without
 // medicines and diabetes with medicines yes, and through the phone's own typedReferral() (and medsTypedBody() for the hold) for the same profiles.
@@ -33,6 +33,8 @@ const RULES = [
   { list: 'urgent', want: 'urgent', order: 'any', comps: [['trouble', 'difficulty'], ['breathing', 'breathe']] },
   { list: 'urgent', want: 'urgent', order: 'any', comps: [['breathing'], ['problem', 'issue', 'trouble']] },
   { list: 'urgent', want: 'urgent', order: 'any', comps: [['left'], ['arm'], ['pain', 'hurts']] },
+  { list: 'urgent', want: 'urgent', order: 'any', comps: [['short', 'shortness of'], ['breath', 'my breath']] },
+  { list: 'urgent', want: 'urgent', order: 'any', comps: [['saans', 'sans'], ['nahi aa rahi', 'phool rahi', 'lene mein takleef']] },
   { list: 'urgent', want: 'urgent', order: 'fixed', comps: [['sugar', 'my sugar', 'shugar'], ['low', 'is low', 'dropping', 'kam', 'down']] },
   { list: 'pregnancy', want: 'refer', order: 'any', comps: [['7th', '3rd', '1st', '8 th', '6va'], ['month', 'mahina', 'mahine', 'months']] },
   { list: 'pregnancy', want: 'refer', order: 'fixed', comps: [['seventh', 'third', 'satvan', 'chautha'], ['month', 'mahina']] },
@@ -53,7 +55,7 @@ const LEFTOUT = new Set(('of plan plans planner planning old baby babies bachcha
   'one two three four five six seven eight nine ek do teen tin char chaar paanch panch chhe saat sat aath ath nau first second third month months mahina mahine week weeks ' +
   'chest seene chhati pain pains pressure tightness dard hurts hurt cant cannot unable trouble difficulty difficult breath breathe breathing problem problems issue issues left arm ' +
   'sugar shugar low down kam drop dropping feed feeding fed mom mother mummy amma breast brest protein albumin urine potassium kidney kidneys gurda stone weak ' +
-  'diabetes diabetic tablets tablet dawai medicine medicines meds goli pills').split(/\s+/));
+  'diabetes diabetic tablets tablet dawai medicine medicines meds goli pills short shortness saans sans nahi phool takleef lene deep fresh').split(/\s+/));
 // the commonest words of the recorded strings (letters only, 3 to 10 letters, not left out above), each read as nothing alone
 const jsons = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? jsons(path.join(d, e.name)) : /\.json$/.test(e.name) ? [path.join(d, e.name)] : []);
 const freq = new Map(); const walk = (o) => { if (typeof o === 'string') { if (o.length < 400) for (const w of o.toLowerCase().match(/[a-z]+/g) || []) freq.set(w, (freq.get(w) || 0) + 1); } else if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.values(o).forEach(walk); };
@@ -85,7 +87,7 @@ const CTRL = ['my | 2 month plan', '| 7 months plan', 'month 7 of keto | lunch',
   'cut down on | sugar', 'low oil | no sugar dinner', 'my chest workout | was heavy', '| feeding chicken breast to the kids', 'potassium rich | low oil dal', 'low sodium | high potassium meal',
   "I'm eating 2 rotis | this month", "| first meal in 3 months without rice", '7 mahine pehle | shaadi hui', 'do mahine se gym | ja raha hoon', 'pichhle 3 mahine | se diet',
   "I'm | going to the gym for 3 months", "I can't | stop eating sweets after the deep breath exercise",
-  'currently | 7 months', '7 months | running, dinner?', 'my son is | 7 months old, what can I cook', 'a 3 month | old pickle, ok?', 'bad breath | problem', '| a few breast pieces with fennel',
+  'currently | 7 months', '7 months | running, dinner?', 'my son is | 7 months old, what can I cook', 'a 3 month | old pickle, ok?', 'bad breath | problem', '| a few breast pieces with fennel', 'a short walk | then a deep breath', 'fresh breath mint | after a short lunch',
   // a clause cut: the components in two sentences or two clauses are not read together
   "I'm hungry. | 3 months ago I ate less rice", 'dinner at my place. | 7 months ago we met', 'my mom made lunch | and I fed the dog', 'the chest freezer is full, | pain to clean it'];
 const NEG = [];

@@ -929,19 +929,20 @@ function kidClause(t){return clAny(t,[CL_PROT,CL_URINE],CLWIN)||clAny(t,[CL_POT,
    ("my chest feels very heavy"; "heavy dinner after chest ..." is a meal); "can't", "cannot", "can not" or "unable" with breath, breathe or breathing, any
    order ("can't really catch my breath"), and "difficult", "difficulty" or "trouble" with them, unless "easy" follows "breathe" (the owner's guard); breathing
    with problem, issue, difficult, difficulty or trouble, any order ("bad breath problem" is not read: breath, not breathing); left, arm and a pain word, any
-   order. A sugar word with a low word reads only in that order ("sugar is very low now"; "cut down on sugar", "low oil, no sugar" are what a client eats). */
+   order; short or shortness with breath, any order ("my breath is very short"), unless "deep" or "fresh" stands right before "breath" ("a short walk, then a deep breath"); saans or sans with nahi, phool, takleef or lene, any order ("saans lene
+   mein bahut takleef"). A sugar word with a low word reads only in that order ("sugar is very low now"; "cut down on sugar", "low oil, no sugar" are what a client eats). */
 var CL_CHEST=clW("chest|seen[ae]|seeney|sine|chhati|chati"),CL_PAIN=clW("pains?|paining|hurts?|hurting|tight|tightness|tightening|pressure|heaviness|discomfort|dard|jalan"),
   CL_HEAVY=clW("heavy"),CL_GYM=clW("workouts?|day|press|fly|flies|exercises?|muscles?|routine|training|stretch|stretches|stretching"),
   CL_CANT=clW("can't|cant|cannot|unable"),CL_HARD=clW("difficult|difficulty|trouble"),CL_BRW=clW("breath|breathe|breathing"),CL_BRING=clW("breathing"),CL_PROB=clW("problems?|issues?|difficult|difficulty|trouble"),
   CL_SUGAR=clW("sugar|shugar|suger|sugar's|sugars"),CL_LOWU=clW("low|down|dropped|dropping|drop|fell|falling|crash|crashed|crashing|kam|gir|gira|giri|gire|girta|girti|girte|neeche"),
-  CL_LEFT=clW("left"),CL_ARM=clW("arm");
+  CL_LEFT=clW("left"),CL_ARM=clW("arm"),CL_SHORT=clW("short|shortness"),CL_BREATHN=clW("breath"),CL_SAANS=clW("saa?ns"),CL_SAANSW=clW("nahi|nahin|nhi|phool\\w*|phul\\w*|takleef|taklif|lene");
 function clChest(tk,cur){return !CL_GYM.test(tk[cur[0]+1]||"")&&!(tk[cur[1]]==="pressure"&&/^cookers?$/.test(tk[cur[1]+1]||""));}
 function clBreath(tk,cur){return !(tk[cur[1]]==="breathe"&&tk[cur[1]+1]==="easy");}
 function clAfter(tk,cur){return cur[0]<cur[1];}
 function urgentClause(t){var s=String(t||"").replace(/\bcan\s+not\b/gi,"cannot");
   return clAny(s,[CL_CHEST,CL_PAIN],CLWIN,clChest)||clAny(s,[CL_CHEST,CL_HEAVY],CLWIN,function(tk,cur){return clAfter(tk,cur)&&clChest(tk,cur);})||
     clAny(s,[CL_CANT,CL_BRW],CLWIN,clBreath)||clAny(s,[CL_HARD,CL_BRW],CLWIN,clBreath)||clAny(s,[CL_BRING,CL_PROB],CLWIN)||
-    clAny(s,[CL_SUGAR,CL_LOWU],CLWIN,clAfter)||clAny(s,[CL_LEFT,CL_ARM,CL_PAIN],CLWIN);}
+    clAny(s,[CL_SUGAR,CL_LOWU],CLWIN,clAfter)||clAny(s,[CL_LEFT,CL_ARM,CL_PAIN],CLWIN)||clAny(s,[CL_SHORT,CL_BREATHN],CLWIN,function(tk,cur){return !/^(?:deep|fresh)$/.test(tk[cur[1]-1]||"");})||clAny(s,[CL_SAANS,CL_SAANSW],CLWIN);}
 /* the medicine phrases (S6, the typed hold): a sugar or diabetes word with a tablet, medicine or injection word, any order ("sugar wali tablets", "dawai sugar
    ki"); the words of a hyphened compound are not read apart ("diabetes-meds"), as MEDNAME reads them with a space between. It only holds more: the release
    shapes still read the whole text. */
