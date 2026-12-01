@@ -93,12 +93,16 @@ function openTab(o) {
   const NOW = () => clock.t;
   class FDate extends Date { constructor(...a) { if (a.length === 0) super(NOW()); else super(...a); } static now() { return NOW(); } }
   const ls = {
-    getItem(k) { return Object.prototype.hasOwnProperty.call(shared.ls, k) ? shared.ls[k] : null; },
-    setItem(k, v) { if (shared.fail && shared.fail(k, String(v))) { const e = new Error('The quota has been exceeded.'); e.name = 'QuotaExceededError'; throw e; } const old = this.getItem(k); shared.ls[k] = String(v); shared.emit(T, k, old, String(v)); },
-    removeItem(k) { const old = this.getItem(k); if (old === null) return; delete shared.ls[k]; shared.emit(T, k, old, null); },
+    // a read fault (round 17; safety audit of d4a9230, m11): shared.readFail(key, tab) gives "throw" (getItem throws), "null" (null for a key the store
+    // lists) or other text (getItem gives that text, as an unparsable store would); anything else reads the store
+    getItem(k) { const rf = shared.readFail ? shared.readFail(k, T) : null; if (rf === 'throw') { const e = new Error('The operation is insecure.'); e.name = 'SecurityError'; throw e; }
+      if (rf === 'null') return null; if (typeof rf === 'string') return rf;
+      return Object.prototype.hasOwnProperty.call(shared.ls, k) ? shared.ls[k] : null; },
+    setItem(k, v) { if (shared.fail && shared.fail(k, String(v))) { const e = new Error('The quota has been exceeded.'); e.name = 'QuotaExceededError'; throw e; } const old = Object.prototype.hasOwnProperty.call(shared.ls, k) ? shared.ls[k] : null; shared.ls[k] = String(v); shared.emit(T, k, old, String(v)); },
+    removeItem(k) { const old = Object.prototype.hasOwnProperty.call(shared.ls, k) ? shared.ls[k] : null; if (old === null) return; delete shared.ls[k]; shared.emit(T, k, old, null); },
     clear() { Object.keys(shared.ls).forEach(k => this.removeItem(k)); }, key(i) { return Object.keys(shared.ls)[i] || null; }, get length() { return Object.keys(shared.ls).length; } };
   const ss = { getItem(k) { return k in T.session ? T.session[k] : null; }, setItem(k, v) { T.session[k] = String(v); }, removeItem(k) { delete T.session[k]; }, clear() { Object.keys(T.session).forEach(k => delete T.session[k]); } };
-  const location = { search: '', pathname: '/', href: 'http://np.test/', reload() { T.reload = true; }, replace() { T.reload = true; }, assign() { T.reload = true; } };
+  const location = { search: o.search || '', pathname: '/', href: 'http://np.test/', reload() { T.reload = true; }, replace() { T.reload = true; }, assign() { T.reload = true; } };
   const fetch = (path, opt) => { const body = JSON.parse(opt.body); const rec = { path, kind: String(path).replace(/^\/api\//, ''), body }; T.sent.push(rec); const out = answer(rec);
     return new Promise((res) => { setT(() => res({ status: out.status, json: () => Promise.resolve(out.body) }), 1); }); };
   Object.assign(win, { document: doc, localStorage: ls, sessionStorage: ss, location, history: { replaceState() {}, pushState() {} }, navigator: { userAgent: 'minidom', clipboard: null },

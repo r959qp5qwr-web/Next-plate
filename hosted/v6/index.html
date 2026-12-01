@@ -3798,9 +3798,13 @@ var P0=JSON.stringify(P),C0=JSON.stringify(C);   /* the answers and choices befo
    and written. Done in My food writes every My food answer from what the sheet shows, whole; any other write passes the stored answers through and changes only its own
    field. The same check runs before a request is built (refresh, tune, the log), when an answer comes back, on pageshow, focus and visibilitychange, and on a storage event,
    which only makes it sooner. While My food (or the first-run set-up) is open, the answers it shows are left as they are. */
-var STAMP,STOREGONE=false,MIGRATED=false,SAVEFAIL="Not saved. This phone could not store that change.";   /* STAMP is set by load(), which runs below: no initial value here */
+var STAMP,STOREGONE=false,MIGRATED=false,SEEN=null,SAVEFAIL="Not saved. This phone could not store that change.";   /* STAMP is set by load(), which runs below: no initial value here */
 function stampOf(raw){return !raw?{e:"",r:0}:raw.s&&typeof raw.s.e==="string"&&typeof raw.s.r==="number"?{e:raw.s.e,r:raw.s.r}:{e:"0",r:0};}   /* a store from before the stamp reads as one fixed epoch */
-function storeRead(){try{var raw=JSON.parse(localStorage.getItem("np6")||"null");raw=raw&&typeof raw==="object"?raw:null;return {raw:raw,s:stampOf(raw)};}catch(e){return null;}}
+/* the store as read now (fix-r21 round 17; safety audit of d4a9230, M1): {raw,s}, raw null when there is no np6 (never written on this phone, or removed). null when
+   the read failed: getItem threw, np6 is text that does not parse or is not an object, or getItem gave nothing for a key the store lists. A failed read is never
+   "no store": commit() then writes nothing (a store that cannot be read is not written over with this page's answers or with defaults) */
+function storeRead(){try{var x=localStorage.getItem("np6");if(x===null){for(var i=0;i<(localStorage.length||0);i++)if(localStorage.key(i)==="np6")return null;return {raw:null,s:stampOf(null)};}
+  var raw=JSON.parse(x);if(!raw||typeof raw!=="object")return null;return {raw:raw,s:stampOf(raw)};}catch(e){return null;}}
 /* plates kept from before the declared grain field (Critic round 12) or the declared contents (D1) were checked under the old rules: drop them, so today's plates are made again */
 function pruneStale(){Object.keys(STORE.res).forEach(function(k){var r=STORE.res[k];if(r&&Array.isArray(r.meals)&&(r.rules!==rules()||r.meals.some(function(m){return !m||!m.grain||!Array.isArray(m.contains);}))){delete STORE.res[k];
     var why=typeof r.rules==="string"&&r.rules!==rules()?"answers":"app";Object.keys(STORE.shown).forEach(function(s){if(STORE.shown[s]===k){delete STORE.shown[s];REMADE[s]=1;REMADEWHY[s]=why;}});}});}   /* the note names the cause (Critic round 38, finding 6) */
@@ -3826,7 +3830,8 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   if(!keepP)pruneStale();
   if(ui){if(rules()!==r0){if(!(UI.rres&&UI.rres.status==="refer"))UI.rres=null;UI.rmoves={};}if(STORE.shown[C.meal]!==k0){UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;}}}
 (function load(){try{
-  var raw=JSON.parse(localStorage.getItem("np6")||"null"),old=null;raw=raw&&typeof raw==="object"?raw:null;STAMP=stampOf(raw);STAMP.p=!!(raw&&raw.p);
+  var cur=storeRead(),raw=cur?cur.raw:null,old=null;STAMP=stampOf(raw);STAMP.p=!!(raw&&raw.p);SEEN=raw;
+  if(!cur)return;   /* the read failed: the page reads nothing (set-up shows), migrates nothing and, by commit(), writes nothing until a read works (round 17) */
   if(!raw){old=JSON.parse(localStorage.getItem("np5")||"null");if(old){raw={p:old.p,c:old.c,k:old.k};MIGRATED=true;}}
   if(!raw)return;adopt(raw,false);
 }catch(e){if(!STAMP)STAMP={e:"",r:0,p:false};}})();
@@ -3857,7 +3862,8 @@ function heldStored(raw,f){var k=f.slice(2),t=f.charAt(0);
   if(t==="p"){var rp=raw.p&&typeof raw.p==="object"?raw.p:{};return lab(k,rp[k])?rp[k]:JSON.parse(P0)[k];}
   if(t==="c"){var rc=raw.c||{};if(k==="ratio")return ratioOK(rc.ratio);var v=optNow(k,rc[k]);return lab(k,v)?v:JSON.parse(C0)[k];}
   return (raw.app&&raw.app.day===DAY?appKept(raw.app.v):{})[k];}
-function heldTake(cur,o){if(!cur||!cur.raw)return;var raw=cur.raw,ra=raw.app&&raw.app.day===DAY?appKept(raw.app.v):{};
+function heldTake(cur,o){var raw=cur?cur.raw:SEEN;if(!raw)return;   /* a failed read: the store as this page last read or wrote it (round 17) */
+  var ra=raw.app&&raw.app.day===DAY?appKept(raw.app.v):{};
   (o.pick||[]).forEach(function(k){if(canon(P[k])!==canon(heldStored(raw,"p."+k)))HELD["p."+k]={v:P[k]};});
   ["mode","mood","cuisine","prep","oil","ratio"].forEach(function(k){if(canon(C[k])!==canon(heldStored(raw,"c."+k)))HELD["c."+k]={v:JSON.parse(JSON.stringify(C[k]===undefined?null:C[k]))};});
   Object.keys(APP).concat(Object.keys(ra)).forEach(function(m){if(canon(APP[m])!==canon(ra[m]))HELD["a."+m]={v:APP[m],day:DAY};});}
@@ -3882,7 +3888,7 @@ function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.u
 function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
 function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cur.raw.p)){storeLost();return false;}
-  if(cur.s.r===STAMP.r&&!force)return true;adopt(cur.raw,keepP);STAMP={e:cur.s.e,r:cur.s.r,p:!!(cur.raw&&cur.raw.p)};return "moved";}
+  if(cur.s.r===STAMP.r&&!force)return true;adopt(cur.raw,keepP);SEEN=cur.raw;STAMP={e:cur.s.e,r:cur.s.r,p:!!(cur.raw&&cur.raw.p)};return "moved";}
 function storeCheck(){if(STOREGONE)return false;var cur=storeRead();return cur?storeTake(cur,keepNow()):true;}
 /* the day's store as written: the answers to a one ask under the hold stay in this page only, so a reload or another tab shows the hold card alone ("One ask only") */
 function storeOut(){var o={day:STORE.day,res:{},shown:{}};Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
@@ -3891,13 +3897,15 @@ function storeOut(){var o={day:STORE.day,res:{},shown:{}};Object.keys(STORE.res)
    changes, the end of set-up); o.pick names the answers a Your day tap changes (goal, focus); any other write passes the stored answers through */
 function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="object"&&!!UI,fresh=ui&&!!STAMP&&UI.drawnR===STAMP.r,cur=storeRead(),tk=cur?storeTake(cur,!!o.whole||keepNow()):true;if(tk===false)return false;
   if(fn)fn();
-  try{var cut=Date.now()-90*864e5;EV=EV.filter(function(e){return e.t>=cut;}).slice(-3000);
+  /* the read failed (round 17; safety audit of d4a9230, M1): nothing is written, neither this page's whole answers nor a default for a held field; a tap is held
+     and shows the not-saved line, as a write that fails does. A store that is gone (another epoch) took the reload path in storeTake(); no store at all writes. */
+  try{if(!cur)throw new Error("np6 could not be read");var cut=Date.now()-90*864e5;EV=EV.filter(function(e){return e.t>=cut;}).slice(-3000);
     var keys=Object.keys(STORE.res);if(keys.length>12)keys.sort(function(a,b){return STORE.res[a].at-STORE.res[b].at;}).slice(0,keys.length-12).forEach(function(k){delete STORE.res[k];});
-    var sp=cur&&cur.raw&&cur.raw.p&&typeof cur.raw.p==="object"?cur.raw.p:null,p=o.whole||!cur?P:sp?JSON.parse(JSON.stringify(sp)):undefined;
+    var sp=cur&&cur.raw&&cur.raw.p&&typeof cur.raw.p==="object"?cur.raw.p:null,p=o.whole?P:sp?JSON.parse(JSON.stringify(sp)):undefined;
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
     var self=!!(o.bg||o.self),own=self&&p===P?JSON.parse(JSON.stringify(P)):null;if(own)p=own;
-    var s={e:STAMP.e,r:STAMP.r+1},d=self?heldKeep(dayOut(),cur&&cur.raw,own):dayOut(),w={p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s};   /* a write the page makes by itself never writes a held choice (heldKeep) */
-    localStorage.setItem("np6",JSON.stringify(w));
+    var s={e:STAMP.e,r:STAMP.r+1},d=self?heldKeep(dayOut(),cur.raw,own):dayOut(),w={p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s};   /* a write the page makes by itself never writes a held choice (heldKeep) */
+    localStorage.setItem("np6",JSON.stringify(w));SEEN=JSON.parse(JSON.stringify(w));
     STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(!self)heldWritten(p===P?null:p?o.pick||[]:[]);   /* a write the page makes by itself releases no hold (a take-in whose store holds the tapped value does: heldOver) */if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
     if(ui)lineSync(false);}   /* a write that lands, a background one too, takes the line and the spoken "Not saved" away once the store holds every change they named (safety audit of b54d20e, c4) */
   catch(e){if(ui&&!o.bg){heldTake(cur,o);LOST.day=1;if(o.whole)LOST.p=1;if(o.pick)o.pick.forEach(function(k){LOST["p."+k]=1;});UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4): LOST names what it carried, and saveNotice decides after the tap, from the store */
