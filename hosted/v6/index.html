@@ -3735,14 +3735,19 @@ function evUnsaved(){return EVPEND.some(function(op){return !op.bg;});}
    never written by itself. A later write that lands drops the held choices it carried: the settings, the share and the appetite go with every write (dayOut), the goal
    and focus only with a Your day tap or a My food save; a write that passes the stored answers through leaves a held goal held. A take-in whose store holds the held
    value drops it too. A reload drops them all. */
-function heldTake(cur,o){if(!cur||!cur.raw)return;var raw=cur.raw,rp=raw.p&&typeof raw.p==="object"?raw.p:{},rc=raw.c&&typeof raw.c==="object"?raw.c:{},ra=raw.app&&raw.app.day===DAY&&raw.app.v&&typeof raw.app.v==="object"?raw.app.v:{};
-  (o.pick||[]).forEach(function(k){if(canon(P[k])!==canon(rp[k]))HELD["p."+k]={v:P[k]};});
-  ["mode","mood","cuisine","prep","oil","ratio"].forEach(function(k){if(canon(C[k])!==canon(rc[k]))HELD["c."+k]={v:JSON.parse(JSON.stringify(C[k]===undefined?null:C[k]))};});
+/* the stored value of a held field as adopt() reads it (a choice kept from before the 14 Nov options, a share out of bounds, an appetite the slider cannot hold) */
+function heldStored(raw,f){var k=f.slice(2),t=f.charAt(0);
+  if(t==="p"){var rp=raw.p&&typeof raw.p==="object"?raw.p:{};return lab(k,rp[k])?rp[k]:JSON.parse(P0)[k];}
+  if(t==="c"){var rc=raw.c||{};if(k==="ratio")return ratioOK(rc.ratio);var v=optNow(k,rc[k]);return lab(k,v)?v:JSON.parse(C0)[k];}
+  return (raw.app&&raw.app.day===DAY?appKept(raw.app.v):{})[k];}
+function heldTake(cur,o){if(!cur||!cur.raw)return;var raw=cur.raw,ra=raw.app&&raw.app.day===DAY?appKept(raw.app.v):{};
+  (o.pick||[]).forEach(function(k){if(canon(P[k])!==canon(heldStored(raw,"p."+k)))HELD["p."+k]={v:P[k]};});
+  ["mode","mood","cuisine","prep","oil","ratio"].forEach(function(k){if(canon(C[k])!==canon(heldStored(raw,"c."+k)))HELD["c."+k]={v:JSON.parse(JSON.stringify(C[k]===undefined?null:C[k]))};});
   Object.keys(APP).concat(Object.keys(ra)).forEach(function(m){if(canon(APP[m])!==canon(ra[m]))HELD["a."+m]={v:APP[m],day:DAY};});}
-function heldOver(raw,keepP){var rp=raw.p&&typeof raw.p==="object"?raw.p:{};
+function heldOver(raw,keepP){
   Object.keys(HELD).forEach(function(f){var h=HELD[f],k=f.slice(2),t=f.charAt(0);
     if(t==="a"&&h.day!==DAY){delete HELD[f];return;}   /* a held appetite is for its day: the day's change at 4 am drops it */
-    if(canon(t==="p"?rp[k]:t==="c"?C[k]:APP[k])===canon(h.v)){delete HELD[f];return;}   /* the store taken in holds the tapped choice */
+    if(canon(heldStored(raw,f))===canon(h.v)){delete HELD[f];return;}   /* the store taken in holds the tapped choice */
     if(t==="p"){if(!keepP)P[k]=h.v;}else if(t==="c")C[k]=JSON.parse(JSON.stringify(h.v));else if(h.v==null)delete APP[k];else APP[k]=h.v;});}
 /* a write that landed: the held choices it carried are stored. pick: the My food answers it wrote over the stored ones (null: it wrote this page's answers whole) */
 function heldWritten(pick){Object.keys(HELD).forEach(function(f){if(f.charAt(0)!=="p"||!pick||pick.indexOf(f.slice(2))>=0)delete HELD[f];});}

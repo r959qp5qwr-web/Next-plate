@@ -22,6 +22,11 @@
 //   R5s  the hold is up and stored; "Skipped it" fails on medicines: the warning first, then the not-saved sentence.
 //   K4   (m4, k4.js) a failed Done (Leave out nuts) and a failed "Skipped it" on medicines, then the other tab writes and A plans: the skip and the skipped-meal
 //        warning stay on A, and A's plan stores the skip.
+//   R6   a held appetite is for its day: after the 4 am change (its write failing too) and the other tab's write, yesterday's held appetite is not put back.
+//   R2w  a held goal stored by A's own later write (a mood tap carries the goal) is no longer held: B's later goal is taken in.
+//   R7   while My food is open a held goal does not replace the goal the sheet shows: Done after B's write stores the sheet's goal.
+//   R8   a stored choice from before the 14 Nov options ("trek", read as "active", stored by a tab on an older build) is not held by a failed goal tap: B's
+//        later mode is taken in, and A's next write keeps it.
 //   D1b  A held goal that B then stores is no longer held: B's later goal is taken in (a take-in whose store holds the tapped value drops the hold).
 //   D1   (m9, d1.js) the stamp clause of lostNow(): A's goal tap fails and, before A's notice is decided, B stores the same goal (the storage event withheld). A
 //        store another tab wrote since this page read it counts as not stored: A shows the line. When A takes B's write in, np6 holds the goal, and the line goes.
@@ -197,6 +202,35 @@ const heldGoal = (tag, W, n, g) => { const r = read(W, n); want(tag, store(W).p.
       want(`D1 ${pn}`, store(W).p.goal === 'lose', `B did not store the goal: the test needs it to (np6 ${store(W).p.goal})`);
       want(`D1 ${pn} B wrote since A read the store`, r0.line && r0.said.indexOf(SAVEFAIL) >= 0, `a store another tab wrote counts as not stored, and A shows no not-saved line (line ${r0.line}, spoken "${r0.said.slice(0, 50)}")`);
       await plan(W, 'A'); const r1 = read(W, 'A'); want(`D1 ${pn} A took B's write in`, !r1.line && r1.P.goal === 'lose', `line ${r1.line}, goal ${r1.P.goal}`); } }
+  // R6: a held appetite is for its day. A's dinner appetite fails at 23:50; at 04:30 the next day A draws the new day while the store still fails (a write
+  //     that landed would release the hold), then the store works again and B writes: A does not put yesterday's dinner appetite back, nor write it into today
+  for (const pn of Object.keys(PROFS)) { const W = world(pn); W.clock.t = new Date('2026-11-23T23:50:00').getTime(); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+    failNp6(W); await tap(W, 'A', 'dial-appetite'); const nd = W.tabs.A.$('appetite'); if (nd) { nd.value = '2'; (nd.listeners.change || []).forEach(f => f.call(nd, { type: 'change', target: nd, preventDefault() {} })); } await W.settle();
+    const m0 = JSON.stringify(read(W, 'A').APP); want(`R6 ${pn}`, /"dinner":2/.test(m0), `the failed dinner appetite is not on the page (${m0})`);
+    W.clock.t = new Date('2026-11-24T04:30:00').getTime(); await tap(W, 'A', 'tab-rescue'); await tap(W, 'A', 'tab-plate'); ok(W); W.tabs.B = W.open('B'); await W.settle();
+    await radio(W, 'B', 'dial-mood', 'mood-'); await tap(W, 'A', 'tab-rescue'); const r = read(W, 'A'), sa = JSON.stringify(store(W).app);
+    want(`R6 ${pn} the next day, after B's write`, !/"dinner":2/.test(JSON.stringify(r.APP)) && !/"dinner":2/.test(sa), `yesterday's held dinner appetite is back on the new day (A ${JSON.stringify(r.APP)}, np6 ${sa})`); }
+  // R2w: a held goal stored by A's own later write that carries it (a mood tap) is no longer held: B's later goal is taken in
+  for (const pn of Object.keys(PROFS)) { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+    failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); await radio(W, 'A', 'dial-mood', 'mood-');
+    want(`R2w ${pn}`, store(W).p.goal === 'lose', `A's mood tap did not store the held goal (np6 ${store(W).p.goal})`);
+    await radio(W, 'B', 'dial-goal', 'goal-', 'goal-build'); await plan(W, 'A'); const r = read(W, 'A');
+    want(`R2w ${pn} B stored another goal`, r.P.goal === 'build' && !r.line, `A reads goal ${r.P.goal} (np6 ${store(W).p.goal}), line ${r.line}`); }
+  // R7: while My food is open, a held goal does not replace the goal the sheet shows: A's goal tap fails, A opens My food and picks another goal, B writes,
+  //     A taps Done (it lands): np6 holds the goal the sheet showed
+  for (const pn of Object.keys(PROFS)) { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+    failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); await tap(W, 'A', 'myfood'); const g = W.tabs.A.$('goal-build');
+    want(`R7 ${pn}`, !!g, 'My food draws no goal-build option'); if (!g) continue; g.click(); await W.settle();
+    await radio(W, 'B', 'dial-mood', 'mood-'); await tap(W, 'A', 'sheet-done'); const r = read(W, 'A');
+    want(`R7 ${pn} Done after B's write`, store(W).p.goal === 'build' && r.P.goal === 'build' && !r.line, `np6 ${store(W).p.goal}, A ${r.P.goal}, line ${r.line}: the held goal replaced the sheet's`); }
+  // R8: a stored choice from before the 14 Nov options ("trek", read as "active") is not held by a failed goal tap. A opens (its load writes "active"); a tab
+  //     on an older build then stores "trek" (the event withheld); A's goal tap fails, reading the store first; B taps a mode; A plans: A reads B's mode and
+  //     does not write "active" over it
+  for (const pn of Object.keys(PROFS)) { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+    { const s1 = store(W); s1.c = Object.assign({}, s1.c, { mode: 'trek' }); s1.s.r += 1; W.shared.ls.np6 = JSON.stringify(s1); }
+    failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); want(`R8 ${pn}`, (store(W).c || {}).mode === 'trek', `the test needs "trek" stored at the failed tap (np6 ${(store(W).c || {}).mode})`);
+    W.tabs.B = W.open('B'); await W.settle(); const bt = await radio(W, 'B', 'dial-mode', 'mode-'); await plan(W, 'A'); const r = read(W, 'A'), sm = (store(W).c || {}).mode;
+    want(`R8 ${pn} B stored another mode`, bt && sm === bt.slice(5) && r.C.mode === sm, `B tapped ${bt}, np6 holds ${sm}, A reads ${r.C.mode} (a stored "trek" read as "active" was held)`); }
   // D1b: once a take-in finds the tapped goal stored (B stored the same goal), it is no longer held: B's later goal is taken in, with no line
   for (const pn of Object.keys(PROFS)) for (const deliver of [true, false]) { const D = `${pn} ${deliver ? 'deliver' : 'withhold'}`;
     const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
