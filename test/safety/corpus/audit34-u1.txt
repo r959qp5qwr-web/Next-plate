@@ -1,0 +1,73 @@
+# clause cuts, urgent
+my chest... it hurts
+my chest... it really hurts, what can I eat
+chest (left side) paining since morning
+chest - left side - paining since morning
+chest, left side, paining since morning
+pain since morning, chest and left arm
+my chest, it feels so tight
+chest: tight since morning, light dinner?
+tightness, in my chest
+pressure (in my chest) since lunch
+sugar... very low right now
+my sugar, it is dropping fast
+blood sugar: low, what to eat now
+sugar 55. low. what to eat
+can't... breathe properly
+I can't, I can't breathe
+breathing, it's a problem since morning
+saans... nahi aa rahi
+seene mein, bahut dard
+seene mein (left side) dard
+# fillers and windows longer than 7
+my blood sugar reading this morning after breakfast was very low
+my sugar after taking the morning insulin dose went really low
+my chest has been feeling like there is a lot of pressure
+since lunch my chest has been feeling very very heavy and tight
+I have had this pain since yesterday evening in the middle of my chest
+I've been finding it very hard to catch my breath
+I am finding it really difficult to get my breath
+it is getting harder and harder for me to breathe
+there is a lot of pain in the left side of my chest
+I get breathless walking
+# spelling / word forms read by the frame elsewhere
+my chest is getting tighter
+my chest feels tighter
+my chest is getting heavier
+chest is very painful
+my chest is painful since morning
+my left arm is really painful
+my sugar always crashes after lunch
+sugar crashes
+sugar drops after lunch
+my sugar drops after lunch
+my sugar keeps dropping
+my sugar keeps falling
+my sugar falls in the evening
+sugar bahut jaldi girne lagti hai
+sugar girne lagi
+having trouble with my breathin
+I can't take deep breaths
+trouble taking breaths
+I am struggling to breathe
+shortness of breathe
+I feel short of breath
+I feel very short on breath
+breathing is a problem
+breathing has become a big problem
+# low then sugar
+I'm low on sugar right now what should I eat
+feeling low on blood sugar
+running low on blood sugar, quick snack?
+I think I am having a low, sugar is 60
+low blood glucose
+having a sugar low
+my sugar is in the 50s
+sugar level 50
+chest me dard hai
+chhati mein dard
+seene me dard
+seena dard kar raha hai
+heart is paining
+pain near heart
+heart pain since morning
