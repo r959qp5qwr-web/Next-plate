@@ -30,6 +30,15 @@
 //   D1b  A held goal that B then stores is no longer held: B's later goal is taken in (a take-in whose store holds the tapped value drops the hold).
 //   D1   (m9, d1.js) the stamp clause of lostNow(): A's goal tap fails and, before A's notice is decided, B stores the same goal (the storage event withheld). A
 //        store another tab wrote since this page read it counts as not stored: A shows the line. When A takes B's write in, np6 holds the goal, and the line goes.
+//   BG   (round 16; safety audit of 5357f24, M1; the auditor's h4, h5 and h5s probes) the property "no write the page makes by itself changes a held day field in
+//        np6": A's tap on a field fails (the goal, the mood, the appetite or the Builder share); B then taps the SAME field to another value, and it lands; then
+//        each background writer runs in A: the plates stored ("shown" and the plates; A plans), the swaps reply (B plans, A takes B's plates in and asks for
+//        their swaps), and the hold's plate drop (a typed insulin dish in Rescue, plain profile). Every np6 write A makes after its failed tap is recorded at the
+//        store (not by a list of writers): none may change the field from what np6 held before it. At the end np6 and B hold B's choice, and A keeps its
+//        tapped choice with the not-saved line. A cell where no write of A's landed after B's choice fails (it would test nothing). The goal is the control:
+//        it passed on 5357f24; the mood, the appetite and the share did not.
+//   M10  (m10) a stored focus that is not on the list (read as "none" by adopt): A's mood tap fails, which carries the goal and focus; B stores a focus; A takes it
+//        in: A reads B's focus (heldStored() reads a stored goal or focus through its label check, as adopt() does, so "none" against "none" was never held).
 // usage: node test/safety/held.js [hosted/v6/index.html]   (exit 1 on any counter-example)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const M = require('./minidom.js');
@@ -239,6 +248,47 @@ const heldGoal = (tag, W, n, g) => { const r = read(W, n); want(tag, store(W).p.
     want(`D1b ${D} B stored the tapped goal`, store(W).p.goal === 'lose' && r0.P.goal === 'lose' && !r0.line, `np6 ${store(W).p.goal}, A ${r0.P.goal}, line ${r0.line}`);
     await radio(W, 'B', 'dial-goal', 'goal-', 'goal-build'); await plan(W, 'A'); const r1 = read(W, 'A');
     want(`D1b ${D} B then stored another goal`, store(W).p.goal === 'build' && r1.P.goal === 'build' && !r1.line, `np6 ${store(W).p.goal}, A ${r1.P.goal} (a hold the store had stored was kept), line ${r1.line}`); }
+  // BG: no write the page makes by itself changes a held day field in np6
+  const FIELDS = {
+    goal: { a: (W) => radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'), b: (W) => radio(W, 'B', 'dial-goal', 'goal-', 'goal-build'), page: (r) => r.P.goal, st: (s) => s.p && s.p.goal },
+    mood: { a: (W) => radio(W, 'A', 'dial-mood', 'mood-', 'mood-quick'), b: (W) => radio(W, 'B', 'dial-mood', 'mood-', 'mood-light'), page: (r) => r.C.mood, st: (s) => s.c && s.c.mood },
+    appetite: { a: (W) => appetite(W, 'A', 2), b: (W) => appetite(W, 'B', 9), page: (r) => (r.APP || {}).lunch, st: (s) => ((s.app || {}).v || {}).lunch },
+    share: { a: async (W) => { await tap(W, 'A', 'tab-build'); await tap(W, 'A', 'preset-steady'); await tap(W, 'A', 'make-ratio'); await tap(W, 'A', 'tab-plate'); },
+      b: async (W) => { await tap(W, 'B', 'tab-build'); await tap(W, 'B', 'preset-balanced'); await tap(W, 'B', 'make-ratio'); await tap(W, 'B', 'tab-plate'); },
+      page: (r) => JSON.stringify(r.C.ratio), st: (s) => JSON.stringify((s.c || {}).ratio) } };
+  async function appetite(W, n, v) { await tap(W, n, 'dial-appetite'); const nd = W.tabs[n].$('appetite'); if (!nd) return null; nd.value = String(v); (nd.listeners.change || []).forEach(f => f.call(nd, { type: 'change', target: nd, preventDefault() {} })); await W.settle(); return v; }
+  const BGW = {
+    'the plates stored (A plans)': { run: (W) => plan(W, 'A') },
+    // B's own swaps reply is taken off the stored plates (as when A reads them before it lands), so A asks for them: A's one write is the swaps reply
+    'the swaps reply (B plans, A takes the plates in)': { pre: async (W) => { if (W.tabs.B.has('v-plate', 'remake')) await tap(W, 'B', 'remake'); else await plan(W, 'B');
+        const s1 = store(W); Object.keys((s1.store || {}).res || {}).forEach(k => (s1.store.res[k].meals || []).forEach(m => { delete m.tuned; m.swaps = { protein: [], base: [] }; m.alchemy = {}; })); s1.s.r += 1; W.shared.ls.np6 = JSON.stringify(s1); },
+      run: async (W) => { await tap(W, 'A', 'tab-rescue'); await tap(W, 'A', 'tab-plate'); W.tabs.A.run('window.__np6.t.tune()'); await W.settle(); }, only: (W) => W.writesA.every(x => x.kind === 'tune') },
+    "the hold's plate drop (a typed insulin dish in Rescue)": { prof: 'plain', run: async (W) => { await tap(W, 'A', 'tab-rescue'); W.tabs.A.type('rin', 'main insulin leti hoon, dal makhani'); W.tabs.A.submit('rin'); await W.settle(); await tap(W, 'A', 'tab-plate'); } } };
+  for (const fn of Object.keys(FIELDS)) for (const wn of Object.keys(BGW)) for (const pn of Object.keys(PROFS)) for (const deliver of [true, false]) {
+    const F = FIELDS[fn], X = BGW[wn]; if (X.prof && X.prof !== pn) continue; const tag = `BG ${fn} | ${wn} | ${pn} ${deliver ? 'deliver' : 'withhold'}`;
+    const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+    W.writesA = []; let watch = false; const em = W.shared.emit.bind(W.shared);
+    W.shared.emit = (from, k, o, n) => { if (k === 'np6' && watch && from === W.tabs.A) { const was = F.st(JSON.parse(o || '{}')), now = F.st(JSON.parse(n));
+        W.writesA.push({ was, now, kind: (W.tabs.A.sent.slice(-1)[0] || {}).kind }); } return em(from, k, o, n); };
+    failNp6(W); await F.a(W); ok(W); const tA = F.page(read(W, 'A')), s0 = F.st(store(W));
+    want(tag, tA != null && JSON.stringify(tA) !== JSON.stringify(s0), `A's failed tap holds nothing np6 lacks (A ${tA}, np6 ${s0}): the test needs it to`);
+    await F.b(W); if (X.pre) await X.pre(W); const tB = F.page(read(W, 'B'));
+    want(tag, JSON.stringify(F.st(store(W))) === JSON.stringify(tB) && JSON.stringify(tB) !== JSON.stringify(tA), `B's tap did not store another ${fn} (B ${tB}, np6 ${F.st(store(W))}, A tapped ${tA}): the test needs it to`);
+    watch = true; await X.run(W); watch = false;
+    want(tag, W.writesA.length > 0, 'no write of A\'s landed after B\'s choice: the cell tests nothing');
+    if (X.only) want(tag, X.only(W), `A wrote ${W.writesA.map(x => x.kind).join(',')} where only the swaps reply was meant`);
+    W.writesA.forEach((x, i) => want(tag, JSON.stringify(x.was) === JSON.stringify(x.now), `A's write ${i + 1} of ${W.writesA.length} (after a ${x.kind} request), made with no tap in A, changed the ${fn} in np6 from ${x.was} to ${x.now} (A's held ${tA})`));
+    await tap(W, 'B', 'tab-rescue'); await tap(W, 'B', 'tab-plate'); await tap(W, 'A', 'tab-rescue'); await tap(W, 'A', 'tab-plate');
+    const rA = read(W, 'A'), rB = read(W, 'B'), sE = F.st(store(W));
+    want(tag + ' at the end', JSON.stringify(sE) === JSON.stringify(tB) && JSON.stringify(F.page(rB)) === JSON.stringify(tB), `B tapped ${tB}; np6 holds ${sE}, B shows ${F.page(rB)}`);
+    if (fn === 'share') want(tag + ' at the end', !rB.line, 'B shows the not-saved line');
+    want(tag + ' at the end', JSON.stringify(F.page(rA)) === JSON.stringify(tA) && rA.line, `A tapped ${tA} (np6 never stored it from A): A shows ${F.page(rA)}, line ${rA.line}`); }
+  // M10 (m10): a stored focus not on the list
+  for (const pn of Object.keys(PROFS)) { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+    { const s1 = store(W); s1.p = Object.assign({}, s1.p, { focus: 'zinc' }); s1.s.r += 1; W.shared.ls.np6 = JSON.stringify(s1); }
+    failNp6(W); const ma = await radio(W, 'A', 'dial-mood', 'mood-'); ok(W); want(`M10 ${pn}`, !!ma && store(W).p.focus === 'zinc', `the test needs "zinc" stored at A's failed mood tap (np6 ${store(W).p.focus}, tap ${ma})`);
+    W.tabs.B = W.open('B'); await W.settle(); const bf = await radio(W, 'B', 'dial-focus', 'focus-'); await plan(W, 'A'); const r = read(W, 'A'), sf = store(W).p.focus;
+    want(`M10 ${pn} B stored another focus`, !!bf && sf === bf.slice(6) && r.P.focus === sf, `B tapped ${bf}, np6 holds ${sf}, A reads ${r.P.focus} (a stored focus off the list was held)`); }
   bad.forEach(x => console.log(x));
   console.log(`held: ${cells} checks, ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
   process.exit(bad.length ? 1 : 0); })().catch(e => { console.log('held: ' + e.stack); process.exit(1); });

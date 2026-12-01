@@ -72,10 +72,11 @@ function evUnsaved(){return EVPEND.some(function(op){return !op.bg;});}
    focus (a Your day tap writes them, o.pick), the settings and the Builder share (C) and the appetite (APP, today's only). They are held as answers in use are: each choice
    the tap's write carried that differs from the store as read at that write is kept in HELD, and every take-in of the store (adopt: another tab's write, My food closed
    with nothing changed, a tab switch, a plan) puts it back over the stored value, so the screen keeps the tapped choice and the not-saved line stays (lostNow reads the
-   page against np6). keepNow() does not read HELD: a take-in still reads every other stored answer (another tab's Kidney, pregnancy or Leave out tick). A held choice is
-   never written by itself. A later write that lands drops the held choices it carried: the settings, the share and the appetite go with every write (dayOut), the goal
-   and focus only with a Your day tap or a My food save; a write that passes the stored answers through leaves a held goal held. A take-in whose store holds the held
-   value drops it too. A reload drops them all. */
+   page against np6). keepNow() does not read HELD: a take-in still reads every other stored answer (another tab's Kidney, pregnancy or Leave out tick). A write the
+   page makes by itself (o.bg, o.self: the plates stored, a "shown" event, the swaps reply, the hold's plate drop) never writes a held choice: it writes what np6 holds
+   for it now (heldKeep, round 16; safety audit of 5357f24, M1), so another tab's later choice stays stored. Only a tap's own write that lands stores a held choice and
+   drops it: the settings, the share and the appetite go with every tap's write (dayOut), the goal and focus only with a Your day tap or a My food save. A take-in
+   whose store holds the held value drops it too. A reload drops them all. */
 /* the stored value of a held field as adopt() reads it (a choice kept from before the 14 Nov options, a share out of bounds, an appetite the slider cannot hold) */
 function heldStored(raw,f){var k=f.slice(2),t=f.charAt(0);
   if(t==="p"){var rp=raw.p&&typeof raw.p==="object"?raw.p:{};return lab(k,rp[k])?rp[k]:JSON.parse(P0)[k];}
@@ -90,6 +91,18 @@ function heldOver(raw,keepP){
     if(t==="a"&&h.day!==DAY){delete HELD[f];return;}   /* a held appetite is for its day: the day's change at 4 am drops it */
     if(canon(heldStored(raw,f))===canon(h.v)){delete HELD[f];return;}   /* the store taken in holds the tapped choice */
     if(t==="p"){if(!keepP)P[k]=h.v;}else if(t==="c")C[k]=JSON.parse(JSON.stringify(h.v));else if(h.v==null)delete APP[k];else APP[k]=h.v;});}
+/* a write the page makes by itself (fix-r21 round 16; safety audit of 5357f24, M1; owner, 30 Nov, "Hold the tapped choice (Recommended)"): the plates stored, the
+   "shown" event, the swaps reply, the hold's plate drop. It never writes a held choice: for each held field it writes what np6 holds for that field now (raw: the
+   store this same commit read, as adopt() reads it), as it already passes the stored goal and focus through. So another tab's later choice stays stored, and this
+   page keeps its tapped choice on screen with the line until a tap's own write that carries it lands. d: the dayOut() copy this write carries; own: the My food
+   answers it writes are a copy of this page's (the store could not be read), so a held goal or focus in it is set to the stored one too */
+function heldKeep(d,raw,own){raw=raw&&typeof raw==="object"?raw:{};d.c=Object.assign({},d.c);d.app={day:d.app.day,v:Object.assign({},d.app.v)};
+  Object.keys(HELD).forEach(function(f){var k=f.slice(2),t=f.charAt(0),v=heldStored(raw,f);
+    if(t==="c")d.c[k]=v===undefined?null:JSON.parse(JSON.stringify(v));else if(t==="a"){if(v==null)delete d.app.v[k];else d.app.v[k]=v;}
+    else if(own)own[k]=v;});   /* otherwise the stored answers pass through already */
+  return d;}
+/* after a write the page made by itself lands: a held choice the store holds (another tab stored the same) is no longer held; every other hold stays */
+function heldSame(raw){Object.keys(HELD).forEach(function(f){if(canon(heldStored(raw,f))===canon(HELD[f].v))delete HELD[f];});}
 /* a write that landed: the held choices it carried are stored. pick: the My food answers it wrote over the stored ones (null: it wrote this page's answers whole) */
 function heldWritten(pick){Object.keys(HELD).forEach(function(f){if(f.charAt(0)!=="p"||!pick||pick.indexOf(f.slice(2))>=0)delete HELD[f];});}
 function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or answers the phone could not store (a My food change or a finished set-up) are in use: those answers stay */
@@ -109,9 +122,10 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     var keys=Object.keys(STORE.res);if(keys.length>12)keys.sort(function(a,b){return STORE.res[a].at-STORE.res[b].at;}).slice(0,keys.length-12).forEach(function(k){delete STORE.res[k];});
     var sp=cur&&cur.raw&&cur.raw.p&&typeof cur.raw.p==="object"?cur.raw.p:null,p=o.whole||!cur?P:sp?JSON.parse(JSON.stringify(sp)):undefined;
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
-    var s={e:STAMP.e,r:STAMP.r+1},d=dayOut();
-    localStorage.setItem("np6",JSON.stringify({p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s}));
-    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];heldWritten(p===P?null:p?o.pick||[]:[]);if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
+    var self=!!(o.bg||o.self),own=self&&p===P?JSON.parse(JSON.stringify(P)):null;if(own)p=own;
+    var s={e:STAMP.e,r:STAMP.r+1},d=self?heldKeep(dayOut(),cur&&cur.raw,own):dayOut(),w={p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s};   /* a write the page makes by itself never writes a held choice (heldKeep) */
+    localStorage.setItem("np6",JSON.stringify(w));
+    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(self)heldSame(w);else heldWritten(p===P?null:p?o.pick||[]:[]);if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
     if(ui)lineSync(false);}   /* a write that lands, a background one too, takes the line and the spoken "Not saved" away once the store holds every change they named (safety audit of b54d20e, c4) */
   catch(e){if(ui&&!o.bg){heldTake(cur,o);LOST.day=1;if(o.whole)LOST.p=1;if(o.pick)o.pick.forEach(function(k){LOST["p."+k]=1;});UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4): LOST names what it carried, and saveNotice decides after the tap, from the store */
   return true;}
@@ -308,7 +322,7 @@ function medsReferProfile(pr){return Object.assign({},pr||{},{health:"diabetes",
 /* a referral already drawn stays when the hold comes up (safety audit of a109dd1, m5): it is drawn ahead of the hold card and the hold note */
 function medsHoldOn(){MEDSFACT=true;MEDSERR=false;try{localStorage.setItem(MEDSKEY,JSON.stringify({at:Date.now()}));}catch(e){MEDSERR=true;}UI.mholdN=(UI.mholdN||0)+1;
   var ref=function(r){return !!r&&r.status==="refer";};if(!ref(UI.rres))UI.rres=null;UI.rmoves={};UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;
-  commit(function(){Object.keys(STORE.res).forEach(function(k){if(!ref(STORE.res[k]))delete STORE.res[k];});Object.keys(STORE.shown).forEach(function(m){if(!ref(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});});}
+  commit(function(){Object.keys(STORE.res).forEach(function(k){if(!ref(STORE.res[k]))delete STORE.res[k];});Object.keys(STORE.shown).forEach(function(m){if(!ref(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});},{self:true});}   /* self: a write the page makes by itself (also on a plate reply), so it writes no held choice; a failure still raises the line */
 /* the hold switched off by a My food save that says insulin, sugar tablets or not sure: its error lines go; the stored fact stays (owner, 24 Nov, "Hold returns (Recommended)"),
    so a later save without that answer, in this tab or another, brings the hold back at once (medsHeld reads both live). Only "Remove my data" deletes the fact. */
 function medsHoldOff(){if(UI.ecode==="meds_typed"){UI.err="";UI.ecode="";}if(UI.rcode==="meds_typed"){UI.rerr="";UI.rcode="";}}

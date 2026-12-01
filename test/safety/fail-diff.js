@@ -13,7 +13,7 @@
 // Found by this sweep in round 12 and fixed (its own commit): a "Skipped it" whose write failed put the not-saved sentence in the spoken line in place of the
 // skipped-meal warning (S6). The B1 shape of the safety audit of 66704b7 is the "Skipped it" row: on that page it shows as a lost skip, warning and snack.
 // usage: node test/safety/fail-diff.js [hosted/v6/index.html]   (exit 1 on an unlisted difference or an unused ALLOW entry; FD_QUICK=1 for the delivered event only, where an unused entry is not counted;
-//        FD_ALL=1 prints every counter-example, FD_NOALLOW=1 lists every difference)
+//        FD_ALL=1 prints every counter-example, FD_NOALLOW=1 lists every difference; FD_X, FD_B and FD_P narrow the run to matching writers, B writes and profiles)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const M = require('./minidom.js');
 const ROOT = path.join(__dirname, '../..');
@@ -78,8 +78,13 @@ const WR = {
 // Not drawn here, with the reason: the one-tap changes and swaps ("tuned", "swapped": logEv like "Next plate", a non-meal event; the replies here carry none);
 // the np5 move and the coach's code (written at load, before any tap); Remove my data (it reloads the page whatever the write does; two-tabs.js "remove").
 // The background "shown" event is written with the plates ("plates stored"); it is kept over the other tab's write too, and raises no line.
+// B's own choice is read too (round 16; safety audit of 5357f24, M1: this sweep read tab A only): for the mood tap and plan, the test records what B tapped and,
+// before A's next tap, reads whether np6 and B still hold it ("B.kept"). A write A makes by itself (the swaps reply for B's plates, taken in) must never put A's
+// own held mood over it, so "B.kept" is the same in both arms; only a tap in A may store A's held choice (owner, 30 Nov, "Hold the tapped choice (Recommended)").
 const BW = {
   'a Your day tap': (W) => radio(W, 'B', 'dial-mood', 'mood-'),
+  'a Your day tap (the last mood), then a plan': async (W) => { if (!await tap(W, 'B', 'dial-mood')) return false; const o = W.tabs.B.$('v-plate').querySelectorAll('[role="radio"]').filter(x => x.id.indexOf('mood-') === 0);
+    const last = o[o.length - 1]; if (!last || last.getAttribute('aria-checked') === 'true') return false; last.click(); await W.settle(); W.bTap = last.id.slice(5); X(W.tabs.B, 'planFresh'); await W.settle(); return true; },
   'a plan': async (W) => { X(W.tabs.B, 'planFresh'); await W.settle(); return true; },
   'a My food change (high BP)': async (W) => { if (!await tap(W, 'B', 'myfood')) return false; await tap(W, 'B', 'health-bp'); return tap(W, 'B', 'sheet-done'); } };
 
@@ -119,6 +124,8 @@ async function arm(pn, xn, bn, deliver, fail) {
   await tap(W, 'A', 'tab-plate');   // one redraw-only tap: with the event withheld this is when A reads the store
   const o = Object.assign({ 'r1.said': saidWarn }, await observe(W, 'r1'));
   o.snack = X(W.tabs.A, 'snack'); await tap(W, 'A', 'tab-plate');
+  if (W.bTap) { await tap(W, 'B', 'tab-plate'); const bs = JSON.parse(W.tabs.B.run('window.__np6.t.sig()')), st = JSON.parse(W.shared.ls.np6);
+    o['B.kept'] = `np6 ${(st.c || {}).mood === W.bTap ? 'keeps' : 'lost'} B's tapped mood; B shows ${bs[1].mood === W.bTap ? 'it' : 'another'}`; }
   const line1 = LINE(W), pend1 = PEND(W);
   // 13:10: lunch is logged on a 1,000 kcal plate
   W.clock.t = new Date('2026-11-23T13:10:00').getTime(); W.mode.meals = LUNCH; W.tabs.A.back(); await W.settle(); await tap(W, 'A', 'meal-lunch');
@@ -137,7 +144,8 @@ async function arm(pn, xn, bn, deliver, fail) {
 (async () => {
   const t0 = Date.now(), used = new Set(), bad = [], counts = { cells: 0, diff: 0, allowed: 0, skipped: 0 }, notDrawn = {};
   const delivers = process.env.FD_QUICK ? [true] : [true, false];
-  for (const pn of Object.keys(PROFS)) for (const xn of Object.keys(WR)) for (const bn of Object.keys(BW)) for (const deliver of delivers) {
+  const only = (v, e) => !process.env[e] || new RegExp(process.env[e]).test(v);   // FD_X, FD_B, FD_P: run only the writers, B's writes or profiles that match (a probe; the unused ALLOW check is then off)
+  for (const pn of Object.keys(PROFS)) for (const xn of Object.keys(WR)) for (const bn of Object.keys(BW)) for (const deliver of delivers) { if (!only(xn, 'FD_X') || !only(bn, 'FD_B') || !only(pn, 'FD_P')) continue;
     const tag = `${pn} | A ${xn} | B ${bn} | ${deliver ? 'event delivered' : 'event withheld'}`;
     let f, c; try { f = await arm(pn, xn, bn, deliver, true); c = await arm(pn, xn, bn, deliver, false); } catch (e) { bad.push(`ERROR ${tag}: ${e.message}`); continue; }
     if (f.skip || c.skip) { counts.skipped++; notDrawn[xn] = (notDrawn[xn] || 0) + 1; if (!!f.skip !== !!c.skip) bad.push(`DIFF ${tag}: drawn in one arm only (fail ${f.skip || 'drawn'}, control ${c.skip || 'drawn'})`); continue; }
@@ -154,7 +162,7 @@ async function arm(pn, xn, bn, deliver, fail) {
       const al = process.env.FD_NOALLOW ? -1 : ALLOW.findIndex(a => a.x.test(xn) && (!a.b || a.b.test(bn)) && a.k.test(k) && (!a.p || a.p.test(pn)));
       if (al >= 0) { used.add(al); counts.allowed++; continue; }
       bad.push(`DIFF ${tag}: ${k}: store fails ${String(f.o[k]).slice(0, 220)} | stored ${String(c.o[k]).slice(0, 220)}`); } }
-  if (!process.env.FD_QUICK) ALLOW.forEach((a, i) => { if (!used.has(i)) bad.push(`UNUSED ALLOW ${i}: ${a.x} ${a.k}: no cell shows this difference (${a.why.slice(0, 80)})`); });
+  if (!process.env.FD_QUICK && !process.env.FD_X && !process.env.FD_B && !process.env.FD_P) ALLOW.forEach((a, i) => { if (!used.has(i)) bad.push(`UNUSED ALLOW ${i}: ${a.x} ${a.k}: no cell shows this difference (${a.why.slice(0, 80)})`); });
   bad.slice(0, process.env.FD_ALL ? 1e9 : 60).forEach(x => console.log(x)); if (!process.env.FD_ALL && bad.length > 60) console.log(`... and ${bad.length - 60} more`);
   console.log(`fail-diff: ${counts.cells} cell pairs compared (${counts.skipped} where the writer is not drawn: ${JSON.stringify(notDrawn)}), ${counts.diff} differences, ${counts.allowed} allowed by ${used.size} of ${ALLOW.length} reasons, ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
   process.exit(bad.length ? 1 : 0); })().catch(e => { console.log('fail-diff: ' + e.stack); process.exit(1); });
