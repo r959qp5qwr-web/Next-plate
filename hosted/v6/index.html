@@ -3674,7 +3674,7 @@ function healthOf(c){for(var i=0;i<CONDS.length;i++)if(c.indexOf(CONDS[i])>=0)re
    edited store) reads as not given, so the engine never refuses a request for it; an appetite is kept only when the slider can hold it (1 to 10). */
 function bodyStored(v,k){return bodyIn(Math.round(+v)||0,k)||0;}
 function appKept(av){var o={};av=av&&typeof av==="object"?av:{};Object.keys(av).forEach(function(m){if(lab("meal",m)&&intakeNum(av[m],[],1,10).v!=null)o[m]=av[m];});return o;}
-var EV=[],STORE={day:DAY,res:{},shown:{}},KEYCODE="",FROMLINK=false,REMOVED=false,REMADE={},REMADEWHY={},EVPEND=[];   /* EVPEND: event changes this page could not store (round 12) */
+var EV=[],STORE={day:DAY,res:{},shown:{}},KEYCODE="",FROMLINK=false,REMOVED=false,REMADE={},REMADEWHY={},EVPEND=[],HELD={};   /* EVPEND: event changes this page could not store (round 12); HELD: Your day choices a tap could not store (round 15) */
 var P0=JSON.stringify(P),C0=JSON.stringify(C);   /* the answers and choices before anything is read: adopt() starts from these */
 /* One store, two tabs (owner, 24 Nov: "Done saves that screen (Recommended)"; safety audit of a109dd1, B1). np6 carries a stamp s:{e,r}. The epoch e changes only when
    "Remove my data" runs; the revision r goes up with every write. STAMP is the stamp this page last read or wrote. Every write is a commit(): the store is read again;
@@ -3702,6 +3702,7 @@ function adopt(raw,keepP){raw=raw&&typeof raw==="object"?raw:{};var ui=typeof UI
   EV=Array.isArray(raw.ev)?raw.ev.filter(function(e){return e&&typeof e.t==="number"&&EVTYPES.indexOf(e.type)>=0;}):[];
   if(EVPEND.length)evReplay();   /* the event changes this page could not store are kept over the stored events (round 12) */
   APP=raw.app&&raw.app.day===DAY?appKept(raw.app.v):{};
+  heldOver(raw,keepP);   /* the Your day choices this page could not store stay over the stored ones (round 15) */
   STORE=raw.store&&raw.store.day===DAY&&raw.store.res&&typeof raw.store.res==="object"?raw.store:{day:DAY,res:{},shown:{}};if(!STORE.shown||typeof STORE.shown!=="object")STORE.shown={};
   if(typeof raw.k==="string")KEYCODE=raw.k;
   /* this page's answer to a one ask under the hold is never stored ("One ask only"): it stays with this page */
@@ -3726,6 +3727,25 @@ function evReplay(){var slots={};EVPEND.forEach(function(op){
     var k=evKey(op.e);if(!EV.some(function(e){return evKey(e)===k;}))EV.push(op.e);if(isMealEv(op.e))slots[dayOf(op.e.t)+"|"+op.e.meal]=1;});
   Object.keys(slots).forEach(function(sl){for(var j=EV.length-1;j>=0;j--){var e=EV[j];if(e.type==="skipped"&&dayOf(e.t)+"|"+e.meal===sl){if(!EVPEND.some(function(op){return op.e&&evKey(op.e)===evKey(e);}))EV.push(EV.splice(j,1)[0]);return;}}});}
 function evUnsaved(){return EVPEND.some(function(op){return !op.bg;});}
+/* Your day choices a tap's write could not store (fix-r21 round 15; safety audit of fd0c9f9, M1; owner, 30 Nov, "Hold the tapped choice (Recommended)"): the goal and
+   focus (a Your day tap writes them, o.pick), the settings and the Builder share (C) and the appetite (APP, today's only). They are held as answers in use are: each choice
+   the tap's write carried that differs from the store as read at that write is kept in HELD, and every take-in of the store (adopt: another tab's write, My food closed
+   with nothing changed, a tab switch, a plan) puts it back over the stored value, so the screen keeps the tapped choice and the not-saved line stays (lostNow reads the
+   page against np6). keepNow() does not read HELD: a take-in still reads every other stored answer (another tab's Kidney, pregnancy or Leave out tick). A held choice is
+   never written by itself. A later write that lands drops the held choices it carried: the settings, the share and the appetite go with every write (dayOut), the goal
+   and focus only with a Your day tap or a My food save; a write that passes the stored answers through leaves a held goal held. A take-in whose store holds the held
+   value drops it too. A reload drops them all. */
+function heldTake(cur,o){if(!cur||!cur.raw)return;var raw=cur.raw,rp=raw.p&&typeof raw.p==="object"?raw.p:{},rc=raw.c&&typeof raw.c==="object"?raw.c:{},ra=raw.app&&raw.app.day===DAY&&raw.app.v&&typeof raw.app.v==="object"?raw.app.v:{};
+  (o.pick||[]).forEach(function(k){if(canon(P[k])!==canon(rp[k]))HELD["p."+k]={v:P[k]};});
+  ["mode","mood","cuisine","prep","oil","ratio"].forEach(function(k){if(canon(C[k])!==canon(rc[k]))HELD["c."+k]={v:JSON.parse(JSON.stringify(C[k]===undefined?null:C[k]))};});
+  Object.keys(APP).concat(Object.keys(ra)).forEach(function(m){if(canon(APP[m])!==canon(ra[m]))HELD["a."+m]={v:APP[m],day:DAY};});}
+function heldOver(raw,keepP){var rp=raw.p&&typeof raw.p==="object"?raw.p:{};
+  Object.keys(HELD).forEach(function(f){var h=HELD[f],k=f.slice(2),t=f.charAt(0);
+    if(t==="a"&&h.day!==DAY){delete HELD[f];return;}   /* a held appetite is for its day: the day's change at 4 am drops it */
+    if(canon(t==="p"?rp[k]:t==="c"?C[k]:APP[k])===canon(h.v)){delete HELD[f];return;}   /* the store taken in holds the tapped choice */
+    if(t==="p"){if(!keepP)P[k]=h.v;}else if(t==="c")C[k]=JSON.parse(JSON.stringify(h.v));else if(h.v==null)delete APP[k];else APP[k]=h.v;});}
+/* a write that landed: the held choices it carried are stored. pick: the My food answers it wrote over the stored ones (null: it wrote this page's answers whole) */
+function heldWritten(pick){Object.keys(HELD).forEach(function(f){if(f.charAt(0)!=="p"||!pick||pick.indexOf(f.slice(2))>=0)delete HELD[f];});}
 function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or answers the phone could not store (a My food change or a finished set-up) are in use: those answers stay */
 function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
@@ -3745,9 +3765,9 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
     var s={e:STAMP.e,r:STAMP.r+1},d=dayOut();
     localStorage.setItem("np6",JSON.stringify({p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s}));
-    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
+    STAMP={e:s.e,r:s.r,p:!!p};EVPEND=[];heldWritten(p===P?null:p?o.pick||[]:[]);if(fresh&&tk!=="moved")UI.drawnR=s.r;   /* this page's own write leaves the screen it drew current (act() refuses only on another tab's write) */
     if(ui)lineSync(false);}   /* a write that lands, a background one too, takes the line and the spoken "Not saved" away once the store holds every change they named (safety audit of b54d20e, c4) */
-  catch(e){if(ui&&!o.bg){LOST.day=1;if(o.whole)LOST.p=1;if(o.pick)o.pick.forEach(function(k){LOST["p."+k]=1;});UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4): LOST names what it carried, and saveNotice decides after the tap, from the store */
+  catch(e){if(ui&&!o.bg){heldTake(cur,o);LOST.day=1;if(o.whole)LOST.p=1;if(o.pick)o.pick.forEach(function(k){LOST["p."+k]=1;});UI.saveFail=1;setTimeout(saveNotice,0);}return false;}   /* a write the phone could not store is not reported as saved (safety audit of f6a1c0c, m4): LOST names what it carried, and saveNotice decides after the tap, from the store */
   return true;}
 /* what every write carries besides the My food answers: the settings, the events, the day's plates and the code */
 function dayOut(){return {c:{mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,ratio:C.ratio},ev:EV,app:{day:DAY,v:APP},store:storeOut(),k:KEYCODE};}
@@ -4653,7 +4673,7 @@ toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};  
    The spoken line (#said) is written here, not by a toast: after "Skipped it" on medicines the warning first, then the not-saved sentence (round 12, S6). Stored by
    then: nothing says "Not saved", and the tap shows what it shows when its write lands. A later write that stores it takes the line and the sentence away (lineSync). */
 function saveNotice(){if(!UI.saveFail)return false;UI.saveFail=0;if(!heldNow())return false;
-  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);$("said").textContent=(UI.saidWarn?MEDSWARN+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
+  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);var sd=$("said").textContent||"",lead=UI.saidWarn?MEDSWARN:sd.indexOf(MEDSTYPED)===0?MEDSTYPED:"";$("said").textContent=(lead?lead+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
 function lineInView(){try{var l=$("not-saved"),s=$("scroll");if(!l||!s||!l.getBoundingClientRect)return;var a=l.getBoundingClientRect(),b=s.getBoundingClientRect();if(a.top<b.top)s.scrollTop-=b.top-a.top+8;}catch(e){}}
 /* My food: answers changed by any way out (Done, the band above, Escape) make today's plates again; no change keeps them (screen review B3) */
 var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.conds,P.meds]);}

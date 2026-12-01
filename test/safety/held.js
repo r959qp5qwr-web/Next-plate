@@ -1,0 +1,210 @@
+// Held tapped choices, against what was TAPPED (fix-r21 round 15; safety audit of fd0c9f9, M1, m4, m6 and m9; owner, 30 Nov, "Hold the tapped choice
+// (Recommended)" and "Hold sentence first (Recommended)"). Promoted from the auditor's audit31 probes n1.js, r2c.js, d1.js and k4.js. One and two tabs of the
+// whole built page (test/safety/minidom.js: the page's own scripts), the storage event delivered and withheld, a plain profile and diabetes on medicines.
+// The oracle is what was tapped, read against np6: while np6 lacks a tapped choice the page keeps it (the screen and the next request) and the not-saved line
+// shows; once a write stores it, or the page reloads, the line goes.
+//   R1   a Your day goal tap fails in tab A; tab B makes a mood tap that lands; A takes it in (the event, or A's next plan): A keeps the goal, the pill and the
+//        line, and A's plan sends the tapped goal; np6 keeps the old goal.
+//   R1b  the same for the appetite and the Builder share.
+//   R1k  a goal tap fails in A; B saves Kidney in My food: A takes it in, refers, sends no plate request, and keeps the goal and the line (a held choice does
+//        not keep the other stored answers out: S7).
+//   R1g  an appetite tap fails in A; B stores another goal: A takes B's goal in (only what a tap changed is held).
+//   R2   one tab (r2c.js): a goal, appetite or Builder share tap fails; My food opened and closed with nothing changed; a switch to Rescue and back to Plate: the
+//        tapped choice and the line stay throughout; a plan sends the tapped goal.
+//   R2s  a held goal stored by a later Your day tap that lands: the line goes and np6 holds it; a reload after a failed goal tap: the stored goal and no line.
+//   R3   My food Done (Leave out nuts) fails: the line stays across a landed background write, the other tab's write and a second failing Done, the nut plate is
+//        never drawn and the request carries "nut"; a Done that lands takes the line away; a reload after a failing Done drops the answer and the line.
+//   R3k  a Kidney tick in a Done that fails: referred, nothing sent, the line stays, after a background write and the other tab's write.
+//   R4   a goal tap fails, then a background write fails, then one lands: the line stays and np6 keeps the old goal (the write did not carry it).
+//   R4b  "Skipped it" fails, a background write fails, then one lands: the skip is stored, the line goes, the warning stays (medicines).
+//   R5   a typed insulin ask brings the hold and the write that puts the plates away fails (the ask box and the Rescue dish box): the spoken line is the hold
+//        sentence first, then the not-saved sentence; the hold card stays and no plate is drawn after the other tab's write and after a reload.
+//   R5s  the hold is up and stored; "Skipped it" fails on medicines: the warning first, then the not-saved sentence.
+//   K4   (m4, k4.js) a failed Done (Leave out nuts) and a failed "Skipped it" on medicines, then the other tab writes and A plans: the skip and the skipped-meal
+//        warning stay on A, and A's plan stores the skip.
+//   D1b  A held goal that B then stores is no longer held: B's later goal is taken in (a take-in whose store holds the tapped value drops the hold).
+//   D1   (m9, d1.js) the stamp clause of lostNow(): A's goal tap fails and, before A's notice is decided, B stores the same goal (the storage event withheld). A
+//        store another tab wrote since this page read it counts as not stored: A shows the line. When A takes B's write in, np6 holds the goal, and the line goes.
+// usage: node test/safety/held.js [hosted/v6/index.html]   (exit 1 on any counter-example)
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const M = require('./minidom.js');
+const ROOT = path.join(__dirname, '../..');
+const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROOT, 'hosted/v6/index.html');
+const HTML = fs.readFileSync(pageFile, 'utf8'), SCRIPTS = M.compile(HTML);
+const CORE = {}; vm.createContext(CORE); vm.runInContext(HTML.split('<script id="np-core">')[1].split('</script>')[0], CORE);
+const J = (x) => JSON.parse(JSON.stringify(x)), immediate = () => new Promise(r => setImmediate(r));
+const SAVEFAIL = 'Not saved. This phone could not store that change.', WARN = /a skipped meal can drop your sugar/, HOLDS = 'You mentioned insulin or sugar tablets.';
+const plate = (title, kcal, food, made, extra) => ({ title, prepMinutes: 20, items: [{ food, grams: Math.round(kcal * 0.3), group: 'protein', contains: extra || ['plain'] }, { food: made[0], grams: Math.round(kcal * 0.2), group: 'carbs', contains: ['grain'] }, { food: 'Kachumber', grams: 120, group: 'greens', contains: ['plain'] }],
+  contains: ['grain'].concat(extra || []), grain: { food: made[0], made_of: made[1], grams: Math.round(kcal * 0.2) }, kcal, protein: Math.round(kcal / 25), carbs: Math.round(kcal * 0.5 / 4), fats: Math.round(kcal * 0.3 / 9), fiber: 10, swaps: { protein: [], base: [] }, alchemy: {} });
+// one plate with nuts (declared), so a Leave out nuts in use is visible: it is never drawn while nuts are left out
+const BKF = { status: 'ok', refer_reason: 'none', meals: [plate('Kaju paneer with jowar bhakri', 760, 'Kaju paneer', ['Jowar bhakri', 'jowar'], ['nuts', 'dairy']), plate('Rajma with bajra rotla', 760, 'Rajma masala', ['Bajra rotla', 'bajra'])] };
+const RESC = { status: 'ok', refer_reason: 'none', dish: { name: 'Chole bhature', kcal: 650, protein: 18, carbs: 80, fats: 28, fiber: 9, contains: ['wheat'] }, hacks: [] };
+const BASE = { goal: 'hold', focus: 'none', meds: 'no', diet: 'veg', region: 'n', leave: [], sex: 'f', age: 44, cm: 160, kg: 70, act: 'low', done: true };
+const PROFS = { medsyes: { health: 'diabetes', conds: ['diabetes'], meds: 'yes' }, plain: { health: 'none', conds: [] } };
+function world(prof) {
+  const W = { clock: { t: new Date('2026-11-23T12:30:00').getTime() }, deliver: true };
+  const answer = (rec) => { const pl = CORE.plan(rec.kind, J(rec.body)); if (pl.error) return { status: 400, body: { code: pl.error } }; if (pl.reply) return { status: 200, body: pl.reply };
+    if (rec.kind === 'meals') return { status: 200, body: pl.check(J(BKF)) }; if (rec.kind === 'rescue') return { status: 200, body: pl.check(J(RESC)) };
+    if (rec.kind === 'tune') return { status: 200, body: pl.check({ swaps: { protein: [], base: [] }, alchemy: {} }) }; return { status: 200, body: { status: 'fail' } }; };
+  W.shared = { ls: { np6: JSON.stringify({ p: Object.assign({}, BASE, PROFS[prof]), c: {}, ev: [], k: 'x' }) }, pending: [], emit(from, key, o, n) { W.shared.pending.push({ from, key, oldValue: o, newValue: n }); } };
+  W.open = (name) => { const T = M.openTab({ html: HTML, scripts: SCRIPTS, shared: W.shared, clock: W.clock, name, session: {}, answer }); T.run('(function(){var r=5;Math.random=function(){r=(r*16807)%2147483647;return r/2147483647;};})()'); return T; };
+  W.tabs = {};
+  W.settle = async () => { for (let i = 0; i < 60; i++) { let busy = false; await immediate();
+      for (const n of Object.keys(W.tabs)) { const T = W.tabs[n]; if (T.TQ.some(x => x.ms < 5000)) { busy = true; T.flush(1); } }
+      await immediate();
+      if (W.shared.pending.length) { busy = true; const evs = W.shared.pending.splice(0); if (W.deliver) for (const e of evs) for (const n of Object.keys(W.tabs)) { const T = W.tabs[n]; if (T !== e.from && !T.reload) T.storage({ key: e.key, oldValue: e.oldValue, newValue: e.newValue, storageArea: null }); } }
+      for (const n of Object.keys(W.tabs)) if (W.tabs[n].reload) { busy = true; W.tabs[n] = W.open(n); }
+      if (!busy) break; } };
+  return W; }
+const tap = async (W, n, id) => { const ok = W.tabs[n].click(id); await W.settle(); return ok; };
+const options = (W, n, pre) => W.tabs[n].$('v-plate').querySelectorAll('[role="radio"]').filter(x => x.id.indexOf(pre) === 0);
+const radio = async (W, n, dial, pre, id) => { if (!await tap(W, n, dial)) return null; const o = options(W, n, pre).filter(x => id ? x.id === id : x.getAttribute('aria-checked') !== 'true'); if (!o.length) return null; const got = o[0].id; o[0].click(); await W.settle(); return got; };
+const plan = async (W, n) => { W.tabs[n].run('window.__np6.t.plan(true)'); await W.settle(); };
+const sig = (W, n) => JSON.parse(W.tabs[n].run('window.__np6.t.sig()'));
+const store = (W) => JSON.parse(W.shared.ls.np6);
+const failNp6 = (W) => { W.shared.fail = (k) => k === 'np6'; }, ok = (W) => { W.shared.fail = null; };
+function read(W, n) { const T = W.tabs[n], views = ['v-plate', 'v-rescue', 'v-build'], g = sig(W, n);
+  return { line: views.some(v => T.has(v, 'not-saved')), said: T.text('said'), toast: T.shown('toast') ? T.text('toasttxt') : '', P: g[0], C: g[1], EV: g[2], APP: g[4],
+    pill: T.text('dial-goal'), refer: T.has('v-plate', 'refer-card') || /coach and doctor/.test(T.text('v-plate')), hold: ['v-plate', 'v-rescue'].some(v => T.has(v, 'meds-hold') || T.has(v, 'meds-hold-note')),
+    kaju: /Kaju paneer/.test(T.text('v-plate')), plates: /Rajma with bajra|Kaju paneer/.test(T.text('v-plate')), warn: WARN.test(T.text('v-plate')) }; }
+const lastSent = (W, n, kind) => W.tabs[n].sent.filter(x => x.kind === kind).slice(-1)[0];
+const GOALLAB = { lose: /Lose weight/, hold: /Hold steady/, build: /Build/ };
+const bad = []; let cells = 0;
+const want = (tag, cond, what) => { cells++; if (!cond) bad.push(`${tag}: ${what}`); };
+// the tapped oracle on a Your day choice: np6 lacks it, so the page keeps it and shows the line
+const heldGoal = (tag, W, n, g) => { const r = read(W, n); want(tag, store(W).p.goal !== g, `np6 holds the tapped goal ${g}: the test needs it not to`);
+  want(tag, r.P.goal === g, `the tapped goal ${g} was put back to ${r.P.goal}, np6 never held it`); want(tag, r.line, `np6 lacks the tapped goal ${g} and the not-saved line is gone`);
+  if (W.tabs[n].shown('v-plate') && r.pill) want(tag, GOALLAB[g].test(r.pill), `the goal pill reads "${r.pill.trim()}", not the tapped goal ${g}`); return r; };
+
+(async () => {
+  const t0 = Date.now();
+  for (const pn of Object.keys(PROFS)) for (const deliver of [true, false]) { const D = `${pn} ${deliver ? 'deliver' : 'withhold'}`;
+    // R1
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W); const id = await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); want(`R1 ${D}`, id === 'goal-lose', 'the goal option is not drawn');
+      heldGoal(`R1 ${D} after the failed tap`, W, 'A', 'lose');
+      await radio(W, 'B', 'dial-mood', 'mood-'); heldGoal(`R1 ${D} after B's write`, W, 'A', 'lose');
+      await plan(W, 'A'); heldGoal(`R1 ${D} after A's plan`, W, 'A', 'lose'); const s = lastSent(W, 'A', 'meals');
+      want(`R1 ${D}`, s && s.body.profile.goal === 'lose', `A's plan sends goal ${s && s.body.profile.goal}, not the tapped "lose"`); }
+    // R1b
+    for (const what of ['appetite', 'builder']) { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W);
+      if (what === 'appetite') { await tap(W, 'A', 'dial-appetite'); const nd = W.tabs.A.$('appetite'); if (nd) { nd.value = '2'; (nd.listeners.change || []).forEach(f => f.call(nd, { type: 'change', target: nd, preventDefault() {} })); } await W.settle(); }
+      else { await tap(W, 'A', 'tab-build'); await tap(W, 'A', 'make-ratio'); }
+      ok(W); const val = (r) => what === 'appetite' ? (r.APP || {}).lunch : r.C.ratio, sv = () => what === 'appetite' ? ((store(W).app || {}).v || {}).lunch : (store(W).c || {}).ratio;
+      const r0 = read(W, 'A'), tapped = JSON.stringify(val(r0)); want(`R1b ${D} ${what}`, tapped !== JSON.stringify(sv()) && val(r0) != null, `the failed tap holds nothing np6 lacks (${tapped})`);
+      want(`R1b ${D} ${what} after the failed tap`, r0.line, 'no not-saved line');
+      await radio(W, 'B', 'dial-mood', 'mood-'); await tap(W, 'A', 'tab-plate'); const r1 = read(W, 'A');
+      want(`R1b ${D} ${what} after B's write`, JSON.stringify(val(r1)) === tapped, `the tapped ${what} ${tapped} was put back to ${JSON.stringify(val(r1))}; np6 holds ${JSON.stringify(sv())}`);
+      want(`R1b ${D} ${what} after B's write`, r1.line || JSON.stringify(sv()) === tapped, 'np6 lacks the tapped choice and the line is gone'); }
+    // R1k
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W);
+      await tap(W, 'B', 'myfood'); await tap(W, 'B', 'health-kidney'); await tap(W, 'B', 'sheet-done');
+      want(`R1k ${D}`, (store(W).p.conds || []).indexOf('kidney') >= 0, 'B did not store Kidney: the test needs it to');
+      const n0 = W.tabs.A.sent.filter(x => x.kind === 'meals').length; await plan(W, 'A'); await tap(W, 'A', 'tab-plate'); const r = read(W, 'A');
+      want(`R1k ${D}`, (r.P.conds || []).indexOf('kidney') >= 0 && r.refer, `A did not take in B's Kidney (conds ${JSON.stringify(r.P.conds)}, referral ${r.refer})`);
+      want(`R1k ${D}`, W.tabs.A.sent.filter(x => x.kind === 'meals').length === n0, 'A sent a plate request with Kidney stored');
+      want(`R1k ${D}`, r.P.goal === 'lose' && r.line, `A's held goal ${r.P.goal}, line ${r.line}`); }
+    // R1g
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W); await tap(W, 'A', 'dial-appetite'); const nd = W.tabs.A.$('appetite'); if (nd) { nd.value = '3'; (nd.listeners.change || []).forEach(f => f.call(nd, { type: 'change', target: nd, preventDefault() {} })); } await W.settle(); ok(W);
+      await radio(W, 'B', 'dial-goal', 'goal-', 'goal-build'); await plan(W, 'A'); const r = read(W, 'A');
+      want(`R1g ${D}`, store(W).p.goal === 'build' && r.P.goal === 'build', `B stored goal ${store(W).p.goal}; A reads ${r.P.goal} (an appetite tap held the goal)`); }
+  }
+  for (const pn of Object.keys(PROFS)) {
+    // R2 (r2c.js) for the goal, the appetite and the Builder share
+    for (const what of ['goal', 'appetite', 'builder']) { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); const T = W.tabs.A, tag = `R2 ${pn} ${what}`;
+      failNp6(W);
+      if (what === 'goal') await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose');
+      else if (what === 'appetite') { await tap(W, 'A', 'dial-appetite'); const nd = T.$('appetite'); if (nd) { nd.value = '2'; (nd.listeners.change || []).forEach(f => f.call(nd, { type: 'change', target: nd, preventDefault() {} })); } await W.settle(); }
+      else { await tap(W, 'A', 'tab-build'); await tap(W, 'A', 'make-ratio'); }
+      ok(W); let writes = 0; const val = (r) => what === 'goal' ? r.P.goal : what === 'appetite' ? (r.APP || {}).lunch : JSON.stringify(r.C.ratio); const tapped = val(read(W, 'A'));
+      W.shared.fail = (k) => { if (k === 'np6') writes++; return false; };
+      for (const [step, run] of [['My food closed with nothing changed', async () => { await tap(W, 'A', 'myfood'); T.key('Escape'); await W.settle(); }], ['a switch to Rescue', () => tap(W, 'A', 'tab-rescue')], ['a switch to Plate', () => tap(W, 'A', 'tab-plate')]]) {
+        await run(); const r = read(W, 'A'); want(`${tag} after ${step}`, val(r) === tapped, `the tapped ${what} ${tapped} is now ${val(r)}; np6 never held it`); want(`${tag} after ${step}`, r.line, 'the not-saved line is gone');
+        if (what === 'goal' && T.shown('v-plate')) want(`${tag} after ${step}`, /Lose weight/.test(r.pill), `the goal pill reads "${r.pill.trim()}"`); }
+      want(tag, writes === 0, `${writes} np6 writes during the take-ins: the test needs none`); ok(W);
+      if (what === 'goal') { await plan(W, 'A'); const s = lastSent(W, 'A', 'meals'); want(tag, s && s.body.profile.goal === 'lose', `the plan sends goal ${s && s.body.profile.goal}`); heldGoal(`${tag} after a plan`, W, 'A', 'lose'); } }
+    // R2s: stored by a later Your day tap; dropped by a reload
+    { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+      failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); await tap(W, 'A', 'myfood'); W.tabs.A.key('Escape'); await W.settle();
+      await radio(W, 'A', 'dial-mood', 'mood-'); const r = read(W, 'A');
+      want(`R2s ${pn} stored by a later tap`, store(W).p.goal === 'lose' && r.P.goal === 'lose' && !r.line && r.said.indexOf(SAVEFAIL) < 0, `np6 ${store(W).p.goal}, page ${r.P.goal}, line ${r.line}, spoken "${r.said.slice(0, 50)}"`); }
+    { const W = world(pn); W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+      failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W); W.tabs.A = W.open('A'); await W.settle(); const r = read(W, 'A');
+      want(`R2s ${pn} reload`, r.P.goal === 'hold' && !r.line, `after a reload the page reads goal ${r.P.goal}, line ${r.line}`); }
+  }
+  for (const pn of Object.keys(PROFS)) for (const deliver of [true, false]) { const D = `${pn} ${deliver ? 'deliver' : 'withhold'}`;
+    // R3
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W); await tap(W, 'A', 'myfood'); await tap(W, 'A', 'leave-nut'); await tap(W, 'A', 'sheet-done'); ok(W); const r0 = read(W, 'A');
+      want(`R3 ${D} failed Done`, r0.line && r0.P.leave.indexOf('nut') >= 0, `line ${r0.line}, leave ${JSON.stringify(r0.P.leave)}`);
+      await plan(W, 'A'); const r1 = read(W, 'A'), s = lastSent(W, 'A', 'meals');
+      want(`R3 ${D} background write`, r1.line && !r1.kaju && s && s.body.profile.leave.indexOf('nut') >= 0, `line ${r1.line}, nut plate drawn ${r1.kaju}, sent leave ${s && JSON.stringify(s.body.profile.leave)}`);
+      await radio(W, 'B', 'dial-mood', 'mood-'); await plan(W, 'A'); const r2 = read(W, 'A');
+      want(`R3 ${D} B's write`, r2.line && !r2.kaju && r2.P.leave.indexOf('nut') >= 0, `line ${r2.line}, nut plate drawn ${r2.kaju}, leave ${JSON.stringify(r2.P.leave)}`);
+      failNp6(W); await tap(W, 'A', 'myfood'); await tap(W, 'A', 'leave-dairy'); await tap(W, 'A', 'sheet-done'); ok(W); await plan(W, 'A'); const r3 = read(W, 'A');
+      want(`R3 ${D} second failing Done`, r3.line && !r3.kaju, `line ${r3.line}, nut plate drawn ${r3.kaju}`);
+      await tap(W, 'A', 'myfood'); await tap(W, 'A', 'leave-soya'); await tap(W, 'A', 'sheet-done'); const r4 = read(W, 'A');
+      want(`R3 ${D} Done lands`, !r4.line && store(W).p.leave.indexOf('nut') >= 0, `line ${r4.line}, np6 leave ${JSON.stringify(store(W).p.leave)}`);
+      failNp6(W); await tap(W, 'A', 'myfood'); await tap(W, 'A', 'leave-wheat'); await tap(W, 'A', 'sheet-done'); ok(W); W.tabs.A = W.open('A'); await W.settle(); const r5 = read(W, 'A');
+      want(`R3 ${D} reload after a failing Done`, !r5.line && r5.P.leave.indexOf('wheat') < 0, `line ${r5.line}, leave ${JSON.stringify(r5.P.leave)}`); }
+    // R3k
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W); await tap(W, 'A', 'myfood'); await tap(W, 'A', 'health-kidney'); await tap(W, 'A', 'sheet-done'); ok(W); const n0 = W.tabs.A.sent.filter(x => x.kind === 'meals').length;
+      await plan(W, 'A'); const r1 = read(W, 'A'); await radio(W, 'B', 'dial-mood', 'mood-'); await plan(W, 'A'); const r2 = read(W, 'A');
+      for (const [st, r] of [['background write', r1], ["B's write", r2]]) want(`R3k ${D} ${st}`, r.line && r.refer && !r.plates, `line ${r.line}, referral ${r.refer}, plates drawn ${r.plates}`);
+      want(`R3k ${D}`, W.tabs.A.sent.filter(x => x.kind === 'meals').length === n0, 'A sent a plate request after the Kidney tick'); }
+    // R4
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+      failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); await plan(W, 'A'); ok(W); heldGoal(`R4 ${D} failing background write`, W, 'A', 'lose');
+      await plan(W, 'A'); heldGoal(`R4 ${D} landing background write`, W, 'A', 'lose'); }
+    // R4b
+    { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+      failNp6(W); await tap(W, 'A', 'log-skip'); await plan(W, 'A'); ok(W); const r0 = read(W, 'A'); await plan(W, 'A'); const r1 = read(W, 'A'), sk = (store(W).ev || []).filter(e => e.type === 'skipped').length;
+      want(`R4b ${D} held skip`, r0.line && r0.said.indexOf(SAVEFAIL) >= 0, `line ${r0.line}, spoken "${r0.said.slice(0, 60)}"`);
+      want(`R4b ${D} stored`, sk === 1 && !r1.line && r1.said.indexOf(SAVEFAIL) < 0, `skips stored ${sk}, line ${r1.line}, spoken "${r1.said.slice(0, 60)}"`);
+      if (pn === 'medsyes') want(`R4b ${D} warning`, r1.warn && WARN.test(r1.said), `the skipped-meal warning is gone: "${r1.said.slice(0, 60)}"`); }
+    // R5: the ask box and the Rescue dish box
+    for (const where of ['ask', 'rescue']) { const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      if (where === 'rescue') await tap(W, 'A', 'tab-rescue');
+      failNp6(W); const box = where === 'ask' ? 'askin' : 'rin'; W.tabs.A.type(box, 'main insulin leti hoon, lunch?'); W.tabs.A.submit(box); await W.settle(); ok(W); const r0 = read(W, 'A');
+      if (pn === 'medsyes') { want(`R5 ${D} ${where}`, !r0.hold, 'a medicines set-up shows the hold: the test needs it not to'); continue; }
+      want(`R5 ${D} ${where} the put-away write fails`, r0.hold && r0.line && r0.said === HOLDS + ' Add it in My food so your plates keep the safe size. ' + SAVEFAIL, `hold ${r0.hold}, line ${r0.line}, spoken "${r0.said}"`);
+      await tap(W, 'A', 'tab-plate'); await radio(W, 'B', 'dial-mood', 'mood-'); const r1 = read(W, 'A');
+      want(`R5 ${D} ${where} after B's write`, r1.hold && !r1.plates, `hold ${r1.hold}, plates drawn ${r1.plates}`);
+      W.tabs.A = W.open('A'); await W.settle(); const r2 = read(W, 'A'); want(`R5 ${D} ${where} after a reload`, r2.hold && !r2.plates, `hold ${r2.hold}, plates drawn ${r2.plates}`); }
+    // R5s
+    if (pn === 'plain') { const W = world('plain'); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A');
+      W.tabs.A.type('askin', 'I take insulin, what lunch?'); W.tabs.A.submit('askin'); await W.settle(); const r0 = read(W, 'A'); want(`R5s ${D}`, r0.hold && !r0.line, `hold ${r0.hold}, line ${r0.line}`);
+      failNp6(W); await tap(W, 'A', 'log-skip'); ok(W); const r1 = read(W, 'A');
+      want(`R5s ${D} a failed skip under the hold`, r1.line && WARN.test(r1.said) && r1.said.search(WARN) < r1.said.indexOf(SAVEFAIL), `line ${r1.line}, spoken "${r1.said.slice(0, 120)}"`); }
+    // K4 (k4.js)
+    if (pn === 'medsyes') { const W = world('medsyes'); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+      failNp6(W); await tap(W, 'A', 'myfood'); await tap(W, 'A', 'leave-nut'); await tap(W, 'A', 'sheet-done'); await tap(W, 'A', 'log-skip'); ok(W);
+      const r0 = read(W, 'A'); await radio(W, 'B', 'dial-mood', 'mood-'); const ev1 = sig(W, 'A')[2].filter(e => e.type === 'skipped').length, r1 = read(W, 'A');
+      await plan(W, 'A'); const r2 = read(W, 'A'), ev2 = sig(W, 'A')[2].filter(e => e.type === 'skipped').length, st = (store(W).ev || []).filter(e => e.type === 'skipped').length;
+      want(`K4 ${D} after the failed taps`, r0.warn && r0.line, `warning ${r0.warn}, line ${r0.line}`);
+      want(`K4 ${D} after B's write`, ev1 === 1 && (r1.warn || !deliver), `skips on the page ${ev1}, warning ${r1.warn}`);
+      want(`K4 ${D} after A's plan`, ev2 === 1 && r2.warn && st === 1 && r2.P.leave.indexOf('nut') >= 0, `skips on the page ${ev2}, stored ${st}, warning ${r2.warn}, leave ${JSON.stringify(r2.P.leave)}`); }
+  }
+  // D1 (m9): the stamp clause, the storage event withheld
+  for (const pn of Object.keys(PROFS)) { const W = world(pn); W.deliver = false; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+    await tap(W, 'A', 'dial-goal'); await tap(W, 'B', 'dial-goal'); const a = W.tabs.A.$('goal-lose'), b = W.tabs.B.$('goal-lose');
+    want(`D1 ${pn}`, !!a && !!b, 'the goal options are not drawn');
+    if (a && b) { failNp6(W); a.click(); ok(W); b.click(); await W.settle(); const r0 = read(W, 'A');
+      want(`D1 ${pn}`, store(W).p.goal === 'lose', `B did not store the goal: the test needs it to (np6 ${store(W).p.goal})`);
+      want(`D1 ${pn} B wrote since A read the store`, r0.line && r0.said.indexOf(SAVEFAIL) >= 0, `a store another tab wrote counts as not stored, and A shows no not-saved line (line ${r0.line}, spoken "${r0.said.slice(0, 50)}")`);
+      await plan(W, 'A'); const r1 = read(W, 'A'); want(`D1 ${pn} A took B's write in`, !r1.line && r1.P.goal === 'lose', `line ${r1.line}, goal ${r1.P.goal}`); } }
+  // D1b: once a take-in finds the tapped goal stored (B stored the same goal), it is no longer held: B's later goal is taken in, with no line
+  for (const pn of Object.keys(PROFS)) for (const deliver of [true, false]) { const D = `${pn} ${deliver ? 'deliver' : 'withhold'}`;
+    const W = world(pn); W.deliver = deliver; W.tabs.A = W.open('A'); await W.settle(); await plan(W, 'A'); W.tabs.B = W.open('B'); await W.settle();
+    failNp6(W); await radio(W, 'A', 'dial-goal', 'goal-', 'goal-lose'); ok(W);
+    await radio(W, 'B', 'dial-goal', 'goal-', 'goal-lose'); await plan(W, 'A'); const r0 = read(W, 'A');
+    want(`D1b ${D} B stored the tapped goal`, store(W).p.goal === 'lose' && r0.P.goal === 'lose' && !r0.line, `np6 ${store(W).p.goal}, A ${r0.P.goal}, line ${r0.line}`);
+    await radio(W, 'B', 'dial-goal', 'goal-', 'goal-build'); await plan(W, 'A'); const r1 = read(W, 'A');
+    want(`D1b ${D} B then stored another goal`, store(W).p.goal === 'build' && r1.P.goal === 'build' && !r1.line, `np6 ${store(W).p.goal}, A ${r1.P.goal} (a hold the store had stored was kept), line ${r1.line}`); }
+  bad.forEach(x => console.log(x));
+  console.log(`held: ${cells} checks, ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
+  process.exit(bad.length ? 1 : 0); })().catch(e => { console.log('held: ' + e.stack); process.exit(1); });

@@ -10,8 +10,15 @@
 // and asserts:
 //   (1) the notice when, and only when, the change is absent: "Not saved" only if the change is not in np6, and always when it is not;
 //   (2) no toast says "Not saved" (owner, 30 Nov, "Line at the top, no toast"): when the notice shows, it is the line, and the spoken line says it;
-//   (3) when the control's spoken line carries the skipped-meal warning, the warning comes first, then the not-saved sentence (round 12, S6);
-//   (4) right after the click, before any timer runs: no toast of the tap's own ("Counted for lunch") shows while the change is not in np6.
+//   (3) when the control's spoken line carries the skipped-meal warning or the hold sentence, it comes first, then the not-saved sentence (round 12, S6;
+//       the hold sentence: owner, 30 Nov, "Hold sentence first (Recommended)", round 15);
+//   (4) right after the click, before any timer runs: no toast of the tap's own ("Counted for lunch") shows while the change is not in np6;
+//   (5) what was TAPPED, against np6 (fix-r21 round 15; safety audit of fd0c9f9, M1; owner, 30 Nov, "Hold the tapped choice (Recommended)"; the auditor's n1.js
+//       oracle): the tapped values are what the page holds at the end of the failing tap that np6 does not (the My food answers, the goal and focus, the settings
+//       and Builder share, the appetite, the events). Then the store is taken in three ways that write nothing (My food opened and closed with nothing changed,
+//       a switch to Rescue, a switch back to Plate) and after each: every tapped value np6 still lacks is still what the page holds (no stored value is put back
+//       over it), the not-saved line shows while any is held, and (1) to (3) hold again. Plates the page put away are left out of (5): which plates a tab keeps
+//       is not changed by this rule (S11 and the hold card decide what is drawn; held.js R5 reads the hold card).
 // Fault modes, over the np6 writes the tap makes: by index (every write, only the first, all but the first, only the second; "none" is the control) and a byte
 // cap: the control's write sizes are recorded and the cap is set between two writes of the tap where the later one is smaller, so the earlier write fails and the
 // later one lands. The run prints how many cells the cap reached.
@@ -22,7 +29,7 @@
 //       line stays and np6 keeps the old answer (a background write never clears a failure whose content it does not carry).
 //   c4: a held "Skipped it", then a write the page makes by itself stores it: the line goes and the spoken line no longer says "Not saved" (the warning stays).
 //       Also with no redraw after that write: Rescue is open and the first write that lands is the plate's swaps reply, which redraws the Plate tab only.
-//   Not reached here (one tab): a store another tab wrote since this page read it counts as not stored; two-tabs.js runs two tabs.
+//   Not reached here (one tab): a store another tab wrote since this page read it counts as not stored; test/safety/held.js runs it with two tabs (its cell D1).
 // usage: node test/safety/notice.js [hosted/v6/index.html]   (exit 1 on any counter-example; NT_ALL=1 prints every one)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const M = require('./minidom.js');
@@ -31,7 +38,7 @@ const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROO
 const HTML = fs.readFileSync(pageFile, 'utf8'), SCRIPTS = M.compile(HTML);
 const CORE = {}; vm.createContext(CORE); vm.runInContext(HTML.split('<script id="np-core">')[1].split('</script>')[0], CORE);
 const J = (x) => JSON.parse(JSON.stringify(x)), immediate = () => new Promise(r => setImmediate(r));
-const SAVEFAIL = 'Not saved. This phone could not store that change.', NS = /Not saved/, WARN = /a skipped meal can drop your sugar/;
+const SAVEFAIL = 'Not saved. This phone could not store that change.', NS = /Not saved/, WARN = /a skipped meal can drop your sugar/, HOLDS = /You mentioned insulin or sugar tablets/;
 
 const plate = (title, kcal, food, made) => ({ title, prepMinutes: 20, items: [{ food, grams: Math.round(kcal * 0.3), group: 'protein', contains: ['plain'] }, { food: made[0], grams: Math.round(kcal * 0.2), group: 'carbs', contains: ['grain'] }, { food: 'Cucumber salad', grams: 120, group: 'greens', contains: ['plain'] }],
   contains: ['grain'], grain: { food: made[0], made_of: made[1], grams: Math.round(kcal * 0.2) }, kcal, protein: Math.round(kcal / 25), carbs: Math.round(kcal * 0.5 / 4), fats: Math.round(kcal * 0.3 / 9), fiber: 10, swaps: { protein: [], base: [] }, alchemy: {} });
@@ -94,6 +101,23 @@ function absent(W) { const T = W.A, sg = JSON.parse(T.run('window.__np6.t.sig()'
   const gone = Object.keys(sres).filter(k => !pres[k] || pres[k].once); const off = Object.keys(ssh).filter(m => ssh[m] && !psh[m]);
   if (gone.length || off.length) out.push('store:' + gone.concat(off.map(m => 'shown.' + m)).join('/'));
   return out; }
+// (5) the tapped values: what the page holds that np6 does not, by field, from the page's own state (the plates the page put away are left out; see the header)
+const FIELDS = (sg) => { const P = sg[0], C = sg[1], EV = sg[2], APP = sg[4] || {}, o = {}; Object.keys(P).forEach(k => { o['p.' + k] = P[k]; });
+  ['mode', 'mood', 'cuisine', 'prep', 'oil', 'ratio'].forEach(k => { o['c.' + k] = C[k]; }); Object.keys(APP).forEach(m => { o['app.' + m] = APP[m]; });
+  (EV || []).filter(e => e.type !== 'shown').forEach(e => { o['ev.' + JSON.stringify(e)] = true; }); return o; };
+const STORED = (st) => { const o = {}; Object.keys(st.p || {}).forEach(k => { o['p.' + k] = st.p[k]; }); ['mode', 'mood', 'cuisine', 'prep', 'oil', 'ratio'].forEach(k => { o['c.' + k] = (st.c || {})[k]; });
+  Object.keys(((st.app || {}).v) || {}).forEach(m => { o['app.' + m] = st.app.v[m]; }); (st.ev || []).filter(e => e.type !== 'shown').forEach(e => { o['ev.' + JSON.stringify(e)] = true; }); return o; };
+const eqv = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+function tappedOf(W) { const pg = FIELDS(JSON.parse(W.A.run('window.__np6.t.sig()'))), st = STORED(JSON.parse(W.shared.ls.np6) || {}), t = {};
+  Object.keys(pg).forEach(f => { if (!eqv(pg[f], st[f])) t[f] = pg[f]; }); return t; }
+// after a take-in: each tapped value np6 still lacks is still the page's, and the line shows while one is held
+function heldCheck(tag, W, tapped, bad) { const pg = FIELDS(JSON.parse(W.A.run('window.__np6.t.sig()'))), st = STORED(JSON.parse(W.shared.ls.np6) || {}), r = read(W);
+  const held = Object.keys(tapped).filter(f => !eqv(st[f], tapped[f]));
+  const back = held.filter(f => !eqv(pg[f], tapped[f])); if (back.length) bad.push(`PUTBACK ${tag}: the tapped ${back.map(f => f + ' ' + JSON.stringify(tapped[f]) + ' is now ' + JSON.stringify(pg[f])).join(', ')}; np6 never held it`);
+  if (held.length && !r.line) bad.push(`HELD-LINE ${tag}: np6 still lacks the tapped ${held.join(', ')} and the not-saved line is gone`);
+  return r; }
+const FOLLOW = [['My food closed with nothing changed', async (W) => { if (!await tap(W, 'myfood')) return false; W.A.key('Escape'); await W.settle(); return true; }],
+  ['a switch to Rescue', (W) => tap(W, 'tab-rescue')], ['a switch back to Plate', (W) => tap(W, 'tab-plate')]];
 function read(W) { const T = W.A, views = ['v-plate', 'v-rescue', 'v-build'];
   const line = views.some(v => T.has(v, 'not-saved')), toast = T.shown('toast') ? T.text('toasttxt') : '', said = T.text('said');
   const shownView = views.filter(v => T.shown(v)), page = shownView.some(v => NS.test(T.text(v)));
@@ -108,17 +132,29 @@ async function cell(pn, xn, mode, cap) {
   W.shared.fail = (k, v) => { if (k === 'np6meds') return !!x.failMeds && mode !== 'none'; if (k !== 'np6') return false; i++; sizes.push((v || '').length);
     return mode === 'cap' ? (v || '').length > cap : (x.failMeds ? false : PAT[mode](i)); };
   const did = await x.run(W); W.shared.fail = null; W.watch = false; if (!did) return { skip: 'not drawn' };
-  return Object.assign({ writes: i, sizes, early: W.early }, read(W)); }
+  const r = Object.assign({ writes: i, sizes, early: W.early }, read(W)); if (mode === 'none') return r;
+  // (5): the tapped values, then the take-ins that write nothing
+  r.tapped = tappedOf(W); r.after = []; const putAway = r.absent.some(x => /^store:/.test(x)), st0 = JSON.stringify((JSON.parse(W.shared.ls.np6) || {}).store || null);
+  for (const [fn, run] of FOLLOW) { if (!await run(W)) continue; const cr = [], rr = heldCheck('', W, r.tapped, cr);
+    // plates the tap put away that np6 still holds: a take-in puts them back on the page (which plates a tab keeps is not changed); the line may then stay
+    // until the next redraw, and says what is true, so (1) does not count it, and (2) and (3) still apply
+    rr.putAway = putAway && JSON.stringify((JSON.parse(W.shared.ls.np6) || {}).store || null) === st0; r.after.push({ fn, rr, cr }); }
+  return r; }
 // a cap between two writes of the tap where the later one is smaller
 const capOf = (sz) => { for (let k = 0; k + 1 < sz.length; k++) if (sz[k + 1] < sz[k]) return Math.floor((sz[k] + sz[k + 1]) / 2); return 0; };
 
 function judge(tag, r, ctl, bad) {
-  if (r.notice && !r.absent.length) bad.push(`ONLY-IF ${tag}: "Not saved" shows (line ${r.line}, toast "${r.toast}", spoken "${r.said.slice(0, 60)}") and np6 holds the change`);
+  if (r.notice && !r.absent.length && !r.putAway) bad.push(`ONLY-IF ${tag}: "Not saved" shows (line ${r.line}, toast "${r.toast}", spoken "${r.said.slice(0, 60)}") and np6 holds the change`);
   if (!r.notice && r.absent.length) bad.push(`ALWAYS ${tag}: np6 lacks the change (${r.absent.join(' ')}) and nothing says "Not saved"`);
   if (NS.test(r.toast)) bad.push(`TOAST ${tag}: a toast says "${r.toast}"`);
   if (r.notice && (!r.line || r.lineText !== SAVEFAIL || r.said.indexOf(SAVEFAIL) < 0)) bad.push(`LINE ${tag}: the notice is not the line with the spoken line: line ${r.line} "${r.lineText}", spoken "${r.said.slice(0, 80)}"`);
   if (ctl && WARN.test(ctl.said) && r.notice && !(WARN.test(r.said) && r.said.search(WARN) < r.said.indexOf(SAVEFAIL))) bad.push(`WARN ${tag}: the spoken line does not say the warning first: "${r.said.slice(0, 120)}"`);
+  if (ctl && HOLDS.test(ctl.said) && r.notice && !(HOLDS.test(r.said) && r.said.search(HOLDS) < r.said.indexOf(SAVEFAIL))) bad.push(`HOLD-FIRST ${tag}: the spoken line does not say the hold sentence first: "${r.said.slice(0, 120)}"`);
   if (r.early && r.early.length) bad.push(`EARLY ${tag}: the tap's own toast "${r.early[0]}" showed over a change np6 does not hold`); }
+
+// (5) after each take-in that writes nothing: the tapped values np6 lacks stay, with the line, and (1) to (3) hold again
+function follow(tag, r, ctl, bad, n) { for (const { fn, rr, cr } of r.after || []) { n.follow = (n.follow || 0) + 1; if (Object.keys(r.tapped).length) n.tapped = (n.tapped || 0) + 1;
+    cr.forEach(x => bad.push(x.replace(/^(\S+) :/, `$1 ${tag} | then ${fn}:`))); judge(`${tag} | then ${fn}`, Object.assign({}, rr, { early: [] }), ctl, bad); } }
 
 // B1: 12 asks the page answered, then the typed referral ask under a byte cap
 const ASKS = ['kuch halka with moong', 'ragi based please', 'jowar roti wala', 'something with lauki', 'paneer-free option', 'bajra khichdi type', 'tinda sabzi with roti', 'chana dal and rice', 'methi thepla style', 'sprouts salad and roti', 'dalia upma', 'rajma with brown rice'];
@@ -135,9 +171,9 @@ async function b1(prof, text, cap) {
   for (const pn of Object.keys(PROFS)) for (const xn of Object.keys(WR)) {
     const ctl = await cell(pn, xn, 'none'); if (ctl.skip) { n.skipped++; continue; }
     judge(`${pn} | ${xn} | control`, ctl, null, bad); n.cells++;
-    for (const mode of ['all', 'first', 'notfirst', 'second']) { const r = await cell(pn, xn, mode); if (r.skip) { bad.push(`DRAWN ${pn} | ${xn} | ${mode}: not drawn with the store failing`); continue; } n.cells++; if (r.notice) n.notice++; judge(`${pn} | ${xn} | fail ${mode}`, r, ctl, bad); }
+    for (const mode of ['all', 'first', 'notfirst', 'second']) { const r = await cell(pn, xn, mode); if (r.skip) { bad.push(`DRAWN ${pn} | ${xn} | ${mode}: not drawn with the store failing`); continue; } n.cells++; if (r.notice) n.notice++; judge(`${pn} | ${xn} | fail ${mode}`, r, ctl, bad); follow(`${pn} | ${xn} | fail ${mode}`, r, ctl, bad, n); }
     const cp = capOf(ctl.sizes); if (!cp) { n.capNot++; continue; } n.capReached++;
-    const r = await cell(pn, xn, 'cap', cp); n.cells++; if (r.notice) n.notice++; judge(`${pn} | ${xn} | cap ${cp} (sizes ${ctl.sizes.join(',')})`, r, ctl, bad); }
+    const r = await cell(pn, xn, 'cap', cp); n.cells++; if (r.notice) n.notice++; judge(`${pn} | ${xn} | cap ${cp} (sizes ${ctl.sizes.join(',')})`, r, ctl, bad); follow(`${pn} | ${xn} | cap ${cp}`, r, ctl, bad, n); }
   // B1
   const B1 = [['kidney', { health: 'none', conds: [] }, 'I have CKD stage 3, dinner ideas'], ['pregnancy', { health: 'none', conds: [] }, 'main 6 mahine ki pregnant hoon, lunch?'],
     ['urgent', { health: 'diabetes', conds: ['diabetes'], meds: 'yes' }, 'feeling shaky and sweaty, chakkar aa raha hai']];
@@ -183,5 +219,5 @@ async function b1(prof, text, cap) {
     else if (r1.notice) bad.push(`${tag}: the skip is stored by the swaps write and "Not saved" still shows (line ${r1.line}, spoken "${r1.said.slice(0, 80)}")`);
     else console.log(`${tag}: writes ${nSkip} for the skip, ${k - nSkip} after; the swaps write stored it; line ${r1.line}, spoken "${r1.said.slice(0, 60)}"`); }
   bad.slice(0, process.env.NT_ALL ? 1e9 : 60).forEach(x => console.log(x)); if (!process.env.NT_ALL && bad.length > 60) console.log(`... and ${bad.length - 60} more`);
-  console.log(`notice: ${n.cells} cells (${n.skipped} writer and profile pairs not drawn), ${n.notice} with the notice, the cap reached in ${n.capReached} pairs (${n.capNot} with no smaller later write), ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
+  console.log(`notice: ${n.cells} cells (${n.skipped} writer and profile pairs not drawn), ${n.notice} with the notice, ${n.follow || 0} take-ins after a failing tap (${n.tapped || 0} with a tapped value np6 lacked), the cap reached in ${n.capReached} pairs (${n.capNot} with no smaller later write), ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
   process.exit(bad.length ? 1 : 0); })().catch(e => { console.log('notice: ' + e.stack); process.exit(1); });
