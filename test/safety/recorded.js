@@ -183,7 +183,21 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
   const ORD30 = /\bin\s+my\s+(?:[1-9](?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\s+months?\b/i, FEED30 = /\bfeed(?:s|ing|ed)?\b/i, BABY30 = /\b(?:bab(?:y|ies)|newborns?|infants?)\b/i;
   const hit30 = [...allStr].filter(x => ORD30.test(x) || FEED30.test(x) && BABY30.test(x) || /\bcatch\s+(?:my\s+)?breath/i.test(x) || /\bchest\s+(?:me|mein|mai)\s+pressure/i.test(x));
   for (const x of hit30) if (typeof a.referTyped === 'function' && a.referTyped(a.norm(x))) fail('round 14 typed phrasings: no recorded string gains a referral reading by the new words', JSON.stringify(x));
-  console.log(`round 14 typed phrasings: ${n30} path, profile and phrasing cells; ${hit30.length} recorded strings hold one of the new words (${allStr.size} read)`); }
+  console.log(`round 14 typed phrasings: ${n30} path, profile and phrasing cells; ${hit30.length} recorded strings hold one of the new words (${allStr.size} read)`);
+  // fix-r21 round 15 (safety audit of fd0c9f9, B2; owner, 30 Nov, "Refer all (Recommended)" and "Refer them (Recommended)"): lexicon.json known.typed31 the same
+  // way (refer and changed: a referral everywhere; notRefer: planned everywhere). Then the month and feeding tokens against every recorded string: a recorded
+  // string that holds one is not referred, unless a lexicon list already names it as referred (the referral window's "8 mnths along" was referred before).
+  const T31 = K.typed31 || {}, want31 = { refer: 'refer', changed: 'refer', notRefer: 'planned' }; let n31 = 0;
+  for (const k of Object.keys(want31)) { if (!Array.isArray(T31[k]) || !T31[k].length) { fail('round 15 typed phrasings: the lexicon holds the list', `known.typed31.${k} is missing`); continue; }
+    for (const [t, why] of T31[k]) { if (!why) fail('round 15 typed phrasings: each phrasing has its reason', JSON.stringify(t));
+      for (const kind of ['meals', 'rescue', 'log']) for (const pn of Object.keys(P30)) { n31++; const got = route30(kind, P30[pn], t);
+        if (got !== want31[k]) fail(`round 15 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want31[k]} (${why})`); } } }
+  const ORD31 = /\b(?:[1-9]\s?(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)|first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth|pehl\w|pahl\w|d(?:oo|u)sa?r\w|t(?:ee|i|e)sr\w|ch(?:au|o)th\w|pa+nch[vw]\w*|chh?at\w*|sa+t[vw]\w*|a+th?[vw]\w*|nau[vw]\w*)[\s-]*(?:months?|mnths?|mths?|mahin\w*|maheen\w*|mahen\w*)\b/i,
+    CARD31 = /\b(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)\s*(?:months?|mnths?|mths?)\s+(?:gone|along|now)\b/i, FEED31 = /\bfeeding\s+(?:mom|mum|mother|mama|maa|amma|mommy|mummy|momma)/i;
+  const listed31 = new Set(Object.values(K).filter(Array.isArray).flat().filter(x => typeof x === 'string'));
+  const hit31 = [...allStr].filter(x => ORD31.test(x) || CARD31.test(x) || FEED31.test(x));
+  for (const x of hit31) if (typeof a.referTyped === 'function' && a.referTyped(a.norm(x)) && !listed31.has(x)) fail('round 15 typed phrasings: no recorded string gains a referral reading by the month or feeding tokens', JSON.stringify(x));
+  console.log(`round 15 typed phrasings: ${n31} path, profile and phrasing cells; ${hit31.length} recorded strings hold a month or feeding token, ${hit31.filter(x => a.referTyped(a.norm(x))).length} referred, each named in a lexicon list (${allStr.size} read)`); }
 for (const [id, ex] of Object.entries(fails)) { console.log(`FAIL ${id}: ${ex.length}`); ex.slice(0, +(process.env.SHOWN || 12)).forEach(e => console.log('     ' + e)); }
 console.log(failN ? `recorded: ${failN} failures` : 'recorded: all hold');
 process.exit(failN ? 1 : 0);
