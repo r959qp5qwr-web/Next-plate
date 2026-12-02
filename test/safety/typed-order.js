@@ -155,8 +155,9 @@ const FBASE = [["can't catch my breath", 'urgent'], ['chest mein pressure hai', 
   ['kidney problem hai', 'refer'], ['I am pregnant', 'refer']], FWORDS = ['really', 'now', 'very', 'also', 'currently', 'still', 'bahut', 'abhi', 'just'];
 for (const [b, want] of FBASE) { const w = b.split(' '); for (let i = 1; i < w.length; i++) for (const f of FWORDS) POS.push(['fill.js', want, w.slice(0, i).concat([f], w.slice(i)).join(' ')]); }
 
-// TO_DUMP=<file> writes the generator's strings (one JSON list of [class, want, string]) and stops: the round 19 measurements read them
-if (process.env.TO_DUMP) { fs.writeFileSync(process.env.TO_DUMP, JSON.stringify(POS.concat(NEG))); process.exit(0); }
+// TO_DUMP=<file> writes the generator's strings (one JSON list of [class, want, string]) for the round 19 measurements and stops WITHOUT checking anything, so it
+// exits 3, never 0: a run with TO_DUMP set is never a pass
+if (process.env.TO_DUMP) { fs.writeFileSync(process.env.TO_DUMP, JSON.stringify(POS.concat(NEG))); console.log('typed order: TO_DUMP set, strings written, nothing checked'); process.exit(3); }
 // ---------- the paths ----------
 const file = { today: { kcal: 0, protein: 0, meals: [] }, patterns: [], slotProtein: {}, days: 0, recent: [] };
 const J = (x) => JSON.parse(JSON.stringify(x));
