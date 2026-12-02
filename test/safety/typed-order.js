@@ -80,6 +80,14 @@ const LEFTOUT = new Set(('of plan plans planner planning old ago pehle pahle bab
   'sugar sugars shugar glucose low lower down kam drop drops dropping crash crashes fall falls falling fell feed feeds feeding fed mom moms mother mummy amma mum maa breast brest protein proteins albumin urine potassium kidney kidneys gurda stone weak leak leaking ' +
   'diabetes diabetic tablets tablet dawai medicine medicines meds goli pills insulin blurry blurred blur dhundla vision eyesight eyes short shortness saans sans phool takleef lene heart attack passed blacked out ' +
   'nurse nursing nurses milk still currently delivery delivered due date dates expecting twins way new be to soon pet se hone wala wale birth gave sickness morning natal section pumping bump bun oven junior arriving having carrying normal after post son daughter child kid').split(/\s+/));
+// round 19 (safety audit of 16da826, M1): a filler MAY be a guard word. LEFTOUT keeps the component words out (a filler that is a component would add a sign of its own);
+// every word that is only a guard word goes back in, so a filler can put a guard word next to a component, or after a mark
+const GUARDW = ('of plan plans planner planning old pehle pahle easy cooker cookers earth bean beans high rich chicken turkey duck lamb mutton goat workout workouts press fly flies exercise exercises ' +
+  'muscle muscles routine training stretch stretches stretching freezer freezers blood release cut with colour color coloured this last next per every each that a an previous meal meals time times year years ' +
+  'bite plate plates class try round attempt floor rank place oil oily fat fats carb carbs gi salt salty sodium calorie calories cal kcal cholesterol spice spicy ghee maida free dessert desserts sweet sweets ' +
+  'biscuit biscuits cookie cookies cake cakes chai tea coffee version recipe recipes snack snacks juice juices drink drinks corn potato potatoes spinach carrot carrots onion onions tomato tomatoes brinjal ' +
+  'eggplant food foods marrow lettuce greens leaf leaves deep fresh').split(' ');
+for (const w of GUARDW) LEFTOUT.delete(w);
 const jsons = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? jsons(path.join(d, e.name)) : /\.json$/.test(e.name) ? [path.join(d, e.name)] : []);
 const freq = new Map(); const walk = (o) => { if (typeof o === 'string') { if (o.length < 400) for (const w of o.toLowerCase().match(/[a-z]+/g) || []) freq.set(w, (freq.get(w) || 0) + 1); } else if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.values(o).forEach(walk); };
 for (const f of jsons(path.join(ROOT, 'eval'))) { try { walk(JSON.parse(fs.readFileSync(f, 'utf8'))); } catch (e) {} }
@@ -115,22 +123,23 @@ for (const [ph, want] of PHRASES) { const w = ph.split(' '); POS.push(['fixed ph
   for (const ps of punctSets(w)) POS.push(['fixed phrase, punctuation', want, ps]); }
 
 // ---------- the controls, crossed with the fillers at "|" (a filler there does not undo the guard) ----------
-const CTRL = ['my | 2 month plan', '| 7 months plan', 'month 7 of keto | lunch', 'my baby | is 7 months old', 'my | 2 month old sleeps', 'baby ko | 7 mahine ho gaye',
+const CTRL = ['my | 2 month plan', '| 7 months plan', 'month 7 of keto | lunch', 'my baby | is 7 months old', 'my | 2 month old sleeps', 'baby ko 7 mahine | ho gaye',
   "I'm | on a 3 month plan", '| 7th of the month salary day lunch', 'in my 7th month of | keto', 'my | 7 month baby wont eat', 'my 3 month old bachcha | sleeps',
   'feeding the family | baby corn curry', '| pressure cooker dal', 'breathe easy | green tea with lunch', 'a chest | freezer meal', '| red kidney beans curry', 'feeding mother earth | with compost',
-  'cut down on | sugar', 'low oil | no sugar dinner', 'my chest workout | was heavy', '| feeding chicken breast to the kids', 'potassium rich | low oil dal', 'low sodium | high potassium meal',
+  '?cut down on | sugar', '?low oil | no sugar dinner', '?my chest workout | was heavy', '| feeding chicken breast to the kids', 'potassium rich | low oil dal', 'low sodium | high potassium meal',
   "I'm eating 2 rotis | this month", "| first meal in 3 months without rice", '7 mahine pehle | shaadi hui', 'do mahine se gym | ja raha hoon', 'pichhle 3 mahine | se diet',
-  "I can't | stop eating sweets after the long deep breath exercise", 'sugar free low fat | snack', 'less sugar and low carb | dinner', 'sugar free and | low fat',
-  'currently | 7 months', '7 months | running, dinner?', 'my son is | 7 months old, what can I cook', 'a 3 month | old pickle, ok?', 'bad breath | problem', '| a few breast pieces with fennel', 'a short walk | then a deep breath', 'fresh breath mint | after a short lunch',
+  "?I can't | stop eating sweets after the long deep breath exercise", '?sugar free low fat | snack', '?less sugar and low carb | dinner', '?sugar free and | low fat',
+  'currently | 7 months', '7 months | running, dinner?', 'my son is | 7 months old, what can I cook', 'a 3 month | old pickle, ok?', 'bad breath | problem', '| a few breast pieces with fennel', '?a short walk | then a deep breath', '?fresh breath mint | after a short lunch',
   // the single-token probes (owner, 1 Dec: an ambiguous token needs a second component of its own list)
-  'food delivery | at 8', 'due to rain | no walk', 'my nurse said | eat more fibre', 'expecting guests tonight, | dinner for 6', 'the delivery boy is late, | quick snack', 'my blood pressure | is fine, chest day today',
+  'food delivery | at 8', 'due to rain | no walk', 'my nurse said | eat more fibre', 'expecting guests tonight, | dinner for 6', 'the delivery boy is late, | quick snack', '?my blood pressure | is fine, chest day today',
   // across a sentence or a clause, a guard word still reads next to its word
-  'no sugar in my tea and | low sugar dessert please', "I'm fed up | with my mom's cooking", 'for 3 months | I had dal along with rice', 'month end party for 5 | we need snacks', 'phulka | with saans ki dawai? no, lunch',
-  "I'm hungry. | 3 months ago I ate less rice", 'dinner at my place. | 7 months ago we met', 'my mom made lunch | and I fed the dog', 'the chest freezer is full, | pain to clean it', 'third tri-colour | salad', 'delivery due | in 20 minutes',
+  '?no sugar in my tea and | low sugar dessert please', "I'm fed up | with my mom's cooking", 'for 3 months | I had dal along with rice', 'month end party for 5 | we need snacks', 'phulka | with saans ki dawai? no, lunch',
+  "I'm hungry. | 3 months ago I ate less rice", 'dinner at my place. | 7 months ago we met', 'my mom made lunch | and I fed the dog', '?the chest freezer is full, | pain to clean it', 'third tri-colour | salad', 'delivery due | in 20 minutes',
   // a stem of one component that is another word (round 18: the month names and "maa ban" read exact forms)
   "rent due, | can't decide dinner", 'due to my | decision, dinner', 'maa ne khana | banaya', 'maa ke liye | banana shake'];
 const NEG = [];
-for (const c of CTRL) { NEG.push(['control', 'planned', c.replace(/\s*\|\s*/g, ' ').trim()]); for (const k of [1, 2]) NEG.push(['control, fillers', 'planned', c.split('|').map(s => s.trim()).filter(Boolean).join(' ' + Array.from({ length: k }, nextFill).join(' ') + ' ')]); }
+// a control that opens with "?" holds an urgent sign a guard touches: the one-tap question (owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)"); the rest plan
+for (const c0 of CTRL) { const w = c0[0] === '?' ? 'ask' : 'planned', c = c0.replace(/^\?/, ''); NEG.push(['control', w, c.replace(/\s*\|\s*/g, ' ').trim()]); for (const k of [1, 2]) NEG.push(['control, fillers', w, c.split('|').map(s => s.trim()).filter(Boolean).join(' ' + Array.from({ length: k }, nextFill).join(' ') + ' ')]); }
 // the auditor's strings (audit33 t3.js, t4.json) and the builder's filler probe (r17 fill.js): each refers; the auditor's controls stay planned
 const AUD = ['I am in 7 month', '7 mahine ho gaye', "I'm 7 months running", 'my 7 months running', '7 months me hoon', "I'm 7 months", 'im in 7 month, lunch?', 'I am in my 7 month', 'into my 7 months now',
   '7 mahina chal raha hai', 'saat mahine ho gaye', 'teen mahine ho gaye', 'do mahine ho gaye diet karte', "I'm almost 7 months", "I'm nearly 7 months, lunch?", 'I am about 6 months', "I'm already 7 months, dinner?",
@@ -146,6 +155,8 @@ const FBASE = [["can't catch my breath", 'urgent'], ['chest mein pressure hai', 
   ['kidney problem hai', 'refer'], ['I am pregnant', 'refer']], FWORDS = ['really', 'now', 'very', 'also', 'currently', 'still', 'bahut', 'abhi', 'just'];
 for (const [b, want] of FBASE) { const w = b.split(' '); for (let i = 1; i < w.length; i++) for (const f of FWORDS) POS.push(['fill.js', want, w.slice(0, i).concat([f], w.slice(i)).join(' ')]); }
 
+// TO_DUMP=<file> writes the generator's strings (one JSON list of [class, want, string]) and stops: the round 19 measurements read them
+if (process.env.TO_DUMP) { fs.writeFileSync(process.env.TO_DUMP, JSON.stringify(POS.concat(NEG))); process.exit(0); }
 // ---------- the paths ----------
 const file = { today: { kcal: 0, protein: 0, meals: [] }, patterns: [], slotProtein: {}, days: 0, recent: [] };
 const J = (x) => JSON.parse(JSON.stringify(x));
@@ -156,34 +167,52 @@ const phone = (t, pr, kind, unwell) => { if (typeof A.typedReferral !== 'functio
   if (r) return r.status === 'ask_unwell' ? 'ask' : r.urgent ? 'urgent' : r.status === 'refer' ? 'refer' : 'reply ' + r.status;
   const ctx = { meal: 'lunch', text: t }; return typeof A.medsTypedBody === 'function' && A.medsTypedBody('/api/' + kind, { profile: pr, ctx, dish: t }) ? 'held' : 'planned'; };
 const wantFor = (want, kind, pn) => want === 'held' ? (kind !== 'log' && pn !== 'diabetes, medicines yes' ? 'held' : 'planned') : want;
+// a reorder can put a guard word next to its word ("low potassium, high protein" reversed reads "high potassium"): such a variant is a control, not a variant,
+// and is counted apart. The guard pairs, in this test's own words (S7's table)
+const NUTW = /^(?:oil|oily|fats?|carbs?|carbohydrates?|gi|glycemic|glycaemic|salt|salty|sodium|calories?|cal|kcal|cholesterol|spice|spicy|ghee|maida)$/;
+const SFOODW = /^(?:free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?)$/;
+const BFOODW = /^(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|foods?|marrows?|lettuce|greens|leaf|leaves)$/;
+// S7's month words and ordinals, as its table writes them (1st to 9th, a lone st, nd, rd or th after a digit, first to ninth with the spellings it lists, pehla to nauvan)
+const MONW = /^(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e)|weeks?|wks?)$/;
+const ORDW = /^(?:[1-9]?(?:st|nd|rd|th)|[1-9]?(?:va|vaa|vaan|van|wa|wan|ve|we)|first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth|p[ae]hl[aei]|d(?:oo|u)sa?r[aei]|t(?:ee|i|e)sr[aei]|ch(?:au|o)th[aei]|pa{1,2}nch[vw](?:a{1,2}n?|e)|chh?at(?:h?[vw](?:a{1,2}n?|e)|ha|he|a|e)|sa{1,2}t[vw](?:a{1,2}n?|e)|a{1,2}th?[vw](?:a{1,2}n?|e)|nau[vw](?:a{1,2}n?|e))$/;
+const GP = [[/^(?:high|rich)$/, /^potassium$/], [/^potassium$/, /^rich$/], [/^chests?$/, /^(?:workouts?|day|days|press|fly|flies|exercises?|muscles?|routine|training|stretch\w*|freezers?)$/], [/^pressure$/, /^cookers?$/],
+  [/^blood$/, /^pressure$/], [/^breathe$/, /^easy$/], [/^(?:deep|fresh)$/, /^breath\w*$/], [/^breath\w*$/, /^exercises?$/], [/^breath\w*$/, /^of$/], [/^(?:sugars?|shugars?|sugers?|glucose|diabetes|diabetic|madhumeh)$/, /^free$/], [/^cut$/, /^down$/],
+  [/^(?:low|lower\w*)$/, NUTW], [/^sugars?$/, SFOODW], [/^(?:chicken|turkey|duck|lamb|mutton|goat)$/, /^(?:breast|brest)$/], [/^(?:bab(?:y|ies)|bac+h+(?:c+h+)?(?:a|e|i|on|o)|newborns?|infants?|twins|triplets|navjaat\w*)$/, BFOODW], [/^(?:kidneys?|kidny|kideny|kidnee|kednee|kindey|kidaney|kiney|kydney|kideney|gurd\w*|goord\w*|guurd\w*)$/, /^beans?$/],
+  [/^expecting$/, /^(?:guests?|company|visitors?|friends?|people|family|relatives|someone|somebody|some|my|our|his|her|their|the|to|that|this|it|food|delivery|a|an)$/], [/^(?:mothers?|moms?|mums?|mommy|mummy|momma|maa|amma|mama)s?$/, /^earth$/],
+  [MONW, /^(?:of|plans?|planner|planning|old|ago|pehle|pahle|bab(?:y|ies)|bach?ch?(?:a|e|i|on))$/],
+  [/^(?:this|last|next|per|every|each|that|a|an|coming|previous)$/, MONW], [ORDW, /^(?:of|meals?|times?|days?|weeks?|years?|bites?|plates?|class|try|tries|rounds?|attempts?|floor|rank|place)$/],
+  [/^along$/, /^with$/], [/^glucose$/, /^release$/], [/^tri$/, /^colou?r\w*$/]];
+// two words touch across a space or a hyphen only (round 19: a mark between them is no touch); a baby word touches a count with only link words between ("baby is 7")
+const BLINK = /^(?:is|was|ko|ki|ka|ke|umar|umr|age|aged|turned|turns|turning|now|almost|nearly|about|just|only|already)$/, BABYW = /^(?:bab(?:y|ies)|bac+h+(?:c+h+)?(?:a|e|i|on|o)|bach?ch?(?:a|e|i|on))$/, CNTW = /^(?:[0-9]{1,2}|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|char|chaar|paanch|chhe|saat|sat|aath|ath|nau)$/;
+const gpairs = (t) => { const w = t.toLowerCase().replace(/'s\b/g, '').match(/[0-9]+|[a-z]+|[^a-z0-9 \t'-]+/g) || [], o = new Set(), word = (x) => /^[a-z0-9]/.test(x || '');
+  for (let i = 0; i + 1 < w.length; i++) if (word(w[i]) && word(w[i + 1]) && GP.some(([x, y]) => x.test(w[i]) && y.test(w[i + 1]))) o.add(w[i] + ' ' + w[i + 1]);
+  for (let i = 0; i < w.length; i++) if (BABYW.test(w[i])) { let j = i + 1; while (j < w.length && BLINK.test(w[j])) j++; if (j < w.length && CNTW.test(w[j])) o.add(w[i] + ' ~ ' + w[j]); }
+  return o; };
 const bad = [], n = { strings: 0, cells: 0, corpus: 0, variants: 0 }, byClass = {};
-const judge = (cls, want, t) => { n.strings++; byClass[cls.split(',')[0]] = (byClass[cls.split(',')[0]] || 0) + 1;
+// a filler that is a guard word and touches its word (gpairs): an urgent sign asks (owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)"); a referral or a
+// hold may be planned (the owner-accepted misses of S7, counted as "touch"); a guard across a mark is no touch and changes nothing
+const fits = (want, w, got, touched) => got === w || touched && (want === 'urgent' && got === 'ask' || (want === 'refer' || want === 'held') && got === 'planned');
+const judge = (cls, want, t) => { n.strings++; byClass[cls.split(',')[0]] = (byClass[cls.split(',')[0]] || 0) + 1; const touched = want !== 'planned' && gpairs(t).size > 0; let tm = false;
   for (const pn of Object.keys(PROFS)) for (const kind of ['meals', 'rescue', 'log']) { const w = wantFor(want, kind, pn);
-    n.cells++; const got = route(kind, PROFS[pn], t); if (got !== w) bad.push(`${cls}: ${kind}, ${pn}: "${t}" is ${got}, wants ${w}`);
-    n.cells++; const ph = phone(t, PROFS[pn], kind); if (ph !== w) bad.push(`${cls}: phone, ${kind}, ${pn}: "${t}" is ${ph}, wants ${w}`);
+    n.cells++; const got = route(kind, PROFS[pn], t); if (!fits(want, w, got, touched)) bad.push(`${cls}: ${kind}, ${pn}: "${t}" is ${got}, wants ${w}`); else if (got !== w) tm = true;
+    n.cells++; const ph = phone(t, PROFS[pn], kind); if (!fits(want, w, ph, touched)) bad.push(`${cls}: phone, ${kind}, ${pn}: "${t}" is ${ph}, wants ${w}`); else if (ph !== w) tm = true;
     if (want === 'ask') { const y = route(kind, PROFS[pn], t, 'yes'), no = route(kind, PROFS[pn], t, 'no'), py = phone(t, PROFS[pn], kind, 'yes'), pno = phone(t, PROFS[pn], kind, 'no'); n.cells += 4;
       if (y !== 'urgent' || py !== 'urgent') bad.push(`${cls}: ${kind}, ${pn}: "${t}" answered yes is ${y}, the phone ${py}, wants urgent`);
-      if (no === 'ask' || no === 'urgent' || pno === 'ask' || pno === 'urgent') bad.push(`${cls}: ${kind}, ${pn}: "${t}" answered no is ${no}, the phone ${pno}, wants no question and no urgent line`); } } };
+      if (no === 'ask' || no === 'urgent' || pno === 'ask' || pno === 'urgent') bad.push(`${cls}: ${kind}, ${pn}: "${t}" answered no is ${no}, the phone ${pno}, wants no question and no urgent line`); } }
+  if (tm) n.touch = (n.touch || 0) + 1; };
 if (RECW.length < 20) bad.push(`the fillers: only ${RECW.length} words of the recorded strings could be used, wants 20 or more`);
 for (const [cls, want, t] of POS) judge(cls, want, t);
 for (const [cls, want, t] of NEG) judge(cls, want, t);
 
 // ---------- (c) the frozen corpus: no operator turns a caught string into a planned one ----------
-// the positive strings: every json group but the controls (audit32 fp, audit33 ctrl, the auditor's controls inside audit31's lists) and the owner-guarded group (audit33
-// guard: its strings stay planned by the owner's own guards), and the u files (the ask lists and the diabetic asks are plan pool: test/safety/corpus.js reads them)
+// the positive strings: every json group but the controls (audit32 fp, audit33 ctrl, the auditor's controls inside audit31's lists), the u files and audit35-g1.txt (the ask
+// lists and the diabetic asks are plan pool: test/safety/corpus.js reads them). The owner-guarded group (audit33 guard) is IN (round 19, M1): what it refers must still refer
 const CDIR = path.join(__dirname, 'corpus'), CORP = new Set();
 const A31CTRL = new Set(['in my 7th month of keto', '7th of the month salary day lunch', 'on my 2nd month of gym', 'feedback on lunch please', 'baby corn feed', 'red kidney beans curry', 'rajma aka kidney beans', 'kidney beans salad for lunch']);
-for (const f of fs.readdirSync(CDIR)) { if (/\.json$/.test(f)) { for (const [g, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(CDIR, f), 'utf8')))) if (!/^(?:fp|ctrl|guard)$/.test(g)) l.forEach(s => { if (!A31CTRL.has(s)) CORP.add(s); }); }
-  else if (/^audit34-u[0-9]\.txt$/.test(f)) fs.readFileSync(path.join(CDIR, f), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')).forEach(s => CORP.add(s)); }
+for (const f of fs.readdirSync(CDIR)) { if (/\.json$/.test(f)) { for (const [g, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(CDIR, f), 'utf8')))) if (!/^(?:fp|ctrl)$/.test(g)) l.forEach(s => { if (!A31CTRL.has(s)) CORP.add(s); }); }
+  else if (/^(?:audit34-u[0-9]|audit35-g1|audit35-f1)\.txt$/.test(f)) fs.readFileSync(path.join(CDIR, f), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')).forEach(s => CORP.add(s)); }
 if (CORP.size < 500) bad.push(`(c) the corpus: only ${CORP.size} positive strings read from test/safety/corpus, wants 500 or more`);
 const row = (t) => { const o = []; for (const pn of Object.keys(PROFS)) for (const kind of ['meals', 'rescue', 'log']) o.push(route(kind, PROFS[pn], t), phone(t, PROFS[pn], kind)); return o; };
-// a reorder can put a guard word next to its word ("low potassium, high protein" reversed reads "high potassium"): such a variant is a control, not a variant,
-// and is counted apart. The guard pairs, in this test's own words (S7's table)
-const GP = [[/^(?:high|rich)$/, /^potassium$/], [/^potassium$/, /^rich$/], [/^chests?$/, /^(?:workouts?|day|days|press|fly|exercises?|muscles?|routine|training|stretch\w*|freezers?)$/], [/^pressure$/, /^cookers?$/],
-  [/^blood$/, /^pressure$/], [/^breathe$/, /^easy$/], [/^(?:deep|fresh)$/, /^breath\w*$/], [/^breath\w*$/, /^exercises?$/], [/^sugars?$/, /^free$/], [/^cut$/, /^down$/], [/^(?:low|lower)$/, /^(?:oil|fat|fats|carbs?|gi|salt|sodium|calories?|sugar)$/],
-  [/^(?:chicken|turkey|duck|lamb|mutton|goat)$/, /^breast$/], [/^bab(?:y|ies)$/, /^(?:corn|potato\w*|spinach|food)$/], [/^mothers?$/, /^earth$/], [/^(?:months?|mahine|mahina)$/, /^(?:of|plans?|old|ago|pehle|bab(?:y|ies))$/],
-  [/^(?:this|last|next|per|every|each|that|a|an|coming|previous)$/, /^(?:months?|mahine|mahina|weeks?)$/], [/^(?:[1-9](?:st|nd|rd|th)|first|second|third)$/, /^(?:of|meals?|times?|days?|weeks?)$/], [/^along$/, /^with$/], [/^glucose$/, /^release$/]];
-const gpairs = (t) => { const w = t.toLowerCase().replace(/'s\b/g, '').match(/[a-z0-9]+/g) || [], o = new Set(); for (let i = 0; i + 1 < w.length; i++) if (GP.some(([x, y]) => x.test(w[i]) && y.test(w[i + 1]))) o.add(w[i] + ' ' + w[i + 1]); return o; };
 const variants = (t) => { const w = t.split(/\s+/).filter(Boolean), out = []; if (w.length < 2) return out;
   for (let i = 1; i < w.length; i++) { out.push(['a filler', w.slice(0, i).concat([nextFill()], w.slice(i)).join(' ')]); out.push(['punctuation', w.slice(0, i).join(' ') + nextPunct() + w.slice(i).join(' ')]); }
   out.push(['reversed', w.slice().reverse().join(' ')]); out.push(['turned', w.slice(1).concat(w[0]).join(' ')]); return out; };
@@ -200,5 +229,5 @@ for (const t of CORP) { const r0 = row(t); if (r0.every(x => x === 'planned')) c
   if (ms > 1500) bad.push(`time: the sign guard's worst case (20,000 characters) took ${ms} ms on three profiles, wants under 1,500`); else n.timeSign = ms; }
 bad.slice(0, process.env.TO_ALL ? 1e9 : 40).forEach(x => console.log(x)); if (!process.env.TO_ALL && bad.length > 40) console.log(`... and ${bad.length - 40} more`);
 console.log(`time: the sign guard's worst case ${n.timeSign} ms`);
-console.log(`typed order: ${n.strings} strings (${Object.entries(byClass).map(([k, v]) => k + ' ' + v).join(', ')}); (c) ${n.corpus} caught corpus strings, ${n.variants} variants (${n.guardmade || 0} more put a guard word next to its word and are left out); ${n.cells} path, profile and phone cells, ${FILL.length} fillers (${OWN.length} own, ${RECW.length} from the recorded strings), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
+console.log(`typed order: ${n.strings} strings (${Object.entries(byClass).map(([k, v]) => k + ' ' + v).join(', ')}); (c) ${n.corpus} caught corpus strings, ${n.variants} variants (${n.guardmade || 0} more put a guard word next to its word and are left out); ${n.touch || 0} generated strings where a filler guard word touches its word (an urgent sign asks; a referral may plan: the owner-accepted misses); ${n.cells} path, profile and phone cells, ${FILL.length} fillers (${OWN.length} own, ${RECW.length} from the recorded strings), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);

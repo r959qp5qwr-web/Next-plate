@@ -49,7 +49,9 @@ const TYPED = [
 const NEXT = [
   { id: 'baby corn and the like (S7)', head: 'delivered a baby', plain: 'we ate', refer: true, ok: set('corn|potato\\w*|spinach|carrots?|onions?|tomato\\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves') },
   { id: 'tri-colour (S7)', head: 'third tri', plain: 'third plate', refer: true, ok: set('colou?r(?:ed|s)?') },
-  { id: 'low sugar food (S7 urgent)', head: 'low sugar', plain: 'low salt', refer: true, ok: set('free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?') },
+  // round 19 (owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)"): a food word after "low sugar" no longer keeps it from the urgent card; it is a guarded
+  // sugar-low sign, the one-tap question on the phone and the urgent card for a caller that cannot ask (this grid asks with no ctx.unwell), so no next word is listed
+  { id: 'low sugar food (S7 urgent)', head: 'low sugar', plain: 'low salt', refer: true, ok: /^(?!)$/ },
   { id: 'expecting guests (S7)', head: 'expecting', plain: 'having', refer: true, ok: set('guests?|company|visitors?|friends?|people|family|relatives|someone|somebody|some|my|our|his|her|their|the|to|that|this|it|food|delivery') }];
 
 const STOP = /[,;:.?!]/, BRK = /[()\[\]]/;

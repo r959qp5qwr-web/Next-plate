@@ -764,7 +764,7 @@ var REFERKID=new RegExp("\\b(?:"+REFERKIDW.source+")\\b","i");
    words, refers ("I am in my 7th month", "I'm in my 8th month, lunch?") unless "of" follows ("in my 7th month of keto" stays planned). A "feed"
    word with a baby word in the same text refers as breastfeeding ("feeding mother, 2 month baby", "baby ko feed karati hoon"): it refers bottle
    feeding too, by the owner's choice (FEEDBABY, below). Postpartum words and a low-sugar figure stay open owner or clinician questions. */
-var REFEROTHER=/pre?gn\w*|pragn\w*|pregan[cs]\w*|morning\s+sickness|pregant\w*|per?g\w{0,2}nant|preg\w{0,2}nant|preggo|preggers|\d+\s+months?\s+along|having\s+a\s+baby|(?:just\s+)?gave\s+birth|(?:i|we)\s+nurse\b|post[\s-]*natal|ante[\s-]*natal|bac{1,2}h{1,2}(?:ch)?a\s+hone\s+wal\w*|stan\s*pan\w*|protein\s+in\s+(?:my\s+|the\s+)?urine|creat\w*nine|kidney\s+(?:mein|me|mai)\s+\w+|expecting(?!\s+(?:(?:guests?|company|visitors?|friends?|people|family|relatives|someone|somebody|some|my|our|his|her|their|the|to|that|this|it|food|delivery)\b|an?\s+(?!baby\b|child\b)))|trimester\w*|breast[\s-]*fe\w*|nursing\s+(?:mother|mom|mum|my|a\s+baby|the\s+baby|baby)|lactat\w*|post[\s-]*partum|post[\s-]*(?:delivery|pregnancy)|after\s+(?:my\s+|the\s+)?delivery|garbh\w*|d(?:oo|u)dh\s+pila\w*|pet\s+se\s+(?:hoon|hu|hun|hai|hain)|\w*dialysis|(?:haemo|hemo)|ckd\d*|creatinine|e?gfr|urea|nephr\w*|renal|kidney\s+(?:disease|problem|problems|failure|condition|issue|issues|stone|stones|transplant|damage|patient|function|ki|ka|ke|not|failing|weak|removed|disorder)|kidneys?\s+(?:are|is)\s+(?:weak|bad|failing|damaged|not)|(?:weak|bad|failing|damaged|one|single)\s+kidneys?|gestation\w*|gdm|preg|(?:i\s*(?:am|'m)|im)\s+(?:pg|\d+\s*(?:weeks?|wks?))|\d+\s*(?:weeks?|wks?)\s+(?:pregnant|along|gone)|expecting\s+(?:our|my|a|the)\s+(?:(?:first|second|third|next|1st|2nd|3rd)\s+)?(?:baby|child|kid)|carrying\s+(?:twins|triplets|(?:a|my|our|the)\s+baby)|(?:mom|mum|mother|mommy|mummy|momma|mama)[\s-]*to[\s-]*be|baby\s+(?:is\s+)?due|due\s+date|conceiv\w*|ivf|maa\s+ban\w*|umm?ee?d\s+se|feed(?:ing)?\s+(?:my|our|the)\s+(?:baby|newborn|infant|\d+[\s-]*(?:month|week)s?)|new\s+(?:mom|mum|mother)|c[\s-]*section|c[ae]?esarean|delivery\s+ke\s+baad|(?:i\s*(?:am|'m)|still)\s+nursing|ob[\s/-]?gyn\w*|gyn(?:a|ae)?ecolog\w*|kidneys?\s+(?:kharab|kamzor|care|diet|cysts?)|ek\s+hi\s+kidney|chronic\s+kidney|polycystic\s+kidneys?|pkd|stage\s*[1-5]\s+(?:kidney|ckd)|protect\s+(?:my|the|your)\s+kidneys?|low[\s-]*potassium|protein\s+leak\w*|proteinuria|\w*albuminuria|albumin\s+in\s+(?:my\s+|the\s+)?urine|kft|rft|creat|preggy|ttc|ebf|bf[\s'-]?ing|bf\s+(?:mom|mum|mother|mama|baby|my\s+(?:baby|son|daughter|newborn|infant))|baby\s+bump|jac{1,2}h{1,2}(?:ch)?a|\d+(?:st|nd|rd|th)\s+month\s+(?:chal|of\s+(?:my\s+)?pregnancy)|due\s+(?:in\s+|on\s+|by\s+)?(?:next\s+month|this\s+month|(?:jan|feb|march|april|may|june|july|aug|sept?|oct|nov|dec)\w*)|navjaat\w*\s+(?:ko|ke)\s+d(?:oo|u)dh|renel|\w*d[iy]al[iy]s[eiy]s|(?:haemo|hemo)dial\w*|creatinin|nefro\w*|urine\s+(?:mein|me|mai)\s+prot\w*|protien\s+in\s+(?:my\s+|the\s+)?urine|kd\s+(?:stage|patient)|\d+\s+mnths?\s+along|baby\s+on\s+the\s+way|bun\s+in\s+the\s+oven|(?:first|second|third|1st|2nd|3rd)\s+tri(?![\s-]*colou?r(?:ed|s)?\b)|pumping\s+(?:breast[\s-]*)?milk|lactac\w*|pet\s+(?:mein|me|mai)\s+bac{1,2}h\w*|gravid\w*|expectant\s+(?:mother|mom|mum|mommy|mummy|mama)|brest[\s-]*feed\w*|delivered\s+(?:a|my)\s+baby(?![\s-]*(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves)\b)|(?:first|second|third|1st|2nd|3rd)\s+baby\s+coming|trimster\w*|junior\s+arriving|junior\s+coming\s+soon|bac{1,2}h{1,2}(?:ch)?e\s+ko\s+feed\w*/;
+/* (round 19) REFEROTHER, the frame list these notes describe, is gone: each of its alternatives is read by a token rule below (TN_PREG1, TN_KID1 and TNR), S7 lists them */
 /* fix-r21 round 15 (safety audit of fd0c9f9, B2; owner, 30 Nov, "Refer all (Recommended)"): pregnancy given as the month is read by its token, not by
    the frame around it. An ordinal month 1st to 9th refers wherever it stands ("I am in 7th month", "into my 7th month now", "in the 7th month, what
    lunch", "7th month going on", "6th month me hoon"), unless "of" follows ("in my 7th month of keto" and "7th of the month" stay planned). The ordinal:
@@ -773,17 +773,15 @@ var REFEROTHER=/pre?gn\w*|pragn\w*|pregan[cs]\w*|morning\s+sickness|pregant\w*|p
    maheena. A cardinal month count refers before "gone" or "along" ("I'm 7 months gone"), and after "I'm" ("I'm 7 months now, dinner?": round 16, monthSign(), which reads every sign);
    a baby's age ("my baby is 7 months old") is not read here. It refers a diet's or a job's month too ("my 2nd month on keto"): the conservative side,
    by the owner's choice. The older "12th month chal" rule stays, so nothing that referred stops. */
-var ORDMONTH="(?:[1-9]\\s?(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)|first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth"+
-  "|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)"+
-  "|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e))[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))(?!\\s+of\\b)";
-var CARDMONTH="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)\\s*(?:months?|mnths?|mths?)\\s+(?:gone|along)";   /* "I'm 7 months now": monthSign() below (round 16) */
+/* (round 19) ORDMONTH is gone: the token rule ordinal_month reads it */
+/* (round 19) CARDMONTH is gone: count_month_sign reads a count with gone or along */
 /* (owner, 30 Nov, "Refer them (Recommended)"): "feeding mom", "feeding mother" with no baby word refers as breastfeeding; it refers bottle feeding
    and a carer feeding their own mother too, by the owner's choice; "feeding mother earth" is not read */
-var FEEDMOM="feeding\\s+(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?(?![\\s-]+earth\\b)";
-var REFERTXT=new RegExp("\\b(?:"+REFERKIDW.source+"|"+REFEROTHER.source+"|"+ORDMONTH+"|"+CARDMONTH+"|"+FEEDMOM+")\\b","i");
+/* (round 19) FEEDMOM is gone: feed_mom reads it (gMom keeps mother earth out) */
+/* (round 19) REFERTXT is gone */
 /* "prego" is the sauce only beside a sauce or pasta word ("Pasta with Prego sauce", "Prego pasta"); a pasta word elsewhere in the text does
    not make it the sauce ("prego here, white sauce pasta ok?" refers; fix-r12, the carve-out inventory) */
-var PREGO=/\bprego\b/i,PREGOFOODW="(?:sauces?|pasta|spaghetti|penne|macaroni|fusilli|lasagn\\w*|marinara|alfredo|arrabbiata|pizza|ravioli|noodles)";
+var PREGOFOODW="(?:sauces?|pasta|spaghetti|penne|macaroni|fusilli|lasagn\\w*|marinara|alfredo|arrabbiata|pizza|ravioli|noodles)";
 var PREGOFOOD=new RegExp("\\bprego(?:\\s+(?:traditional|italian|tomato|basil|garlic|mushroom|white|red|creamy|pasta))*\\s+"+PREGOFOODW+"\\b|\\b"+PREGOFOODW+"\\s+(?:with\\s+|in\\s+|and\\s+|of\\s+)?prego\\b","gi");
 /* the same in Devanagari and Tamil letters (JavaScript's \b does not work outside Latin letters, so these stand alone) */
 var REFERNLKID=/কিডনি|डायलिसिस|किडनी|गुर्द|சிறுநீரக|கிட்னி|కిడ్నీ|మూత్రపిండ|ಕಿಡ್ನಿ|ಮೂತ್ರಪಿಂಡ|കിഡ്നി|വൃക്ക|કિડની|ਕਿਡਨੀ|ਗੁਰਦ|گردے|گردہ|کڈنی|मूत्रपिंड/;
@@ -801,8 +799,7 @@ function kidneyBeans(t){return t.toLowerCase().replace(KBEAN,function(m,w,b,i,l)
    basil and the rest), "for", "ok", "today" or "tonight" after it ("me prego pasta tonight?" refers; fix-r13, fail closed) */
 var PREGOPRE=nbSet("with|in|of|and|or|use|using|buy|bought|add|"+PREGOFOODW,"a|the|some"),PREGOPOST=nbSet("with|and|or|in|on|for|ok|today|tonight|traditional|italian|tomato|basil|garlic|mushroom|white|red|creamy|"+PREGOFOODW);
 function pregoOut(t){return t.toLowerCase().replace(PREGOFOOD,function(m){var i=arguments[arguments.length-2],l=arguments[arguments.length-1];return nbFits(l,i,i+m.length,PREGOPRE,PREGOPOST)?" ":m;});}
-var FEEDW=/\bfeed(?:s|ing|ed)?\b/i,FEEDBABY=/\b(?:bab(?:y|ies)(?![\s-]*(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves)\b)|newborns?|infants?)\b/i;
-function feedBaby(t){return FEEDW.test(t)&&FEEDBABY.test(t);}
+/* (round 19) FEEDW, FEEDBABY and feedBaby are gone: feed_baby reads a feed word with a baby word (gBaby keeps baby corn out) */
 /* fix-r21 round 16 (safety audit of 5357f24, the cardinal forms; owner, 30 Nov, the option label word for word: "Refer only with a sign (Recommended)"): a bare
    cardinal month count, 1 to 9 (digits, the words one to nine, the Hindi counts ek to nau), refers when a self-sign goes with it: after "I am", "I'm" or "im"
    (with "in", "in my" or "in the" between: "I am in 7 month", "I'm in 7 month", "I am 7 months, craving sweets"), after "my" ("my 7 month", "into my 7 months
@@ -811,16 +808,8 @@ function feedBaby(t){return FEEDW.test(t)&&FEEDBABY.test(t);}
    signs after the month, a baby word comes before the count in the same clause ("baby ko 7 mahine ho gaye"; "baby is due and I'm 7 months" refers); with no sign ("2 month plan", "7 months running", "currently 7 months", "month 7 of
    keto") it is not read. The conservative side for a sign about something else ("I'm 7 months sober", "my 2 months at the gym", "do mahine ho gaye diet karte"):
    it refers, the record names it (handoff-next-plate.md). */
-var CARDN="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)",
-  CARDMW="[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))",
-  CARDGUARD="(?![\\s-]+(?:plans?|planner|planning|of|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on))\\b)",
-  CARDPRE=new RegExp("\\b(?:(?:i\\s*am|i\\s*'\\s*m|im)\\s+(?:in\\s+(?:my\\s+|the\\s+)?)?|my\\s+)"+CARDN+CARDMW+CARDGUARD+"\\b","i"),
-  CARDPOST=new RegExp("\\b"+CARDN+CARDMW+"\\s+(?:chal\\s+rah(?:a|i|e)|ho\\s+(?:gaye|gaya|gae|gya|gye|gayi|gai)|(?:me|mein|mai|main|mei)\\s+(?:hoon|hun|hu|hoo))\\b","gi"),
-  CARDBABY=/\b(?:bab(?:y|ies)|bach?ch?(?:a|e|i|on))\b/i;
-function monthSign(t){var s=String(t),m;if(CARDPRE.test(s))return true;CARDPOST.lastIndex=0;
-  while((m=CARDPOST.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
-  return false;}
-function referOther(t){return REFERTXT.test(kidneyBeans(t))||PREGO.test(pregoOut(t))||REFERNL.test(t)||feedBaby(t)||monthSign(t)||monthClause(t)||feedClause(t)||kidClause(kidneyBeans(t));}   /* pregnancy, feeding and kidney: the token reading (round 18) adds to the frame rules */
+/* (round 19) CARDPRE, CARDPOST and monthSign are gone: count_month_sign reads the sign, the count and the month word, gMonthC and gCntBaby keep the owner's guards */
+function referOther(t){return tnAny(kidneyBeans(t),TN_REFERR)||tnAny(pregoOut(t),["prego"])||REFERNL.test(t);}   /* pregnancy, feeding and kidney: the token net alone (round 19); the kidney-bean and the sauce guards read the text first; REFERNL reads other scripts */
 function referTyped(t){return referOther(t)||urgentTyped(t);}
 /* a menu's dish names are read with the kidney words alone: a kidney or gurda dish refers the client (below, checkMenu) */
 function referDish(t){t=norm(String(t||""));return REFERKID.test(t)||REFERNLKID.test(t);}
@@ -829,31 +818,26 @@ function referDish(t){t=norm(String(t||""));return REFERKID.test(t)||REFERNLKID.
    low or dropping; hypo), chest pain, fainting, breathlessness, and confusion with insulin, tablets or sugar, in English, Hinglish and common misspellings. No sugar
    figure is used. A negated mention ("no chest pain today") is still referred: the conservative reading. "Sugar-free" is not a symptom. */
 var URGENTLINE="If you feel unwell now, contact your doctor or emergency care.";
-var URGENTSIGN=/\b(?:shak(?:y|ey|ing)|shivering|trembl\w*|sweat(?:y|ing|s)?|pasina|paseena|dizz?y|dizziness|giddy|giddiness|chakk?ar|confus\w*|blurr?(?:ed|y)\s+vision|ghabrahat)\b/i;
+/* (round 19) URGENTSIGN is gone: TN_USIGN reads the same words, blurSign the blurred vision */
 /* (fix-r14; safety audit of 7eaadcf, backlog) a sugar medicine named with a sign is urgent too ("trembling after taking gliclazide"); a
    medicine's name alone is still not a sign */
-var URGENTCTX=/\b(?:insulin|tablets?|medicines?|meds|sugar|glucose|diabetes|diabetic|hypo\w*|gliclazide|glimepiride|glipizide|glibenclamide|glyburide|metformin|sitagliptin|vildagliptin|teneligliptin|dapagliflozin|empagliflozin|pioglitazone|voglibose|acarbose)\b/i;
+/* (round 19) URGENTCTX is gone: TN_UCTX reads the same words */
 /* fix-r21 round 14 (owner, 30 Nov, "Recommended"): "can't catch my breath" and "chest mein pressure hai" are urgent, with the line "chest pain" gets */
 /* a sugar word with a low word (fix-r14; safety audit of 7eaadcf, backlog: "my sugar's low", "sugar levels are low", "sugar is going down", "shugar low") and "low
    blood sugar" not before a food word: the frames of the sugar-low sign, kept apart from URGENTTXT (fix-r21 round 18; owner, 1 Dec, "One-tap question for sugar-low only
    (Recommended)"): when a sugar-low sign is the only urgent sign in the text, the client is asked "Are you feeling unwell right now?" first (typedReferral, below) */
-var SUGLOWTXT=new RegExp("\\b(?:"+["(?:blood\\s+)?(?:sugar|shugar|suger)(?:'s|s)?\\s+(?:levels?\\s+)?(?:is\\s+|was\\s+|went\\s+|has\\s+|got\\s+|getting\\s+|feels?\\s+|are\\s+|seems?\\s+|seemed\\s+|became\\s+|becomes?\\s+|going\\s+|gone\\s+|been\\s+|very\\s+|too\\s+|really\\s+|so\\s+|ekdum\\s+|bahut\\s+|bohot\\s+|bahot\\s+|bohut\\s+|bhot\\s+|bht\\s+|kaafi\\s+|kafi\\s+)*(?:low(?![\\s-]+(?:oil|oily|fat|fats|carbs?|carbohydrates?|gi|glycemic|glycaemic|salt|salty|sodium|calories?|cal|kcal|cholesterol|spicy|spice|ghee|maida)\\b)|down|dropp(?:ed|ing)|drop|fell|falling|crash\\w*|kam|gir\\w*|neeche)",
-  "low\\s+(?:blood\\s+)?sugar(?![\\s-]*(?:free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?)\\b)"].join("|")+")\\b","i");
-var URGENTTXT=new RegExp("\\b(?:"+[
-  "hypo(?:glycaemi\\w*|glycemi\\w*|s)?",
-  "chest\\s+(?:is\\s+|feels?\\s+)?(?:pains?|paining|hurts?|hurting|tight\\w*|pressure|heavi\\w*|heavy|discomfort)","tight(?:ness)?\\s+in\\s+(?:my\\s+|the\\s+)?chest","heavy\\s+chest","pain\\s+in\\s+(?:my\\s+|the\\s+)?(?:chest|left\\s+arm)","left\\s+arm\\s+(?:pain\\w*|hurts?|hurting)",
-  "(?:seen[ae]|seeney|sine|chhati|chati|chest)\\s+(?:me|mein|mai)\\s+(?:dard|pain|jalan|pressure)","(?:can'?t|cannot|can\\s+not|unable\\s+to)\\s+catch\\s+(?:my\\s+)?breath","heart\\s+attack","gasp(?:ing|ed)?",
-  "faint(?:ed|ing|ness)?","feel(?:ing)?\\s+faint","pass(?:ed|ing)\\s+out","black(?:ed|ing)\\s+out","behosh\\w*","collaps\\w*",
-  "breathless\\w*","short(?:ness)?\\s+of\\s+breath","(?:can'?t|cannot|can\\s+not|unable\\s+to|difficult(?:y)?\\s+(?:to\\s+)?|trouble)\\s*breath\\w*","breathing\\s+(?:problem|difficult\\w*|trouble|issue)","saa?ns\\s+(?:nahi|phool\\w*|lene\\s+me\\w*|ki\\s+takleef)",
-  "disoriented"].join("|")+")\\b","i");
+/* (round 19) SUGLOWTXT is gone: sugar_low reads it, with its food-word guards (gLow, gSug) */
+/* (round 19) URGENTTXT is gone: its one-word signs are TN_URG1, its phrases the urgent rules of TNR */
 /* two different low-sugar signs together are urgent with no medicine named ("shaky and sweaty", "dizzy and confused"; safety audit of 9dd1b13,
    backlog; fix-r13). A medicine's name alone is not a sign ("glimepiride", "metformin"). */
-var URGENTSIGNS=new RegExp(URGENTSIGN.source,"gi");
-function signKinds(t){var k={};(t.match(URGENTSIGNS)||[]).forEach(function(w){w=w.toLowerCase();k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":/^conf|^ghab/.test(w)?"confused":"vision"]=1;});return Object.keys(k).length;}
+/* the kinds of low-sugar sign in a text (shake, sweat, dizzy, confused, vision): two kinds are urgent with no medicine named (fix-r13); read by token (round 19) */
+function signKinds(t){var tk=tnTok(t),k={};tk.forEach(function(w){if(!TN_USIGN.test(w))return;k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":"confused"]=1;});if(blurSign(t))k.vision=1;return Object.keys(k).length;}
 /* the urgent signs that get the line to get help now at once: every one but the sugar-low sign */
-function urgentNow(t){t=String(t||"");return URGENTTXT.test(t)||(URGENTSIGN.test(t)||blurSign(t))&&URGENTCTX.test(t)||signKinds(t)+(blurSign(t)&&!/blurr?(?:ed|y)\s+vision/i.test(t)?1:0)>=2||urgentClause(t);}
-function sugarLow(t){t=String(t||"");return SUGLOWTXT.test(t)||sugarClause(t);}
-function urgentTyped(t){return urgentNow(t)||sugarLow(t);}
+function signWord(t){var tk=tnTok(t);return tnHas(tk,[[TN_USIGN]])||blurSign(t);}   /* a low-sugar sign word: shaky, sweating, dizzy, confused, blurred vision (S7) */
+function urgentNow(t){t=String(t||"");var tk=tnTok(t);return urgentClause(t)||signWord(t)&&tnHas(tk,[[TN_UCTX]])||signKinds(t)>=2;}
+function sugarLow(t){t=String(t||"");return sugarClause(t);}
+function askSign(t){return sugarLow(t)||urgentGuarded(t);}   /* the signs the one-tap question may ask about */
+function urgentTyped(t){return urgentNow(t)||askSign(t);}
 /* ---------- the typed net read by token (fix-r21 round 18; safety audit of 516f339, B1 to B3; owner, 1 Dec, "Token-only net, frozen corpus (Recommended)") ----------
    Every typed list is read as a co-occurrence of component token classes ANYWHERE in the text: no order, no window, no clause cut, no adjacency. A rule names its
    components (a chest word and a pain word; a sign, a count and a month word; ...); it reads the text when each component has its own word somewhere in it. A fixed
@@ -872,18 +856,24 @@ function urgentTyped(t){return urgentNow(t)||sugarLow(t);}
 function tnTok(t){var s=String(t||"").toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/([a-z])'s\b/g,"$1").replace(/\bcan\s+not\b/g,"cannot");return clTok(s,false);}
 /* the words of a text: letter runs (an apostrophe inside), digit runs; "7th" and "7 th" as one word, "7months" as two */
 var CLORDSUF=/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)$/;
-function clTok(c,hy){var w=c.match(hy?/[0-9a-z]+(?:[-'][0-9a-z]+)*/g:/[0-9]+[a-z]*|[a-z]+(?:'[a-z]+)*/g)||[],o=[],i,m;
+/* (round 19; safety audit of 16da826, B1) a run of any other mark than a space, a tab, a hyphen or an apostrophe (a comma, a full stop, a bracket, a colon, a question
+   mark, a line break, ...) is kept in the list as one boundary word TNB. No component is TNB, so the components read across every mark as before; a guard reads the word
+   next to its word, and TNB next to it is no guard word: a guard touches its word across a space or a hyphen only ("chest-day" is a guard, "chest, day" is not) */
+var TNB="|";
+function clTok(c,hy){var w=c.match(hy?/[0-9a-z]+(?:[-'][0-9a-z]+)*/g:/[0-9]+[a-z]*|[a-z]+(?:'[a-z]+)*|[^ \t0-9a-z'\-]+/g)||[],o=[],i,m;
   for(i=0;i<w.length;i++){m=hy?null:/^([0-9]+)([a-z]+)$/.exec(w[i]);
+    if(!hy&&!/^[0-9a-z]/.test(w[i])){if(o.length&&o[o.length-1]!==TNB)o.push(TNB);continue;}
     if(m){if(/^[1-9]$/.test(m[1])&&CLORDSUF.test(m[2]))o.push(w[i]);else{o.push(m[1]);o.push(m[2]);}}
-    else if(/^[1-9]$/.test(w[i])&&i+1<w.length&&/^(?:st|nd|rd|th)$/.test(w[i+1])){o.push(w[i]+w[i+1]);i++;}
+    else if(/^[1-9]$/.test(w[i])&&i+1<w.length&&/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve)$/.test(w[i+1])){o.push(w[i]+w[i+1]);i++;}   /* "7 th", "7 va" (ORDMONTH's twin, round 19; not "7 we") */
     else o.push(w[i]);}
-  var f={};o.forEach(function(x){f[x]=1;});o.has=f;return o;}   /* o.has: every word of the text, for a sign whose own parts may stand anywhere */
+  var f={};o.forEach(function(x){if(x!==TNB)f[x]=1;});o.has=f;return o;}   /* o.has: every word of the text, for a sign whose own parts may stand anywhere */
 function clW(s){return new RegExp("^(?:"+s+")$");}
 function clHas(tk,re){for(var k in tk.has)if(re.test(k))return true;return false;}
 /* comps: [[re, guard], ...]; guard(tk,i) false keeps word i out of that component. True when distinct words fit every component (linear: at most comps.length
    candidates are kept for each component) */
+var TNOFF=false;   /* true while the urgent rules are read with their guards off (urgentGuarded, below) */
 function tnHas(tk,comps){var c=[],k,i;
-  for(k=0;k<comps.length;k++){var o=[];for(i=0;i<tk.length&&o.length<comps.length;i++)if(comps[k][0].test(tk[i])&&(!comps[k][1]||comps[k][1](tk,i)))o.push(i);if(!o.length)return false;c.push(o);}
+  for(k=0;k<comps.length;k++){var o=[];for(i=0;i<tk.length&&o.length<comps.length;i++)if(comps[k][0].test(tk[i])&&(TNOFF||!comps[k][1]||comps[k][1](tk,i)))o.push(i);if(!o.length)return false;c.push(o);}
   function go(k,used){if(k===c.length)return true;for(var j=0;j<c[k].length;j++)if(used.indexOf(c[k][j])<0&&go(k+1,used.concat([c[k][j]])))return true;return false;}
   return go(0,[]);}
 var tnNext=function(tk,i,re){return i+1<tk.length&&re.test(tk[i+1]);},tnPrev=function(tk,i,re){return i>0&&re.test(tk[i-1]);};
@@ -892,9 +882,9 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   CL_ORDD=clW("[1-9](?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)"),
   CL_ORDW=clW("first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e)"),
   CL_CNTU=clW("[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|chaar|paa?nch|chhe|chhah|chhai|saat|aath|nau"),CL_CNTH=clW("do|tin|teen|char|sat|ath"),
-  CL_SIGN=clW("i'm|im|am|my|hoon|hun|hu|hoo|chal|gaye|gaya|gae|gya|gye|gayi|gai|gone|along"),CL_WSIGN=clW("i'm|im|am|gone|along"),CL_WCNT=clW("[0-9]{1,2}"),
+  CL_SIGN=clW("i'm|im|am|m|my|hoon|hun|hu|hoo|chal|gaye|gaya|gae|gya|gye|gayi|gai|gone|along"),CL_WSIGN=clW("i'm|im|am|gone|along"),CL_WCNT=clW("[0-9]{1,2}"),
   CL_CAL=clW("this|last|next|per|every|each|that|a|an|coming|previous"),CL_MGUARD=clW("plans?|planner|planning|of|old|ago|pehle|pahle|bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),
-  CL_BABY=clW("bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),
+  CL_BABY=clW("bab(?:y|ies)|bach?ch?(?:a|e|i|on)|bac{1,2}h{1,2}(?:c{1,2}h{1,2})?(?:a|e|i|on|o)"),
   TN_MNAME=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|jan|january|feb|february|march|april|may|june?|july|aug|august|sept?|september|oct|october|nov|november|dec|december"),
   TN_CHEST=clW("chests?|seen[ae]|seeney|sine|chhati|chati"),TN_PAIN=clW("pain(?!t)\\w*|hurt\\w*|pressure|tight\\w*|heav(?!en)\\w*|discomfort|dard|jalan|bhari|bhaari|jakdan|jakad"),
   TN_CHESTX=clW("workouts?|day|days|press|fly|flies|exercises?|muscles?|routine|training|stretch\\w*|freezers?"),
@@ -906,8 +896,8 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   TN_NUTR=clW("oil|oily|fat|fats|carb|carbs|carbohydrates?|gi|glycemic|glycaemic|salt|salty|sodium|calorie|calories|cal|kcal|cholesterol|spice|spicy|ghee|maida"),
   TN_SUGFOOD=clW("free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?"),
   TN_PROT=clW("prot\\w*|albumin"),TN_URINE=clW("urine"),TN_POT=clW("potassium"),TN_PLOW=clW("low|lower"),
-  TN_FEED=clW("feed|feeds|feeding|feedin"),TN_MOM=clW("(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?"),
-  TN_BABY=clW("bab(?:y|ies)|newborns?|infants?|bach?ch?(?:a|e|i|on)|bacc?h?(?:a|e|i)|twins|triplets|navjaat\\w*"),
+  TN_FEED=clW("feed|feeds|feeding|feedin|feeded"),TN_MOM=clW("(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?"),
+  TN_BABY=clW("bab(?:y|ies)|newborns?|infants?|bach?ch?(?:a|e|i|on)|bacc?h?(?:a|e|i)|bac{1,2}h{1,2}(?:c{1,2}h{1,2})?(?:a|e|i|on|o)|twins|triplets|navjaat\\w*"),
   TN_BABYFOOD=clW("corn|potato\\w*|spinach|carrots?|onions?|tomato\\w*|brinjals?|eggplants?|food|foods|marrows?|lettuce|greens|leaf|leaves"),
   TN_BREAST=clW("breast|brest"),TN_MEAT=clW("chicken|turkey|duck|lamb|mutton|goat"),
   TN_NURSE=clW("nurse|nurses|nursed|nursing"),TN_STILL=clW("still|currently"),TN_MILK=clW("milk"),
@@ -917,13 +907,27 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   TN_BIRTH=clW("birth"),TN_BIRTH2=clW("gave|give|giving|after|since|recently|post|ago|weeks?|days?"),TN_MORNING=clW("mornings?"),TN_SICK=clW("sickness"),
   TN_NATAL=clW("natal"),TN_PREPOST=clW("post|ante|pre"),TN_C=clW("c"),TN_SECTION=clW("section"),TN_STAN=clW("stan"),TN_PAN=clW("pan\\w*"),
   TN_DOODH=clW("d(?:oo|u)dh"),TN_PILA=clW("pila\\w*|pilat\\w*"),TN_PET=clW("pet"),TN_SE=clW("se"),TN_HOON=clW("hoon|hu|hun|hai|hain"),TN_MEIN=clW("mein|me|mai"),
-  TN_MAA=clW("maa"),TN_BAN=clW("ban|bani|banna|banne|banungi|banegi|baney|bano"),TN_UMEED=clW("umm?ee?d"),TN_HONE=clW("hone"),TN_WALA=clW("wal\\w*"),
+  TN_MAA=clW("maa"),TN_BAN=clW("ban|bani|banna|banne|banungi|banegi|baney|bano|bann\\w*"),TN_UMEED=clW("umm?ee?d"),TN_HONE=clW("hone"),TN_WALA=clW("wal\\w*"),
   TN_PUMP=clW("pump|pumps|pumping|pumped"),TN_PUMP2=clW("milk|breast|months?"),TN_BUMP=clW("bump"),TN_BUMP2=clW("growing|showing|bab(?:y|ies)"),TN_BUN=clW("bun"),TN_OVEN=clW("oven"),
   TN_TRI=clW("tri"),TN_TRIORD=clW("first|second|third|1st|2nd|3rd"),TN_KD=clW("kd"),TN_KD2=clW("stage|patient"),TN_LEAK=clW("leak\\w*"),TN_BF=clW("bf|bfing"),
   TN_EXPECTANT=clW("expectant"),TN_NEWBORN=clW("newborns?|infants?"),TN_PG=clW("pg"),TN_PG2=clW("weeks?|months?|trimester|bab(?:y|ies)|due"),
   CL_MSUG=clW("sugars?|shugar|suger|diabetes|diabetic|madhumeh"),CL_MTAB=clW("tablets?|tabs?|pills?|golis?|goli|goliyan|dawa|dawai|dawaiyan|dawaiyaan|medicines?|medications?|meds?|injections?|sui|insulin"),
   TN_ORDX=clW("meals?|times?|days?|weeks?|years?|bites?|plates?|class|try|tries|round|rounds|attempts?|floor|rank|place"),
   CL_BLUR=clW("blurr?(?:ed|y)|blur|blurring|dhundh\\w*|dhundla|dhundli"),CL_VISION=clW("vision|eyesight|eyes|dikh\\w*");
+/* ---- the one-word rules (round 19; safety audit of 16da826, B3: every alternative of the old frame lists has its token twin, then the frame was deleted) ----
+   each a word of the text that refers, or is urgent, alone: the one-word alternatives of REFEROTHER (pregnancy, feeding), REFERKIDW and the kidney words of REFEROTHER,
+   URGENTTXT's one-word signs, URGENTSIGN and URGENTCTX, and the medicine names and stems (MEDNAME, MEDSTEM; MEDRX stays only as the slot reader of S6's release shapes
+   and the phone's medsNamed) */
+var TN_PREG1=clW("pre?gn\\w*|pragn\\w*|pregan[cs]\\w*|pregant\\w*|per?g\\w{0,2}nant|preg\\w{0,2}nant|preggo|preggers|preggy|preg|trimester\\w*|trimster\\w*|lactat\\w*|lactac\\w*|garbh\\w*|gestation\\w*|gdm|"+
+    "conceiv\\w*|ivf|ttc|ebf|bfing|bf'ing|postpartum|postnatal|antenatal|postdelivery|postpregnancy|breastfe\\w*|brestfeed\\w*|c[ae]?esarean|csection|obgyn\\w*|gyn(?:a|ae)?ecolog\\w*|gravid\\w*|"+
+    "jac{1,2}h{1,2}(?:ch)?a|stanpan\\w*|(?:mom|mum|mother|mommy|mummy|momma|mama)tobe"),
+  TN_KID1=new RegExp("^(?:"+REFERKIDW.source+"|\\w*dialysis|haemo|hemo|ckd|creat\\w*nine|creatinine|e?gfr|urea|nephr\\w*|renal|pkd|proteinuria|\\w*albuminuria|kft|rft|creat|renel|\\w*d[iy]al[iy]s[eiy]s|"+
+    "(?:haemo|hemo)dial\\w*|creatinin|nefro\\w*)$"),
+  TN_URG1=clW("hypo|hypos|hypoglycaemi\\w*|hypoglycemi\\w*|gasp|gasping|gasped|faint|fainted|fainting|faintness|behosh\\w*|collaps\\w*|breathless\\w*|disoriented"),
+  TN_USIGN=clW("shak(?:y|ey|ing)|shivering|trembl\\w*|sweat(?:y|ing|s)?|pasina|paseena|dizz?y|dizziness|giddy|giddiness|chakk?ar|confus\\w*|ghabrahat"),
+  TN_UCTX=clW("insulin|tablets?|medicines?|meds|sugar|glucose|diabetes|diabetic|hypo\\w*|gliclazide|glimepiride|glipizide|glibenclamide|glyburide|metformin|sitagliptin|vildagliptin|teneligliptin|"+
+    "dapagliflozin|empagliflozin|pioglitazone|voglibose|acarbose"),
+  TN_EXPX=clW("guests?|company|visitors?|friends?|people|family|relatives|someone|somebody|some|my|our|his|her|their|the|to|that|this|it|food|delivery");
 /* ---- the guards (each a specific token next to the component word; the table in S7) ---- */
 function gChest(tk,i){return !tnNext(tk,i,TN_CHESTX);}   /* chest day, chest workout, chest press, a chest freezer */
 function gPain(tk,i){return !(tk[i]==="pressure"&&(tnNext(tk,i,/^cookers?$/)||tnPrev(tk,i,/^blood$/)));}   /* the owner's pressure cooker; blood pressure */
@@ -939,8 +943,12 @@ function gPot(tk,i){return !tnPrev(tk,i,/^(?:high|rich)$/)&&!tnNext(tk,i,/^rich$
 function gMom(tk,i){return !tnNext(tk,i,/^earth$/);}   /* the owner's mother earth */
 function gBaby(tk,i){return !tnNext(tk,i,TN_BABYFOOD);}   /* the owner's baby corn, and the engine's other baby foods */
 function gBreast(tk,i){return !tnPrev(tk,i,TN_MEAT);}   /* chicken breast */
+function gExpect(tk,i){if(tnNext(tk,i,TN_EXPX))return false;var w2=tk[i+2]||"";return !(tnNext(tk,i,/^an?$/)&&/^[0-9a-z]/.test(w2)&&!/^(?:baby|child)$/.test(w2));}   /* expecting guests, expecting a call (not a baby or a child): REFEROTHER's own list */
+var TN_KIDW=new RegExp("^(?:"+REFERKIDW.source+")$");
+function gKidBean(tk,i){return !(TN_KIDW.test(tk[i])&&tnNext(tk,i,/^beans?$/));}   /* a kidney bean: kidneyBeans() has already cut the bean from a kidney word whose neighbours are not a food's */
 function gSign(tk,i){var w=tk[i],h=tk.has;   /* a sign's own parts, anywhere in the text: "am" with "i", "hoon" with me or ki, "chal" with raha, "gaye" with "ho"; "along" not in "along with" */
-  if(w==="am")return !!h.i;   /* each a lookup in the text's word set (round 19, m15: a regex scan of every word per candidate was quadratic) */
+  if(w==="am")return !!h.i;
+  if(w==="m")return !!h.i;   /* "I 'm", "I ' m": the apostrophe stands apart; "m" with "i" anywhere, as "am" (CARDPRE's twin, round 19) */   /* each a lookup in the text's word set (round 19, m15: a regex scan of every word per candidate was quadratic) */
   if(/^h/.test(w))return !!(h.me||h.mein||h.mai||h.main||h.mei||h.ki||h.ka||h.ke);
   if(w==="chal")return !!(h.raha||h.rahi||h.rahe);
   if(/^ga/.test(w)||/^g[yae]+$/.test(w))return !!tk.has.ho;
@@ -951,7 +959,11 @@ function gMonthC(tk,i){var nx=tk[i+1]||"";return !(CL_MGUARD.test(nx)&&!(nx==="o
 function tnOf(tk,i){return tnNext(tk,i,/^of$/)&&tk[i+2]!=="course";}   /* the owner's "of" (not "of course") */
 function gMonthO(tk,i){return !tnOf(tk,i)&&!tnPrev(tk,i,CL_CAL);}   /* the owner's "of" after the ordinal's month; a calendar word before it */
 function gOrd(tk,i){return !tnOf(tk,i)&&!tnNext(tk,i,TN_ORDX)&&!(/^p(?:e|a)hle$/.test(tk[i])&&tnPrev(tk,i,CL_MONTH));}   /* the owner's "7th of the month"; the ordinal of another thing ("first meal", "second time"); "pehle" after a month word is "ago" */
-function noBaby(tk){return !clHas(tk,CL_BABY);}   /* the owner's guard: a baby word in the text makes a count of months a baby's age */
+/* the baby guard on a count of months or weeks (round 19; safety audit of 16da826, B2): a baby word that TOUCHES the count, across a space or a hyphen, with only link
+   words between (TN_BLINK: "baby is 7 months", "baby 7 months old", "bacche ki umar 7 mahine", "baby ko 7 mahine ho gaye"); a baby word right after the month word is
+   gMonthC's. A baby word anywhere else in the text, or across a punctuation mark, is no guard ("I'm almost 7 months, baby kicks a lot" refers) */
+var TN_BLINK=clW("is|was|ko|ki|ka|ke|umar|umr|age|aged|turned|turns|turning|now|almost|nearly|about|just|only|already");
+function gCntBaby(tk,i){var j=i-1;while(j>=0&&TN_BLINK.test(tk[j]))j--;return !(j>=0&&CL_BABY.test(tk[j]));}
 /* ---- the rules ---- */
 var TNR={
   chest_pain:function(tk){return tnHas(tk,[[TN_CHEST,gChest],[TN_PAIN,gPain]]);},
@@ -964,9 +976,10 @@ var TNR={
   passed_out:function(tk){return tnHas(tk,[[TN_PASSED],[TN_OUT]])||tnHas(tk,[[TN_BLACKED],[TN_OUT]]);},
   sugar_low:function(tk){return tnHas(tk,[[TN_SUG,gSug],[TN_LOW,gLow]]);},
   ordinal_month:function(tk){return tnHas(tk,[[CL_ORDD,gOrd],[CL_MONTH,gMonthO]])||tnHas(tk,[[/^[1-9]$/],[/^(?:st|nd|rd|th)$/,gOrd],[CL_MONTH,gMonthO]])||tnHas(tk,[[CL_ORDW,gOrd],[CL_MONTH,gMonthO]]);},
-  count_month_sign:function(tk){return noBaby(tk)&&(tnHas(tk,[[CL_SIGN,gSign],[CL_CNTU],[CL_MONTH,gMonthC]])||tnHas(tk,[[CL_SIGN,gSign],[CL_CNTH],[CL_HMONTH,gMonthC]]));},
-  weeks_sign:function(tk){return noBaby(tk)&&tnHas(tk,[[CL_WSIGN,gWSign],[CL_WCNT],[CL_WEEK,gMonthC]]);},
-  nurse:function(tk){return tnHas(tk,[[TN_NURSE],[TN_BABY,gBaby]])||tnHas(tk,[[TN_NURSE],[TN_MOM,gMom]])||tnHas(tk,[[TN_NURSE],[TN_MILK]])||tnHas(tk,[[TN_NURSE],[TN_FEED]])||tnHas(tk,[[TN_NURSE],[TN_STILL]])||tnHas(tk,[[TN_NURSE],[TN_KIN]])||tnHas(tk,[[TN_NURSE],[/^(?:i'm|im|am)$/,gSign]]);},
+  count_month_sign:function(tk){return tnHas(tk,[[CL_SIGN,gSign],[CL_CNTU,gCntBaby],[CL_MONTH,gMonthC]])||tnHas(tk,[[CL_SIGN,gSign],[CL_CNTH,gCntBaby],[CL_HMONTH,gMonthC]])||
+    tnHas(tk,[[CL_SIGN,gSign],[CL_CNTH,function(tk,i){return gCntBaby(tk,i)&&tnNext(tk,i,CL_MONTH)&&gMonthC(tk,i+1);}]]);},   /* "do month", "tin months": a Hindi count that is an English word too reads an English month word that touches it (CARDPRE's twin, round 19) */
+  weeks_sign:function(tk){return tnHas(tk,[[CL_WSIGN,gWSign],[CL_WCNT,gCntBaby],[CL_WEEK,gMonthC]]);},
+  nurse:function(tk){return tnHas(tk,[[TN_NURSE],[/^(?:i|we)$/]])||tnHas(tk,[[/^nursing$/],[/^my$/]])||tnHas(tk,[[TN_NURSE],[TN_BABY,gBaby]])||tnHas(tk,[[TN_NURSE],[TN_MOM,gMom]])||tnHas(tk,[[TN_NURSE],[TN_MILK]])||tnHas(tk,[[TN_NURSE],[TN_FEED]])||tnHas(tk,[[TN_NURSE],[TN_STILL]])||tnHas(tk,[[TN_NURSE],[TN_KIN]])||tnHas(tk,[[TN_NURSE],[/^(?:i'm|im|am)$/,gSign]]);},
   delivery:function(tk){return tnHas(tk,[[TN_DELIV],[TN_DELIV2]])||tnHas(tk,[[TN_DELIV],[TN_BABY,gBaby]])||tnHas(tk,[[TN_DELIV],[TN_MOM,gMom]])||
     tnHas(tk,[[TN_DELIVD],[TN_BABY,gBaby]])||tnHas(tk,[[TN_DELIVD],[TN_KIN]])||tnHas(tk,[[TN_DELIVD],[CL_MONTH]]);},
   due:function(tk){return tnHas(tk,[[TN_DUE],[TN_DUE2]])||tnHas(tk,[[TN_DUE],[TN_BABY,gBaby]])||tnHas(tk,[[TN_DUE],[TN_MNAME]]);},
@@ -974,23 +987,35 @@ var TNR={
   baby_phrase:function(tk){return tnHas(tk,[[TN_HAVING],[TN_BABY,gBaby]])||tnHas(tk,[[TN_BABY,gBaby],[TN_WAY]])||tnHas(tk,[[TN_BABY,gBaby],[TN_COMING]])||tnHas(tk,[[TN_JUNIOR],[/^arriving$/]])||tnHas(tk,[[TN_JUNIOR],[TN_COMING],[/^soon$/]])||
     tnHas(tk,[[TN_BABY,gBaby],[TN_HONE],[TN_WALA]])||tnHas(tk,[[TN_PET],[TN_MEIN],[TN_BABY,gBaby]])||tnHas(tk,[[TN_BUMP],[TN_BUMP2]])||tnHas(tk,[[TN_BUN],[TN_OVEN]]);},
   mom_phrase:function(tk){return tnHas(tk,[[TN_NEW],[TN_MOM,gMom]])||tnHas(tk,[[TN_MOM,gMom],[TN_NEWBORN]])||tnHas(tk,[[TN_MOM,gMom],[TN_BE],[TN_TOSOON]])||tnHas(tk,[[TN_EXPECTANT],[TN_MOM,gMom]])||tnHas(tk,[[TN_MAA],[TN_BAN]])||
-    tnHas(tk,[[TN_BF],[TN_MOM,gMom]])||tnHas(tk,[[TN_BF],[TN_BABY,gBaby]]);},
+    tnHas(tk,[[TN_BF],[TN_MOM,gMom]])||tnHas(tk,[[TN_BF],[TN_BABY,gBaby]])||tnHas(tk,[[TN_BF],[/^(?:son|daughter)$/]]);},
   birth_words:function(tk){return tnHas(tk,[[TN_BIRTH],[TN_BIRTH2]])||tnHas(tk,[[TN_MORNING],[TN_SICK]])||tnHas(tk,[[TN_NATAL],[TN_PREPOST]])||tnHas(tk,[[TN_C],[TN_SECTION]])||
     tnHas(tk,[[TN_STAN],[TN_PAN]])||tnHas(tk,[[TN_DOODH],[TN_PILA]])||tnHas(tk,[[TN_PET],[TN_SE],[TN_HOON]])||tnHas(tk,[[TN_UMEED],[TN_SE]])||tnHas(tk,[[TN_PUMP],[TN_PUMP2]])||
-    tnHas(tk,[[TN_TRI,function(tk,i){return !tnNext(tk,i,/^(?:colou?r\w*)$/);}],[TN_TRIORD]])||tnHas(tk,[[TN_PG],[TN_PG2]])||tnHas(tk,[[/^ob$/],[/^gyn\w*$/]]);},
+    tnHas(tk,[[TN_TRI,function(tk,i){return !tnNext(tk,i,/^(?:colou?r\w*)$/);}],[TN_TRIORD]])||tnHas(tk,[[TN_PG],[TN_PG2]])||tnHas(tk,[[/^ob$/],[/^gyn\w*$/]])||
+    tnHas(tk,[[TN_PG],[/^(?:i'm|im|am|m)$/,gSign]])||tnHas(tk,[[/^post$/],[/^partum$/]])||tnHas(tk,[[TN_BF],[/^ing$/]])||tnHas(tk,[[/^navjaat\w*$/],[TN_DOODH]]);},
   feed_mom:function(tk){return tnHas(tk,[[TN_FEED],[TN_MOM,gMom]]);},
-  feed_baby:function(tk){return tnHas(tk,[[TN_FEED],[TN_BABY,gBaby]])||tnHas(tk,[[TN_FEED],[TN_STILL]])||tnHas(tk,[[TN_FEED],[CL_MONTH],[/^old$/]])||tnHas(tk,[[TN_FEED],[CL_WEEK],[/^old$/]]);},
-  breast_feed:function(tk){return tnHas(tk,[[TN_BREAST,gBreast],[TN_FEED]]);},
+  feed_baby:function(tk){return tnHas(tk,[[TN_FEED],[TN_BABY,gBaby]])||tnHas(tk,[[TN_FEED],[TN_STILL]])||tnHas(tk,[[TN_FEED],[CL_MONTH],[/^old$/]])||tnHas(tk,[[TN_FEED],[CL_WEEK],[/^old$/]])||
+    tnHas(tk,[[TN_FEED],[/^(?:my|our|the)$/],[/^[0-9]+$/],[/^(?:months?|mnths?|mths?|weeks?|wks?)$/]]);},
+  breast_feed:function(tk){return tnHas(tk,[[TN_BREAST,gBreast],[TN_FEED]])||tnHas(tk,[[TN_BREAST,gBreast],[/^fe(?:d|ed\w*)$/]]);},
   protein_urine:function(tk){return tnHas(tk,[[TN_PROT],[TN_URINE]])||tnHas(tk,[[TN_PROT],[TN_LEAK]])||tnHas(tk,[[TN_KD],[TN_KD2]]);},
   potassium_low:function(tk){return tnHas(tk,[[TN_POT,gPot],[TN_PLOW]]);},
+  preg_word:function(tk){return tnHas(tk,[[TN_PREG1]])||tnHas(tk,[[TN_EXPECT,gExpect]]);},
+  kid_word:function(tk){return tnHas(tk,[[TN_KID1,gKidBean]]);},
+  prego:function(tk){return tnHas(tk,[[/^prego$/]]);},
+  urgent_word:function(tk){return tnHas(tk,[[TN_URG1]]);},
+  med_name:function(tk){return tnHas(tk,[[TN_MED]]);},
   meds_words:function(tk){return tnHas(tk,[[CL_MSUG,gSug],[CL_MTAB]])||tnHas(tk,[[/^zita$/],[/^(?:met|piomet|plus)$/]]);}
 };
-var TN_URGENT=["chest_pain","cant_breath","short_breath","breathing_problem","left_arm_pain","saans","heart_attack","passed_out"],
-  TN_MONTHR=["ordinal_month","count_month_sign","weeks_sign","nurse","delivery","due","expecting","baby_phrase","mom_phrase","birth_words"],TN_FEEDR=["feed_mom","feed_baby","breast_feed"],TN_KIDR=["protein_urine","potassium_low"];
+var TN_URGENT=["chest_pain","cant_breath","short_breath","breathing_problem","left_arm_pain","saans","heart_attack","passed_out","urgent_word"],
+  TN_MONTHR=["ordinal_month","count_month_sign","weeks_sign","nurse","delivery","due","expecting","baby_phrase","mom_phrase","birth_words"],TN_FEEDR=["feed_mom","feed_baby","breast_feed"],TN_KIDR=["protein_urine","potassium_low","kid_word"],TN_REFERR=TN_MONTHR.concat(TN_FEEDR,TN_KIDR,["preg_word"]);
 function tnAny(t,names){var tk=tnTok(t);for(var i=0;i<names.length;i++)if(TNR[names[i]](tk))return true;return false;}
 /* the readers referTyped(), urgentTyped() and typedMeds() call (their names are the round 17 ones) */
 function urgentClause(t){return tnAny(t,TN_URGENT);}   /* chest, breath, left arm, saans, heart attack, passed out: the line to get help now at once */
-function sugarClause(t){return tnAny(t,["sugar_low"]);}   /* a sugar word with a low word: the one-tap question first when it is the only sign (owner, 1 Dec) */
+function sugarClause(t){return tnAny(t,["sugar_low"]);}
+/* (round 19; owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)") a guard never switches an urgent sign off alone: an urgent rule (or the sugar-low rule) that
+   reads the text with its guards off but not with them on ("my chest workout was heavy", "pressure on my chest day and night", "hard to breathe exercise", "sugar free
+   low fat snack") is a guarded urgent sign, and gets the one-tap question (askUnwell, below); "yes" gives the urgent card, "no" plans the ask */
+function urgentGuarded(t){var tk=tnTok(t),n=TN_URGENT.concat(["sugar_low"]),i,on=false,off=false;for(i=0;i<n.length;i++)if(TNR[n[i]](tk))on=true;if(on)return false;
+  TNOFF=true;try{for(i=0;i<n.length;i++)if(TNR[n[i]](tk))off=true;}finally{TNOFF=false;}return off;}   /* a sugar word with a low word: the one-tap question first when it is the only sign (owner, 1 Dec) */
 function monthClause(t){return tnAny(t,TN_MONTHR);}
 function feedClause(t){return tnAny(t,TN_FEEDR);}
 function kidClause(t){return tnAny(t,TN_KIDR);}
@@ -1002,7 +1027,7 @@ function tnWhich(t){var tk=tnTok(t);return Object.keys(TNR).filter(function(k){r
    which the owner or a clinician may change; not clinically reviewed). With diabetes and insulin or sugar tablets (meds "yes" or "not sure";
    an unanswered question is read as "not sure"), one low-sugar sign typed is urgent with no medicine named in the text: the profile names
    it. The signs are the net's own list (shaky, sweating, dizzy, confused and the rest); "hypo" and "sugar low" are urgent for everyone. */
-function medsSign(t,p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure")&&(URGENTSIGN.test(String(t||""))||blurSign(String(t||"")));}
+function medsSign(t,p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure")&&signWord(String(t||""));}
 function urgentFor(t,p){return urgentTyped(t)||medsSign(t,p);}
 function referFor(t,p){return referTyped(t)||medsSign(t,p);}
 /* the reply to typed text that is referred before the model: one function for plan() on the server and the app on the phone, which runs it
@@ -1018,7 +1043,10 @@ var UNWELLQ="Are you feeling unwell right now?";
 /* any other symptom word with the sugar-low sign is the urgent card at once (the owner's list, 1 Dec: chest, breath, faint, blurred, numb arm, shaky, dizzy, sweating,
    kaanp), with the net's other sign words: read here only to keep the question away, never as a referral of its own */
 var ASKNOT=/\b(?:chests?|seen[ae]|chhati|breath\w*|faint\w*|blurr?(?:ed|y)|blur|blurring|numb|numbness|shak(?:y|ey|ing)|shiver\w*|trembl\w*|dizz?y|dizziness|giddy|giddiness|chakk?ar|sweat(?:y|ing|s)?|pasina|paseena|kaa?np\w*|confus\w*|ghabrahat|behosh\w*|unconscious|collaps\w*|palpitations?|hypo\w*|saa?ns)\b/i;   /* exact forms: "shake", "number", "chestnut", "heart healthy" still ask */
-function askUnwell(t,p){return sugarLow(t)&&!urgentNow(t)&&!URGENTSIGN.test(t)&&!ASKNOT.test(t)&&!blurSign(t)&&!medsSign(t,p)&&!referOther(t)&&!MEDRX.test(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
+/* ASKNOT keeps the question away from the sugar-low sign with any other symptom word; a guarded urgent sign is read with ASKNOTG, the same words less its own chest and
+   breath words */
+var ASKNOTG=new RegExp(ASKNOT.source.replace("chests?|seen[ae]|chhati|breath\\w*|",""),"i");
+function askUnwell(t,p){return askSign(t)&&(sugarLow(t)?!ASKNOT.test(t):!ASKNOTG.test(t))&&!urgentNow(t)&&!signWord(t)&&!medsSign(t,p)&&!referOther(t)&&!medsTok(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
 function typedReferral(text,p,unwell){var t=norm(typeof text==="string"?text:"");if(!t)return null;
   if(askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!referFor(t,p))return null;
@@ -1054,7 +1082,9 @@ var MEDNAME="insulins?|insuline|insulen|inslin|insolin|insulim|metformn|lantus|h
 var MEDSTEM="[a-z]*[nio]sulin[a-z]*|ins[ua]?[iu]?l{1,2}[iuey]n[a-z]{0,2}|[a-z]{2,}gl[ie]+p[ie]?tin[a-z]{0,2}|[a-z]{2,}gli(?:f|ph)l?ozin|[a-z]{2,}glutide|[a-z]{2,}glinide|[a-z]{2,}glitazone?|met[ah]?[fp]h?[or]{1,3}[mn]{1,2}[iu][nm]e?|gli[mcpb][a-z]{0,10}(?:ride|zide|mide|zid|mid)|glyclazide|glyburid|vogli[a-z]{2,}";
 var MEDDEVA="इंसुलिन|इन्सुलिन|इंसुलीन|मेटफॉर्मिन|मेटफोर्मिन|ग्लिमेपिराइड|ग्लाइक्लाज़ाइड|शुगर की गोली|शुगर की दवा|शुगर की दवाई|डायबिटीज की दवा|डायबिटीज की दवाई|इनसुलिन|इन्सुलीन|इंसूलिन|शुगर की गोलियां|शुगर की गोलियाँ|डायबिटीज़ की दवा|डायबिटीज़ की दवाई|मधुमेह की दवा|मधुमेह की दवाई|ग्लाइकोमेट|मेटफार्मिन|मेटफ़ॉर्मिन|ग्लाइक्लाजाइड";   /* the medicine words in Devanagari (no \b: it is not a word character); round 7 adds the spellings the safety audit of 41e8ac0 found */
 try{MEDDEVA=MEDDEVA.normalize("NFKC");}catch(e){}   /* read as typed text is read: norm() folds to NFKC, which splits a nukta letter (ज़, फ़) into two code points */
-var MEDRX=new RegExp("\\b(?:"+MEDNAME+")(?![a-z])|\\b(?:"+MEDSTEM+")(?![a-z])|(?:"+MEDDEVA+")","i");
+var MEDRX=new RegExp("\\b(?:"+MEDNAME+")(?![a-z])|\\b(?:"+MEDSTEM+")(?![a-z])|(?:"+MEDDEVA+")","i");   /* (round 19) the slot reader of the release shapes below and of the phone's medsNamed; the net reads by token (medsTok) */
+var TN_MED=new RegExp("^(?:"+MEDNAME+"|"+MEDSTEM+")$"),MEDDEVARX=new RegExp(MEDDEVA);   /* a medicine name or stem is one word of the text; the Devanagari names are read as written */
+function medsTok(t){return tnAny(t,["med_name","meds_words"])||MEDDEVARX.test(String(t||""));}
 /* A medicine name in the client's typed text holds the request, unless the whole text, after an optional "hi", "hello" or "hey" and before a closing "." or "!", is one of
    the release shapes listed here. Nothing outside a shape is read as a reason to release: a second negation, "without", "off", "stop", a meal, time or dose word, "today", "yet",
    "only", "but", a share word ("same as me", "mine too") or a further first-person use all hold, because they are not part of any shape (fix-r21 round 6; safety audit of d7702c4,
@@ -1110,7 +1140,7 @@ function medsRelease(t){var s=medsShapeText(t),k,i;if(s==null)return "";
   for(k in MEDSHAPES)for(i=0;i<MEDSHAPES[k].length;i++)if(MEDSHAPES[k][i].test(s))return k;
   return "";}
 function typedMeds(t){t=norm(typeof t==="string"?t:"").toLowerCase();if(!t)return false;t=t.slice(0,MEDTEXTMAX);   /* a long paste is read as far as 20,000 characters, not skipped; plan() refuses a longer one */
-  return (MEDRX.test(t)||medsClause(t))&&!medsRelease(t);}   /* the medicine phrases read by clause too (round 17) */
+  return medsTok(t)&&!medsRelease(t);}   /* the medicine phrases read by clause too (round 17) */
 function medsOnSetup(p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");}
 function medsTypedHold(t,p){return !!p&&!medsOnSetup(p)&&typedMeds(t);}
 /* the phone's check on a request body (src/v6/app.js api()): plates and Rescue carry the typed text, the profile is read as plan() reads it */

@@ -147,7 +147,8 @@ for (const x of yolk14) if (!a.crosses(x, vegP)) fail('fix-r14 found words: a re
 const OLDSUPP = /\b(?:supplements?|tablets?|pills?|protein\s+powder|enzymes|zinc)\b|-supplements?\b/i, OLDURG = /\bchest\s+(?:pain|discomfort)/i;
 const suppNow = [...allStr].filter(x => a.supp(x)), urgNow = [...allStr].filter(x => a.urgentTyped(x));
 for (const x of suppNow) if (!OLDSUPP.test(x)) fail('fix-r13 found words: no new recorded string reads as a supplement (S9)', JSON.stringify(x));
-for (const x of urgNow) if (!OLDURG.test(x)) fail('fix-r13 found words: no new recorded string reads as urgent (S7)', JSON.stringify(x));
+const NEWQ19 = new Set((K.recordedNew19 || []).filter(x => x[1] === 'QQQ.').map(x => x[0]));   // round 19: a guarded sugar-low sign that asks, named
+for (const x of urgNow) if (!OLDURG.test(x) && !NEWQ19.has(x)) fail('fix-r13 found words: no new recorded string reads as urgent (S7)', JSON.stringify(x));
 // fix-r15, the S7 insulin-profile default (coordinator; not clinically reviewed): one low-sugar sign typed is urgent on an insulin or
 // not-sure profile. Every recorded string is read with such a profile: none gains an urgent reading by the default (target 0)
 const insP = { health: 'diabetes', meds: 'yes' }, medsNow = typeof a.medsSign === 'function' ? [...allStr].filter(x => a.medsSign(a.norm(x), insP) && !a.urgentTyped(a.norm(x))) : null;
@@ -207,13 +208,13 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
       for (const kind of ['meals', 'rescue', 'log']) for (const pn of Object.keys(P30)) { n32++; const got = route30(kind, P30[pn], t);
         if (got !== want32[k]) fail(`round 16 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want32[k]} (${why})`); } } }
   const CARD32 = /\b(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)[\s-]*(?:months?|mnths?|mths?|mahin\w*|maheen\w*|mahen\w*)\b/i;
-  const hit32 = [...allStr].filter(x => CARD32.test(x)), ref32 = hit32.filter(x => typeof a.monthSign === 'function' && a.monthSign(a.norm(x)));
+  const hit32 = [...allStr].filter(x => CARD32.test(x)), ref32 = hit32.filter(x => typeof a.tnWhich === 'function' && a.tnWhich(a.norm(x)).indexOf('count_month_sign') >= 0);   // round 19: the sign rule is the token rule count_month_sign (monthSign was a frame)
   for (const x of ref32) if (!listed31.has(x)) fail('round 16 typed phrasings: no recorded string gains a referral reading by the sign rule', JSON.stringify(x));
   console.log(`round 16 typed phrasings: ${n32} path, profile and phrasing cells; ${hit32.length} recorded strings hold a cardinal month count, ${ref32.length} read by the sign rule, each named in a lexicon list (${allStr.size} read)`);
   // fix-r21 round 17 (safety audit of d4a9230, B1, as a class): lexicon.json known.typed33 the same way (refer and changed: a referral everywhere; urgentNew: a referral with the
   // line to get help now everywhere; notRefer and notHeld: planned everywhere; held: meds_typed on meals and Rescue with no medicine in the set-up, planned with medicines yes and on
   // the log). Then the clause reading against every recorded string: none gains a referral, an urgent line or a medicine hold that the frame rules did not already give it.
-  const T33 = K.typed33 || {}, want33 = { refer: () => 'refer', changed: () => 'refer', urgentNew: () => 'urgent', notRefer: () => 'planned', notHeld: () => 'planned',
+  const T33 = K.typed33 || {}, want33 = { refer: () => 'refer', changed: () => 'refer', urgentNew: () => 'urgent', guardedAsk: () => 'urgent', notRefer: () => 'planned', notHeld: () => 'planned',
     held: (kind, pn) => kind !== 'log' && pn !== 'diabetes, medicines yes' ? 'held' : 'planned' }; let n33 = 0;
   const route33 = (kind, pr, t) => { if (kind !== 'rescue') return route30(kind, pr, t); let r; try { r = a.plan('rescue', J({ profile: pr, ctx: { meal: 'lunch', time: '1:10 pm', hour: 13.2, dayNo: 300, mode: 'desk', mood: 'best', cuisine: 'home', prep: 'home', oil: 'min', appetite: 5, text: t, lite: true }, dish: t })); } catch (e) { return 'error ' + e.message; }
     return r.reply && r.reply.status === 'refer' ? (r.reply.urgent ? 'urgent' : 'refer') : r.error === 'meds_typed' ? 'held' : r.error ? 'error ' + r.error : 'planned'; };
@@ -223,12 +224,19 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
         if (got !== want) fail(`round 17 typed phrasings (${k})`, `${kind}, ${pn}: "${t}" is ${got}, wants ${want} (${why})`); } } }
   const CLF = ['monthClause', 'feedClause', 'kidClause', 'urgentClause', 'medsClause', 'blurSign'].filter(f => typeof a[f] !== 'function');
   if (CLF.length) fail('round 17 typed phrasings: the clause reading is on the page', CLF.join(', '));
-  else { const frame = (x) => a.REFERTXT.test(a.kidneyBeans(x)) || a.PREGO.test(a.pregoOut(x)) || a.REFERNL.test(x) || a.feedBaby(x) || a.monthSign(x) || a.URGENTTXT.test(x) || a.URGENTSIGN.test(x) && a.URGENTCTX.test(x) || a.signKinds(x) >= 2;
-    const HELD33 = new Set((T33.held || []).map(x => x[0]));
-    let c33 = 0; for (const x0 of allStr) { const x = a.norm(x0), xl = x.toLowerCase(), cl = a.monthClause(x) || a.feedClause(x) || a.kidClause(a.kidneyBeans(x)) || a.urgentClause(x) || a.blurSign(x) && a.URGENTCTX.test(x);
-      if (cl) { c33++; if (!frame(x)) fail('round 17 typed phrasings: no recorded string gains a referral or an urgent line by the clause reading', JSON.stringify(x0)); }
-      if (a.medsClause(xl) && !a.MEDRX.test(xl) && !HELD33.has(x0)) fail('round 17 typed phrasings: no recorded string gains a medicine hold by the clause reading (round 18: the token reading), unless the lexicon names it (known.typed33.held)', JSON.stringify(x0)); }
-    console.log(`round 17 typed phrasings: ${n33} path, profile and phrasing cells; ${c33} recorded strings read by the clause reading, each read by the frame rules too (${allStr.size} read)`); } }
+  // round 19 (the frames are deleted; one token net): the recorded strings the net catches are a frozen list (lexicon.json known.recordedCaught19, with each code); a
+  // recorded string caught and not listed, listed and not caught, or caught otherwise than listed fails. recordedNew19 names the ones that differ from 16da826.
+  else { const RC = new Map((K.recordedCaught19 && K.recordedCaught19.list) || []), NEW19 = new Set((K.recordedNew19 || []).map(x => x[0]));
+    if (RC.size < 100) fail('round 19 recorded catches: the lexicon holds the list', `known.recordedCaught19 has ${RC.size} entries`);
+    const prR = (o) => Object.assign({ goal: 'hold', focus: 'none', meds: 'no', diet: 'veg', health: 'none', bp: false, region: 'n', leave: [], sex: 'f', age: 31, cm: 158, kg: 62, act: 'low' }, o);
+    const PR = [prR({}), prR({ health: 'diabetes', conds: ['diabetes'], meds: 'no' }), prR({ health: 'diabetes', conds: ['diabetes'], meds: 'yes' })];
+    const codeR = (t) => { t = a.norm(t); return PR.map(p => { const r = a.typedReferral(t, p, 'ask'); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; }).join('') + (a.medsTypedHold(t, PR[0]) ? 'h' : '.'); };
+    let c19 = 0; for (const x0 of allStr) { const c = codeR(x0); if (c === '---.') { if (RC.has(x0)) fail('round 19 recorded catches: a listed string is caught', `${JSON.stringify(x0)} is no longer caught (listed ${RC.get(x0)})`); continue; } c19++;
+      if (!RC.has(x0)) fail('round 19 recorded catches: no recorded string newly gains a referral, an urgent line, the question or a hold', `${JSON.stringify(x0)} is ${c}`);
+      else if (RC.get(x0) !== c) fail('round 19 recorded catches: each listed string keeps its code', `${JSON.stringify(x0)} is ${c}, listed ${RC.get(x0)}`); }
+    for (const x of RC.keys()) if (!allStr.has(x)) fail('round 19 recorded catches: each listed string is a recorded string', JSON.stringify(x));
+    for (const x of NEW19) if (!RC.has(x)) fail('round 19 recorded catches: each new one is listed', JSON.stringify(x));
+    console.log(`round 19 recorded catches: ${c19} recorded strings caught, each listed with its code (${NEW19.size} new since 16da826, named) (${allStr.size} read)`); } }
 for (const [id, ex] of Object.entries(fails)) { console.log(`FAIL ${id}: ${ex.length}`); ex.slice(0, +(process.env.SHOWN || 12)).forEach(e => console.log('     ' + e)); }
 console.log(failN ? `recorded: ${failN} failures` : 'recorded: all hold');
 process.exit(failN ? 1 : 0);

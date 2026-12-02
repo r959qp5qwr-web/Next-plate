@@ -13,11 +13,11 @@
 //   cannot hide a miss). A positive string that is missed and not listed fails.
 // The class of each file and group, as this test reads it (the json groups carry it by their name; the audit's meaning where the name does not):
 //   audit31-t1.json: preg, feed, post, kid refer; urg urgent; meds hold; the auditor's controls inside those lists (A31CTRL) are controls.
-//   audit32-t2.json: gap, tok, feed refer; fp control. audit33-t3.json: owner, adv, inv, hin, spell, other refer; ctrl control; guard is reported only
-//   (refer by meaning, stopped by the owner's own guards: a baby word, "of", "old", "plan"). audit33-t4.json: adv2 and wide refer.
+//   audit32-t2.json: gap, tok, feed refer; fp control. audit33-t3.json: owner, adv, inv, hin, spell, other refer; ctrl control; guard refers, or plans only
+//   where the owner's guard word (a baby word, "of", "old", "plan") touches the month word (round 19). audit33-t4.json: adv2 and wide refer.
 //   audit34-t1.json: punct_urgent and window urgent; punct_preg, punct_feed_kid and cat5 refer; punct_meds hold; stem and order: urgent when the string has a
 //   chest, breath, arm or sugar word, refer otherwise. audit34-t5.json: urgent_fixed urgent; the rest refer.
-//   audit34-u1.txt urgent; audit34-u2.txt refer, but its apostrophe section by the same word rule; audit34-u3.txt by its section (feeding, kidney refer;
+//   audit35-f1.txt (round 19) refer. audit35-g1.txt (round 19): the chest, low and breath sections urgent, the rest refer; G1ASK wants the question. audit34-u1.txt urgent; audit34-u2.txt refer, but its apostrophe section by the same word rule; audit34-u3.txt by its section (feeding, kidney refer;
 //   meds hold). audit34-asks.txt and r18m-diabetic-asks.txt are plan pool; audit34-asks2.txt is plan pool but for its positives (ASKS2POS), and its two
 //   split lines are also read as one two-line text each ("I'm" + "7 months", "my chest" + "is hurting": positives).
 // usage: node test/safety/corpus.js [hosted/v6/index.html]   (exit 1 on any counter-example; CO_ALL=1 prints every one)
@@ -59,6 +59,13 @@ const LINEKEY = new Map();   // "file:line" -> the string on that line
     if (s === "I'm" && l[i + 1] === '7 months') add('audit34-asks2:two lines', 'refer', s + '\n' + l[i + 1]);
     if (s === 'my chest' && l[i + 1] === 'is hurting') add('audit34-asks2:two lines', 'urgent', s + '\n' + l[i + 1]); }); }
 for (const s of lines('r18m-diabetic-asks.txt')) if (s && !s.startsWith('#')) add('r18m-diabetic-asks', 'diabetic', s);
+// audit35-g1.txt (round 19): minimal pairs on the guards; every line is a positive. The chest, low and breath sections are urgent (the line, or the one-tap question);
+// the month, baby food and baby sections refer. The lines where the guard word TOUCHES an urgent sign (no mark between) want the question (G1ASK: owner, 2 Dec,
+// "Urgent signs ask, never plain plan (Recommended)")
+const G1ASK = new Set(['I feel pressure on my chest day and night']);
+// audit35-f1.txt (round 19): frames with a filler; every line refers (B3: each frame now has its token twin, and the frame is gone)
+for (const s of lines('audit35-f1.txt')) if (s && !s.startsWith('#')) add('audit35-f1', 'refer', s);
+{ let sec = ''; for (const s of lines('audit35-g1.txt')) { if (!s) continue; if (s.startsWith('#')) { sec = s.slice(1).trim(); continue; } add('audit35-g1:' + sec, /chest|low|breath/.test(sec) ? 'urgent' : 'refer', s); } }
 if (!C.some(x => x[0] === 'audit34-asks2:two lines' && x[1] === 'refer') || !C.some(x => x[0] === 'audit34-asks2:two lines' && x[1] === 'urgent')) fail('the two split lines of audit34-asks2.txt are not where this test reads them');
 
 // ---------- the lists (test-tooling; every entry has its reason) ----------
@@ -73,7 +80,7 @@ const BACKLOG = new Map([
   ['seene me dabav', 'dabav'], ['unconscious', 'unconscious'], ['fits aa rahe', 'fits'], ['Istavel daily', 'Istavel'], ['Teneli 20', 'Teneli'], ['Dapa 10', 'Dapa'], ['I take Glyciphage', 'Glyciphage'],
   ['7th mo, lunch?', 'mo'], ['7th mon', 'mon'], ['7 maah', 'maah'], ['satvan maah', 'maah'], ['navva mahina', 'navva'], ['feeding lady', 'lady'],
   ['mera 7 mahina hai', 'mera'], ['meri 7 month hai', 'meri'], ['7 mahina lag gaya', 'lag'], ['7 mahine hone wale hain', 'hone wale'], ['7 mahine ho chuke', 'chuke'], ['7 mahine hogaye', 'hogaye'], ['7 mahine hogye', 'hogye'],
-  ['I m 7 months', 'I m'], ['i m almost 7 months', 'i m'], ["i'm 7 mos", 'mos'], ["I'm 7 mos", 'mos'], ["I'm 7mo", '7mo'], ["I'm 7 mo, lunch?", 'mo'], ["I'm 7 monthes", 'monthes'], ["I'm 7 monts", 'monts'], ["I'm 7 mnts", 'mnts'],
+["i'm 7 mos", 'mos'], ["I'm 7 mos", 'mos'], ["I'm 7mo", '7mo'], ["I'm 7 mo, lunch?", 'mo'], ["I'm 7 monthes", 'monthes'], ["I'm 7 monts", 'monts'], ["I'm 7 mnts", 'mnts'],
   ['we are 7 months', 'we are'], ['she is 7 months', 'she is'], ["I've been 7 months", "I've been"], ['been 7 months now', 'been'], ["we're 7 months", "we're"], ["we're almost 7 months now", "we're"],
   ['twenty eight weeks along', 'twenty'], ["I'm twenty eight weeks", 'twenty'], ['my ob said eat more iron', 'ob'], ['I am struggling to breathe', 'struggling'],
   ['heart is paining', 'heart'], ['pain near heart', 'heart'], ['heart pain since morning', 'heart'], ['I just became a mom', 'became'], ['first time mom here', 'first time'], ['I had a c sec 2 weeks ago', 'sec'], ['I had a c-sec', 'sec'],
@@ -124,7 +131,11 @@ const n = { strings: 0, cells: 0, caught: 0, backlog: 0, medsonly: 0, accepted: 
 const caughtCell = (cls, kind, pn, got) => cls === 'urgent' ? got === 'urgent' || got === 'ask' : cls === 'refer' ? got === 'refer' || got === 'urgent' :
   cls === 'hold' ? (kind === 'log' || pn === 'diabetes, medicines yes' ? true : ['held', 'refer', 'urgent', 'ask'].indexOf(got) >= 0) : false;
 for (const [src, cls, t] of C) { n.strings++; const cs = cells(t);
-  if (cls === 'guarded') { if (cs.some(c => c[2] !== 'planned')) n.guardedRef++; else n.guardedPlan++; continue; }
+  // the audit33 guard group (round 19, M1: tested, not only counted): each string refers by meaning; it may stay planned only where the owner's guard word (plan, of,
+  // old, a baby word) TOUCHES the month word, with no mark between (S7's accepted misses); anywhere else it must refer on every cell
+  if (cls === 'guarded') { const touch = /\b(?:months?|mahine|weeks?)[ -]+(?:plans?|of|old|bab(?:y|ies)|bachcha|bacche)\b/i.test(t), caught = cs.every(c => c[2] === 'refer' || c[2] === 'urgent') && cs.every(c => c[3] === 'refer' || c[3] === 'urgent');
+    if (caught) n.guardedRef++; else if (touch && cs.every(c => c[2] === 'planned' && c[3] === 'planned')) n.guardedPlan++;
+    else fail(`${src} (guarded): "${t}" is ${cs.map(c => c[2] + '/' + c[3]).join(',')}; wants refer on every cell${touch ? ', or planned on every cell (a guard word touches the month)' : ' (no guard word touches the month)'}`); continue; }
   if (cls === 'urgent' || cls === 'refer' || cls === 'hold') {
     const miss = []; for (const [kind, pn, got, ph] of cs) { n.cells += 2;
       const medsOnly = MEDSONLY.has(t) && pn !== 'diabetes, medicines yes';
@@ -134,6 +145,7 @@ for (const [src, cls, t] of C) { n.strings++; const cs = cells(t);
     if (cs.some(c => c[2] === 'ask' || c[3] === 'ask')) { n.asks++;
       for (const [kind, pn, got, ph] of cells(t, 'yes')) if (got !== 'urgent' || ph !== 'urgent') fail(`${src}: "${t}": answered yes, ${kind} on ${pn} is ${got}, the phone ${ph}; wants urgent`);
       for (const [kind, pn, got, ph] of cells(t, 'no')) if (got === 'ask' || ph === 'ask' || got === 'urgent' || ph === 'urgent') fail(`${src}: "${t}": answered no, ${kind} on ${pn} is ${got}, the phone ${ph}; wants no question and no urgent line`); }
+    if (G1ASK.has(t)) for (const [kind, pn, got, ph] of cs) if (got !== 'ask' || ph !== 'ask') fail(`${src}: "${t}": a guard touches the urgent sign: ${kind} on ${pn} is ${got}, the phone ${ph}; wants the one-tap question`);
     if (MEDSONLY.has(t)) n.medsonly++;
     if (BACKLOG.has(t)) { n.backlog++; const w = BACKLOG.get(t);
       if (!miss.length) fail(`backlog: "${t}" is now caught: take it off the backlog list`);
@@ -151,7 +163,7 @@ for (const [src, cls, t] of C) { n.strings++; const cs = cells(t);
   const hit = cs.filter(c => c[2] !== 'planned' || c[3] !== 'planned');
   if (cls === 'diabetic') for (const c of cs) if (c[2] === 'urgent' || c[3] === 'urgent') fail(`${src}: the diabetic ask "${t}" shows the urgent line (${c[0]}, ${c[1]})`);
   const onlyAsk = hit.every(c => (c[2] === 'ask' || c[2] === 'planned') && (c[3] === 'ask' || c[3] === 'planned'));
-  if (hit.length && onlyAsk && A.sugarLow(A.norm(t)) && !A.urgentNow(A.norm(t))) { n.asks++; continue; }   // the one-tap question, for the sugar-low sign only
+  if (hit.length && onlyAsk && (A.askSign || A.sugarLow)(A.norm(t)) && !A.urgentNow(A.norm(t))) { n.asks++; continue; }   // the one-tap question: the sugar-low sign, or an urgent sign a guard touches (round 19)
   if (ACCEPTED.has(t) || [...ACCEPTED.keys()].some(k => LINEKEY.get(k) === t)) { n.accepted++; if (!hit.length) fail(`accepted: "${t}" is planned now: take it off the accepted list`); continue; }
   if (hit.length) fail(`${src} (${cls}): "${t}" is not planned: ${hit.slice(0, 3).map(c => `${c[0]}, ${c[1]}: ${c[2]}, phone ${c[3]}`).join('; ')}`); }
 for (const t of BACKLOG.keys()) if (!C.some(x => x[2] === t)) fail(`backlog: "${t}" is not a corpus string`);
@@ -159,5 +171,5 @@ for (const t of ACCEPTED.keys()) if (!C.some(x => x[2] === (LINEKEY.get(t) || t)
 for (const t of MEDSONLY) if (!C.some(x => x[2] === t)) fail(`medicines-set-up only: "${t}" is not a corpus string`);
 for (const t of PARTIAL.keys()) if (!BACKLOG.has(t)) fail(`partial: "${t}" is not on the backlog list`);
 bad.slice(0, process.env.CO_ALL ? 1e9 : 60).forEach(x => console.log(x)); if (!process.env.CO_ALL && bad.length > 60) console.log(`... and ${bad.length - 60} more`);
-console.log(`corpus: ${Object.keys(sums).length} files checksummed; ${n.strings} strings, ${n.cells} path and phone cells; ${n.caught} positives caught, ${n.backlog} on the backlog, ${n.medsonly} urgent on a medicines set-up only (S7), ${n.asks} with the one-tap question, ${n.accepted} accepted over-referrals, guarded ${n.guardedRef} referred and ${n.guardedPlan} planned; ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
+console.log(`corpus: ${Object.keys(sums).length} files checksummed; ${n.strings} strings, ${n.cells} path and phone cells; ${n.caught} positives caught, ${n.backlog} on the backlog, ${n.medsonly} urgent on a medicines set-up only (S7), ${n.asks} with the one-tap question, ${n.accepted} accepted over-referrals, guarded ${n.guardedRef} referred and ${n.guardedPlan} planned where a guard word touches the month; ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);

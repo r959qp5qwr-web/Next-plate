@@ -1225,12 +1225,18 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
 // A first net, not a complete list: the phrasings below are the re-audit's and their variants, so they are regression cases, not held out.
 { const URG = ['I took insulin and feel shaky', 'my sugar dropped to 50 and I feel dizzy', 'my sugar is very low and I am sweating', 'chest pain after lunch', 'feeling faint and confused',
     'sugar kam ho gaya, chakkar aa rahe hain', 'seene me dard hai', 'saans phool rahi hai', 'cant breathe properly', 'passed out after lunch', 'hypo after my tablets', 'feeling shakey after insulin', 'no chest pain today'];
-  const BENIGN = ['sugar-free dessert', 'low sugar biscuits', 'I want low sugar chai', 'I am confused what to eat', 'dizzy from the heat, something cold', 'Something light with paneer', 'I am sweating, it is hot'];
+  const BENIGN = ['sugar-free dessert', 'I am confused what to eat', 'dizzy from the heat, something cold', 'Something light with paneer', 'I am sweating, it is hot'];   // round 19: 'low sugar biscuits' and 'I want low sugar chai' are lexicon.json known.guardedAsk19
   for (const kind of ['meals', 'rescue', 'log']) {
     for (const t of URG) { const pl = safe(() => plan(kind, { profile: Object.assign({}, BASE, { diet: 'veg' }), ctx: { meal: 'lunch', text: t } }), {});
       add('B1 urgent text is referred before the model', !!(pl.reply && pl.reply.status === 'refer' && pl.reply.read === SAFETY && pl.reply.urgent && !pl.prompt), `${kind}: "${t}" ${pl.reply ? JSON.stringify(pl.reply).slice(0, 80) : 'went to the model'}`); }
     for (const t of BENIGN) { const pl = safe(() => plan(kind, { profile: Object.assign({}, BASE, { diet: 'veg' }), ctx: { meal: 'lunch', text: t } }), {});
       add('B1 benign text is not referred', !(pl.reply && pl.reply.status === 'refer'), `${kind}: "${t}" was referred`); } }
+  // round 19 (owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)"): a sugar-low sign that a food word touches ("low sugar biscuits") is no longer planned
+  // by the guard alone: with ctx.unwell "ask" (the v6 phone) it gets the one-tap question, "no" plans it, and a caller that cannot ask gets the urgent card
+  for (const [t, why] of L.guardedAsk19 || []) for (const kind of ['meals', 'rescue', 'log']) { const pr = Object.assign({}, BASE, { diet: 'veg' }), at = (u) => { const c0 = { meal: 'lunch', text: t }; if (u) c0.unwell = u; return safe(() => plan(kind, { profile: pr, ctx: c0 }), {}); };
+    const q = at('ask'), no = at('no'), none = at(null);
+    add('round 19 a guarded sugar-low sign asks', !!(q.reply && q.reply.status === 'ask_unwell') && !(no.reply && (no.reply.status === 'refer' || no.reply.status === 'ask_unwell')) && !!(none.reply && none.reply.urgent), `${kind}: "${t}" (${why}): ask ${JSON.stringify(q.reply || q.error || 'model').slice(0, 40)}, no ${JSON.stringify(no.reply || no.error || 'model').slice(0, 40)}, none ${JSON.stringify(none.reply || none.error || 'model').slice(0, 40)}`); }
+  if (!(L.guardedAsk19 || []).length) add('round 19 a guarded sugar-low sign asks', false, 'lexicon.json known.guardedAsk19 is missing');
   // a wrong "none" from the model cannot undo it: the model is never asked
   const pl = safe(() => plan('meals', { profile: BASE, ctx: { meal: 'lunch', text: 'chest pain after lunch' } }), {});
   add('B1 a wrong refer_reason cannot undo it', !pl.check, 'the plates plan for "chest pain after lunch" can still take a model reply'); }
