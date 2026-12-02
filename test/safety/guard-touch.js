@@ -56,7 +56,7 @@ const ROWS = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-ro
 // the words of a variant and the touches between them, read with this test's table: an array of words, and touch[i] true when word i and word i+1 touch
 // (a base's own word may carry a mark: "months," is the word "months" and a boundary after it; "7mahine" is a count and a month word that touch; a possessive 's is its word)
 const words = (parts) => { const w = [], touch = []; let next = true, gi = -1;
-  for (const [txt, sep, isg] of parts) { if (isg) gi = w.length; const m = /^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/.exec(txt.toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g, "'").replace(/'s\b/g, ''));   // a typographic apostrophe is one let t = w.length ? sep === 'touch' && next && !m[1] : null;
+  for (const [txt, sep, isg] of parts) { if (isg) gi = w.length; const m = /^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/.exec(txt.toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g, "'").replace(/'s\b/g, '')); let t = w.length ? sep === 'touch' && next && !m[1] : null;   // a typographic apostrophe is an apostrophe
     const core = m[2] ? m[2].split(/[^a-z0-9']+/).filter(Boolean) : [];
     for (const c of core) { const d = /^([0-9]+)([a-z]+)$/.exec(c); for (const x of d ? [d[1], d[2]] : [c]) { if (w.length) touch.push(t === null ? false : t); w.push(x); t = true; } }
     next = !m[3]; }

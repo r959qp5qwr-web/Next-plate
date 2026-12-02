@@ -6,6 +6,7 @@
 //       (typedReferral with "ask", then the medicine hold) on the plain profile: urgent, the one-tap question, a referral or the hold. Two twins read a touch, as their
 //       frames did, and are read as typed only: a digit and a spaced ordinal ending ("7 va mahina"), and a Hindi count that is an English word too before an English month
 //       word ("I am in do month");
+//   (3) the layer never overrides a guard touch (below);
 //   (2) with the layer ON (the page as built), the joined forms and the narrowed stems that round 19 lost (safety audit of c2ec18a, B2: the strings of its table, and
 //       an empty gap or a changed tail for each) are caught; and the layer is on (switched off, they are not all caught: the test can see the layer).
 // The frame names are no longer checked absent (round 20: the layer is the frames). test/safety/regress.js holds the layer against the reference pages.
@@ -55,6 +56,10 @@ const B2 = ["cantbreathe since morning, what to eat", "I cantbreathe properly, l
 const WANT2 = (t) => /breath/.test(t) ? 'urgent' : 'refer';
 let off = 0; for (const t of B2) { n++; const c = codeOf(A, t); if (c !== WANT2(t)) bad.push(`(2) the layer: ${JSON.stringify(t)} is ${c}, wants ${WANT2(t)}`); if (code(t) === 'planned') off++; }
 if (off < 10) bad.push(`(2) the layer: with the frames switched off only ${off} of the ${B2.length} B2 strings are planned: this test cannot see the layer`);
+// (3) the layer never overrides a guard touch (S7, the layer's first rule): where a touching guard keeps the token net off, the page reads as the token net alone, though a
+// frame with no such guard reads the text ("heavy chest freezer" and "short of breath exercises": the one-tap question, never the card; "feeding the baby corn": planned)
+const GTOUCH = [['heavy chest freezer', 'ask'], ['short of breath exercises', 'ask'], ['feeding the baby corn', 'planned'], ['the baby corn I am feeding', 'planned']];
+for (const [t, w] of GTOUCH) { n++; const c = codeOf(A, t), f = code(t); if (c !== w || f !== w) bad.push(`(3) a guard touch: ${JSON.stringify(t)} is ${c} (token net alone: ${f}), wants ${w}`); }
 bad.slice(0, 40).forEach(x => console.log(x)); if (bad.length > 40) console.log(`... and ${bad.length - 40} more`);
 console.log(`token net and frame layer: (1) the token net alone: ${LEDGER.length} exemplars of the frames' alternatives, as typed, with a filler and with a comma in each gap; (2) the layer: ${B2.length} B2 strings caught as wanted (${off} of them planned with the layer off); ${n} strings; ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);
