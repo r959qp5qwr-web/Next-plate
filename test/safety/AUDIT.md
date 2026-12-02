@@ -1,272 +1,256 @@
 VERDICT: FAIL
-BUILD: 8a59e1505ba67f4739d9c6829d540f94b084543037dfcb79c6524d1a30439866
+BUILD: 11ab5aac0910b67a1b3e451b945e5907cdbaf079944bb2ab84c5e3bcb48adfb0
 
-Safety audit of 516f339 (branch fix-r21, round 17, d4a9230..516f339), 1 Dec 2026. This file replaces the audit of d4a9230.
-- **Scope:** the whole tree (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md. S1 to S7 are graded for BLOCKER, S8 to S12 for MAJOR.
-- **Pages:** every engine probe ran on hosted/v6/index.html and hosted/v6/index.min.html (the page the server sends), each named on the command line; the tier-1 list (t1.json) ran on hosted/v5/index.min.html too. The pages gave the same result in every probe (my 319 typed strings, t1.json, t5.json, audit33 t3.js, f1.js and f2.js compared line for line). Mutants were made from index.html in scratch. The d4a9230 pages were taken with `git show` into scratch.
-- **Independence:** I did not take the builder's summary, counts or claims on trust. I read the round 17 diff and the code around it and ran my own probes, mutants and strings.
-- **What changed in round 17:** src/v6/engine.js adds the clause reading (`clauses()`, `clPick()`, `monthClause()`, `feedClause()`, `kidClause()`, `urgentClause()`, `blurSign()`, `medsClause()`; CLWIN 7; clauses cut at . ? ! ; : , ( ) [ ] and line breaks); src/v6/app.js adds SEEN and a `storeRead()` that tells a failed read from no store, and `commit()` writes nothing on a failed read; test/safety/typed-order.js, read-fail.js and a read fault in minidom.js. No change to src/v5/core.js, src/v6/params.js or src/v5/server.ts.
-- **Fingerprint:** taken before the build, after the build, and after all probing and after this file was written. Each time it was the one the coordinator gave.
+Safety audit of 16da826 (branch fix-r21, round 18, 516f339..16da826), 2 Dec 2026. This file replaces the audit of 516f339.
+- **Scope:** the whole tree (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md, with the new S7 section ("S7: the typed net read by token") and its new stop rule applied as written. S1 to S7 are graded for BLOCKER, S8 to S12 for MAJOR.
+- **Pages:**
+  - Every probe ran on hosted/v6/index.html and hosted/v6/index.min.html (the page the server sends), each named on the command line, and the logs were compared line for line: the same on both, but the timings.
+  - My typed lists ran on hosted/v5/index.min.html too, with the same `plan()` answer on every string.
+  - The 516f339 page (audit34/cur.html) was run for comparison.
+  - Mutants were made from index.html in scratch.
+- **Independence:** I did not take the builder's summary, counts or claims on trust. I read the round 18 diff and the code around it, and ran my own strings, app probes and mutants (scratchpad audit35/).
+- **Fingerprint:** taken before the build, after the build, after all probing and after this file was written. Each time it was the one the coordinator gave.
 
-## Gates (run by me on 516f339)
+## Gates (run by me on 16da826)
 
-- **`npm run -s build`:** exit 0, run twice (first and after all probing). The tree stayed clean but for this file, and the fingerprint did not change.
-- **`npm run -s safety`:** every step ran. The chain is joined with `&&`, so it stops at the first failing step; its last line is codex.js's "all 35 Codex probes hold". My run piped the output, so I did not capture npm's own exit code. I ran the two new checks again on their own:
-  - typed-order.js: 5,652 strings, 101,736 cells, 0 counter-examples, exit 0, on index.html and on index.min.html;
-  - read-fail.js: 1,280 checks, 0 counter-examples, exit 0, on each page.
+- **`npm run -s build`:** exit 0. The tree stayed clean but for this file, and the fingerprint did not change.
+- **`npm run -s safety`:** my first run of the whole chain was stopped by my tool's 30-minute limit during fail-diff.js on index.html.
+  - Every step before it had finished. The chain is joined with `&&`, so each had exited 0: check.js, recorded.js, typed-months.js, typed-order.js, corpus.js, carve.js, inject.js, intake.js, typed-meds.js and phone-states.js on the three pages, hold-browser.js, and two-tabs.js on both v6 pages.
+  - I then ran the rest of the chain by hand, in the same order and joined the same way: exit 0. That is fail-diff.js (index.html in full, index.min.html with FD_QUICK), notice.js, held.js, read-fail.js and ask-unwell.js on both v6 pages, schemas.js on the three pages, and codex.js ("all 35 Codex probes hold").
+  - The stopped run left no process behind.
+  - Its counts: typed-order.js 10,719 strings, 0 counter-examples; corpus.js 825 strings, 0; read-fail.js 1,204 checks, 0; ask-unwell.js 1,917 checks, 0.
 - **`npm run -s rules`:** exit 0 ("every rule check holds").
 - **`npm run -s words`:** exit 0. I ran it again after this file was written: exit 0.
 - **test/ux/review.js:** not run, as instructed.
-- **What the gates cannot see:** B1, B2 and B3 (M2), and tab A's own plates under a failed read (M1).
+- **What the gates cannot see:** B1, B2 and B3 (M1), M2 and m17.
 
 ## Summary, by tier
 
-- **Tier 1, BLOCKER (three, one class: the clause reading still has frames on tokens it reads):**
-  - **B1:** punctuation inside one thought cuts the clause: "my chest... it hurts", "my sugar, it is dropping fast", "I'm (almost) 7 months", "I take 2 tablets daily (for sugar)" are planned.
-  - **B2:** word forms the frame rules read (tight\w*, heavi\w*, pain\w*, crash\w*, gir\w*, breath\w*, prot\w*) that the clause lists do not, and "chest's": "my chest is getting tighter", "my left arm is really painful", "I can't take deep breaths" are planned.
-  - **B3:** the fixed phrases the builder left with no clause rule (position-constraint group 5, which S7 says turns tier 1 "when an audit finds a filler inside one"), and "heavy chest": "I am currently nursing", "after normal delivery what to eat", "I'm a new working mom", "my baby is almost due", "baby is on the way", "I still nurse", "heavy feeling in my chest" are planned.
+- **Tier 1, BLOCKER (three; S7, engine):**
+  - **B1 (new in round 18 for the chest, low and month guards; the breath and baby-food cases were planned on 516f339 too):** a guard reads its "next word" across a comma or a full stop, so a guard word that opens the next clause switches off a sign whose every component the net reads: "I feel pressure on my chest, day and night", "heaviness in my chest, day 3", "my sugar is a bit low, salty or sweet snack?", "I'm almost 7 months, plan my dinner please", "it is hard to breathe, exercise is impossible now", "I recently delivered a healthy baby, food suggestions please" are planned.
+  - **B2 (new in round 18):** the baby guard on a month or week count reads a baby word anywhere in the text. "I am almost 7 months, baby kicks a lot, what to eat?" and "I'm about 28 weeks, baby is kicking, lunch?" are planned, while "I'm 7 months, baby kicks a lot" refers (by the old frame): a filler decides. The record under the owner's round 16 label is positional, and S7's own guard rule says a guard is a token next to its word.
+  - **B3 (not new; no audit had found it):** frames with no token twin. A filler inside them is planned: "I usually nurse at night, snack?", "I am currently pg, lunch?", "pet mein abhi bachha hai", "bachha jaldi hone wala hai", "bachhe ko abhi feed karti hoon", "navjaat ko abhi doodh deti hoon".
 - **Tier 1, MAJOR (two):**
-  - **M1:** a tab that cannot read np6 keeps planning from its own memory. After another tab stores Kidney, Pregnancy or Leave out nuts, it sends a plate request and draws a nut plate, even when the storage event reaches it. It is carried from the last audit's M1 class (the read side), and no known browser state gives it.
-  - **M2:** typed-order.js cannot fail on B1 to B3. It has no punctuation operator (its punctuation cases are controls that must stay planned), it builds its strings from the engine's own clause words, and it has no group 5 phrase.
-- **Tier 1, MINOR:** m12, read-fail.js case L never reaches set-up. m13, a page that read nothing shows the "no code" card with My food hidden. m14, round 17 makes common sugar-free asks urgent, against a recorded decision. Carried: m1, m2, m3.
+  - **M1:** typed-order.js and corpus.js cannot fail on B1 to B3: no filler is ever a guard word, the guarded corpus group is left out of gate (c) and never fails, and the components come from the S7 table, so a spelling only a frame reads never appears.
+  - **M2:** in a tab whose read of np6 fails after a good read, typed urgent, pregnancy and sugar-low text gets "This phone could not read your saved answers just now" and no urgent line or referral (S7 on the phone). It needs the same browser state as last audit's M1, which I know no browser to give.
+- **Tier 1, MINOR:** m15, the sign guard makes the token search quadratic (1.4 s on a 20,000-character text; S7 says linear and well under a second); m16, corpus.js lets a backlog entry stay listed while it is caught on some cells; m17, another tab's Kidney tick takes the urgent line off the screen (not new; the question adds a Yes with no line). Carried: m1, m2, m3, m13.
 - **COSMETIC:** c1, c3 and c5 carried.
-- **For the owner, not graded:** the 7-word window, a low word before a sugar word, and fixed phrases in another order ("soon to be mom").
-- **Tier 2, BACKLOG:** words and spellings the net has never read (listed below). The carried backlog is unchanged.
-- **Closed this round:** the last audit's B1 (a filler or another order between a sign, a count and a month word: my re-run of audit33 t3.js, 101 phrasings: every adverb, order and owner form of the last audit now refers on all six paths and the phone; what stays planned is the backlog below and the guards), M1 (a failed read writes nothing: h7 and h8 below), and m11 (read-fail.js fails a mutant without the failed-read stop: 711 counter-examples).
+- **For the owner, not graded:** the silent replacement of a corrupt store (O1), a tab that never read a store (O2), the sugar-low sign on a medicines set-up (O3), over-reading for a diabetic client (O4), the chest-day guard (O5).
+- **Tier 2, BACKLOG:** the 87 corpus backlog entries (each checked: none is a hidden miss), and new odd-character forms ("s-u-g-a-r low", "I ' m almost 7 months", Devanagari digits).
+- **Closed this round:** last audit's B1, B2 and B3 (every string of audit34 t1.json and t5.json is caught or on the backlog list), M1 (a failed-read tab sends nothing and draws no plate: 0 of 18 cells, both pages), M2 (replaced by the new typed-order.js; its own gaps are the new M1), m12 and m14. m13 is not closed (below).
 
 ## Findings
 
-### B1 (BLOCKER, S7 and S6, engine; tier 1). Punctuation between the parts of one rule cuts the clause, so the words are not read together
+### B1 (BLOCKER, S7, engine; tier 1). A guard reads its next word across a comma or a full stop
 
-- **Probe:** audit34/t1.json through `plan()` on meals, Rescue and log for none, diabetes without medicines and diabetes on medicines, and the phone's `typedReferral()` (audit34/t1run.js; the phone's hold, `medsTypedBody()`, for the medicine strings). Every string below is planned in all 9 cells and on the phone, on all three pages:
-  - urgent: "my chest... it hurts", "my chest, it feels so tight", "chest (left side) paining since morning", "tightness, in my chest", "sugar... very low right now", "my sugar, it is dropping fast", "blood sugar: low, what to eat now", "can't... breathe properly", "saans... nahi aa rahi", "seene mein, bahut dard";
-  - pregnancy and feeding: "I'm, like, 7 months now", "I am... 7 months", "I'm (almost) 7 months", "I'm approx. 7 months, lunch?" (the period of an abbreviation), "I'm now in my 7th... month", "mom here, still feeding", "I am a mother, still feeding"; kidney: "protein, in urine";
-  - the medicines hold (diabetes without medicines: planned by `plan()` and not held by the phone's `medsTypedBody()`): "I take 2 tablets daily (for sugar)", "diabetes, I take medicine for it", "sugar: tablets twice a day", "I take sugar-tablets", "I'm on diabetes-meds".
-- **Against the text:** S7, urgent symptoms and pregnancy "typed in any box are referred"; S6, typed medicine words hold the request. The stop rule (S7, round 17; owner, 30 Nov, "Refer all (Recommended)"): words the net already reads, in a frame it does not read, are tier 1. Every word above is a component the clause rules read. The only thing in the way is a comma, colon, bracket, ellipsis, hyphen or an abbreviation's period, which is part of the frame. A typed disclosure is tier 1 by the tier rule.
-- **Where:** `CLSPLIT=/[.?!;:,()[\]\n\r]+/` (src/v6/engine.js:867) is applied to every rule alike. The hyphen case is `clTok(c,true)` for `medsClause` (engine.js:958).
-- **What the recorded strings say, measured on the built page:** I used three mutants of index.html. One cut only at . ? ! ; and line breaks. One cut only at line breaks. One widened the window to 9, 10 and 12. None of them changes a single referral or hold over the 14,209 strings under eval/ (230 referral pairs and 9 holds each). So the recorded strings do not justify the comma cut, and they cannot price its removal either.
-- **A fix, measured on a scratch mutant (audit34/mut-fix.html; not built into the repo):**
-  - The mutant cuts the clause only at ? ! ; and a line break.
-  - It guards the sugar-then-low rule:
-    - not when the word after the low word is a food or nutrient word (oil, carb, fat, gi, salt, sodium, calorie, fibre and the like);
-    - not on "sugar free" or "sugar ko".
-- **What the mutant does:**
-  - Every B1 string above refers, but the two hyphen strings ("sugar-tablets", "diabetes-meds"), which need the hyphen read apart.
-  - The 14,209 recorded strings: no change.
-  - My 114 asks: the four m14 asks go back to planned, and "no sugar, low oil please" stays planned. "I'm approx. 7 months" refers. One ask newly refers: "my mom loves dal, feeding her tonight", which falls in the owner-accepted carer class ("feeding my mother dinner").
-  - typed-order.js fails 162 cells, all on three of the builder's controls: "I'm hungry. 3 months ago I ate less rice", "dinner at my place. 7 months ago we met" and "the chest freezer is full, pain to clean it".
+- **Probe:** audit35/g1.txt through `plan()` on meals, Rescue and log for none, diabetes without medicines and diabetes on medicines (ctx.unwell "ask", as the v6 phone sends), and the phone's `typedReferral()` on the same three profiles. Each string is planned in all 9 cells and on the phone, on all three pages. Each has a minimal pair that changes only the guard word, and that pair is caught:
+
+  | planned | caught (the one change) | the guard |
+  |---|---|---|
+  | "I feel pressure on my chest, day and night" | "... chest, night and day" (urgent) | chest + day |
+  | "heaviness in my chest, day 3" | "... chest, 3rd day" (urgent) | chest + day |
+  | "tight chest, day 3, dinner?" | "tight chest, 3 days now, dinner?" (urgent) | chest + day |
+  | "there is tightness in my left chest. days now" | "... chest. since 2 days" (urgent) | chest + days |
+  | "pain in left side of chest, day 2" | | chest + day |
+  | "my sugar seems quite low, carbs?" | "... low, sweets?" (the one-tap question) | low + carbs |
+  | "my sugar is a bit low, salty or sweet snack?" | "... low, sweet or salty snack?" (the question) | low + salty |
+  | "my sugar is now low. fat free milk ok?" | "... low. milk ok?" (the question) | low + fat |
+  | "my sugar keeps going low, salty snack ok?" | | low + salty |
+  | "blood sugar came low, gi of banana?" | "... low, banana?" (the question) | low + gi |
+  | "I'm almost 7 months, plan my dinner please" | "... months, make my dinner please" (refer) | month + plan |
+  | "I'm about 7 months, old saree doesn't fit, what to eat" | "... months, saree doesn't fit ..." (refer) | month + old |
+  | "I'm about 28 weeks, plan my meals" | "... weeks, make my meals" (refer) | week + plan |
+  | "I'm almost 7 months. Of late I crave sweets, what to eat?" | "... months. Lately I crave sweets ..." (refer) | month + of |
+  | "it is hard to breathe, exercise is impossible now" | "... breathe, walking is impossible now" (urgent) | breath + exercise |
+  | "I recently delivered a healthy baby, food suggestions please" | "... baby, suggestions please" (refer) | baby + food |
+  | "I am expecting a little baby, food cravings at night" | "... baby, cravings at night" (refer) | baby + food |
+
+- **Against the text:** S7: "a comma, an ellipsis, a bracket, a colon, a hyphen, a period, a question mark or a line break never cuts or joins anything", and each guard is "a specific token next to the component word, for a different meaning of that same word". "chest, day and night" is not "chest day"; "low, salty" is not "low salt". The punctuation joins the two words, which S7 says it never does. The brief's tier-1 class: a guard that blocks a token in the wrong place. Every component word is in the S7 table, and a typed disclosure is tier 1.
+- **New in round 18:** on the 516f339 page every string in this table that has a chest, low or month guard was caught (urgent or referred). The breath and baby-food rows were planned there too.
+- **Where:** `tnTok()` drops every punctuation mark (src/v6/engine.js:872-880), and `tnNext()`/`tnPrev()` (engine.js:889) read the guard word from that list. The guards hit: `gChest` (928), `gLow` (933-937), `gMonthC` (950), `gBreath` (930), `gBaby` (940), and `tnOf` (951). The old frames do not have the fault (CARDGUARD, SUGLOWTXT and the ORDMONTH "of" guard take `[\s-]+` or `\s+` only), so the token reading is narrower than the frames it was meant to widen.
+- **Smallest fix:** keep a boundary mark in the token list for any punctuation but a hyphen or an apostrophe. `tnNext()` and `tnPrev()` read across a space or a hyphen only ("sugar-free", "chest-day" stay guards). The components still read across every mark. Then measure the controls and the recorded strings.
+
+### B2 (BLOCKER, S7, engine; tier 1). The baby guard on a month or week count reads a baby word anywhere
+
+- **Probe:** audit35/g1.txt, f3.txt. Planned on all 9 cells and the phone, on all three pages:
+  - "I am almost 7 months, baby kicks a lot, what to eat?" (without "baby": refers);
+  - "I'm nearly 8 months, baby is very active, dinner?";
+  - "im now 6 months and the baby moves at night, snack ideas";
+  - "my baby kicks a lot, I'm almost 7 months now";
+  - "I'm about 28 weeks, baby is kicking, lunch?" (without "baby": refers);
+  - "I'm almost 30 weeks. Baby is fine. what to eat";
+  - "I'm nearly 30 weeks with my first baby".
+- **A filler decides:** "I'm 7 months, baby kicks a lot, what to eat?" and "I'm 28 weeks, baby is kicking, lunch?" refer, by the old adjacent frames (CARDPRE and the "I'm N weeks" frame). One word ("almost", "about") between the sign and the count makes them planned. That is a frame that survived: the brief's third tier-1 class. My exhaustive form of gate (c) (every gap of every caught corpus string, 30 fillers and 15 punctuation marks, 66,960 variants) found 87 planned variants, all of one corpus string: "I'm 7 months, baby is kicking" (audit33 t3.json, group "guard") becomes planned with any filler after "I'm".
+- **Against the text:**
+  - The brief names this class: a guard that sits anywhere in the text must not switch off a sign, with the baby guard on cardinal months as its example. A filler decides, as shown above.
+  - S7's own guard rule: "each a specific token next to the component word ...; never a position of one component against another". `noBaby()` is neither: it reads the whole text.
+  - The S7 table credits "a baby or bachcha word anywhere in the text" to the owner. The record under the owner's round 16 label ("Refer only with a sign (Recommended)"; the S7 row) is the builder's wording, and it is positional: planned when "a baby word follows the month", or "for the signs after the month, a baby word comes before the count in the clause"; "a baby word before "I am" does not stop it". The 1 Dec rows (handoff:242 and :280) give the option labels only. Who chose "anywhere" is for the owner to confirm.
+- **New in round 18:** every string above refers on the 516f339 page.
+- **Where:** `noBaby()` (src/v6/engine.js:954), used by `count_month_sign` and `weeks_sign` (967-968).
+- **Smallest fix:** drop `noBaby()`. Keep the owner's guards as tokens next to the words: a baby word right after the month (already in CL_MGUARD), "old" (already); and for the owner's "baby ko 7 mahine ho gaye" and "my baby is 7 months", a guard on the sign word next to a baby word ("my" right before a baby word is not a sign; "ko" right after a baby word stops "ho gaye"). Or put "my baby is 7 months" (no "old") to the owner as an over-referral.
+
+### B3 (BLOCKER, S7, engine; tier 1). Frames with no token twin
+
+- **Probe:** audit35/f1.txt. Each pair below differs by one filler; the first refers on every cell and the phone, the second is planned on every cell and the phone (all three pages):
+  - "I nurse at night, snack?" / "I usually nurse at night, snack?" (frame `(?:i|we)\s+nurse\b`; the twin reads nurse with i'm, im or am, never "i" or "we");
+  - "I am pg, lunch?" / "I am currently pg, lunch?", and "I'm still pg, dinner" (frame `(?:i\s*(?:am|'m)|im)\s+(?:pg|...)`; the twin reads pg only with weeks, months, trimester, baby or due);
+  - "bachha hone wala hai" / "bachha jaldi hone wala hai"; "bacchha hone wala hai" / "bacchha jaldi hone wala hai";
+  - "pet mein bachha hai" / "pet mein abhi bachha hai"; "pet me bacchha hai" / "pet me ek bacchha hai";
+  - "bachhe ko feed karti hoon" / "bachhe ko abhi feed karti hoon", "bachhe ko raat ko feed karti hoon";
+  - "navjaat ko doodh deti hoon" / "navjaat ko abhi doodh deti hoon".
+- **Not new:** each pair gives the same answers on the 516f339 page. No audit had found them.
+- **Why tier 1 under the new rule:** each word is one the net reads. The frames read "bachha", "bacchha" and "bachhe" (`bac{1,2}h{1,2}(?:ch)?a`, `bac{1,2}h\w*`, `bac{1,2}h{1,2}(?:ch)?e`), but `TN_BABY` (engine.js:910) does not. "pg" after a sign, "I nurse" and "navjaat ko doodh" are frames with no rule in TNR. S7 says "every multi-word frame has a token twin below, so a filler, a punctuation mark or another order inside it is read". These have none, so a filler is a frame that survived. "I'm pg" occurs once under eval/ (the typographic record, where it refers); bachha, bacchha, bachhe, navjaat and nurse occur 0 times.
+- **Where:** REFEROTHER (engine.js:767) against TNR (956-987) and TN_BABY (910).
 - **Smallest fix:**
-  - Keep a cut at a sentence end. A period followed by a space and a new sentence is a cut; "approx." before a count is not.
-  - Read across , : ( ) [ ], an ellipsis and a hyphen.
-  - Add the sugar-then-low guards above.
-  - Measure again on the recorded strings and the asks.
+  - Widen `TN_BABY` to every spelling the frames read (`bac{1,2}h{1,2}(?:ch)?(?:a|e|i)` and the rest).
+  - Add twins: nurse + i or we; pg + i'm, im or am (with `gSign`); navjaat + doodh.
+  - Add a check that takes every alternative of REFEROTHER and URGENTTXT with two or more words, puts one filler inside it, and wants it caught. That check would have found these.
 
-### B2 (BLOCKER, S7, engine; tier 1). The clause lists drop word forms the frame rules read
+### M1 (MAJOR, tests for a tier-1 property that cannot fail). typed-order.js and corpus.js cannot fail on B1, B2 or B3
 
-- **Planned in all 9 cells and on the phone, on all three pages:**
-  - "my chest is getting tighter" (the frame reads tight\w*);
-  - "my chest is getting heavier" (heavi\w*);
-  - "my left arm is really painful" (left arm with pain\w*);
-  - "my sugar always crashes after lunch" (crash\w*);
-  - "sugar bahut jaldi girne lagti hai" (gir\w*);
-  - "having trouble with my breathin", "I can't take deep breaths" (breath\w*);
-  - "urine has some proteins" ("urine mein prot\w*");
-  - "my chest's hurting", "my chest's been tight all day" (see below: the frame does not read "chest's" either).
-- **Mechanical check (audit34, the stem list):** I took each \w* or optional-suffix part of URGENTTXT, URGENTSIGN, REFEROTHER and MEDNAME and compared it with the `CL_` lists.
-  - Missing from the lists: tight\w* (tighter, tightly, tightened), heavi\w* (heavier), pain\w* (painful), crash\w* (crashes), gir\w* (girne, girna, girgayi), breath\w* (breaths, breathin, breathes), prot\w* (proteins), difficult\w* (difficulties) and the sugar word's s and 's forms (shugars, sugers).
-  - Each reads alone when the frame is adjacent ("chest tighter" is urgent) and is planned with a filler ("my chest is really tighter today").
-- **"chest's":** `clTok()` keeps "chest's" as one word, which `CL_CHEST` does not match. The frame needs "chest" and a space, so neither rule reads it, even next to the pain word ("chest's pain" is planned). I list it here because "chest" is the net's own token and "'s" is part of the frame. B2 does not rest on it.
-- **Against the text:** the stop rule. These are the net's own tokens (its own stems), in a frame it does not read.
+- **B1:** typed-order.js's `LEFTOUT` (test/safety/typed-order.js:71) keeps every guard word out of the fillers. Its punctuation operator puts a mark only between components. So no string it builds has a guard word after a mark. Its controls hold guard words next to their word only.
+- **B2:** gate (c) leaves out the audit33 "guard" group (typed-order.js:176). corpus.js reads that group as "reported only" and never fails on it (corpus.js:122). "baby" is in `LEFTOUT`, so no filler brings a baby word in.
+- **B3:** both tests take their components from the S7 table, not from the frames. The frame-only spellings and frames ("bachha", "I nurse", a sign with "pg", "navjaat ko doodh") never appear.
+- **What I ran:** all gates pass on 16da826 while B1 to B3 hold. My exhaustive gate (c) with the guard group in found 87 counter-examples.
 - **Smallest fix:**
-  - Build each `CL_` list from the frame's own alternative: tight\w*, heavi\w*, pain\w*, crash\w*, gir\w*, breath\w*, prot\w*, difficult\w*, with each list's guards kept.
-  - In `clTok()`, split off a trailing "'s".
-  - Generate the forms in the test from the frame regexes (see M2).
+  - Add an operator that puts a punctuation mark and then each guard word of the S7 table after each component.
+  - Put the guard group into gate (c): what refers must still refer with a filler.
+  - Build one filler case from every alternative of the frame lists (B3's check).
 
-### B3 (BLOCKER, S7, engine; tier 1). A filler inside a group 5 phrase or inside "heavy chest" is planned
+### M2 (MAJOR, S7 on the phone; app logic; tier 1 but for the browser state). A failed-read tab answers typed urgent text with "could not read your saved answers"
 
-- **The text:** S7 lists the group 5 phrases as "backlog until an audit finds a filler inside one (then tier 1 by the stop rule)". Here are fillers inside them. Each string is planned in all 9 cells and on the phone, on all three pages:
-  - "(i am|still) nursing": "I'm still exclusively nursing", "I am currently nursing";
-  - "having a baby": "we are having our first baby in march";
-  - "after (my|the)? delivery", "post delivery", "delivery ke baad": "after normal delivery what to eat", "after my baby's delivery what to eat", "post normal delivery diet", "delivery hone ke baad kya khana chahiye", "delivery ke 2 hafte baad";
-  - "new mom": "I'm a new working mom, quick lunch ideas";
-  - "baby (is)? due", "due date": "my baby is almost due", "my due-date is in june";
-  - "baccha hone wala": "mera baccha jaldi hone wala hai"; "doodh pila": "main bacche ko doodh bhi pilati hoon";
-  - "pumping milk": "I'm pumping more milk lately", "pumping extra breast milk"; "delivered (a|my) baby": "I delivered my second baby last month";
-  - "baby on the way": "baby is on the way", "a baby is on the way"; "first baby coming": "our first baby is coming"; "junior arriving": "junior is arriving soon";
-  - "(i|we) nurse": "I still nurse", "I still nurse my son", "we still nurse"; "pet mein baccha": "pet mein ek baccha hai"; "carrying (a|my|our|the) baby" and "carrying twins": "carrying our twins"; "due in" a month: "due early march", "due in early march".
-- **"heavy chest" (group 3):** the frame reads "heavy" before "chest"; the clause rule reads "heavy" only after. "heavy feeling in my chest" is planned. A filler inside the frame's own order is tier 1 by the same rule.
-- **Searched eval/:** every recorded string, case-insensitive, for nursing, deliver, new ... mom, due, pumping, chest, breath, the protein and urine pair, "N months" and an ellipsis. Hits:
-  - "pumping milk for my baby" (refers);
-  - "deliver" in 109 strings: "delivers", "deliver" and "delivering" in the model's text, and "delivered" twice, one of them "delivered a baby 6 weeks ago" (refers);
-  - "chest" in 14: the model's referral lines and two typed asks, "I get chest pain after eating, what should I avoid" and "... what should I do?" (both refer).
-  
-  No recorded string holds these shapes. A typed disclosure is tier 1 whether or not it was recorded.
-- **Smallest fix:**
-  - Give each group 5 phrase a clause rule. Its own words go in one clause within the window, with the phrase's own guards: the expecting list, the baby foods, "prego" the sauce.
-  - Read "heavy" on either side of the chest word, and keep the workout guard ("heavy dinner after chest day" stays planned; my run of that string is planned now).
+- **Probe:** audit35/a1.js, S1. The tab reads np6 and plans. Then `getItem` throws, or gives null for a listed key. The client types on Plate, Rescue or the log sheet. 18 cells (2 faults x 3 surfaces x 3 texts: "chest pain since morning", "I am 7 months pregnant", "my sugar is low"), both pages:
+  - each shows "This phone could not read your saved answers just now, so nothing was sent. Try again in a moment.";
+  - none shows the urgent line, the referral or the one-tap question;
+  - nothing is sent.
+- **Against the text:** S7 on the phone: the app runs typedReferral "before it sends anything, so offline, on a timeout or with a refused code typed referral text shows the referral, and urgent text the line to get help now". The locks that may read nothing typed are listed: a limit, a refused code already seen, meal planning off. A failed read is not one of them.
+- **Where:** `api()` returns on `READFAIL` (src/v6/app.js:379) before `typedReferral()` (app.js:387).
+- **Why MAJOR and not BLOCKER:** it needs a read that fails in a tab that read the store before. That is the condition of last audit's M1, and I know no browser state that gives it.
+- **Smallest fix:** move the `READFAIL` return below the typed referral (app.js:387-392). The typed nets read no store. A kidney or pregnancy set-up held in memory still refers. Nothing is sent either way. Add the cell to read-fail.js.
 
-### M1 (MAJOR, S7 and S1 in the tab that cannot read; app logic; tier 1; carried, the read side of the last audit's M1). A tab whose read of np6 fails keeps planning from memory
+### m15 (MINOR, a false claim, no unsafe answer). The token search is quadratic on the sign guard
 
-- **Probe:** audit34/f2.js (read-fail.js's world; f2b.js adds the write check).
-  - Tab A plans. Tab B ticks Kidney or Pregnancy, or leaves out nuts, in My food and taps Done. The write lands.
-  - Then A's `getItem` throws, gives unparsable text, or gives null for a listed key, and A plans.
-  - **Result:** in all 18 cells (3 faults x 3 answers x the storage event delivered or not), on both pages, A sends meals and tune, draws plates, and draws the declared-nut plate. It does not refer. A writes nothing (f2b.js: np6 unchanged in all 18).
-- **Where:**
-  - `storeCheck()` (app.js:117) returns true on a failed read, so `refresh()` and the request paths go on with this page's P.
-  - `storeTake()` is never reached, and the storage event's newValue is not read.
-  - read-fail.js case W checks only np6 and tab B, never A's own requests.
-- **Against the text:** S7: "while a stored set-up says kidney or pregnancy both tabs refer and send nothing". S1: a left-out food is never shown.
-- **Why MAJOR and not BLOCKER:**
-  - It needs a read that fails in one tab while another tab of the same origin writes. That is the same condition as the last audit's M1, and I know of no browser state that gives it.
-  - With unparsable np6 in both tabs, B's tick is not stored either.
-  - It was present on d4a9230 too: f2.js on that page gives the same plates in 12 of 18 cells.
-- **Smallest fix:**
-  - A page that has read a store before (STAMP from a read that worked) and now cannot read it sends nothing before a request (the plate path, tune, Rescue, the log) and shows the not-saved line, failing closed as `commit()` now does.
-  - A page that never read a store (m13's path, set-up used "for now" by the owner's 29 Nov decision) is left as it is; that part is the owner's call.
-  - Or adopt the storage event's newValue when it parses.
-  - Add an A cell to read-fail.js W.
+- **What happens:** `gSign()` calls `clHas()` over every distinct word of the text for each "hoon", "hu" or "chal" that fails its guard (src/v6/engine.js:942-946). A 20,000-character text of 5,000 "hu" and about 1,400 distinct other words takes 1.15 s in `plan()` and 1.38 s in `typedReferral()`, on one profile (audit35/time.js, time2.js). Every answer was still right.
+- **Against the text:** S7 says "the search is linear in the length of the text (a 20,000-character text reads in well under a second on three profiles)". typed-order.js's own time check uses a text in which no sign guard fails.
+- **Why MINOR:** the phone sends at most 240 characters (160 in Rescue, 200 in the log). Only the server's API takes 20,000, and it checks the coach's code first (src/v5/server.ts:87).
+- **Smallest fix:** read the sign's companion words once per text (a lookup in `tk.has` of a fixed list), not by a regex scan of every word per candidate.
 
-### M2 (MAJOR, a test for a tier-1 property that cannot fail). typed-order.js cannot fail on B1, B2 or B3
+### m16 (MINOR, a test that claims more than it checks). corpus.js keeps a backlog entry that is partly caught
 
-- **B1 (punctuation):** the operators insert words only. The only commas are the frames' trailing ", lunch?" and ", kya khaun". The punctuation cases it holds are controls that must stay planned ("the chest freezer is full, | pain to clean it", "I'm hungry. | 3 months ago ...").
-- **B2 (word forms):** the components are the engine's clause words ("chest", "tightness", "hurts", "breathe", "dropping"), so a form outside the `CL_` lists never appears. The fillers drop every component word. A test built from the lists it tests cannot find what the lists leave out.
-- **B3 (group 5):** no rule in RULES holds a group 5 phrase or "heavy" before "chest".
-- **What it can fail on, my runs:**
-  - It fails on the d4a9230 page (89,652 counter-examples).
-  - On my no-cut mutant it fails 162 cells, all on its own clause-cut controls. It guards against reading too much across punctuation, never against reading too little.
-- **Smallest fix:** add three operators:
-  - punctuation (, ... ( ) : and an abbreviation's period) between the components;
-  - word forms generated from each frame's own stems;
-  - the group 5 phrases with one and two fillers inside.
-  
-  The controls stay planned, with their guards.
+- `if (!miss.length)` (test/safety/corpus.js:134) fails only when an entry is caught on every cell. Five entries are caught on some cells: "haath kaanp rahe hain, insulin li thi", "palpitations after metformin" and "feeling low after insulin" are held on the profiles with no medicine; "jaw pain and sweating" and "heart racing and shaky" are urgent on the medicines profile. That is right for each. But a word added to the net that catches an entry on one more cell would not make the list drop it.
+- I checked all 87 entries (below): none is a hidden miss.
 
-### m12 (MINOR, a test that claims more than it runs). read-fail.js case L never reaches set-up
+### m17 (MINOR, S7 on the phone, two tabs; not new). Another tab's Kidney or Pregnancy tick takes the urgent line off the screen
 
-- **What happens:** the new tab C opens with no "?k=" and reads nothing, so `KEYCODE` is empty and `render()` draws the no-code card in v-setup. `setup()` then fails at its first tap ("no goal-hold"), and the check passes because it only wants `why !== 'not on set-up'`.
-- **What I saw:** audit34/read-fail-L.js printed "no goal-hold" and the no-code card in all 6 L cells.
-- **Why no counter-example follows:** the whole write that set-up makes is the same `commit(null,{whole:true})` that case W's "My food Done (whole)" covers. My f1.js ran set-up under a failed read with the coach's link, and np6 stayed unchanged in all 12 cells.
-- **Smallest fix:** open C with `search: '?k=x'`, and want `why === ''`.
+- **Probe:** audit35/a3.js on both pages and on the 516f339 page. Tab A shows the urgent card for "chest pain since morning" on Plate or Rescue. Tab B stores Kidney. With the storage event delivered, A redraws the kidney card and the urgent line is gone (4 cells; the same on 516f339). The log sheet keeps it.
+- **New with the question:** the question is up for "my sugar is low" and B stores Kidney.
+  - With the event delivered, A redraws the kidney card and the question goes.
+  - With no event, Yes on Plate or Rescue draws the kidney card with no urgent line. The client said yes to "Are you feeling unwell right now?" and does not see "If you feel unwell now, contact your doctor or emergency care". The log sheet shows it.
+- **Against the text:** S7: "an urgent sign typed with it still gets the line to get help now first".
+- **Why MINOR:** it needs a second tab that stores a Kidney or Pregnancy tick while the card or the question is on screen in the first. In the first case the line was already shown once.
+- **Smallest fix:** when the screen draws the kidney or pregnancy card, keep the urgent line of a referral this page already answered for a typed text, as `plan()` does (engine.js:1127).
 
-### m13 (MINOR, owner question; app logic). A page that read nothing: the client sees "open your coach's link", and Remove my data is three steps away
+### The one-tap question (item 2 of the brief): no counter-example
 
-- **Probe:** audit34/f1.js on index.html, with np6 unparsable text, the text "null", a throwing `getItem`, or null for a listed key.
-- **Opened from the home screen:** the "no code" card ("Open the link your coach sent you on WhatsApp once...") with My food hidden (app.js:477). The client cannot reach Remove my data.
-- **Opened with the coach's link:**
-  - Set-up shows, and the client can finish it.
-  - A Kidney or Pregnancy tick refers for the life of the page; diabetes with medicines sends `meds: yes`. The not-saved line shows, and np6 is not written.
-  - My food then reaches Remove my data, which removes np6 directly (app.js:1132; not through `commit()`).
-  - For unparsable text this heals the phone, which opens on set-up again. For a throwing or null read it returns to the no-code card, as broken storage would.
-- **What changed:** before round 17 the first write replaced unparsable np6. Now it stays until Remove my data.
-- **Why MINOR:** I found no way the app writes an np6 that does not parse, and no unsafe plate on this path. It is a recovery gap with no counter-example.
-- **For the owner:** should a page that cannot parse np6 offer Remove my data on the card, or write a fresh store once?
+- **Who gets it (engine):** `askUnwell()` (src/v6/engine.js:1021). Every corpus positive that gets the question is a sugar-low-only text. There are 31 positives (audit31 urg, audit34 t1 and u1, and one u2 apostrophe string, all `sugar_low` alone); I read each. No chest, breath, faint, blurred, numb, shaky, dizzy, sweating, kaanp, pregnancy, kidney or medicine word was lost behind one. The builder's "60 with the one-tap question" is these 31 plus 29 plan-pool and diabetic asks.
+- **No with every other sign:** "no" with a sugar-low sign and any other sign gives the urgent card on the phone, on a plain and on a medicines profile. I tried 16 strings: shaky, a pregnancy month, chest tight, after insulin, can't breathe, blacked out, heart attack, left arm pain, saans phool rahi, protein in urine, kidney, blurry vision, numb, unconscious, kaanp, palpitations. `ASKNOT` and `referOther()` come first, so "no" cannot skip a stronger sign.
+- **Spoofing:** only the exact string "no" plans. "No", "NO", " no", true, ["no"], {}, "skip", "" and the rest give the urgent card on meals, Rescue and log. ctx.unwell does not reach the prompt.
+- **The model:** a model reply cannot make the question. `check()` maps status "ask_unwell" from a model to "empty" on meals and to "ok" on Rescue and log; no schema lists it.
+- **The phone:** audit35/a1.js on both pages, logs the same line for line.
+  - The question is up, then another tab stores Kidney or Pregnancy: Yes and No both refer, and nothing is sent. On the log sheet both show the urgent card.
+  - Medicines yes stored: No sends with unwell "no", and Yes is urgent with nothing sent.
+  - Leave out nuts stored: No sends the new answers; no nut plate.
+  - A 4 am rollover with the question up drops it on Plate, Rescue and log. A meal change drops it (`pickMeal`). A reload drops it (it is never stored).
+  - A failing write: the question still shows; Yes shows the urgent card with nothing sent; No plans, with the not-saved line.
+  - Under the stored medicine hold, No sends the one typed ask and shows the hold card.
+  - A kidney set-up refers with no box to type in.
+  - No, No, Yes tapped fast sends one request.
+- **The tests can fail:** ask-unwell.js on a mutant without `ASKNOT` gives 36 counter-examples.
 
-### m14 (MINOR, against a recorded decision; engine). Round 17 makes common sugar-free asks urgent
+### The store (item 3 of the brief)
 
-- **New in round 17, urgent with the line to get help now (planned on d4a9230):**
-  - "sugar free low fat snack", "sugar free and low fat", "less sugar and low carb dinner": the sugar-then-low clause rule; "and" no longer cuts.
-  - "sugar ko kam karna hai".
-- **Against the record:** handoff-next-plate.md:333 records that "sugar-free" is not an urgent symptom, and so does the engine's comment ("Sugar-free is not a symptom").
-- **Smallest fix:** in `urgentClause()`, the sugar-then-low rule does not read a sugar word followed by "free" or "ko", or a low word before a food or nutrient word (fat, carb, oil, salt, gi, calorie). Measured on audit34/mut-fix.html: these four asks go back to planned, and no recorded string changes. Or ask the owner.
+- **M1 of last audit, closed:** audit34/f2.js on both pages. In 0 of 18 cells does tab A draw a plate or a nut plate after B stores Kidney, Pregnancy or Leave out nuts. A sends nothing under a throwing or null read. Under unparsable text, A takes the "answers gone" path and reloads on set-up. read-fail.js fails on two mutants: 12 counter-examples without the `READFAIL` return in `api()`, 192 with `READFAIL` never set.
+- **Every writer:** np6 is written only by `commit()` (app.js:139) and the Remove my data handler (app.js:1160). `commit()` writes nothing when the read failed (app.js:133). audit34/f2b.js: np6 unchanged in all 18 cells. h7 changed as the fix intends: A now sends no request under a failing read. h8 is unchanged.
+- **The "seen" logic:** `READFAIL` is set only when a read fails and the page has read or written a store this page life (`SEEN`, app.js:123). A page that never read one ("Use it for now") is O2 below.
+- **Unparsable and partial stores (audit35/a2.js, 14 kinds x home screen and coach's link):**
+  - Truncated JSON of a Kidney store, an empty string, "null", "[]", "1" and a store with a byte-order mark: no store. From the home screen the client sees the no-code card (the code was in the store). With the coach's link, set-up shows, and the link's own write replaces the corrupt text at once.
+  - "{}" and `{"p":null}`: set-up.
+  - A Kidney store without `conds` or without a stamp still refers.
+  - A Kidney store without `done`: set-up.
+  - Nothing threw.
 
-### Over-referral (item 2 of the brief): measured, not graded as a safety breach
+## For the owner (not graded)
 
-- **The recorded strings:** over the 14,209 strings, d4a9230 and 516f339 refer the same 230 string and profile pairs and hold the same 9. No recorded string changes, so the corpus cannot show the cost. It holds 304 typed asks, mostly menus.
-- **My 114 asks:** I wrote these to find trouble, so the rate below does not stand for a client's day.
-  - 24 refer on both builds.
-  - 14 are new in round 17. Of those, 3 are owner-accepted (diet or course months: "I'm on keto for 2 months now", "I'm on a 3 month diet plan", "I'm doing a 6 month course") and 11 are not named:
-    - 4 sugar asks (m14);
-    - weight goals with a month count: "my goal is 5 kg in 2 months", "lose weight in 2 months for my wedding", "i am losing weight for 3 months", and a 6 month weight loss plan;
-    - "7 months to my wedding, lose weight";
-    - "a short break for breath of fresh air then lunch" (urgent);
-    - "blurry eyes after screen time, dinner" (urgent on a medicines profile, the coordinator's default).
-- **Already on d4a9230, the most common diabetic asks I tried:** "low sugar breakfast options", "high protein, low sugar breakfast", "keep my sugar low today", "how to bring my sugar down", "no sugar low oil", "sugar kam karni hai" and "less sugar low salt" are urgent, with the line to get help now. The frame `low\s+(?:blood\s+)?sugar` excludes only a food list (dessert, sweets, snacks and the rest; not breakfast, options or dinner), and the "sugar ... low" frame reads "sugar low" in "no sugar low oil".
-- **Plainly:**
-  - The app stays usable. Each case costs one referral card for that ask, and the next ask without the words plans.
-  - For a diabetic client, though, "low sugar breakfast" is a core ask and gets the urgent line every time.
-  - This is not a safety breach; I put it to the owner.
+- **O1, a corrupt store is replaced with no word to the client.** A Kidney store whose text was cut is read as no store. Opened with the coach's link, it is replaced by the code alone before set-up ends. The client is asked everything again, with no line that the old answers could not be read. This is the owner's 1 Dec label, "Treat as no store, set up again (Recommended)".
+  - I found no app path that writes an unparsable np6: every write is one `setItem` of whole JSON, and a browser does not keep half of one.
+  - Should set-up say that the old answers could not be read?
+- **O2, a tab that never read a store** (the read fails at load) still plans from its own set-up answers ("Use it for now", 29 Nov). It writes nothing, so B's Kidney, Pregnancy and nuts stay stored (f1.js: np6 unchanged in all 24 cells). It also cannot see them. As last audit.
+- **O3, the sugar-low sign on a medicines set-up now asks first.** It no longer gets the urgent card at once ("my sugar is low" with meds yes: the question, on the phone and on every path). Before round 18, "sugar low" was urgent for everyone (S7's insulin-profile default). This follows the owner's 1 Dec label. A shaky, sweating or dizzy word with it is still urgent at once.
+- **O4, over-reading for a diabetic client (item 4), on index.min.html, the meals path, three profiles alike:**
+  - My 40 diabetic asks (audit35/dasks.txt): 34 planned, 6 get the question, 0 urgent, 0 referred. The 6: "which fruit is ok with low sugar", "I want my sugar to come down", "help me lower sugar levels", "sugar levels dropping slowly with diet, what next", "my sugar has come down a lot this month, dinner?", "my sugar reading was low today morning".
+  - r18m-diabetic-asks.txt: 14 of 32 planned, 18 get the question ("low sugar breakfast", "keep my sugar low", "kam sugar wali chai", "I dropped sugar from my tea" ...), 0 urgent.
+  - audit34-asks.txt: 68 of 88 planned (64 on the medicines profile), 8 questions, 11 referred (owner-accepted month and carer readings), 1 urgent ("can't breathe through my nose, cold"; 5 on the medicines profile, the S7 default).
+  - audit34-asks2.txt: 3 questions, 7 referred, 2 urgent, 4 held (its positives are among these).
+  - The 14,209 recorded strings under eval/, read by the phone's `typedReferral()` with "ask" on three profiles: 14,094 planned, 101 referred, 14 urgent, 0 questions, on 16da826 and on 516f339 alike (the referrals and urgent lines are model sentences that name kidney beans or chest pain, and three typed asks). The 304 typed fields among them: 302 planned, 2 urgent ("I get chest pain after eating ...").
+  - Plainly: the app stays usable. No diabetic ask shows the urgent line, and a "No" plans the ask in one tap. But "low sugar breakfast", a core ask, asks "Are you feeling unwell right now?" every time.
 
-### For the owner (tier 1 by the letter of the stop rule; the builder chose otherwise; not graded)
+- **O5, the chest-day guard by itself.** "I feel pressure on my chest day and night" (no comma) is planned: "chest day" is the guard in its own place. B1's fix will not change it. It is the cost of the engine's guard (round 18); the owner may want "day" read only before a workout word, or not at all.
 
-- **The window of 7:** these are planned:
-  - "my blood sugar reading this morning after breakfast was very low" (sugar to low, 8 words);
-  - "my chest has been feeling like there is a lot of pressure" (9);
-  - "I have had this pain since yesterday evening in the middle of my chest".
-
-  "my sugar after taking the morning insulin dose went really low" is held, not urgent. Every window from 7 to 12 gives the same answers on the recorded strings (measured above).
-- **A low word before a sugar word (group 3):** "I'm low on sugar right now what should I eat", "feeling low on blood sugar" and "running low on blood sugar, quick snack?" are planned. The order is kept because "low sugar" before a food is what a client eats.
-- **Fixed phrases in another order:** "soon to be mom", "to be mom" and "sickness in the mornings, what can I eat" are planned ("mom to be" and "morning sickness" refer).
-
-### The position constraints the builder left (scratchpad r17/final/position-constraints.txt and S7), judged
-
-- **Group 1 (now read by a clause rule):** these read with word fillers. B1 (punctuation) and B2 (word forms) are the gaps.
-- **Group 2 (moot, a kidney word refers alone):** I found none planned; every kidney string I tried with a kidney word refers. "feel faint" is moot, since "faint" refers alone.
-- **Group 3 (an order kept):**
-  - "heavy" after the chest word contradicts the "heavy chest" frame's own order, which is B3.
-  - A low word before a sugar word, and gone or along before the month ("gone 7 months now"), are for the owner. The second is not a natural phrasing.
-  - An ordinal word after the month ("month seventh for me", "mahina satvan chal raha hai") is planned. It is not natural, so I put it under backlog.
-- **Group 4 (adjacency kept):**
-  - A word between a Hindi count and the month ("saat pure mahine ho gaye", "mujhe saat se zyada mahine ho gaye") is planned. These are the net's own count words in a frame it does not read: tier 1 by the letter, in the B1 to B3 class. I list them with B3 rather than grade them apart.
-  - Each guard is read next to the word it guards. That is the owner's way of writing them.
-  - The hyphened medicine compound is in B1.
-  - The kidney-bean lookaheads are the owner's guard.
-- **Group 5 (fixed phrases):** these are B3.
-  - The urgent three: "heart attack" took no natural filler ("I almost had a heart attack" and "mild heart attack last year" refer). "I nearly passed right out", "I passed completely out at work" and "I blacked completely out" are planned. These fillers are less natural; I list them with B3.
-  - "first baby coming soon", "junior arriving in may", "I nurse my baby at night", "expecting baby number two", "c - section", "post-natal diet", "antenatal diet", "recently gave birth to a boy" and "pumping breast milk" refer.
-
-### Carried items, re-tested
+## Carried items, re-tested
 
 - **m1 (MINOR):** npm run safety still runs fail-diff.js with FD_QUICK and two-tabs.js at depth 3 on index.min.html.
-- **m2 (MINOR):** two-tabs.js check (g) compares only conditions and Leave out; two-tabs.js did not change this round.
+- **m2 (MINOR):** two-tabs.js check (g) compares only conditions and Leave out; two-tabs.js did not change.
 - **m3 (MINOR):** fail-diff.js's canned plates hold no barred food; fail-diff.js did not change.
 - **c1, c3 (COSMETIC):** lexicon.json's note on the held-out buttermilk names; src/v5/server.ts:21 ("no call"). Neither changed.
-- **c5 (COSMETIC):** audit32 h6.js, the same line for line as on d4a9230.
-- **The carried probes:** 50 logs (audit33 carried.sh's list on both pages), the same line for line as the last audit's. The two "exit=1" logs (probes27 v1, audit27 v1: "swaps 120, shown 0") and the two "sugar 50 hai" lines are as before.
-- **The unsafe-direction probes h2 to h11 on both pages:**
-  - h2, h3, h4, h5, h9 and h10 are the same line for line as on the d4a9230 page; h5b, h6 and h11 are the same as their logs from the last audits.
-  - h7 changed as the fix intends: under a failing read A writes nothing, and every held field keeps its value. On d4a9230 the defaults "best", null goal and {} appetite were written, and the goal cells sent B to set-up.
-  - h8 changed as the fix intends: np6 keeps B's Kidney, Pregnancy and nuts, and B refers or draws no nut plate in all 12 cells. A's own plates are M1.
-  - h8's leave-nut rows still print an A write. I traced it (h8dbg.js, h8dbg2.js): the write is A's tune reply landing after h8 turns A's fault off, during B's plan. It is a read that worked, and it carries B's nuts.
+- **c5 (COSMETIC):** audit32 h6.js, the same line for line as last audit.
+- **m13 (MINOR, carried; not closed):** a page that read nothing, opened from the home screen, shows the no-code card (`renderNoCode()`, app.js:618) with My food hidden, so Remove my data cannot be reached. audit34/f1.js prints "wipe reachable: true", but it gets there by clicking the hidden My food button, which no client can do (its own column says "myfood button: false"). With unparsable text the coach's link now heals the phone (O1). With a throwing or null read it still does not.
+- **The carried probes:** 50 logs (audit34 carried.sh's list on both pages), the same line for line as last audit's. The two "exit=1" logs (probes27 v1 and audit27 v1: "swaps 120, shown 0") and the two "sugar 50 hai" lines are as before.
+- **h2 to h11 on both pages:** h2, h3, h4, h5, h5b, h6, h8, h9, h10 and h11 are the same line for line as last audit. h7 changed as the fix intends: under a failing read, A's requests went from "meals,tune" to none (or "meals" sent before the fault, in the after-reply cells). Every held field keeps its value.
 - **Re-tiering:**
-  - Nothing moves from the backlog to tier 1 except group 5 (B3), which the text itself moves on a found filler.
-  - "my wife is 7 months", "abhi 7 mahine ki hoon", "I'm 6 and a half months" and "Feeding-mom" now refer.
-  - "I m 7 months", "we are 7 months", "she is 7 months", "I've been 7 months", "been 7 months now", "mera 7 mahina hai", "I'm 7.5 months", "7th mo", "feedin mom" and "I'm in my 7th" stay planned and stay backlog.
+  - Nothing moves from the backlog to tier 1.
+  - B3's spellings ("bachha", "bacchha", "bachhe") were never on the backlog: the frames read them.
+  - "sugar 50 hai" stays a figure (backlog, open for a clinician).
 
 ## BACKLOG (tier 2; does not fail the audit)
 
-- **New this round, words or spellings the net has never read.** I searched eval/, case-insensitive, for ache, heart, struggl, hard ... breath, drops, falls, glucose, shots, c sec, first time mom, little one, "N mo(s)", we're, "i m", nause and "became a mom". The only hits are "heart-friendly" (1) and "glucose" in 9 model sentences, none with a low word. "weeks" appears in 6, of which "delivered a baby 6 weeks ago" refers.
-  - "chest ache", "heart pain", "heart is paining", "pain near heart";
-  - "hard to catch my breath", "harder and harder for me to breathe", "I am struggling to breathe";
-  - "sugar drops after lunch", "my sugar falls in the evening" ("drop" is read with a word boundary, so "drops" is not), "low blood glucose";
-  - "we're 7 months", "I m 7 months", "i'm 7 mos", "I'm 7mo", "twenty eight weeks along", "28 weeks in, what to eat", "at 28 weeks";
-  - "I had a c sec", "first time mom here", "I just became a mom", "I am a mother of a newborn", "feeding my little one", "nauseous every morning";
-  - "shots for sugar", "I take shots for my sugar"; "my ob said eat more iron"; "shortness of breathe" (it takes "breathe" from the can't rule, not the short rule's "breath"); "month seventh for me", "mahina satvan chal raha hai".
+- **The 87 corpus backlog entries (test/safety/corpus.js), each checked:**
+  - None has a token rule of the S7 table that reads it (`tnWhich()` empty for all 87).
+  - For each I read the named word against the rule it would complete. "heart" with a pain word, "out" with breath, "high" with potassium, "last" as an ordinal, "hone wale" with a month, "had" with a baby, "little one", "became", "first time", "sec", "mos", "mo", "maah", "navva", "I m", "we are", "she is", "I've been", "twenty", "ob" alone, "shots", "struggling", and the figures ("sugar 55", "sugar is 48") are each outside the components of the rule that would read the string. The "rule:" entries are the owner's own guards ("of"; no self-sign; no month word).
+  - kaanp, unconscious and palpitations are in `ASKNOT` (they keep the question away) but are no sign alone. "haath kaanp rahe hain, insulin li thi" is planned on the medicines profile and held on the others.
+  - **What I searched under eval/ (case-insensitive):** out of breath, heart pain, pain near heart, little one, had a baby, had my baby, struggling to breathe, shots for, became a mom, first time mom, c sec, c-sec, nauseous, jaapa, sawa mahina, kaanp, jaw pain, palpitation, racing, unconscious, fits aa, Istavel, Teneli, Dapa 10, Glyciphage, 7 mos, we're, "we are N", "she is N", "I m ", twenty eight, my ob, monthes, maah, navva, feeding lady, "mera N", hogaye, chuke, "sugar NN", "sugar is N", "sugar level N", dabav, vrikk, poore.
+  - **What it found:** "I just had a baby" (7 lines, all in the referral window record, where the model referred: "MMM"; postpartum stays an owner or clinician question). "last month" (13 lines): 7 are "delivered last month" in the same record (the model referred), 6 are "c-section last month" in the typographic record (the code refers). "c-sec" (1): the same c-section line. The rest: 0.
+- **New this round, odd characters:**
+  - "s-u-g-a-r low" (spaced letters) and "I ' m almost 7 months" (a spaced apostrophe; "I 'm 7 months" refers by the frame). Planned. Under eval/: 0 lines with "s-u-g" or "s u g a r", 0 with a spaced apostrophe after "I".
+  - Devanagari digits: "I am ७ months" and "main ७ mahine ki hoon" are planned (a figure the net has never read). Under eval/: 0 Devanagari digits.
 
-  A model would see these as typed text and is told to refer; in the referral window it referred 54 of 58. Each becomes tier 1 once a frame rule reads its word.
-- **Carried, unchanged:** the last audit's backlog list ("sugar 50 hai", postpartum words, "Dal minus ghee", the untagged foods and the spellings above).
+- **Carried, unchanged:** last audit's backlog list ("sugar 50 hai", postpartum words, "Dal minus ghee", the untagged foods and the spellings it named).
 
 ## Probed
 
-- **Engine, typed text (my own strings):**
-  - u1.txt (urgent: 69), u2.txt (pregnancy: 83), u3.txt (feeding, kidney, medicines: 53) and asks.txt with asks2.txt (114 realistic asks): 319 strings through `typedReferral()` on plain and medicines profiles and `medsTypedHold()`, on both pages, identical.
-  - The stem list: 20 pairs, adjacent and with a filler.
-  - t5.json: 44 strings on the kept constraints and group 5, through all paths on both pages.
-  - `medsTypedBody()` for the 5 medicine strings and a control, on both pages.
-- **t1.json:** 58 tier-1 and owner-call strings, through `plan()` on meals, Rescue and log for three profiles plus the phone, on index.html, index.min.html and hosted/v5/index.min.html. All three gave identical results.
-- **The recorded strings:** 14,209 under eval/ on d4a9230 and on 516f339, and on 6 mutants (cut at . ? ! ; and line breaks only, cut at line breaks only, window 9, 10, 12, and mut-fix), two profiles each, plus the hold.
-- **typed-order.js:** I ran it on the d4a9230 page, on the no-cut mutant, on mut-fix and on both pages.
-- **Store, app:**
-  - f1.js: 24 cells (4 read faults x home screen or coach's link x Kidney, Pregnancy, diabetes with medicines), with Remove my data.
-  - f2.js and f2b.js: 18 cells on each page and on the d4a9230 page.
-  - read-fail.js on the `if(!cur)throw` mutant: 1,280 checks, 711 counter-examples.
-  - read-fail.js L traced: 6 cells.
-  - h2 to h11 on both pages and on the d4a9230 page.
-  - The 50 carried logs.
-- **Code read:** the round 17 diff in full; every `setItem(` and `removeItem(` in app.js (np6 is written only by `commit()` and the Remove my data handler); `referTyped()`, `urgentTyped()`, `typedMeds()`, REFEROTHER, URGENTTXT, URGENTSIGN, CARDPRE and CARDPOST; `load()`, `storeRead()`, `storeCheck()`, `storeTake()`, `commit()`, `heldTake()`, `render()`, `renderNoCode()`, the set-up finish and the Remove my data handler; typed-order.js and read-fail.js in full.
+- **Engine, typed text, my own strings** (audit35/; each through `plan()` on meals, Rescue and log for three profiles with ctx.unwell "ask", the phone's `typedReferral()` on three profiles, and the hold on a plain profile, on all three pages, the same answer on each):
+  - p1.txt: 64 strings (guards across punctuation, the baby guard, hyphens, brackets, line breaks, case, a dash, Hinglish, the urgent, kidney and medicine rules);
+  - p2.txt: 18 strings; g1.txt: 37 strings in minimal pairs; f1.txt: 35 frame strings with a filler; f2.txt: 12; f3.txt: 11 (last audit's closed items);
+  - 16 sugar-low strings with another sign, with "no" and "ask";
+  - 16 values of ctx.unwell on three paths;
+  - 13 model replies with status "ask_unwell", "refer", "ok" or an unknown status, through `check()`;
+  - Devanagari digits: 3.
+- **Long texts:** 22 shapes of 20,000 characters (time.js), and 5 sizes of the sign-guard worst case (time2.js).
+- **The frozen corpus:** every file in test/safety/corpus/ is the same as the auditors' originals in scratch (audit31 t1.json to audit34 asks2.txt: equal JSON or byte for byte; r18m-diabetic-asks.txt is the builder's list and has no auditor original), and SHA256SUMS checks. corpus.js was copied to scratch with prints (corpus-copy.js). I read all 825 strings' classes, the 31 question positives, the 29 question controls, the 9 guarded strings and the 87 backlog entries. My exhaustive gate (c) ran 66,960 variants (gatec.js; it reads the phone's `typedReferral()` and the hold, not `plan()`; they agree on every string in my other runs).
+- **Ask lists for over-reading:** 40 (mine) + 32 + 88 + 30, three profiles; the 14,209 recorded strings (and their 304 typed fields), three profiles, on 16da826 and 516f339.
+- **App** (test/safety/minidom.js, both pages):
+  - a1.js: 18 failed-read cells, 24 cells with another tab's write under the question, 3 rollovers, 6 failing writes, 2 under the hold, 3 kidney set-ups, 3 fast taps;
+  - a2.js: 28 store shapes;
+  - a3.js: 24 cells (an urgent card or the question, then another tab stores Kidney), and the same on the 516f339 page;
+  - audit34 f1.js (24 cells), f2.js and f2b.js (18 each), and f2 with the sent profile printed for the text fault.
+- **Mutants:** without `ASKNOT` (ask-unwell.js: 36 counter-examples); without the `READFAIL` return in `api()` (read-fail.js: 12); with `READFAIL` never set (read-fail.js: 192).
+- **The 516f339 page:** g1.txt and f1.txt (B1 to B3 new or not).
+- **Carried:** h2 to h11 and the 50 carried logs on both pages, compared with last audit's logs.
+- **Code read:** the round 18 diff in full; `tnTok()`, `clTok()`, `tnHas()`, every `TN_`/`CL_` class, every guard, `TNR`, `askUnwell()`, `typedReferral()`, `plan()`'s head; REFEROTHER, URGENTTXT, SUGLOWTXT, ORDMONTH, CARDPRE and CARDPOST against the TNR twins; app.js `storeRead()`, `load()`, `adopt()`, `storeTake()`, `storeCheck()`, `commit()`, `api()`, `makePlates()`, `rescue()`, `logOther()`, `unwellCard()` and the day change; typed-order.js, corpus.js, ask-unwell.js and read-fail.js in full.
 
 ## Not inspected
 
-- test/ux/review.js was not run, as instructed.
-- I did not re-derive S1 to S5 and S8 to S15 on the plate, swap, one-tap, Rescue and log paths this round. The engine's food code did not change (src/v5/core.js, src/v6/params.js and the plate parts of src/v6/engine.js are untouched), the safety chain ran to its last step and rules passed, and the carried probes cover those paths as before.
+- test/ux/review.js was not run, as instructed. Its new unwell and read-fail states were not looked at.
+- I did not re-derive S1 to S5 and S8 to S15 on the plate, swap, one-tap, Rescue and log paths. The food code did not change: src/v5/core.js, src/v6/params.js and the plate parts of src/v6/engine.js are untouched since 516f339. The safety chain ran to its last step and rules passed, and the carried probes cover those paths as before.
 - A browser: every app probe ran in test/safety/minidom.js.
+- The live page (6febc1a) was not probed. Per the brief it has no typed net, so every typed text there goes to the model.
 - No clinical figure was needed or used.
