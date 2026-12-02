@@ -1015,7 +1015,10 @@ function referFor(t,p){return referTyped(t)||medsSign(t,p);}
    "yes", and anything else, the urgent card as before, so a caller that does not know the question (the v5 screens, an older phone) fails safe. Any other
    urgent sign with the sugar-low sign is the urgent card at once. */
 var UNWELLQ="Are you feeling unwell right now?";
-function askUnwell(t,p){return sugarLow(t)&&!urgentNow(t)&&!URGENTSIGN.test(t)&&!blurSign(t)&&!medsSign(t,p)&&!referOther(t)&&!MEDRX.test(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
+/* any other symptom word with the sugar-low sign is the urgent card at once (the owner's list, 1 Dec: chest, breath, faint, blurred, numb arm, shaky, dizzy, sweating,
+   kaanp), with the net's other sign words: read here only to keep the question away, never as a referral of its own */
+var ASKNOT=/\b(?:chest\w*|breath\w*|faint\w*|blur\w*|numb\w*|arms?|shak\w*|shiver\w*|trembl\w*|dizz\w*|giddy|giddiness|chakk?ar|sweat\w*|pasina|paseena|kaa?n?p\w*|confus\w*|ghabrahat|behosh\w*|unconscious|collaps\w*|heart|palpitation\w*|jaw|vision|eyesight|hypo\w*|seen[ae]|chhati|saa?ns)\b/i;
+function askUnwell(t,p){return sugarLow(t)&&!urgentNow(t)&&!URGENTSIGN.test(t)&&!ASKNOT.test(t)&&!blurSign(t)&&!medsSign(t,p)&&!referOther(t)&&!MEDRX.test(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
 function typedReferral(text,p,unwell){var t=norm(typeof text==="string"?text:"");if(!t)return null;
   if(askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!referFor(t,p))return null;

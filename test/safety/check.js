@@ -900,7 +900,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
   // stand-ins for the page around it. A missing function is a FAIL, not a skip.
   { const run = (names, ctx, ret) => { const code = names.map(grab); if (code.some(c => !c)) return null;
       // round 9: the store is read before every write and send (storeCheck, commit); a cell that does not test the store gets a store that never moves
-      if (!('storeCheck' in ctx)) ctx.storeCheck = () => true; if (!('rules' in ctx) && names.indexOf('rules') < 0) ctx.rules = () => ''; if (!('guardOut' in ctx) && names.indexOf('guardOut') < 0) ctx.guardOut = () => (typeof ctx.profileOut === 'function' ? ctx.profileOut() : {});   // round 10: no hold stored in these cells
+      if (!('storeCheck' in ctx)) ctx.storeCheck = () => true; if (!('READFAIL' in ctx)) ctx.READFAIL = false;   /* round 18: a store this page read and cannot read now (M1); a cell that does not test it reads */ if (!('rules' in ctx) && names.indexOf('rules') < 0) ctx.rules = () => ''; if (!('guardOut' in ctx) && names.indexOf('guardOut') < 0) ctx.guardOut = () => (typeof ctx.profileOut === 'function' ? ctx.profileOut() : {});   // round 10: no hold stored in these cells
       if (!('commit' in ctx)) ctx.commit = (f) => { if (f) f(); if (typeof ctx.save === 'function') ctx.save(); return true; };
       return safe(() => new Function('ctx', 'with (ctx) { ' + code.join('\n') + '\n return ' + ret + '; }')(ctx), null); };
     const appP = (o) => Object.assign({ conds: [], leave: [], region: 'n', focus: 'none', sex: 'f', age: 47, cm: 158, kg: 72, act: 'low' }, BASE, o);

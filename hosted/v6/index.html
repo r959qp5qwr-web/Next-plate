@@ -3510,7 +3510,10 @@ function referFor(t,p){return referTyped(t)||medsSign(t,p);}
    "yes", and anything else, the urgent card as before, so a caller that does not know the question (the v5 screens, an older phone) fails safe. Any other
    urgent sign with the sugar-low sign is the urgent card at once. */
 var UNWELLQ="Are you feeling unwell right now?";
-function askUnwell(t,p){return sugarLow(t)&&!urgentNow(t)&&!URGENTSIGN.test(t)&&!blurSign(t)&&!medsSign(t,p)&&!referOther(t)&&!MEDRX.test(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
+/* any other symptom word with the sugar-low sign is the urgent card at once (the owner's list, 1 Dec: chest, breath, faint, blurred, numb arm, shaky, dizzy, sweating,
+   kaanp), with the net's other sign words: read here only to keep the question away, never as a referral of its own */
+var ASKNOT=/\b(?:chest\w*|breath\w*|faint\w*|blur\w*|numb\w*|arms?|shak\w*|shiver\w*|trembl\w*|dizz\w*|giddy|giddiness|chakk?ar|sweat\w*|pasina|paseena|kaa?n?p\w*|confus\w*|ghabrahat|behosh\w*|unconscious|collaps\w*|heart|palpitation\w*|jaw|vision|eyesight|hypo\w*|seen[ae]|chhati|saa?ns)\b/i;
+function askUnwell(t,p){return sugarLow(t)&&!urgentNow(t)&&!URGENTSIGN.test(t)&&!ASKNOT.test(t)&&!blurSign(t)&&!medsSign(t,p)&&!referOther(t)&&!MEDRX.test(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
 function typedReferral(text,p,unwell){var t=norm(typeof text==="string"?text:"");if(!t)return null;
   if(askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!referFor(t,p))return null;
@@ -3859,13 +3862,15 @@ var P0=JSON.stringify(P),C0=JSON.stringify(C);   /* the answers and choices befo
    and written. Done in My food writes every My food answer from what the sheet shows, whole; any other write passes the stored answers through and changes only its own
    field. The same check runs before a request is built (refresh, tune, the log), when an answer comes back, on pageshow, focus and visibilitychange, and on a storage event,
    which only makes it sooner. While My food (or the first-run set-up) is open, the answers it shows are left as they are. */
-var STAMP,STOREGONE=false,MIGRATED=false,SEEN=null,SAVEFAIL="Not saved. This phone could not store that change.";   /* STAMP is set by load(), which runs below: no initial value here */
+var STAMP,STOREGONE=false,READFAIL=false,MIGRATED=false,SEEN=null,SAVEFAIL="Not saved. This phone could not store that change.";   /* STAMP is set by load(), which runs below: no initial value here */
 function stampOf(raw){return !raw?{e:"",r:0}:raw.s&&typeof raw.s.e==="string"&&typeof raw.s.r==="number"?{e:raw.s.e,r:raw.s.r}:{e:"0",r:0};}   /* a store from before the stamp reads as one fixed epoch */
 /* the store as read now (fix-r21 round 17; safety audit of d4a9230, M1): {raw,s}, raw null when there is no np6 (never written on this phone, or removed). null when
-   the read failed: getItem threw, np6 is text that does not parse or is not an object, or getItem gave nothing for a key the store lists. A failed read is never
-   "no store": commit() then writes nothing (a store that cannot be read is not written over with this page's answers or with defaults) */
-function storeRead(){try{var x=localStorage.getItem("np6");if(x===null){for(var i=0;i<(localStorage.length||0);i++)if(localStorage.key(i)==="np6")return null;return {raw:null,s:stampOf(null)};}
-  var raw=JSON.parse(x);if(!raw||typeof raw!=="object")return null;return {raw:raw,s:stampOf(raw)};}catch(e){return null;}}
+   the read failed: getItem threw, or getItem gave nothing for a key the store lists. A failed read is never "no store": commit() then writes nothing (a store that
+   cannot be read is not written over with this page's answers or with defaults). np6 that is text that does not parse, or parses to something that is not an
+   object, is NO store (round 18; owner, 1 Dec, "Treat as no store, set up again (Recommended)"): set-up runs and its first save replaces it, as before round 17
+   (a page that read answers from it before takes the "answers gone" path in storeTake(): it reloads, on set-up). */
+function storeRead(){var x;try{x=localStorage.getItem("np6");if(x===null){for(var i=0;i<(localStorage.length||0);i++)if(localStorage.key(i)==="np6")return null;return {raw:null,s:stampOf(null)};}}catch(e){return null;}
+  var raw=null;try{raw=JSON.parse(x);}catch(e){raw=null;}if(!raw||typeof raw!=="object"||Array.isArray(raw))return {raw:null,s:stampOf(null)};return {raw:raw,s:stampOf(raw)};}
 /* plates kept from before the declared grain field (Critic round 12) or the declared contents (D1) were checked under the old rules: drop them, so today's plates are made again */
 function pruneStale(){Object.keys(STORE.res).forEach(function(k){var r=STORE.res[k];if(r&&Array.isArray(r.meals)&&(r.rules!==rules()||r.meals.some(function(m){return !m||!m.grain||!Array.isArray(m.contains);}))){delete STORE.res[k];
     var why=typeof r.rules==="string"&&r.rules!==rules()?"answers":"app";Object.keys(STORE.shown).forEach(function(s){if(STORE.shown[s]===k){delete STORE.shown[s];REMADE[s]=1;REMADEWHY[s]=why;}});}});}   /* the note names the cause (Critic round 38, finding 6) */
@@ -3950,7 +3955,11 @@ function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the 
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
 function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cur.raw.p)){storeLost();return false;}
   if(cur.s.r===STAMP.r&&!force)return true;adopt(cur.raw,keepP);SEEN=cur.raw;STAMP={e:cur.s.e,r:cur.s.r,p:!!(cur.raw&&cur.raw.p)};return "moved";}
-function storeCheck(){if(STOREGONE)return false;var cur=storeRead();return cur?storeTake(cur,keepNow()):true;}
+/* a tab that read a store this page life (SEEN) and now cannot read it (fix-r21 round 18; safety audit of 516f339, M1): READFAIL. It sends nothing (api(): no plates,
+   swaps, Rescue or log request; a reply that comes back is not shown), shows the not-saved line and draws no plate from its own memory: another tab may have stored a
+   Kidney or Pregnancy tick or a left-out food it cannot see. A tap is still held as before (commit() writes nothing). A page that never read a store (SEEN null: a
+   first run, or a read that failed at load) keeps "Use it for now" (owner, 29 Nov). The next read that works clears it and takes the store in. */
+function storeCheck(){if(STOREGONE)return false;var cur=storeRead();READFAIL=!cur&&!!SEEN;return cur?storeTake(cur,keepNow()):true;}
 /* the day's store as written: the answers to a one ask under the hold stay in this page only, so a reload or another tab shows the hold card alone ("One ask only") */
 function storeOut(){var o={day:STORE.day,res:{},shown:{}};Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
   Object.keys(STORE.shown).forEach(function(m){var k=STORE.shown[m];o.shown[m]=k&&!o.res[k]?null:k;});return o;}
@@ -3989,7 +3998,7 @@ function lostNow(){if(!Object.keys(LOST).length)return false;var raw;try{raw=JSO
     if(d?["c","ev","app","store","k"].every(function(x){return canon(d[x])===canon(raw[x]);}):f==="p"?canon(P)===canon(raw.p):canon(P[f.slice(2)])===canon(rp[f.slice(2)]))delete LOST[f];});
   return Object.keys(LOST).length>0;}
 /* a change this page holds that the store does not: answers in use (UI.unsaved), event changes (EVPEND), or a part a failed tap write carried that no write has stored since */
-function heldNow(){return !!(typeof UI==="object"&&UI&&UI.unsaved)||evUnsaved()||lostNow();}
+function heldNow(){return READFAIL||!!(typeof UI==="object"&&UI&&UI.unsaved)||evUnsaved()||lostNow();}   /* and a store this page read that it cannot read now (round 18) */
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
 /* the code from the coach's link is kept on the phone at once, so a reload or a closed tab during set-up keeps it (Critic round 34) */
@@ -4048,7 +4057,7 @@ function refresh(){storeCheck();now=new Date();hr=now.getHours()+now.getMinutes(
 function dayMoved(){if(dayOf(Date.now())===DAY)return false;refresh();render();try{$("scroll").scrollTop=0;}catch(e){}return true;}
 function wake(){if(P.done&&dayOf(Date.now())!==DAY){refresh();render();}}
 /* a tab coming back (pageshow, a back/forward restore among them, focus, visibilitychange) reads the store again before anything else (owner, 24 Nov, "Done saves that screen") */
-function onReturn(){if(document.hidden)return;if(storeCheck()==="moved"&&UI.sheet!=="food")render();wake();}
+function onReturn(){if(document.hidden)return;var r0=READFAIL,sc=storeCheck();if((sc==="moved"||READFAIL!==r0)&&UI.sheet!=="food")render();wake();}
 ["visibilitychange","focus","pageshow"].forEach(function(t){(t==="visibilitychange"?document:window).addEventListener(t,onReturn);});
 /* ---------- one check on the composed result (audit B7, B8, B9): the plate after any swap and change, a Rescue dish after any tick or
    untick, and kept plates against the current rules and body figures. It runs on every tap, at render and again just before anything is
@@ -4089,6 +4098,9 @@ function referCardR(r){var e=el("div","empty-card"),s=el("span","safe-ic");e.id=
 function unwellCard(id,ask,yes,no){var e=el("div","empty-card unwell"),si=el("span","safe-ic");e.id=id;si.appendChild(ic("shield"));add(e,si);if(ask)e.appendChild(el("p","asked","\u201C"+ask+"\u201D"));
   var h=el("h2",null,UNWELLQ);h.id=id+"-q";h.tabIndex=-1;e.appendChild(h);var row=el("div","pick-acts");row.setAttribute("role","group");row.setAttribute("aria-labelledby",h.id);
   var y=btn("btn","Yes",null,id+"-yes"),n=btn("btn","No",null,id+"-no");y.addEventListener("click",yes);n.addEventListener("click",no);add(row,y,n);e.appendChild(row);return e;}
+/* the card a tab draws while the store it read cannot be read (round 18, M1): why nothing is shown, and Try again, which reads the store again */
+function readFailCard(id){var c=el("div","empty-card err"),i=el("span","safe-ic");c.id=id;i.appendChild(ic("info"));add(c,i,el("h2",null,ERRS.read_fail));
+  var b=btn("btn primary","Try again","refresh",id+"-retry");b.addEventListener("click",function(){render();});c.appendChild(b);return c;}
 function unwellCardR(r){return unwellCard("unwell-card-r",r.ask,function(){UI.rres=null;rescue(r.ask,r.typed?"answer":false,"yes");},function(){UI.rres=null;rescue(r.ask,r.typed?"answer":false,"no");});}
 function referHead(e,r){if(r.urgent){e.appendChild(el("h2","urgent",URGENTLINE));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
 /* Every tap that shows a composed state or writes the log goes through act() (safety round 5): the day is checked first (S12), then the
@@ -4115,7 +4127,7 @@ function ctxOut(text,unwell){var c={lite:true,dayNo:dayNo(),meal:C.meal,time:clo
 var ERRS={not_set_up:"Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so.",   /* owner, 14 Nov, option survey (R2-B5 068) */
   bad_request:"Next Plate couldn't read that. Close it and open your link from WhatsApp again.",
   bad_key:"Open the link your coach sent you on WhatsApp once. After that, this phone remembers it.",
-  busy:"Next Plate is busy just now. Wait a minute, then tap Try again.",moved:"Your answers changed in another tab. Try again.",timeout:"Next Plate took too long to answer. Try again.",upstream_error:"Next Plate couldn't get an answer just now.",unparsed:"Next Plate's answer came back incomplete."};
+  busy:"Next Plate is busy just now. Wait a minute, then tap Try again.",moved:"Your answers changed in another tab. Try again.",read_fail:"This phone could not read your saved answers just now, so nothing was sent. Try again in a moment.",timeout:"Next Plate took too long to answer. Try again.",upstream_error:"Next Plate couldn't get an answer just now.",unparsed:"Next Plate's answer came back incomplete."};
 /* Try again is offered unless trying again cannot help: a limit, the link, the set-up, photos off, a bad request. "photos_off" stays: the
    server still answers it to a request whose image is an empty string, which plan() lets through. "bad_image" went (fix-r12; Critic round
    42, watch item 4): the server reads it only for a non-empty image, and plan() refuses every such request first (owner, 17 Nov) */
@@ -4203,6 +4215,7 @@ function api(path,body,cb,typed){
      is open in this tab nothing is sent on any endpoint (owner, 24 Nov, "Send nothing (Recommended)"): the caller's request waits and is asked for again when the sheet
      closes, with the saved set-up (code "sheet"). A reply to a request sent before the sheet opened is still taken in. */
   var sc=storeCheck();if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
+  if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
   if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
   /* S7 on the phone (fix-r15; safety audit of c666d34, m4): typed text goes through the nets plan() runs (np-core's typedReferral), before
      anything is sent; a referral is answered here with no network call, so offline, on a timeout or with a refused code the client still
@@ -4231,7 +4244,7 @@ function api(path,body,cb,typed){
   var done=false,late=false,ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){late=true;if(ctl)ctl.abort();},95000);
   fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
     .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};},function(){return {s:r.status,j:{}};});})
-    .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
+    .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(READFAIL){cb(0,{code:"read_fail"});return;}if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:READFAIL?"read_fail":late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
 }
 /* what a plate request was made for: the answers in My food and the settings on the Plate. A reply made for answers or settings that have
    changed since it was sent is not shown; the plates are asked for again (second screen review, R2-B1 011) */
@@ -4645,9 +4658,10 @@ function renderPlate(){
   if(blocked()){v.appendChild(blockedCard());return;}
   if(P.done&&bodyNeed()){choices(v);var bs=slotOf(C.meal);if(bs)v.appendChild(loggedCard(bs));v.appendChild(bodyCard(true));return;}
   choices(v);
-  if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
+  if(READFAIL)v.appendChild(readFailCard("read-fail"));   /* no plate from this page's memory while the store it read cannot be read (round 18, M1): Your day stays, a tap is held as before */
+  else if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
     v.appendChild(unwellCard("unwell-card",uw.text,function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"yes");},function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"no");}));return;}
-  var s=slotOf(C.meal),r=curRes(),asked=STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0;
+  else{var s=slotOf(C.meal),r=curRes(),asked=STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0;
   var oneAsk=medsHeld()&&!UI.busy&&!!r&&r.once===true&&r.status==="ok";   /* the answer to the one ask the hold lets through ("One ask only"): drawn under the hold card */
   if(oneAsk)v.appendChild(medsCard(false));
   if(medsHeld()&&!UI.busy&&!oneAsk){if(r&&r.status==="refer")v.appendChild(referCard(r));v.appendChild(medsCard(true));if(s&&s.kind==="skipped")v.appendChild(loggedCard(s));}   /* a skipped meal's card, with the low-sugar warning, stays under the hold card (safety audit of a109dd1, O2) */   /* a referral this meal's ask brought is drawn ahead of the hold card (S7; safety audit of 3ee7b41, B1): the hold stays stored */   /* "Hide them (Recommended)", owner 23 Nov */
@@ -4689,6 +4703,7 @@ function renderPlate(){
         var tx=el("span");tx.appendChild(el("b",null,x.title));tx.appendChild(el("small",null,"≈\u00A0"+x.protein+"\u00A0g protein · "+x.kcal+"\u00A0kcal"+(x.minutes?" · "+x.minutes+"\u00A0min":"")));
         add(b,thali(x.items,56,"Plate"),tx,ic("chev"));b.addEventListener("click",act(null,function(){logEv("chosen",{title:x.title});UI.sel=i;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});}));wrap.appendChild(b);});
       v.appendChild(wrap);}
+  }
   }
   var dh=el("div","sec-h day-h");dh.appendChild(el("h3",null,"Your day"));v.appendChild(dh);var mh=medsHeld();if(!mh)directiveCard(v);ctxBlock(v);
   if(!mh)askBlock(v);   /* under the hold the meal figure and the example asks are not shown: only a typed ask counts as asking again (owner, 23 Nov: "Hide all three (Recommended)") */
@@ -4835,6 +4850,7 @@ function renderRescue0(){
   var sb=el("div","sitbox"),ch=el("div","sits"),chc=el("p","cap","Or tap a common dish");chc.id="dish-cap";add(sb,chc,ch);DISHES.filter(function(e){return appFoodOK(e,profileOut());}).map(function(e){return e[0];}).forEach(function(d,k){var b=btn("sit",d,null,"dish-"+k);b.disabled=wait;b.setAttribute("aria-pressed",UI.rtext===d?"true":"false");b.addEventListener("click",function(){rescue(d);});ch.appendChild(b);});
   if(!held)v.appendChild(sb);   /* no common-dish chips under the hold: only a typed dish counts as asking again (owner, 23 Nov: "Hide all three (Recommended)") */
   ent.appendChild(f);
+  if(READFAIL&&!busy){v.appendChild(readFailCard("read-fail-r"));return;}   /* no dish from this page's memory while the store it read cannot be read (round 18, M1) */
   if(UI.rbusy){v.appendChild(waitCard("Working out "+UI.rtext.toLowerCase(),"The dish is being worked out",true));return;}
   if(UI.lock&&!UI.rerr){var ln=el("div","note");ln.id="rescue-lock";ln.setAttribute("role","note");ln.appendChild(ic("info"));ln.appendChild(el("p",null,errText(UI.lock,"rescue")));v.appendChild(ln);}   /* why the tools are off */
   if(held&&!busy){if(UI.rres&&UI.rres.status==="refer")v.appendChild(referCardR(UI.rres));else if(UI.rres&&UI.rres.status==="ask_unwell")v.appendChild(unwellCardR(UI.rres));v.appendChild(medsNote());}   /* one hold for every tab (owner, 23 Nov: "All tabs (Recommended)"); a referral the dish brought is drawn ahead of it (S7; safety audit of 3ee7b41, B1) */
@@ -4918,7 +4934,7 @@ function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)closeSheet();});
 /* another tab changed the store or the medicine hold: read it now and redraw. This only makes it sooner: every write, every request and every redraw reads the store first */
-function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* behind the log or targets sheet too; My food keeps what it shows */
+function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell){
@@ -4947,7 +4963,7 @@ function renderSheet(){
       var f=el("form","rin login");f.autocomplete="off";var i=el("textarea");i.id="login";i.rows=2;i.maxLength=200;i.placeholder="What you ate, and how much";i.value=UI.ltext||"";i.setAttribute("aria-label","What you ate");
       i.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}));}});
       var lref=UI.lerr.indexOf(SAFETY)>=0;   /* referred: the note reads as a referral, and "Count it" (which only sends the words again) is not the main button */
-      var go=btn(UI.lerr&&UI.lretry||UI.lock||lref?"btn":"btn primary","Count it","check","log-go");go.type="submit";go.disabled=!!UI.lbusy||!!UI.lock;   /* a worded button; the box shows the whole meal (screen review B3) */
+      var go=btn(UI.lerr&&UI.lretry||UI.lock||lref||UI.lask?"btn":"btn primary","Count it","check","log-go");go.type="submit";go.disabled=!!UI.lbusy||!!UI.lock;   /* a worded button; the box shows the whole meal (screen review B3) */
       f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();UI.ltext=i.value;if(t&&!UI.lock)logOther(t,null);});
       i.addEventListener("input",function(){UI.ltext=i.value;});   /* the words stay when the sheet is closed and opened again */add(f,i,go);c.appendChild(f);
       if(UI.lask&&!UI.lbusy){var la=UI.lask;c.appendChild(unwellCard("unwell-card-l",la,function(){UI.lask=null;logOther(la,"yes");},function(){UI.lask=null;logOther(la,"no");}));}   /* the one-tap question (round 18) */
