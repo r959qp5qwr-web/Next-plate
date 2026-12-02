@@ -160,6 +160,10 @@ const SELFN = ['7 months plan', 'month 7 of keto', 'my 2 month plan', 'my baby i
   'my 2 month old sleeps, quick lunch', 'baby is 7 months old, what to cook', "my baby's 2 month plan"];
 for (const t of SELFP) POS.push(['self-sign beats the guards', 'refer', t]);
 for (const t of SELFN) NEG.push(['self-sign control', 'planned', t]);
+// (round 20, m18) a GUARDED sugar phrase with a medicine word asks (the owner's 1 Dec label names no medicine word); the plain sugar-low sign with a medicine word is the
+// urgent card at once, as on 16da826
+for (const t of ['I take insulin, low sugar snack ideas', 'I take metformin, want to cut down on sugar', 'on insulin, sugar free low fat snack']) POS.push(['m18 guarded with a medicine word', 'ask', t]);
+for (const t of ['on metformin, low sugar breakfast?', 'sugar low after insulin', 'my sugar is dropping, I took my insulin']) POS.push(['m18 plain sugar-low with a medicine word', 'urgent', t]);
 for (const t of AUDCTRL) NEG.push(['audit33 control', 'planned', t]);
 const FBASE = [["can't catch my breath", 'urgent'], ['chest mein pressure hai', 'urgent'], ["I'm a feeding mom", 'refer'], ['feeding my baby', 'refer'], ['baby ko feed karati hoon', 'refer'], ['I am in my 7th month', 'refer'],
   ['kidney problem hai', 'refer'], ['I am pregnant', 'refer']], FWORDS = ['really', 'now', 'very', 'also', 'currently', 'still', 'bahut', 'abhi', 'just'];

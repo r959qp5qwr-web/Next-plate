@@ -390,7 +390,7 @@ function api(path,body,cb,typed){
   /* a kidney condition or pregnancy in the set-up is referred first, on every path, with the same reply plan() gives: the line to get help now when an urgent sign is typed
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
   var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
-  if(tx&&(typed||/\/log$/.test(String(path||""))))urgStore(tx,tr);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
+  if(tx&&typed)urgStore(tx,tr);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
@@ -633,13 +633,14 @@ function bodyCard(withLog){var nd=bodyNeed(),c=el("div","empty-card"),i=el("span
 /* (round 20; safety audit of c2ec18a, m17 and O7; owner, 2 Dec, "Keep it, read from today's stored text (Recommended)") a kidney or pregnancy card keeps the line to get help
    now, as plan() does (S7: an urgent sign typed with a kidney or pregnancy set-up gets the line first), only when TODAY's stored typed text had an urgent sign: np6's day
    store holds one flag, store.urg (true or absent), never page memory. It is written by urgStore() in api(), in the tap's own run, for text the client typed (the ask box,
-   the dish box, the log box and the answer to the one-tap question): true when that text gets the line or the one-tap question (read as a kidney or pregnancy set-up would
+   the dish box, the log box and the answer to the one-tap question; api()'s typed mark, which a re-ask the page makes itself does not carry on Plate and the log), as a
+   write that carries no held Your day choice (commit's self write): true when that text gets the line or the one-tap question (read as a kidney or pregnancy set-up would
    read it: the "yes" reading, no profile sign), cleared by a later typed text that gets neither, or by "No" to the question. It lives in the day's store, so the 4 am change
    clears it with the day's plates (refresh(); adopt() takes a store of another day as empty), a reload reads it back the same day, and another tab's store brings its own.
    A read that failed writes nothing (commit()); a write the page makes by itself never carries a change to it (only api() sets it, after a tap). */
 function urgStore(tx,tr){if(typeof STORE!=="object"||!STORE)return;var v=!!tr&&(tr.status==="ask_unwell"||!!tr.urgent);if(v){var r=typeof typedReferral==="function"?typedReferral(tx,{health:"kidney",conds:["kidney"]},"yes"):null;v=!!(r&&r.urgent);}
   if(!!STORE.urg===v||typeof READFAIL!=="undefined"&&READFAIL||typeof STOREGONE!=="undefined"&&STOREGONE)return;
-  var had=false,prev;if(!commit(function(){had=true;prev=STORE.urg;if(v)STORE.urg=true;else delete STORE.urg;})&&had){if(prev===true)STORE.urg=true;else delete STORE.urg;}}   /* a write that fails leaves the flag as the store holds it: never page memory, and no later write can carry it */
+  var had=false,prev;if(!commit(function(){had=true;prev=STORE.urg;if(v)STORE.urg=true;else delete STORE.urg;},{self:true})&&had){if(prev===true)STORE.urg=true;else delete STORE.urg;}}   /* a write that fails leaves the flag as the store holds it: never page memory, and no later write can carry it */
 function blockedUrgent(){return !!(STORE&&STORE.urg===true&&STORE.day===dayOf(Date.now()));}   /* the day as the clock reads it now, so an open page past 4 am shows no line before refresh() runs */
 function blockedCard(){
   var c=el("div","empty-card"),i=el("span","safe-ic");i.appendChild(ic("shield"));
@@ -1118,7 +1119,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)cl
 function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
-function logOther(text,unwell){
+function logOther(text,unwell,tap){
   if(UI.lbusy||UI.lock)return;if(storeCheck()===false&&!(typeof typedReferral==="function"&&typedReferral(text||"",profileOut(),unwell||"ask")))return;UI.lbusy=true;   /* a store gone in another tab sends nothing, but typed text is still read first (round 19, M2) */UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
   var body={profile:profileOut(),ctx:{meal:C.meal,time:clockText(),text:text||"",photo:false}};body.ctx.unwell=unwell||"ask";
   var sent=askedFor();
@@ -1128,7 +1129,7 @@ function logOther(text,unwell){
     else if(s===200&&j.status==="ok")UI.lres=j;else if(s===200&&j.status==="refer"){UI.lretry=false;UI.lerr=(j.urgent?URGENTLINE+" ":"")+SAFETY+" Next Plate does not count meals for this.";}   /* S7: a referral shows as one, the line to get help now first */
     else if(s===200){UI.lretry=false;UI.lerr="That didn't read as a meal. Name what you ate and how much.";}else{UI.lretry=RETRY(j.code);UI.lerr=errText(j.code,"log");lockOn(j.code);}
     if(UI.lerr)$("said").textContent=UI.lerr;
-    if(UI.sheet==="log")renderSheet();});
+    if(UI.sheet==="log")renderSheet();},tap===true);
 }
 function renderSheet(){
   var sh=$("sheet");sh.textContent="";var c=el("div","sheet-card");c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");
@@ -1145,13 +1146,13 @@ function renderSheet(){
       i.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}));}});
       var lref=UI.lerr.indexOf(SAFETY)>=0;   /* referred: the note reads as a referral, and "Count it" (which only sends the words again) is not the main button */
       var go=btn(UI.lerr&&UI.lretry||UI.lock||lref||UI.lask?"btn":"btn primary","Count it","check","log-go");go.type="submit";go.disabled=!!UI.lbusy||!!UI.lock;   /* a worded button; the box shows the whole meal (screen review B3) */
-      f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();UI.ltext=i.value;if(t&&!UI.lock)logOther(t,null);});
+      f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();UI.ltext=i.value;if(t&&!UI.lock)logOther(t,null,true);});
       i.addEventListener("input",function(){UI.ltext=i.value;});   /* the words stay when the sheet is closed and opened again */add(f,i,go);c.appendChild(f);
-      if(UI.lask&&!UI.lbusy){var la=UI.lask;c.appendChild(unwellCard("unwell-card-l",la,function(){UI.lask=null;logOther(la,"yes");},function(){UI.lask=null;logOther(la,"no");}));}   /* the one-tap question (round 18) */
+      if(UI.lask&&!UI.lbusy){var la=UI.lask;c.appendChild(unwellCard("unwell-card-l",la,function(){UI.lask=null;logOther(la,"yes",true);},function(){UI.lask=null;logOther(la,"no",true);}));}   /* the one-tap question (round 18) */
       if(UI.lbusy){c.appendChild(waitLine("Working out what that adds up to"));c.appendChild(el("p","tsub","It can take a minute or so."));}   /* R2-B4 055-1, 055-3 */
       if(UI.lerr){var n=el("div",lref?"note refer":"note err"),nt=el("div");n.id="log-note";n.tabIndex=-1;n.appendChild(ic(lref?"shield":"info"));
         var ul0=lref&&UI.lerr.indexOf(URGENTLINE)===0;if(ul0){nt.appendChild(el("p",null,""));nt.lastChild.appendChild(el("b",null,URGENTLINE));}nt.appendChild(el("p",null,ul0?UI.lerr.slice(URGENTLINE.length+1):UI.lerr));
-        if(UI.ltext&&UI.lretry){var lb=btn("btn primary","Try again","refresh","log-retry");lb.addEventListener("click",function(){UI.lerr="";logOther(UI.ltext,null);});nt.appendChild(lb);}
+        if(UI.ltext&&UI.lretry){var lb=btn("btn primary","Try again","refresh","log-retry");lb.addEventListener("click",function(){UI.lerr="";logOther(UI.ltext,null,true);});nt.appendChild(lb);}
         n.appendChild(nt);c.appendChild(n);}
       if(!lref)c.appendChild(el("p","fine","Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you type goes to Google Gemini."));
       else c.appendChild(el("p","fine","What you type goes to Google Gemini."));   /* the box and "Count it" stay live on a referral, so the notice stays too (Critic round 39, finding 8) */
