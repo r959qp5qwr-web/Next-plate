@@ -180,7 +180,9 @@ async function b1(prof, text, cap) {
   for (const [name, prof, text] of B1) { const c0 = await b1(prof, text, 0), cp = capOf(c0.sizes);
     if (!cp) { bad.push(`B1 ${name}: the cap is not reached (write sizes ${c0.sizes.join(',')}): the later write is not smaller`); continue; }
     const r = await b1(prof, text, cp), tag = `B1 ${name} | cap ${cp} (sizes ${r.sizes.join(',')})`;
-    if (!(r.sizes.length >= 2 && r.sizes[0] > cp && r.sizes[1] <= cp)) bad.push(`${tag}: the cap does not sit between the ask's write and the later write`);
+    // round 20: an urgent ask also writes today's flag (store.urg) in its own tap, so a write may sit between the ask's write and the later one; the cap still sits
+    // between the ask's write and a later write that lands (this test's change is listed in the round 20 commit)
+    if (!(r.sizes.length >= 2 && r.sizes[0] > cp && r.sizes.slice(1).some(x => x <= cp))) bad.push(`${tag}: the cap does not sit between the ask's write and a later write`);
     if (!r.refer || r.asked !== 13 || r.absent.length) bad.push(`${tag}: referral ${r.refer}, asks stored ${r.asked} of 13, not in np6: ${r.absent.join(' ')}`);
     if (NS.test(r.toast) || r.toast) bad.push(`${tag}: a toast shows: "${r.toast}"`);
     if (r.notice) bad.push(`${tag}: "Not saved" shows (line ${r.line}, spoken "${r.said.slice(0, 60)}", page ${r.page}) though np6 holds the ask`);

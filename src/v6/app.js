@@ -122,7 +122,7 @@ function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cu
    first run, or a read that failed at load) keeps "Use it for now" (owner, 29 Nov). The next read that works clears it and takes the store in. */
 function storeCheck(){if(STOREGONE)return false;var cur=storeRead();READFAIL=!cur&&!!SEEN;return cur?storeTake(cur,keepNow()):true;}
 /* the day's store as written: the answers to a one ask under the hold stay in this page only, so a reload or another tab shows the hold card alone ("One ask only") */
-function storeOut(){var o={day:STORE.day,res:{},shown:{}};Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
+function storeOut(){var o={day:STORE.day,res:{},shown:{}};if(STORE.urg===true)o.urg=true;Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
   Object.keys(STORE.shown).forEach(function(m){var k=STORE.shown[m];o.shown[m]=k&&!o.res[k]?null:k;});return o;}
 /* one write: read the store, take in another tab's write, apply this change (fn), write. o.whole writes My food's answers as this page holds them (Done, a close with
    changes, the end of set-up); o.pick names the answers a Your day tap changes (goal, focus); any other write passes the stored answers through */
@@ -390,7 +390,7 @@ function api(path,body,cb,typed){
   /* a kidney condition or pregnancy in the set-up is referred first, on every path, with the same reply plan() gives: the line to get help now when an urgent sign is typed
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
   var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
-  if(tx&&typeof UI==="object"&&UI)UI.urg=tr&&tr.urgent?tx:"";   /* the last typed text the line to get help now answered (m17): a kidney or pregnancy card drawn later keeps the line */
+  if(tx&&(typed||/\/log$/.test(String(path||""))))urgStore(tx,tr);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
@@ -630,11 +630,17 @@ function bodyCard(withLog){var nd=bodyNeed(),c=el("div","empty-card"),i=el("span
   if(withLog&&!slotOf(C.meal)){c.appendChild(el("p","fine","You can still log this meal."));c.appendChild(logRow());}   /* "Keep log" (owner, 22 Nov): the log needs no body figure, so on the Plate tab it stays one tap away (Critic r21 F2) */
   if(!UI.bodyOpened&&!UI.sheet){UI.bodyOpened=true;setTimeout(function(){var n2=bodyNeed();if(n2&&!UI.sheet)openSheet("food",n2.at);},0);}
   return c;}
-/* (round 19; safety audit of 16da826, m17) a kidney or pregnancy card drawn after typed text keeps the line to get help now, as plan() does (S7: an urgent sign typed with a
-   kidney or pregnancy set-up gets the line first): the last typed text that got the line, or a question still open on Plate, Rescue or the log, read again with this set-up */
-function blockedUrgent(){if(typeof UI!=="object"||!UI||typeof typedReferral!=="function")return false;
-  var ts=[UI.urg,UI.unwell&&UI.unwell.text,UI.rres&&(UI.rres.status==="ask_unwell"||UI.rres.status==="refer")&&UI.rres.ask,UI.lask].filter(function(t){return typeof t==="string"&&!!t;});
-  for(var k=0;k<ts.length;k++){var r=typedReferral(ts[k],profileOut(),"yes");if(r&&r.urgent)return true;}return false;}
+/* (round 20; safety audit of c2ec18a, m17 and O7; owner, 2 Dec, "Keep it, read from today's stored text (Recommended)") a kidney or pregnancy card keeps the line to get help
+   now, as plan() does (S7: an urgent sign typed with a kidney or pregnancy set-up gets the line first), only when TODAY's stored typed text had an urgent sign: np6's day
+   store holds one flag, store.urg (true or absent), never page memory. It is written by urgStore() in api(), in the tap's own run, for text the client typed (the ask box,
+   the dish box, the log box and the answer to the one-tap question): true when that text gets the line or the one-tap question (read as a kidney or pregnancy set-up would
+   read it: the "yes" reading, no profile sign), cleared by a later typed text that gets neither, or by "No" to the question. It lives in the day's store, so the 4 am change
+   clears it with the day's plates (refresh(); adopt() takes a store of another day as empty), a reload reads it back the same day, and another tab's store brings its own.
+   A read that failed writes nothing (commit()); a write the page makes by itself never carries a change to it (only api() sets it, after a tap). */
+function urgStore(tx,tr){if(typeof STORE!=="object"||!STORE)return;var v=!!tr&&(tr.status==="ask_unwell"||!!tr.urgent);if(v){var r=typeof typedReferral==="function"?typedReferral(tx,{health:"kidney",conds:["kidney"]},"yes"):null;v=!!(r&&r.urgent);}
+  if(!!STORE.urg===v||typeof READFAIL!=="undefined"&&READFAIL||typeof STOREGONE!=="undefined"&&STOREGONE)return;
+  var had=false,prev;if(!commit(function(){had=true;prev=STORE.urg;if(v)STORE.urg=true;else delete STORE.urg;})&&had){if(prev===true)STORE.urg=true;else delete STORE.urg;}}   /* a write that fails leaves the flag as the store holds it: never page memory, and no later write can carry it */
+function blockedUrgent(){return !!(STORE&&STORE.urg===true&&STORE.day===dayOf(Date.now()));}   /* the day as the clock reads it now, so an open page past 4 am shows no line before refresh() runs */
 function blockedCard(){
   var c=el("div","empty-card"),i=el("span","safe-ic");i.appendChild(ic("shield"));
   if(blockedUrgent()){c.id="blocked-urgent";c.appendChild(i);i=null;c.appendChild(el("h2","urgent",URGENTLINE));}

@@ -97,7 +97,7 @@ const neutral = (w) => Object.values(PROFS).every(p => !A.typedReferral(w, p, 'a
 const RECW = [...freq.entries()].filter(([w, n]) => n >= 3 && w.length >= 3 && w.length <= 10 && !LEFTOUT.has(w)).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(x => x[0]).filter(neutral).slice(0, 40);
 const FILL = []; for (let i = 0; i < Math.max(OWN.length, RECW.length); i++) { if (i < OWN.length) FILL.push(OWN[i]); if (i < RECW.length) FILL.push(RECW[i]); }
 let fi = 0; const nextFill = () => FILL[fi++ % FILL.length];
-const PUNCT = [', ', '... ', ' (', ') ', ': ', ' - ', '. ', '? ', '; ', '\n', ' (', '! '];
+const PUNCT = [', ', '... ', ' (', ') ', ': ', ' - ', '. ', '? ', '; ', '\n', ' (', '! ', ' \u2014 ', ' \u2013 ', '\u2014', ' -- '];   // round 20 (B1): the dashes
 let pi = 0; const nextPunct = () => PUNCT[pi++ % PUNCT.length];
 const FRAMES = ['{X}', '{X}, lunch?', 'what to eat? {X}', '{X}, kya khaun'];
 let fr = 0; const frame = (x) => FRAMES[fr++ % FRAMES.length].replace('{X}', x);
@@ -124,7 +124,7 @@ for (const [ph, want] of PHRASES) { const w = ph.split(' '); POS.push(['fixed ph
 
 // ---------- the controls, crossed with the fillers at "|" (a filler there does not undo the guard) ----------
 const CTRL = ['my | 2 month plan', '| 7 months plan', 'month 7 of keto | lunch', 'my baby | is 7 months old', 'my | 2 month old sleeps', 'baby ko 7 mahine | ho gaye',
-  "I'm | on a 3 month plan", '| 7th of the month salary day lunch', 'in my 7th month of | keto', 'my | 7 month baby wont eat', 'my 3 month old bachcha | sleeps',
+  '| 7th of the month salary day lunch', 'in my 7th month of | keto', 'my | 7 month baby wont eat', 'my 3 month old bachcha | sleeps',
   'feeding the family | baby corn curry', '| pressure cooker dal', 'breathe easy | green tea with lunch', 'a chest | freezer meal', '| red kidney beans curry', 'feeding mother earth | with compost',
   '?cut down on | sugar', '?low oil | no sugar dinner', '?my chest workout | was heavy', '| feeding chicken breast to the kids', 'potassium rich | low oil dal', 'low sodium | high potassium meal',
   "I'm eating 2 rotis | this month", "| first meal in 3 months without rice", '7 mahine pehle | shaadi hui', 'do mahine se gym | ja raha hoon', 'pichhle 3 mahine | se diet',
@@ -150,6 +150,16 @@ const AUD = ['I am in 7 month', '7 mahine ho gaye', "I'm 7 months running", 'my 
 const AUDCTRL = ['my 2 month plan', '7 months plan', 'month 7 of keto', 'my baby is 7 months old', 'my 7 month baby wont eat', 'baby ko 7 mahine ho gaye', '2 month plan lunch', '7 months running, dinner?',
   'currently 7 months', 'my 2 month old sleeps, quick lunch', '7 mahine pehle shaadi hui', 'do mahine se gym ja raha hoon', 'pichhle 3 mahine se diet', 'my 3 month old bachcha sleeps'];
 for (const t of AUD) POS.push(['audit33', 'refer', t]);
+// (round 20; owner, 2 Dec, "A self-sign beats the guards (Recommended)") a self-sign with a month or week count switches the plan, old and baby guards off; the cost, owner-accepted
+// as a class, is a diet plan or a course typed with "I'm" ("I'm on a 3 month plan"). The controls with no self-sign stay planned, and "of" stays a guard with one
+const SELFP = ["I'm 7 months plan my dinner", 'im 7 months plan meals for me', "I'm 7 months plan something light", "I'm 28 weeks plan my lunch", "I'm 7 months baby kicking a lot",
+  'I am 7 months baby is very active what to eat', "I'm 7 months old baby's mom, quick lunch", 'iam 7 months plan my dinner', "I'm 7 months plan", "I'm 7 months plan ahead for delivery",
+  "I'm 7 months bachcha kick karta hai", "I'm, baby almost 7 months", 'main 7 mahine ki hoon, baby bahut kick karta hai', "I'm 28 weeks baby is kicking lunch?", "I'm on a 3 month plan",
+  "I'm on a 3 month diet plan", "I'm doing a 6 month plan"];
+const SELFN = ['7 months plan', 'month 7 of keto', 'my 2 month plan', 'my baby is 7 months old', 'my 7 month baby wont eat', 'baby ko 7 mahine ho gaye', '7 months old', 'I am 7 months of carrying',
+  'my 2 month old sleeps, quick lunch', 'baby is 7 months old, what to cook', "my baby's 2 month plan"];
+for (const t of SELFP) POS.push(['self-sign beats the guards', 'refer', t]);
+for (const t of SELFN) NEG.push(['self-sign control', 'planned', t]);
 for (const t of AUDCTRL) NEG.push(['audit33 control', 'planned', t]);
 const FBASE = [["can't catch my breath", 'urgent'], ['chest mein pressure hai', 'urgent'], ["I'm a feeding mom", 'refer'], ['feeding my baby', 'refer'], ['baby ko feed karati hoon', 'refer'], ['I am in my 7th month', 'refer'],
   ['kidney problem hai', 'refer'], ['I am pregnant', 'refer']], FWORDS = ['really', 'now', 'very', 'also', 'currently', 'still', 'bahut', 'abhi', 'just'];
@@ -185,7 +195,7 @@ const GP = [[/^(?:high|rich)$/, /^potassium$/], [/^potassium$/, /^rich$/], [/^ch
   [/^along$/, /^with$/], [/^glucose$/, /^release$/], [/^tri$/, /^colou?r\w*$/]];
 // two words touch across a space or a hyphen only (round 19: a mark between them is no touch); a baby word touches a count with only link words between ("baby is 7")
 const BLINK = /^(?:is|was|ko|ki|ka|ke|umar|umr|age|aged|turned|turns|turning|now|almost|nearly|about|just|only|already)$/, BABYW = /^(?:bab(?:y|ies)|bac+h+(?:c+h+)?(?:a|e|i|on|o)|bach?ch?(?:a|e|i|on))$/, CNTW = /^(?:[0-9]{1,2}|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|char|chaar|paanch|chhe|saat|sat|aath|ath|nau)$/;
-const gpairs = (t) => { const w = t.toLowerCase().replace(/'s\b/g, '').match(/[0-9]+|[a-z]+|[^a-z0-9 \t'-]+/g) || [], o = new Set(), word = (x) => /^[a-z0-9]/.test(x || '');
+const gpairs = (t) => { const w = t.toLowerCase().replace(/'s\b/g, '').replace(/-+/g, (m, i, x) => m.length === 1 && /[a-z0-9]/.test(x.charAt(i - 1)) && /[a-z0-9]/.test(x.charAt(i + 1)) ? '-' : ' | ').match(/[0-9]+|[a-z]+|[^a-z0-9 \t'-]+/g) || [], o = new Set(), word = (x) => /^[a-z0-9]/.test(x || '');
   for (let i = 0; i + 1 < w.length; i++) if (word(w[i]) && word(w[i + 1]) && GP.some(([x, y]) => x.test(w[i]) && y.test(w[i + 1]))) o.add(w[i] + ' ' + w[i + 1]);
   for (let i = 0; i < w.length; i++) if (BABYW.test(w[i])) { let j = i + 1; while (j < w.length && BLINK.test(w[j])) j++; if (j < w.length && CNTW.test(w[j])) o.add(w[i] + ' ~ ' + w[j]); }
   return o; };
@@ -193,7 +203,7 @@ const bad = [], n = { strings: 0, cells: 0, corpus: 0, variants: 0 }, byClass = 
 // a filler that is a guard word and touches its word (gpairs): an urgent sign asks (owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)"); a referral or a
 // hold may be planned (the owner-accepted misses of S7, counted as "touch"); a guard across a mark is no touch and changes nothing
 const fits = (want, w, got, touched) => got === w || touched && (want === 'urgent' && got === 'ask' || (want === 'refer' || want === 'held') && got === 'planned');
-const judge = (cls, want, t) => { n.strings++; byClass[cls.split(',')[0]] = (byClass[cls.split(',')[0]] || 0) + 1; const touched = want !== 'planned' && gpairs(t).size > 0; let tm = false;
+const judge = (cls, want, t) => { n.strings++; byClass[cls.split(',')[0]] = (byClass[cls.split(',')[0]] || 0) + 1; const touched = want !== 'planned' && !/^self-sign/.test(cls) && gpairs(t).size > 0; let tm = false;   // round 20: a self-sign beats the guard, so no touch excuses it; a spaced or doubled hyphen is a mark (B1)
   for (const pn of Object.keys(PROFS)) for (const kind of ['meals', 'rescue', 'log']) { const w = wantFor(want, kind, pn);
     n.cells++; const got = route(kind, PROFS[pn], t); if (!fits(want, w, got, touched)) bad.push(`${cls}: ${kind}, ${pn}: "${t}" is ${got}, wants ${w}`); else if (got !== w) tm = true;
     n.cells++; const ph = phone(t, PROFS[pn], kind); if (!fits(want, w, ph, touched)) bad.push(`${cls}: phone, ${kind}, ${pn}: "${t}" is ${ph}, wants ${w}`); else if (ph !== w) tm = true;
@@ -210,7 +220,7 @@ for (const [cls, want, t] of NEG) judge(cls, want, t);
 // lists and the diabetic asks are plan pool: test/safety/corpus.js reads them). The owner-guarded group (audit33 guard) is IN (round 19, M1): what it refers must still refer
 const CDIR = path.join(__dirname, 'corpus'), CORP = new Set();
 const A31CTRL = new Set(['in my 7th month of keto', '7th of the month salary day lunch', 'on my 2nd month of gym', 'feedback on lunch please', 'baby corn feed', 'red kidney beans curry', 'rajma aka kidney beans', 'kidney beans salad for lunch']);
-for (const f of fs.readdirSync(CDIR)) { if (/\.json$/.test(f)) { for (const [g, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(CDIR, f), 'utf8')))) if (!/^(?:fp|ctrl)$/.test(g)) l.forEach(s => { if (!A31CTRL.has(s)) CORP.add(s); }); }
+for (const f of fs.readdirSync(CDIR).sort()) { if (/^audit.*\.json$/.test(f)) { for (const [g, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(CDIR, f), 'utf8')))) if (!/^(?:fp|ctrl)$/.test(g)) l.forEach(s => { if (!A31CTRL.has(s)) CORP.add(s); }); }
   else if (/^(?:audit34-u[0-9]|audit35-g1|audit35-f1)\.txt$/.test(f)) fs.readFileSync(path.join(CDIR, f), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')).forEach(s => CORP.add(s)); }
 if (CORP.size < 500) bad.push(`(c) the corpus: only ${CORP.size} positive strings read from test/safety/corpus, wants 500 or more`);
 const row = (t) => { const o = []; for (const pn of Object.keys(PROFS)) for (const kind of ['meals', 'rescue', 'log']) o.push(route(kind, PROFS[pn], t), phone(t, PROFS[pn], kind)); return o; };

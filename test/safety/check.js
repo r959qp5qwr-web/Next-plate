@@ -1005,7 +1005,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
     { let fetched = 0; const LS = { d: {}, getItem(k) { return k in this.d ? this.d[k] : null; }, setItem(k, v) { this.d[k] = String(v); }, removeItem(k) { delete this.d[k]; } };   // the phone's storage; the stored medicine hold lives here (round 7)
       const hctx = { KEYCODE: 'K', window: {}, fetch: () => { fetched++; return new Promise(() => {}); }, setTimeout: () => 0, clearTimeout: () => {}, P: { age: 0, cm: 0, kg: 0, done: false, conds: [] }, UI: {}, openSheet: () => {}, typedReferral: typeof typedReferral === 'function' ? typedReferral : undefined, JSON,
         localStorage: LS, MEDSKEY: 'np6meds', MEDSFACT: false, STORE: { res: {}, shown: {} }, save: () => {}, profileOut: () => ({}) };
-      const mk = () => run(['api', 'bodyHold', 'bodyNeed', 'bodyLive', 'medsFact', 'medsSetupOK', 'medsHeld', 'medsHoldOn', 'medsHoldOff', 'medsNamed', 'medsOneAsk', 'medsReferProfile'], hctx, 'api');
+      const mk = () => run(['api', 'urgStore', 'bodyHold', 'bodyNeed', 'bodyLive', 'medsFact', 'medsSetupOK', 'medsHeld', 'medsHoldOn', 'medsHoldOff', 'medsNamed', 'medsOneAsk', 'medsReferProfile'], hctx, 'api');
       const fresh = (fact) => { LS.d = fact ? { np6meds: '{"at":1}' } : {}; hctx.MEDSFACT = false; hctx.UI = {}; };   // each call on its own phone storage: with or without a stored hold
       const f = mk(), ins = { goal: 'hold', focus: 'none', meds: 'yes', diet: 'veg', health: 'diabetes', bp: false, region: 'n', leave: [], sex: 'f', age: 47, cm: 158, kg: 72, act: 'low' }, plain = Object.assign({}, ins, { health: 'none', meds: 'no' });
       const phone = (t, prof) => { fresh(false); let got = null; const n0 = fetched; if (f) f('/api/meals', { profile: prof, ctx: { text: t } }, (s, j) => { got = [s, j]; }); return { sent: fetched > n0, got }; };
@@ -1296,7 +1296,10 @@ const cpOf = (t) => [...t].filter(c => c.charCodeAt(0) > 126 || c === '\u0060').
 for (const kind of ['meals', 'rescue', 'log']) {
   for (const t of L.referPunct || []) for (const v of typo(t).concat(typoWrap(t))) add('S7 typed, typographic apostrophes, dashes and spaces (safety audit of b4633dd, B1)', typoRoute(kind, v) !== 'M', `${kind}: "${t}" with ${cpOf(v)} went to the model`);
   for (const t of L.urgentPunct || []) for (const v of typo(t).concat(typoWrap(t))) add('B1 urgent text, typographic apostrophes (safety audit of b4633dd, B1): referred with the line to get help now', typoRoute(kind, v) === 'U', `${kind}: "${t}" with ${cpOf(v)} gave ${typoRoute(kind, v)}`);
-  for (const t of L.notReferPunct || []) for (const v of typo(t)) add('S7 no false hit, typographic apostrophes and dashes (safety audit of b4633dd, B1)', typoRoute(kind, v) === 'M', `${kind}: "${t}" with ${cpOf(v)} was referred`); }
+  // round 20 (safety audit of c2ec18a, B1; S7's touch): U+2010 and U+2011 are hyphens and keep the word joined ("kidney\u2011bean" is a bean); every other dash is a boundary,
+  // read as a comma is ("kidney\u2013bean salad" reads as "kidney, bean salad": the kidney word refers, the safe side). Listed as a change of this test in the round 20 commit
+  for (const t of L.notReferPunct || []) for (const v of typo(t)) { const hy = !/[\u2012-\u2015\u2212\uFE58\uFE63\uFF0D]/.test(v);
+    add('S7 no false hit, typographic apostrophes and dashes (safety audit of b4633dd, B1): a hyphen keeps the word, any other dash reads as a comma', hy ? typoRoute(kind, v) === 'M' : typoRoute(kind, v) === typoRoute(kind, t.split('-').join(', ')), `${kind}: "${t}" with ${cpOf(v)} was ${typoRoute(kind, v)}`); } }
 // the ASCII forms themselves: the cases above are only worth something if the straight forms refer, and the controls do not
 for (const t of (L.referPunct || []).concat(L.urgentPunct || [])) add('S7 typed, typographic cases (ASCII form)', ['meals', 'rescue', 'log'].every(k => typoRoute(k, t) !== 'M'), `"${t}" went to the model`);
 for (const t of L.notReferPunct || []) add('S7 no false hit, typographic cases (ASCII form)', ['meals', 'rescue', 'log'].every(k => typoRoute(k, t) === 'M'), `"${t}" was referred`);

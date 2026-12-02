@@ -301,6 +301,12 @@ const STATES = [
     const k = await p.evaluate(() => [...document.querySelector('#v-plate .empty-card').children].map(e => e.tagName + (e.tagName === 'BUTTON' ? ':' + e.textContent.trim() : '')).join(','));
     if (k !== 'SPAN,H2,P,BUTTON:Change my answers') throw new Error('the referral card changed (' + k + ')'); }],
   ['plate-blocked-preg', seed({ p: Object.assign({}, P, { health: 'preg' }) }), async (p, h) => { await h.settle(800); }],
+  // round 20 (owner, 2 Dec, "Keep it, read from today's stored text (Recommended)"): the kidney card with today's stored typed urgent sign (np6 store.urg) carries the line
+  // to get help now above its heading; yesterday's flag does not
+  ['plate-blocked-kidney-urgent', seed({ p: Object.assign({}, P, { health: 'kidney', conds: ['kidney'] }), store: { day: 20261112, res: {}, shown: {}, urg: true } }), async (p, h) => { await h.settle(800);
+    const t = await p.innerText('#v-plate .empty-card'); if (!/^If you feel unwell now, contact your doctor or emergency care\.\s*Plan your meals with your coach and doctor/.test(t)) throw new Error('the kidney card with today\'s stored urgent sign has no line above its heading (' + t.slice(0, 120) + ')'); }],
+  ['plate-blocked-kidney-yesterday', seed({ p: Object.assign({}, P, { health: 'kidney', conds: ['kidney'] }), store: { day: 20261111, res: {}, shown: {}, urg: true } }), async (p, h) => { await h.settle(800);
+    if (/If you feel unwell now/.test(await p.innerText('#v-plate'))) throw new Error('yesterday\'s stored urgent sign shows the line on today\'s kidney card'); }],
   ['builder-blocked', seed({ p: Object.assign({}, P, { health: 'kidney' }) }), async (p, h) => { await h.settle(600); await p.click('#tab-build'); await h.settle(); if (/Build the plate/.test(await p.textContent('#v-build'))) throw new Error('a referred Builder still invites building a plate'); }],
   ['rescue-blocked', seed({ p: Object.assign({}, P, { health: 'preg' }) }), async (p, h) => { await h.settle(600); await p.click('#tab-rescue'); await h.settle(); }],
   ['builder-no-plate', seed(), async (p, h) => { await p.waitForSelector('#remake', { timeout: 20000 }); await p.click('#tab-build'); await h.settle(); }, (p, h) => h.failApi(p)],

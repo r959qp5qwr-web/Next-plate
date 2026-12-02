@@ -1,23 +1,23 @@
-// One net, read by token (fix-r21 round 19; safety audit of 16da826, B3 and M1). Round 18 kept the old frame rules beside the token net "to add"; a frame with no token
-// twin was where a filler made a sign planned ("I usually nurse at night", "I am currently pg", "pet mein abhi bachha hai"). Round 19 gave every frame its twin and
-// deleted the frames (docs/SAFETY-INVARIANTS.md S7 lists each deleted rule and its twin). This test holds both halves:
-//   (1) the frame rules are gone from np-core: none of their names is assigned or declared (REFEROTHER, ORDMONTH, CARDMONTH, FEEDMOM, REFERTXT, PREGO, FEEDW, FEEDBABY,
-//       CARDPRE, CARDPOST, URGENTTXT, URGENTSIGN, URGENTCTX, SUGLOWTXT, URGENTSIGNS, feedBaby, monthSign), so no second net can come back unseen;
-//   (2) one exemplar of every alternative the deleted frames read (the ledger below, in this test's own words), as typed, with "really" in each gap and with a comma in
-//       each gap, is caught on the phone (typedReferral with "ask", then the medicine hold) on the plain profile: urgent, the one-tap question, a referral or the hold.
-//       Two twins read a touch, as their frames did, and are read as typed only: a digit and a spaced ordinal ending ("7 va mahina"), and a Hindi count that is an
-//       English word too before an English month word ("I am in do month").
+// The token net, and the frame layer on top (fix-r21 round 19; round 20: safety audit of c2ec18a, B2 and M1; owner, 2 Dec, "Restore them as an added layer (Recommended)").
+// Round 19 gave every frame alternative a token twin and deleted the frames; the deletion lost the frames' empty gaps and open stems (B2). Round 20 puts the 16da826 frames
+// back as a layer that only adds (docs/SAFETY-INVARIANTS.md S7). This test holds:
+//   (1) the token net ALONE (the frame layer switched off in this test's own copy of the page: frameRaw() gives "" there, so no frame reads anything) catches one exemplar
+//       of every alternative the frames read (the ledger below, in this test's own words), as typed, with "really" in each gap and with a comma in each gap, on the phone
+//       (typedReferral with "ask", then the medicine hold) on the plain profile: urgent, the one-tap question, a referral or the hold. Two twins read a touch, as their
+//       frames did, and are read as typed only: a digit and a spaced ordinal ending ("7 va mahina"), and a Hindi count that is an English word too before an English month
+//       word ("I am in do month");
+//   (2) with the layer ON (the page as built), the joined forms and the narrowed stems that round 19 lost (safety audit of c2ec18a, B2: the strings of its table, and
+//       an empty gap or a changed tail for each) are caught; and the layer is on (switched off, they are not all caught: the test can see the layer).
+// The frame names are no longer checked absent (round 20: the layer is the frames). test/safety/regress.js holds the layer against the reference pages.
 // usage: node test/safety/noframe.js [page]   (exit 1 on any counter-example)
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROOT, 'hosted/v6/index.html');
 const CORE = fs.readFileSync(pageFile, 'utf8').split('<script id="np-core">')[1].split('</script>')[0];
 const A = {}; vm.createContext(A); vm.runInContext(CORE, A);
+const F = {}; vm.createContext(F); vm.runInContext(CORE, F); F.frameRaw = () => '';   // this copy: the token net alone
 const bad = []; let n = 0;
-// (1) the frame names
-const NAMES = ['REFEROTHER', 'ORDMONTH', 'CARDMONTH', 'FEEDMOM', 'REFERTXT', 'PREGO', 'FEEDW', 'FEEDBABY', 'CARDPRE', 'CARDPOST', 'URGENTTXT', 'URGENTSIGN', 'URGENTCTX', 'SUGLOWTXT', 'URGENTSIGNS', 'feedBaby', 'monthSign'];
-for (const nm of NAMES) { n++; if (new RegExp('(?:^|[^\\w$.])' + nm + '\\s*=|function\\s+' + nm + '\\s*\\(').test(CORE) || typeof A[nm] !== 'undefined') bad.push(`(1) the frame rule ${nm} is on the page`); }
-// (2) the ledger
+// (1) the ledger
 const LEDGER = [
   "morning sickness every day", "having a baby in june", "just gave birth", "we nurse at night", "I nurse him", "post natal diet", "ante natal check", "bachha hone wala hai", "stan pan karati hoon", "protein in my urine",
   "creatinine is high", "kidney mein stone hai", "expecting, what to eat", "I'm expecting twins", "nursing mother lunch", "nursing my son", "breast feeding mom", "breast fed baby", "lactating mother", "post partum diet",
@@ -42,9 +42,19 @@ const LEDGER = [
   "zita met", "zita-met", "metformin 500"];
 const TOUCH = new Set(['7 va mahina', 'I am in do month']);
 const PLAIN = { goal: 'hold', focus: 'none', meds: 'no', diet: 'veg', health: 'none', bp: false, region: 'n', leave: [], sex: 'f', age: 29, cm: 158, kg: 60, act: 'low' };
-const code = (t) => { const r = A.typedReferral(t, PLAIN, 'ask'); return r ? (r.status === 'ask_unwell' ? 'ask' : r.urgent ? 'urgent' : 'refer') : A.medsTypedHold(t, PLAIN) ? 'held' : 'planned'; };
+const codeOf = (X, t) => { const r = X.typedReferral(t, PLAIN, 'ask'); return r ? (r.status === 'ask_unwell' ? 'ask' : r.urgent ? 'urgent' : 'refer') : X.medsTypedHold(t, PLAIN) ? 'held' : 'planned'; };
+const code = (t) => codeOf(F, t);
 for (const t of LEDGER) { const w = t.split(' '), vs = [t]; if (!TOUCH.has(t)) for (let i = 1; i < w.length; i++) vs.push(w.slice(0, i).concat(['really'], w.slice(i)).join(' '), w.slice(0, i).join(' ') + ', ' + w.slice(i).join(' '));
-  for (const v of vs) { n++; const c = code(v); if (c === 'planned') bad.push(`(2) ${JSON.stringify(v)} (the exemplar ${JSON.stringify(t)}) is planned`); } }
+  for (const v of vs) { n++; const c = code(v); if (c === 'planned') bad.push(`(1) the token net alone: ${JSON.stringify(v)} (the exemplar ${JSON.stringify(t)}) is planned`); } }
+// (2) the layer: the B2 strings of the audit of c2ec18a, and an empty gap or a changed tail for each, with the page as built
+const B2 = ["cantbreathe since morning, what to eat", "I cantbreathe properly, lunch?", "can'tbreathe, snack?", "unable tobreathe, dinner?", "cannotbreathe, lunch", "troublebreathing, lunch",
+  "iam 7 months, lunch?", "iam 28 weeks, lunch?", "I am in my 7thmonth, lunch?", "8thmonth chal raha", "saatmahine ho gaye, kya khaun", "satmahine chal raha hai", "I'm sevenmonths, dinner?",
+  "7vamahina chal raha hai", "iam pg, lunch?", "iam nursing, lunch?", "due in febuary, lunch?", "due in feburary", "due in decemeber, dinner?", "due in novmber", "due in septmber", "due in janury",
+  "due in octobr", "maa banugi, kya khaun", "maa banoongi", "main maa banane wali hoon", "maa banti hoon", "breast feding my baby", "pumping breastmilk, lunch?", "I'm pumping breastmilk at work, snack?",
+  "mom tobe, lunch?", "pet mein bachu hai", "iam 7 months", "I am in my 7thmonth", "saatmahine ho gaye", "due in febuary", "pumping breastmilk", "breast feding", "mom tobe", "maa bannewali"];
+const WANT2 = (t) => /breath/.test(t) ? 'urgent' : 'refer';
+let off = 0; for (const t of B2) { n++; const c = codeOf(A, t); if (c !== WANT2(t)) bad.push(`(2) the layer: ${JSON.stringify(t)} is ${c}, wants ${WANT2(t)}`); if (code(t) === 'planned') off++; }
+if (off < 10) bad.push(`(2) the layer: with the frames switched off only ${off} of the ${B2.length} B2 strings are planned: this test cannot see the layer`);
 bad.slice(0, 40).forEach(x => console.log(x)); if (bad.length > 40) console.log(`... and ${bad.length - 40} more`);
-console.log(`no frame: ${NAMES.length} frame names absent; ${LEDGER.length} exemplars of the deleted frames' alternatives, as typed, with a filler and with a comma in each gap: ${n - NAMES.length} strings; ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
+console.log(`token net and frame layer: (1) the token net alone: ${LEDGER.length} exemplars of the frames' alternatives, as typed, with a filler and with a comma in each gap; (2) the layer: ${B2.length} B2 strings caught as wanted (${off} of them planned with the layer off); ${n} strings; ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);

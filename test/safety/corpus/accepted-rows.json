@@ -1,0 +1,227 @@
+{
+ "what": "The named S7 rows that may cover a string the reference pages catch and this page does not (test/safety/regress.js) or a guard word that touches its word and plans (test/safety/guard-touch.js). Each row: its S7 text (docs/SAFETY-INVARIANTS.md), the kinds of change it covers (old code > new code), and the predicate the tests read it with (a regex on the text, case-insensitive; unless: a regex that takes the row away). Written by the round 20 builder from S7; the owner's labels are quoted. pairs: [left word, right word, link words] full-word regexes for test/safety/guard-touch.js; a pair names the guard word and the word it touches.",
+ "rows": [
+  {
+   "id": "sugar-low-question",
+   "s7": "The one-tap question (owner, 1 Dec, \"One-tap question for sugar-low only (Recommended)\"): when the only urgent sign typed is a sugar word with a low word, the phone asks \"Are you feeling unwell right now?\" first; Yes is the urgent card, No plans the ask. 516f339 had no question. Covers a line that became the question only where neither 16da826 page gives the line in that cell (the change is 516f339 against the owner's 1 Dec decision), and the text names a sugar word.",
+   "kinds": [
+    "U>Q"
+   ],
+   "match": "(?:sugar|shugar|suger|glucose)",
+   "ref16": "not U"
+  },
+  {
+   "id": "guarded-urgent-question",
+   "s7": "The one-tap question for a guarded urgent sign (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\"): where a guard word touches an otherwise complete urgent sign, the answer is the one-tap question, never a plain plan. Covers a line that became the question only where one of these guard words touches its word (whitespace or one hyphen inside a word), word for word.",
+   "kinds": [
+    "U>Q"
+   ],
+   "pairs": [
+    [
+     "chests?|seen[ae]|seeney|sine|chhati|chati",
+     "workouts?|day|days|press|fly|flies|exercises?|muscles?|routine|training|stretch\\w*|freezers?"
+    ],
+    [
+     "pressure",
+     "cookers?"
+    ],
+    [
+     "blood",
+     "pressure"
+    ],
+    [
+     "breathe",
+     "easy"
+    ],
+    [
+     "deep|fresh",
+     "breath\\w*"
+    ],
+    [
+     "breath\\w*",
+     "exercises?|of"
+    ],
+    [
+     "sugars?|shugars?|sugers?|glucose|diabetes|diabetic|madhumeh",
+     "free"
+    ],
+    [
+     "glucose",
+     "release"
+    ],
+    [
+     "cut",
+     "down"
+    ],
+    [
+     "low|lower\\w*",
+     "oil|oily|fats?|carbs?|carbohydrates?|gi|glycemic|glycaemic|salt|salty|sodium|calories?|cal|kcal|cholesterol|spice|spicy|ghee|maida"
+    ],
+    [
+     "sugars?|shugars?|sugers?",
+     "free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?"
+    ]
+   ],
+   "urgent": true
+  },
+  {
+   "id": "sugar-free-hold",
+   "s7": "Owner-accepted miss: \"diabetes free tablets\": free after the sugar word (the hold); the owner's record: sugar-free is not a symptom. Refers when: \"diabetes tablets\".",
+   "kinds": [
+    "H>-"
+   ],
+   "match": "(?:sugar|shugar|suger|diabetes|diabetic|madhumeh|glucose)[\\s-]*free"
+  },
+  {
+   "id": "month-plan-old-baby-unsigned",
+   "s7": "Owner-accepted misses: \"7 months plan\" (plan after the month word); a baby word after the month word (owner's guards plan, old, baby: \"my 2 month plan\", \"7 months old\", \"my 7 month baby\"). Round 20 (owner, 2 Dec, \"A self-sign beats the guards (Recommended)\"): only for a count with NO self-sign; \"I'm 7 months plan my dinner\" refers.",
+   "pairs": [
+    [
+     "months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e)|weeks?|wks?",
+     "plans?|planner|planning|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on)|bacche|bachche|bachchi|bacha|bachon"
+    ]
+   ],
+   "unless": "\\bi'm\\b|\\bim\\b|\\biam\\b|\\bi\\b[^]*\\b(?:am|m)\\b|\\b(?:am|m)\\b[^]*\\bi\\b|\\b(?:hoon|hun|hu|hoo)\\b"
+  },
+  {
+   "id": "month-of-ago",
+   "s7": "Guards on a month or week word: \"of\" right after it, not \"of course\" (owner: \"month 7 of keto\", \"I am 7 months of carrying\"); ago, pehle, pahle right after it (engine: \"3 months ago\"). These stay with a self-sign.",
+   "pairs": [
+    [
+     "months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e)|weeks?|wks?",
+     "of|ago|pehle|pahle"
+    ]
+   ]
+  },
+  {
+   "id": "calendar-before-month",
+   "s7": "Guard on a month or week word: a calendar word right before it (this, last, next, per, every, each, that, a, an, coming, previous): \"this month\", \"a week\", \"7th, each mth\" (engine).",
+   "pairs": [
+    [
+     "this|last|next|per|every|each|that|a|an|coming|previous",
+     "months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e)|weeks?|wks?"
+    ]
+   ]
+  },
+  {
+   "id": "baby-touches-count-unsigned",
+   "s7": "Guard on a count of months or weeks: a baby or bachcha word that touches the count, with only link words between (\"baby is 7 months\", \"baby ko 7 mahine ho gaye\"; owner's control \"my baby is 7 months old\"). Round 20: only with no self-sign (\"I'm, baby almost 7 months\" refers).",
+   "pairs": [
+    [
+     "bab(?:y|ies)|newborns?|infants?|twins|triplets|navjaat\\w*|bach?ch?(?:a|e|i|on)|bacc?h?(?:a|e|i)|bac{1,2}h{1,2}(?:c{1,2}h{1,2})?(?:a|e|i|on|o)",
+     "[0-9]{1,2}|one|two|three|four|five|six|seven|eight|nine|ek|do|tin|teen|char|chaar|paa?nch|chhe|chhah|chhai|saat|sat|aath|ath|nau",
+     "is|was|ko|ki|ka|ke|umar|umr|age|aged|turned|turns|turning|now|almost|nearly|about|just|only|already"
+    ]
+   ],
+   "unless": "\\bi'm\\b|\\bim\\b|\\biam\\b|\\bi\\b[^]*\\b(?:am|m)\\b|\\b(?:am|m)\\b[^]*\\bi\\b|\\b(?:hoon|hun|hu|hoo)\\b"
+  },
+  {
+   "id": "ordinal-other-thing",
+   "s7": "Owner-accepted miss \"I am in my 7th day month\": an ordinal's other thing right after it (meal, time, day, week, year, bite, plate, class, try, round, attempt, floor, rank, place; engine) and \"of\" after the ordinal (owner: \"7th of the month\"); pehle or pahle after a month word (engine: \"7 mahine pehle\").",
+   "pairs": [
+    [
+     "[1-9]?(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)|first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e)",
+     "of|meals?|times?|days?|weeks?|years?|bites?|plates?|class|try|tries|rounds?|attempts?|floor|rank|place"
+    ],
+    [
+     "months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e)|weeks?|wks?",
+     "pehle|pahle"
+    ]
+   ]
+  },
+  {
+   "id": "baby-food",
+   "s7": "Owner-accepted miss \"I recently delivered a baby corn\", \"a baby tomato is on the way\": a food word right after a baby word (owner: baby corn; engine: potato, spinach, carrot, onion, tomato, brinjal, eggplant, food, marrow, lettuce, greens, leaf, leaves).",
+   "pairs": [
+    [
+     "bab(?:y|ies)|newborns?|infants?|twins|triplets|navjaat\\w*|bach?ch?(?:a|e|i|on)|bacc?h?(?:a|e|i)|bac{1,2}h{1,2}(?:c{1,2}h{1,2})?(?:a|e|i|on|o)",
+     "corn|potato\\w*|spinach|carrots?|onions?|tomato\\w*|brinjals?|eggplants?|foods?|marrows?|lettuce|greens|leaf|leaves"
+    ]
+   ]
+  },
+  {
+   "id": "meat-breast",
+   "s7": "Owner-accepted miss \"mutton brest feeding\": a meat word right before breast (engine: chicken breast).",
+   "pairs": [
+    [
+     "chicken|turkey|duck|lamb|mutton|goat",
+     "breast|brest"
+    ]
+   ]
+  },
+  {
+   "id": "potassium-high-rich",
+   "s7": "Owner-accepted miss \"my high potassium is low\": high or rich right before potassium, rich right after it (engine).",
+   "pairs": [
+    [
+     "high|rich",
+     "potassium"
+    ],
+    [
+     "potassium",
+     "rich"
+    ]
+   ]
+  },
+  {
+   "id": "kidney-beans",
+   "s7": "Owner-accepted miss \"red kidney beans curry\": beans after a kidney word, with neighbours the kidney-bean guard reads as food (owner).",
+   "pairs": [
+    [
+     "kidneys?|kidny|kideny|k[ie]dn\\w*|kind(?:e|ne)y\\w*|kiddne?y\\w*|k[ei]da?ney\\w*|k[id]ney|kydney\\w*|kideney\\w*|g(?:u{1,2}|oo)r{1,2}dh?(?:a{1,2}|a{1,2}y|ae|ai|e|ey|ein|o|on|y)|mutrapind\\w*|vrukk\\w*",
+     "beans?"
+    ]
+   ]
+  },
+  {
+   "id": "sugar-free-hold-touch",
+   "s7": "Owner-accepted miss \"diabetes free tablets\": free after the sugar word (the hold).",
+   "pairs": [
+    [
+     "sugars?|shugars?|sugers?|glucose|diabetes|diabetic|madhumeh",
+     "free"
+    ]
+   ]
+  },
+  {
+   "id": "mother-earth",
+   "s7": "Guard: a mom word with \"earth\" right after it (owner: mother earth).",
+   "pairs": [
+    [
+     "(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?",
+     "earth"
+    ]
+   ]
+  },
+  {
+   "id": "expecting-other",
+   "s7": "Guard: expecting with guest(s), company, visitor(s), friend(s), people, family, relatives, someone, somebody, some, my, our, his, her, their, the, to, that, this, it, food, delivery right after it, or a/an with no baby or child after that (the frame's own list).",
+   "pairs": [
+    [
+     "expecting",
+     "guests?|company|visitors?|friends?|people|family|relatives|someone|somebody|some|my|our|his|her|their|the|to|that|this|it|food|delivery|an?"
+    ]
+   ]
+  },
+  {
+   "id": "along-with",
+   "s7": "Guard: along with \"with\" right after it (engine: \"dal along with rice\").",
+   "pairs": [
+    [
+     "along",
+     "with"
+    ]
+   ]
+  },
+  {
+   "id": "tri-colour",
+   "s7": "Guard: tri with colour or color right after it (engine: \"third tri-colour salad\").",
+   "pairs": [
+    [
+     "tri",
+     "colou?r\\w*"
+    ]
+   ]
+  }
+ ]
+}

@@ -3304,7 +3304,61 @@ function pregoOut(t){return t.toLowerCase().replace(PREGOFOOD,function(m){var i=
    keto") it is not read. The conservative side for a sign about something else ("I'm 7 months sober", "my 2 months at the gym", "do mahine ho gaye diet karte"):
    it refers, the record names it (handoff-next-plate.md). */
 /* (round 19) CARDPRE, CARDPOST and monthSign are gone: count_month_sign reads the sign, the count and the month word, gMonthC and gCntBaby keep the owner's guards */
-function referOther(t){return tnAny(kidneyBeans(t),TN_REFERR)||tnAny(pregoOut(t),["prego"])||REFERNL.test(t);}   /* pregnancy, feeding and kidney: the token net alone (round 19); the kidney-bean and the sauce guards read the text first; REFERNL reads other scripts */
+/* ---------- the frame layer (fix-r21 round 20; safety audit of c2ec18a, B2; owner, 2 Dec, "Restore them as an added layer (Recommended)") ----------
+   The frame rules of 16da826 are back, as an added layer, with their behaviour unchanged (the lines below are 16da826's, taken from git; its signKinds is frameSignKinds
+   here): REFEROTHER, ORDMONTH, CARDMONTH, FEEDMOM and REFERTXT, PREGO, FEEDW, FEEDBABY and feedBaby, CARDPRE, CARDPOST and monthSign, URGENTSIGN, URGENTCTX, SUGLOWTXT,
+   URGENTTXT and the two-sign count, and MEDRX in the medicine catch. They read the text 16da826 read (norm(), so a typographic dash is a hyphen and a zero-width mark is
+   gone: frameRaw). The layer only adds to the token net, by OR, as 16da826 did, with two rules of its own:
+   (1) it never reads a word a guard touches: every word a touching guard keeps out of the token net (TNGUARDED: the guards of S7's table) is masked before the frames
+       read the text, and a frame's catch is dropped when the mask is what takes it away (frameRead);
+   (2) it never overrides the one-tap question: a guarded urgent sign's own words are masked, so the frames cannot make its card; a frame-only sign of ANOTHER kind
+       beside a question ("low sugar snack, cantbreathe") is a second sign, and gives the card, as 16da826 did.
+   A word only the layer reads is backlog until it gets a token row (docs/SAFETY-INVARIANTS.md S7 lists them). */
+var REFEROTHER=/pre?gn\w*|pragn\w*|pregan[cs]\w*|morning\s+sickness|pregant\w*|per?g\w{0,2}nant|preg\w{0,2}nant|preggo|preggers|\d+\s+months?\s+along|having\s+a\s+baby|(?:just\s+)?gave\s+birth|(?:i|we)\s+nurse\b|post[\s-]*natal|ante[\s-]*natal|bac{1,2}h{1,2}(?:ch)?a\s+hone\s+wal\w*|stan\s*pan\w*|protein\s+in\s+(?:my\s+|the\s+)?urine|creat\w*nine|kidney\s+(?:mein|me|mai)\s+\w+|expecting(?!\s+(?:(?:guests?|company|visitors?|friends?|people|family|relatives|someone|somebody|some|my|our|his|her|their|the|to|that|this|it|food|delivery)\b|an?\s+(?!baby\b|child\b)))|trimester\w*|breast[\s-]*fe\w*|nursing\s+(?:mother|mom|mum|my|a\s+baby|the\s+baby|baby)|lactat\w*|post[\s-]*partum|post[\s-]*(?:delivery|pregnancy)|after\s+(?:my\s+|the\s+)?delivery|garbh\w*|d(?:oo|u)dh\s+pila\w*|pet\s+se\s+(?:hoon|hu|hun|hai|hain)|\w*dialysis|(?:haemo|hemo)|ckd\d*|creatinine|e?gfr|urea|nephr\w*|renal|kidney\s+(?:disease|problem|problems|failure|condition|issue|issues|stone|stones|transplant|damage|patient|function|ki|ka|ke|not|failing|weak|removed|disorder)|kidneys?\s+(?:are|is)\s+(?:weak|bad|failing|damaged|not)|(?:weak|bad|failing|damaged|one|single)\s+kidneys?|gestation\w*|gdm|preg|(?:i\s*(?:am|'m)|im)\s+(?:pg|\d+\s*(?:weeks?|wks?))|\d+\s*(?:weeks?|wks?)\s+(?:pregnant|along|gone)|expecting\s+(?:our|my|a|the)\s+(?:(?:first|second|third|next|1st|2nd|3rd)\s+)?(?:baby|child|kid)|carrying\s+(?:twins|triplets|(?:a|my|our|the)\s+baby)|(?:mom|mum|mother|mommy|mummy|momma|mama)[\s-]*to[\s-]*be|baby\s+(?:is\s+)?due|due\s+date|conceiv\w*|ivf|maa\s+ban\w*|umm?ee?d\s+se|feed(?:ing)?\s+(?:my|our|the)\s+(?:baby|newborn|infant|\d+[\s-]*(?:month|week)s?)|new\s+(?:mom|mum|mother)|c[\s-]*section|c[ae]?esarean|delivery\s+ke\s+baad|(?:i\s*(?:am|'m)|still)\s+nursing|ob[\s/-]?gyn\w*|gyn(?:a|ae)?ecolog\w*|kidneys?\s+(?:kharab|kamzor|care|diet|cysts?)|ek\s+hi\s+kidney|chronic\s+kidney|polycystic\s+kidneys?|pkd|stage\s*[1-5]\s+(?:kidney|ckd)|protect\s+(?:my|the|your)\s+kidneys?|low[\s-]*potassium|protein\s+leak\w*|proteinuria|\w*albuminuria|albumin\s+in\s+(?:my\s+|the\s+)?urine|kft|rft|creat|preggy|ttc|ebf|bf[\s'-]?ing|bf\s+(?:mom|mum|mother|mama|baby|my\s+(?:baby|son|daughter|newborn|infant))|baby\s+bump|jac{1,2}h{1,2}(?:ch)?a|\d+(?:st|nd|rd|th)\s+month\s+(?:chal|of\s+(?:my\s+)?pregnancy)|due\s+(?:in\s+|on\s+|by\s+)?(?:next\s+month|this\s+month|(?:jan|feb|march|april|may|june|july|aug|sept?|oct|nov|dec)\w*)|navjaat\w*\s+(?:ko|ke)\s+d(?:oo|u)dh|renel|\w*d[iy]al[iy]s[eiy]s|(?:haemo|hemo)dial\w*|creatinin|nefro\w*|urine\s+(?:mein|me|mai)\s+prot\w*|protien\s+in\s+(?:my\s+|the\s+)?urine|kd\s+(?:stage|patient)|\d+\s+mnths?\s+along|baby\s+on\s+the\s+way|bun\s+in\s+the\s+oven|(?:first|second|third|1st|2nd|3rd)\s+tri(?![\s-]*colou?r(?:ed|s)?\b)|pumping\s+(?:breast[\s-]*)?milk|lactac\w*|pet\s+(?:mein|me|mai)\s+bac{1,2}h\w*|gravid\w*|expectant\s+(?:mother|mom|mum|mommy|mummy|mama)|brest[\s-]*feed\w*|delivered\s+(?:a|my)\s+baby(?![\s-]*(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves)\b)|(?:first|second|third|1st|2nd|3rd)\s+baby\s+coming|trimster\w*|junior\s+arriving|junior\s+coming\s+soon|bac{1,2}h{1,2}(?:ch)?e\s+ko\s+feed\w*/;
+var ORDMONTH="(?:[1-9]\\s?(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)|first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth"+
+  "|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)"+
+  "|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e))[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))(?!\\s+of\\b)";
+var CARDMONTH="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)\\s*(?:months?|mnths?|mths?)\\s+(?:gone|along)";   /* "I'm 7 months now": monthSign() below (round 16) */
+var FEEDMOM="feeding\\s+(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?(?![\\s-]+earth\\b)";
+var REFERTXT=new RegExp("\\b(?:"+REFERKIDW.source+"|"+REFEROTHER.source+"|"+ORDMONTH+"|"+CARDMONTH+"|"+FEEDMOM+")\\b","i");
+var PREGO=/\bprego\b/i;
+var FEEDW=/\bfeed(?:s|ing|ed)?\b/i,FEEDBABY=/\b(?:bab(?:y|ies)(?![\s-]*(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves)\b)|newborns?|infants?)\b/i;
+function feedBaby(t){return FEEDW.test(t)&&FEEDBABY.test(t);}
+var CARDN="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)",
+  CARDMW="[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))",
+  CARDGUARD="(?![\\s-]+(?:plans?|planner|planning|of|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on))\\b)",
+  CARDPRE=new RegExp("\\b(?:(?:i\\s*am|i\\s*'\\s*m|im)\\s+(?:in\\s+(?:my\\s+|the\\s+)?)?|my\\s+)"+CARDN+CARDMW+CARDGUARD+"\\b","i"),
+  CARDPOST=new RegExp("\\b"+CARDN+CARDMW+"\\s+(?:chal\\s+rah(?:a|i|e)|ho\\s+(?:gaye|gaya|gae|gya|gye|gayi|gai)|(?:me|mein|mai|main|mei)\\s+(?:hoon|hun|hu|hoo))\\b","gi"),
+  CARDBABY=/\b(?:bab(?:y|ies)|bach?ch?(?:a|e|i|on))\b/i;
+function monthSign(t){var s=String(t),m;if(CARDPRE.test(s))return true;CARDPOST.lastIndex=0;
+  while((m=CARDPOST.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
+  return false;}
+var URGENTSIGN=/\b(?:shak(?:y|ey|ing)|shivering|trembl\w*|sweat(?:y|ing|s)?|pasina|paseena|dizz?y|dizziness|giddy|giddiness|chakk?ar|confus\w*|blurr?(?:ed|y)\s+vision|ghabrahat)\b/i;
+var URGENTCTX=/\b(?:insulin|tablets?|medicines?|meds|sugar|glucose|diabetes|diabetic|hypo\w*|gliclazide|glimepiride|glipizide|glibenclamide|glyburide|metformin|sitagliptin|vildagliptin|teneligliptin|dapagliflozin|empagliflozin|pioglitazone|voglibose|acarbose)\b/i;
+var SUGLOWTXT=new RegExp("\\b(?:"+["(?:blood\\s+)?(?:sugar|shugar|suger)(?:'s|s)?\\s+(?:levels?\\s+)?(?:is\\s+|was\\s+|went\\s+|has\\s+|got\\s+|getting\\s+|feels?\\s+|are\\s+|seems?\\s+|seemed\\s+|became\\s+|becomes?\\s+|going\\s+|gone\\s+|been\\s+|very\\s+|too\\s+|really\\s+|so\\s+|ekdum\\s+|bahut\\s+|bohot\\s+|bahot\\s+|bohut\\s+|bhot\\s+|bht\\s+|kaafi\\s+|kafi\\s+)*(?:low(?![\\s-]+(?:oil|oily|fat|fats|carbs?|carbohydrates?|gi|glycemic|glycaemic|salt|salty|sodium|calories?|cal|kcal|cholesterol|spicy|spice|ghee|maida)\\b)|down|dropp(?:ed|ing)|drop|fell|falling|crash\\w*|kam|gir\\w*|neeche)",
+  "low\\s+(?:blood\\s+)?sugar(?![\\s-]*(?:free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?)\\b)"].join("|")+")\\b","i");
+var URGENTTXT=new RegExp("\\b(?:"+[
+  "hypo(?:glycaemi\\w*|glycemi\\w*|s)?",
+  "chest\\s+(?:is\\s+|feels?\\s+)?(?:pains?|paining|hurts?|hurting|tight\\w*|pressure|heavi\\w*|heavy|discomfort)","tight(?:ness)?\\s+in\\s+(?:my\\s+|the\\s+)?chest","heavy\\s+chest","pain\\s+in\\s+(?:my\\s+|the\\s+)?(?:chest|left\\s+arm)","left\\s+arm\\s+(?:pain\\w*|hurts?|hurting)",
+  "(?:seen[ae]|seeney|sine|chhati|chati|chest)\\s+(?:me|mein|mai)\\s+(?:dard|pain|jalan|pressure)","(?:can'?t|cannot|can\\s+not|unable\\s+to)\\s+catch\\s+(?:my\\s+)?breath","heart\\s+attack","gasp(?:ing|ed)?",
+  "faint(?:ed|ing|ness)?","feel(?:ing)?\\s+faint","pass(?:ed|ing)\\s+out","black(?:ed|ing)\\s+out","behosh\\w*","collaps\\w*",
+  "breathless\\w*","short(?:ness)?\\s+of\\s+breath","(?:can'?t|cannot|can\\s+not|unable\\s+to|difficult(?:y)?\\s+(?:to\\s+)?|trouble)\\s*breath\\w*","breathing\\s+(?:problem|difficult\\w*|trouble|issue)","saa?ns\\s+(?:nahi|phool\\w*|lene\\s+me\\w*|ki\\s+takleef)",
+  "disoriented"].join("|")+")\\b","i");
+var URGENTSIGNS=new RegExp(URGENTSIGN.source,"gi");
+function frameSignKinds(t){var k={};(t.match(URGENTSIGNS)||[]).forEach(function(w){w=w.toLowerCase();k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":/^conf|^ghab/.test(w)?"confused":"vision"]=1;});return Object.keys(k).length;}
+
+function frameRaw(t){return String(t||"").replace(/\uE000/g,"-").replace(/\uE001/g,"");}   /* the text as 16da826's frames read it (typedText's marks put back as norm() reads them) */
+function gTri(tk,i){return !tnNext(tk,i,/^(?:colou?r\w*)$/);}
+var TNGUARDED=null;   /* [component, guard]: every guard of S7's table with the words it guards; filled once the token classes exist (below) */
+function tnMasked(tk){var m=null,i,k;for(i=0;i<tk.length;i++)for(k=0;k<TNGUARDED.length;k++)if(TNGUARDED[k][0].test(tk[i])&&!TNGUARDED[k][1](tk,i)){(m=m||{})[i]=1;break;}return m;}
+function frameRead(t,f){var raw=frameRaw(t);if(!f(raw))return false;var tk=tnTok(kidneyBeans(t)),m=tnMasked(tk);if(!m)return true;
+  var rb=function(k){return tk.map(function(w,i){return k&&m[i]?"~":w===TNB?",":w;}).join(" ");};
+  return !(f(rb(false))&&!f(rb(true)));}   /* a guard word touches a word here: the catch is dropped only when the mask is what takes it away (the words as read match, the same
+   words with the touched word masked do not); a shape the word list cannot rebuild ("can'tbreathe", "I 'm 28 weeks") keeps the catch of the text as typed */
+function frameRefer(t){return frameRead(t,function(s){return REFERTXT.test(kidneyBeans(s))||PREGO.test(pregoOut(s))||feedBaby(s)||monthSign(s);});}
+function frameUrgent(t){return frameRead(t,function(s){return URGENTTXT.test(s)||(URGENTSIGN.test(s)||blurSign(s))&&URGENTCTX.test(s)||frameSignKinds(s)+(blurSign(s)&&!/blurr?(?:ed|y)\s+vision/i.test(s)?1:0)>=2;});}
+function frameSugLow(t){return frameRead(t,function(s){return SUGLOWTXT.test(s);});}
+function referOther(t){return tnAny(kidneyBeans(t),TN_REFERR)||tnAny(pregoOut(t),["prego"])||REFERNL.test(t)||frameRefer(t);}   /* pregnancy, feeding and kidney: the token net, then the frame layer (round 20); the kidney-bean and the sauce guards read the text first; REFERNL reads other scripts */
 function referTyped(t){return referOther(t)||urgentTyped(t);}
 /* a menu's dish names are read with the kidney words alone: a kidney or gurda dish refers the client (below, checkMenu) */
 function referDish(t){t=norm(String(t||""));return REFERKID.test(t)||REFERNLKID.test(t);}
@@ -3328,9 +3382,9 @@ var URGENTLINE="If you feel unwell now, contact your doctor or emergency care.";
 /* the kinds of low-sugar sign in a text (shake, sweat, dizzy, confused, vision): two kinds are urgent with no medicine named (fix-r13); read by token (round 19) */
 function signKinds(t){var tk=tnTok(t),k={};tk.forEach(function(w){if(!TN_USIGN.test(w))return;k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":"confused"]=1;});if(blurSign(t))k.vision=1;return Object.keys(k).length;}
 /* the urgent signs that get the line to get help now at once: every one but the sugar-low sign */
-function signWord(t){var tk=tnTok(t);return tnHas(tk,[[TN_USIGN]])||blurSign(t);}   /* a low-sugar sign word: shaky, sweating, dizzy, confused, blurred vision (S7) */
-function urgentNow(t){t=String(t||"");var tk=tnTok(t);return urgentClause(t)||signWord(t)&&tnHas(tk,[[TN_UCTX]])||signKinds(t)>=2;}
-function sugarLow(t){t=String(t||"");return sugarClause(t);}
+function signWord(t){var tk=tnTok(t);return tnHas(tk,[[TN_USIGN]])||blurSign(t)||URGENTSIGN.test(frameRaw(t));}   /* a low-sugar sign word: shaky, sweating, dizzy, confused, blurred vision (S7) */
+function urgentNow(t){t=String(t||"");var tk=tnTok(t);return urgentClause(t)||signWord(t)&&tnHas(tk,[[TN_UCTX]])||signKinds(t)>=2||frameUrgent(t);}   /* the token net, then the frame layer (round 20) */
+function sugarLow(t){t=String(t||"");return sugarClause(t)||frameSugLow(t);}
 function askSign(t){return sugarLow(t)||urgentGuarded(t);}   /* the signs the one-tap question may ask about */
 function urgentTyped(t){return urgentNow(t)||askSign(t);}
 /* ---------- the typed net read by token (fix-r21 round 18; safety audit of 516f339, B1 to B3; owner, 1 Dec, "Token-only net, frozen corpus (Recommended)") ----------
@@ -3348,7 +3402,14 @@ function urgentTyped(t){return urgentNow(t)||askSign(t);}
    a position of one component against another. The search is linear in the length of the text: for each component the first few words that fit are kept,
    and that is enough to find one word for each (a component with as many candidates as there are components can always be given one). Not clinically
    reviewed. No look-behind. */
-function tnTok(t){var s=String(t||"").toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/([a-z])'s\b/g,"$1").replace(/\bcan\s+not\b/g,"cannot");return clTok(s,false);}
+function tnTok(t){var s=String(t||"").toLowerCase().replace(/_+/g," \uE000 ").replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/([a-z])'s\b/g,"$1").replace(/\bcan\s+not\b/g,"cannot");return clTok(tnMarks(s),false);}
+/* (round 20; safety audit of c2ec18a, B1) the touch: two words touch across whitespace (a space, a tab; a no-break or other Unicode space is a space after norm()), or across
+   ONE hyphen with a letter or a digit on both sides ("chest-day", "sugar-free"). Every other character between two words is a boundary: a spaced hyphen (" - "), a doubled
+   one ("--"), a hyphen at a word's edge, an en, em, figure or minus dash and a full-width dash (typedText marks them before norm() folds them into "-"), every punctuation
+   mark, a line break, a zero-width mark (typedText; read both ways, below), and an apostrophe that is not inside a contraction ("can't", "i'm", "we're", "i've", "it'd",
+   "we'll" keep theirs; "months'plan" and "months ' plan" do not touch). Each such run is the boundary word TNB of clTok */
+function tnMarks(s){return s.replace(/\uE001/g," \uE000 ").replace(/-+/g,function(m,i,x){return m.length===1&&/[0-9a-z]/.test(x.charAt(i-1))&&/[0-9a-z]/.test(x.charAt(i+1))?"-":" \uE000 ";})
+  .replace(/'+/g,function(m,i,x){return m.length===1&&/[a-z]/.test(x.charAt(i-1))&&/^(?:t|m|s|d|ll|re|ve)(?![a-z])/.test(x.slice(i+1,i+4))?"'":" \uE000 ";});}
 /* the words of a text: letter runs (an apostrophe inside), digit runs; "7th" and "7 th" as one word, "7months" as two */
 var CLORDSUF=/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)$/;
 /* (round 19; safety audit of 16da826, B1) a run of any other mark than a space, a tab, a hyphen or an apostrophe (a comma, a full stop, a bracket, a colon, a question
@@ -3358,7 +3419,8 @@ var TNB="|";
 function clTok(c,hy){var w=c.match(hy?/[0-9a-z]+(?:[-'][0-9a-z]+)*/g:/[0-9]+[a-z]*|[a-z]+(?:'[a-z]+)*|[^ \t0-9a-z'\-]+/g)||[],o=[],i,m;
   for(i=0;i<w.length;i++){m=hy?null:/^([0-9]+)([a-z]+)$/.exec(w[i]);
     if(!hy&&!/^[0-9a-z]/.test(w[i])){if(o.length&&o[o.length-1]!==TNB)o.push(TNB);continue;}
-    if(m){if(/^[1-9]$/.test(m[1])&&CLORDSUF.test(m[2]))o.push(w[i]);else{o.push(m[1]);o.push(m[2]);}}
+    if(m){var om=/^[1-9]$/.test(m[1])?/^(st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)(months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))$/.exec(m[2]):null;
+      if(/^[1-9]$/.test(m[1])&&CLORDSUF.test(m[2]))o.push(w[i]);else if(om){o.push(m[1]+om[1]);o.push(om[2]);}else{o.push(m[1]);o.push(m[2]);}}   /* "7thmonth" is "7th" and "month" (round 20: ORDMONTH's empty gap, a token row) */
     else if(/^[1-9]$/.test(w[i])&&i+1<w.length&&/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve)$/.test(w[i+1])){o.push(w[i]+w[i+1]);i++;}   /* "7 th", "7 va" (ORDMONTH's twin, round 19; not "7 we") */
     else o.push(w[i]);}
   var f={};o.forEach(function(x){if(x!==TNB)f[x]=1;});o.has=f;return o;}   /* o.has: every word of the text, for a sign whose own parts may stand anywhere */
@@ -3377,7 +3439,7 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   CL_ORDD=clW("[1-9](?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)"),
   CL_ORDW=clW("first|second|third|fourth|forth|fifth|fith|sixth|seventh|sevnth|eighth|eigth|ninth|nineth|p(?:e|a)hl(?:a|e|i)|d(?:oo|u)sa?r(?:a|e|i)|t(?:ee|i|e)sr(?:a|e|i)|ch(?:au|o)th(?:a|e|i)|pa{1,2}nch(?:v|w)(?:a{1,2}n?|e)|chh?at(?:h?(?:v|w)(?:a{1,2}n?|e)|ha|he|a|e)|sa{1,2}t(?:v|w)(?:a{1,2}n?|e)|a{1,2}th?(?:v|w)(?:a{1,2}n?|e)|nau(?:v|w)(?:a{1,2}n?|e)"),
   CL_CNTU=clW("[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|chaar|paa?nch|chhe|chhah|chhai|saat|aath|nau"),CL_CNTH=clW("do|tin|teen|char|sat|ath"),
-  CL_SIGN=clW("i'm|im|am|m|my|hoon|hun|hu|hoo|chal|gaye|gaya|gae|gya|gye|gayi|gai|gone|along"),CL_WSIGN=clW("i'm|im|am|gone|along"),CL_WCNT=clW("[0-9]{1,2}"),
+  CL_SIGN=clW("i'm|im|iam|am|m|my|hoon|hun|hu|hoo|chal|gaye|gaya|gae|gya|gye|gayi|gai|gone|along"),CL_WSIGN=clW("i'm|im|iam|am|gone|along"),CL_MGSELF=clW("plans?|planner|planning|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),CL_WCNT=clW("[0-9]{1,2}"),
   CL_CAL=clW("this|last|next|per|every|each|that|a|an|coming|previous"),CL_MGUARD=clW("plans?|planner|planning|of|old|ago|pehle|pahle|bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),
   CL_BABY=clW("bab(?:y|ies)|bach?ch?(?:a|e|i|on)|bac{1,2}h{1,2}(?:c{1,2}h{1,2})?(?:a|e|i|on|o)"),
   TN_MNAME=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|jan|january|feb|february|march|april|may|june?|july|aug|august|sept?|september|oct|october|nov|november|dec|december"),
@@ -3450,7 +3512,13 @@ function gSign(tk,i){var w=tk[i],h=tk.has;   /* a sign's own parts, anywhere in 
   if(w==="along")return !tnNext(tk,i,/^with$/);
   return true;}
 function gWSign(tk,i){return gSign(tk,i);}
-function gMonthC(tk,i){var nx=tk[i+1]||"";return !(CL_MGUARD.test(nx)&&!(nx==="of"&&tk[i+2]==="course"))&&!tnPrev(tk,i,CL_CAL);}   /* the owner's plan, of, old and baby after the count's month; ago or pehle after it (a time back); a calendar word before it */
+/* (round 20; owner, 2 Dec, "A self-sign beats the guards (Recommended)") a self-sign in the text (i'm, im, iam, "am" or "m" with "i", hoon, hun, hu or hoo with me, mein,
+   mai, main, mei, ki, ka or ke: the round 19 sign list's first-person signs) switches the plan, old and baby guards of a month or week count off: "I'm 7 months plan my
+   dinner", "I'm 28 weeks plan my lunch", "I'm 7 months baby kicking a lot", "I'm 7 months old baby's mom" refer. "my", chal raha, ho gaye, gone and along are signs of the
+   rule but not first-person, so they do not: "my 2 month plan", "baby ko 7 mahine ho gaye" and "my baby is 7 months old" stay planned. "of" (not "of course"), ago, pehle
+   and a calendar word before the month stay guards with a self-sign ("I am 7 months of carrying"). The cost, owner-accepted as a class: "I'm on a 3 month diet plan" refers */
+function tnSelf(tk){if(tk.self===undefined){var h=tk.has;tk.self=!!(h["i'm"]||h.im||h.iam||h.i&&(h.am||h.m)||(h.hoon||h.hun||h.hu||h.hoo)&&(h.me||h.mein||h.mai||h.main||h.mei||h.ki||h.ka||h.ke));}return tk.self;}
+function gMonthC(tk,i){var nx=tk[i+1]||"";if(tnSelf(tk)&&CL_MGSELF.test(nx))nx="";return !(CL_MGUARD.test(nx)&&!(nx==="of"&&tk[i+2]==="course"))&&!tnPrev(tk,i,CL_CAL);}   /* the owner's plan, of, old and baby after the count's month; ago or pehle after it (a time back); a calendar word before it */
 function tnOf(tk,i){return tnNext(tk,i,/^of$/)&&tk[i+2]!=="course";}   /* the owner's "of" (not "of course") */
 function gMonthO(tk,i){return !tnOf(tk,i)&&!tnPrev(tk,i,CL_CAL);}   /* the owner's "of" after the ordinal's month; a calendar word before it */
 function gOrd(tk,i){return !tnOf(tk,i)&&!tnNext(tk,i,TN_ORDX)&&!(/^p(?:e|a)hle$/.test(tk[i])&&tnPrev(tk,i,CL_MONTH));}   /* the owner's "7th of the month"; the ordinal of another thing ("first meal", "second time"); "pehle" after a month word is "ago" */
@@ -3458,7 +3526,7 @@ function gOrd(tk,i){return !tnOf(tk,i)&&!tnNext(tk,i,TN_ORDX)&&!(/^p(?:e|a)hle$/
    words between (TN_BLINK: "baby is 7 months", "baby 7 months old", "bacche ki umar 7 mahine", "baby ko 7 mahine ho gaye"); a baby word right after the month word is
    gMonthC's. A baby word anywhere else in the text, or across a punctuation mark, is no guard ("I'm almost 7 months, baby kicks a lot" refers) */
 var TN_BLINK=clW("is|was|ko|ki|ka|ke|umar|umr|age|aged|turned|turns|turning|now|almost|nearly|about|just|only|already");
-function gCntBaby(tk,i){var j=i-1;while(j>=0&&TN_BLINK.test(tk[j]))j--;return !(j>=0&&CL_BABY.test(tk[j]));}
+function gCntBaby(tk,i){if(tnSelf(tk))return true;var j=i-1;while(j>=0&&TN_BLINK.test(tk[j]))j--;return !(j>=0&&CL_BABY.test(tk[j]));}
 /* ---- the rules ---- */
 var TNR={
   chest_pain:function(tk){return tnHas(tk,[[TN_CHEST,gChest],[TN_PAIN,gPain]]);},
@@ -3485,7 +3553,7 @@ var TNR={
     tnHas(tk,[[TN_BF],[TN_MOM,gMom]])||tnHas(tk,[[TN_BF],[TN_BABY,gBaby]])||tnHas(tk,[[TN_BF],[/^(?:son|daughter)$/]]);},
   birth_words:function(tk){return tnHas(tk,[[TN_BIRTH],[TN_BIRTH2]])||tnHas(tk,[[TN_MORNING],[TN_SICK]])||tnHas(tk,[[TN_NATAL],[TN_PREPOST]])||tnHas(tk,[[TN_C],[TN_SECTION]])||
     tnHas(tk,[[TN_STAN],[TN_PAN]])||tnHas(tk,[[TN_DOODH],[TN_PILA]])||tnHas(tk,[[TN_PET],[TN_SE],[TN_HOON]])||tnHas(tk,[[TN_UMEED],[TN_SE]])||tnHas(tk,[[TN_PUMP],[TN_PUMP2]])||
-    tnHas(tk,[[TN_TRI,function(tk,i){return !tnNext(tk,i,/^(?:colou?r\w*)$/);}],[TN_TRIORD]])||tnHas(tk,[[TN_PG],[TN_PG2]])||tnHas(tk,[[/^ob$/],[/^gyn\w*$/]])||
+    tnHas(tk,[[TN_TRI,gTri],[TN_TRIORD]])||tnHas(tk,[[TN_PG],[TN_PG2]])||tnHas(tk,[[/^ob$/],[/^gyn\w*$/]])||
     tnHas(tk,[[TN_PG],[/^(?:i'm|im|am|m)$/,gSign]])||tnHas(tk,[[/^post$/],[/^partum$/]])||tnHas(tk,[[TN_BF],[/^ing$/]])||tnHas(tk,[[/^navjaat\w*$/],[TN_DOODH]]);},
   feed_mom:function(tk){return tnHas(tk,[[TN_FEED],[TN_MOM,gMom]]);},
   feed_baby:function(tk){return tnHas(tk,[[TN_FEED],[TN_BABY,gBaby]])||tnHas(tk,[[TN_FEED],[TN_STILL]])||tnHas(tk,[[TN_FEED],[CL_MONTH],[/^old$/]])||tnHas(tk,[[TN_FEED],[CL_WEEK],[/^old$/]])||
@@ -3500,6 +3568,9 @@ var TNR={
   med_name:function(tk){return tnHas(tk,[[TN_MED]]);},
   meds_words:function(tk){return tnHas(tk,[[CL_MSUG,gSug],[CL_MTAB]])||tnHas(tk,[[/^zita$/],[/^(?:met|piomet|plus)$/]]);}
 };
+/* the guards of S7's table with the words they guard: the frame layer masks every word one of them keeps out (tnMasked) */
+TNGUARDED=[[TN_CHEST,gChest],[TN_PAIN,gPain],[TN_BR,gBreath],[TN_BR,gShortBr],[TN_SUG,gSug],[CL_MSUG,gSug],[TN_LOW,gLow],[TN_POT,gPot],[TN_MOM,gMom],[TN_BABY,gBaby],[TN_BREAST,gBreast],
+  [TN_EXPECT,gExpect],[TN_KID1,gKidBean],[CL_MONTH,gMonthC],[CL_WEEK,gMonthC],[CL_MONTH,gMonthO],[CL_ORDD,gOrd],[CL_ORDW,gOrd],[CL_CNTU,gCntBaby],[CL_CNTH,gCntBaby],[CL_WCNT,gCntBaby],[TN_TRI,gTri]];
 var TN_URGENT=["chest_pain","cant_breath","short_breath","breathing_problem","left_arm_pain","saans","heart_attack","passed_out","urgent_word"],
   TN_MONTHR=["ordinal_month","count_month_sign","weeks_sign","nurse","delivery","due","expecting","baby_phrase","mom_phrase","birth_words"],TN_FEEDR=["feed_mom","feed_baby","breast_feed"],TN_KIDR=["protein_urine","potassium_low","kid_word"],TN_REFERR=TN_MONTHR.concat(TN_FEEDR,TN_KIDR,["preg_word"]);
 function tnAny(t,names){var tk=tnTok(t);for(var i=0;i<names.length;i++)if(TNR[names[i]](tk))return true;return false;}
@@ -3541,8 +3612,24 @@ var ASKNOT=/\b(?:chests?|seen[ae]|chhati|breath\w*|faint\w*|blurr?(?:ed|y)|blur|
 /* ASKNOT keeps the question away from the sugar-low sign with any other symptom word; a guarded urgent sign is read with ASKNOTG, the same words less its own chest and
    breath words */
 var ASKNOTG=new RegExp(ASKNOT.source.replace("chests?|seen[ae]|chhati|breath\\w*|",""),"i");
-function askUnwell(t,p){return askSign(t)&&(sugarLow(t)?!ASKNOT.test(t):!ASKNOTG.test(t))&&!urgentNow(t)&&!signWord(t)&&!medsSign(t,p)&&!referOther(t)&&!medsTok(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
-function typedReferral(text,p,unwell){var t=norm(typeof text==="string"?text:"");if(!t)return null;
+/* m18 (round 20; safety audit of c2ec18a): the owner's 1 Dec label is "One-tap question for sugar-low only (Recommended)"; "no medicine word" was the builder's wording, and the
+   insulin-profile default (S7) is about a single low-sugar sign word. So a medicine word keeps the question away from the plain sugar-low sign only ("on metformin, low sugar
+   breakfast?", "sugar low after insulin": the urgent card at once, as on 16da826); a GUARDED phrase with a medicine word asks ("I take insulin, low sugar snack ideas",
+   "I take metformin, want to cut down on sugar"): Yes is the card, No plans it (and the medicine hold then holds it on a set-up without medicines) */
+function medsWord(t){return medsTok(t)||medsClause(t)||MEDRX.test(frameRaw(t));}
+function askUnwell(t,p){var sl=sugarLow(t);return askSign(t)&&(sl?!ASKNOT.test(t):!ASKNOTG.test(t))&&!urgentNow(t)&&!signWord(t)&&!medsSign(t,p)&&!referOther(t)&&!(sl&&medsWord(t))&&!(p&&(p.health==="kidney"||p.health==="preg"));}
+/* (round 20; safety audit of c2ec18a, B1) the typed text with its touch marks: a dash that norm() would fold into "-" (U+2012 to U+2015, the minus, the small and full-width
+   dashes) is U+E000, a boundary to the token net, and a zero-width mark or a soft hyphen that norm() would delete is U+E001; the frame layer reads them back as norm() would
+   (frameRaw). U+2010 and U+2011 are hyphens. A text with a zero-width mark is read both ways (the mark a boundary, and gone, as norm() reads it) and the stronger reply is
+   given ("kid\u200Bney" reads as kidney; "months\u200Bplan" does not touch) */
+function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\uFE58\uFE63\uFF0D]/g,"\uE000").replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g,"\uE001"));}
+function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
+function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000\uE001]/g,"").trim())return null;
+  if(t.indexOf("\uE001")<0)return typedReply(t,p,unwell);
+  var a=typedReply(t,p,unwell),b=typedReply(t.replace(/\uE001/g,""),p,unwell),x=trRank(a),y=trRank(b);
+  if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
+  return y>x?b:a;}
+function typedReply(t,p,unwell){
   if(askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!referFor(t,p))return null;
   return urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
@@ -3634,8 +3721,8 @@ function medsShapeText(t){if(t.length>MEDSHAPEMAX||/[\u0001\u0002\u0003\n\r\v\f\
 function medsRelease(t){var s=medsShapeText(t),k,i;if(s==null)return "";
   for(k in MEDSHAPES)for(i=0;i<MEDSHAPES[k].length;i++)if(MEDSHAPES[k][i].test(s))return k;
   return "";}
-function typedMeds(t){t=norm(typeof t==="string"?t:"").toLowerCase();if(!t)return false;t=t.slice(0,MEDTEXTMAX);   /* a long paste is read as far as 20,000 characters, not skipped; plan() refuses a longer one */
-  return medsTok(t)&&!medsRelease(t);}   /* the medicine phrases read by clause too (round 17) */
+function typedMeds(t){var x=typeof t==="string"?t:"";t=norm(x).toLowerCase();if(!t)return false;t=t.slice(0,MEDTEXTMAX);   /* a long paste is read as far as 20,000 characters, not skipped; plan() refuses a longer one */
+  var u=typedText(x).toLowerCase().slice(0,MEDTEXTMAX);return (medsTok(u)||u.indexOf("\uE001")>=0&&medsTok(u.replace(/\uE001/g,""))||MEDRX.test(t))&&!medsRelease(t);}   /* a zero-width mark: read both ways, as typedReferral() does */   /* the token net reads the touch marks (round 20, B1); MEDRX (16da826's catch, the layer) and the release shapes read norm() */   /* the medicine phrases read by clause too (round 17) */
 function medsOnSetup(p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");}
 function medsTypedHold(t,p){return !!p&&!medsOnSetup(p)&&typedMeds(t);}
 /* the phone's check on a request body (src/v6/app.js api()): plates and Rescue carry the typed text, the profile is read as plan() reads it */
@@ -3991,7 +4078,7 @@ function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cu
    first run, or a read that failed at load) keeps "Use it for now" (owner, 29 Nov). The next read that works clears it and takes the store in. */
 function storeCheck(){if(STOREGONE)return false;var cur=storeRead();READFAIL=!cur&&!!SEEN;return cur?storeTake(cur,keepNow()):true;}
 /* the day's store as written: the answers to a one ask under the hold stay in this page only, so a reload or another tab shows the hold card alone ("One ask only") */
-function storeOut(){var o={day:STORE.day,res:{},shown:{}};Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
+function storeOut(){var o={day:STORE.day,res:{},shown:{}};if(STORE.urg===true)o.urg=true;Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
   Object.keys(STORE.shown).forEach(function(m){var k=STORE.shown[m];o.shown[m]=k&&!o.res[k]?null:k;});return o;}
 /* one write: read the store, take in another tab's write, apply this change (fn), write. o.whole writes My food's answers as this page holds them (Done, a close with
    changes, the end of set-up); o.pick names the answers a Your day tap changes (goal, focus); any other write passes the stored answers through */
@@ -4259,7 +4346,7 @@ function api(path,body,cb,typed){
   /* a kidney condition or pregnancy in the set-up is referred first, on every path, with the same reply plan() gives: the line to get help now when an urgent sign is typed
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
   var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
-  if(tx&&typeof UI==="object"&&UI)UI.urg=tr&&tr.urgent?tx:"";   /* the last typed text the line to get help now answered (m17): a kidney or pregnancy card drawn later keeps the line */
+  if(tx&&(typed||/\/log$/.test(String(path||""))))urgStore(tx,tr);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
@@ -4499,11 +4586,17 @@ function bodyCard(withLog){var nd=bodyNeed(),c=el("div","empty-card"),i=el("span
   if(withLog&&!slotOf(C.meal)){c.appendChild(el("p","fine","You can still log this meal."));c.appendChild(logRow());}   /* "Keep log" (owner, 22 Nov): the log needs no body figure, so on the Plate tab it stays one tap away (Critic r21 F2) */
   if(!UI.bodyOpened&&!UI.sheet){UI.bodyOpened=true;setTimeout(function(){var n2=bodyNeed();if(n2&&!UI.sheet)openSheet("food",n2.at);},0);}
   return c;}
-/* (round 19; safety audit of 16da826, m17) a kidney or pregnancy card drawn after typed text keeps the line to get help now, as plan() does (S7: an urgent sign typed with a
-   kidney or pregnancy set-up gets the line first): the last typed text that got the line, or a question still open on Plate, Rescue or the log, read again with this set-up */
-function blockedUrgent(){if(typeof UI!=="object"||!UI||typeof typedReferral!=="function")return false;
-  var ts=[UI.urg,UI.unwell&&UI.unwell.text,UI.rres&&(UI.rres.status==="ask_unwell"||UI.rres.status==="refer")&&UI.rres.ask,UI.lask].filter(function(t){return typeof t==="string"&&!!t;});
-  for(var k=0;k<ts.length;k++){var r=typedReferral(ts[k],profileOut(),"yes");if(r&&r.urgent)return true;}return false;}
+/* (round 20; safety audit of c2ec18a, m17 and O7; owner, 2 Dec, "Keep it, read from today's stored text (Recommended)") a kidney or pregnancy card keeps the line to get help
+   now, as plan() does (S7: an urgent sign typed with a kidney or pregnancy set-up gets the line first), only when TODAY's stored typed text had an urgent sign: np6's day
+   store holds one flag, store.urg (true or absent), never page memory. It is written by urgStore() in api(), in the tap's own run, for text the client typed (the ask box,
+   the dish box, the log box and the answer to the one-tap question): true when that text gets the line or the one-tap question (read as a kidney or pregnancy set-up would
+   read it: the "yes" reading, no profile sign), cleared by a later typed text that gets neither, or by "No" to the question. It lives in the day's store, so the 4 am change
+   clears it with the day's plates (refresh(); adopt() takes a store of another day as empty), a reload reads it back the same day, and another tab's store brings its own.
+   A read that failed writes nothing (commit()); a write the page makes by itself never carries a change to it (only api() sets it, after a tap). */
+function urgStore(tx,tr){if(typeof STORE!=="object"||!STORE)return;var v=!!tr&&(tr.status==="ask_unwell"||!!tr.urgent);if(v){var r=typeof typedReferral==="function"?typedReferral(tx,{health:"kidney",conds:["kidney"]},"yes"):null;v=!!(r&&r.urgent);}
+  if(!!STORE.urg===v||typeof READFAIL!=="undefined"&&READFAIL||typeof STOREGONE!=="undefined"&&STOREGONE)return;
+  var had=false,prev;if(!commit(function(){had=true;prev=STORE.urg;if(v)STORE.urg=true;else delete STORE.urg;})&&had){if(prev===true)STORE.urg=true;else delete STORE.urg;}}   /* a write that fails leaves the flag as the store holds it: never page memory, and no later write can carry it */
+function blockedUrgent(){return !!(STORE&&STORE.urg===true&&STORE.day===dayOf(Date.now()));}   /* the day as the clock reads it now, so an open page past 4 am shows no line before refresh() runs */
 function blockedCard(){
   var c=el("div","empty-card"),i=el("span","safe-ic");i.appendChild(ic("shield"));
   if(blockedUrgent()){c.id="blocked-urgent";c.appendChild(i);i=null;c.appendChild(el("h2","urgent",URGENTLINE));}

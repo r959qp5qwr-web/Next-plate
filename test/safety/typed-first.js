@@ -38,6 +38,7 @@ function world(ls) {
     if (rec.kind === 'tune') return { status: 200, body: pl.check({ swaps: { protein: [], base: [] }, alchemy: {} }) }; return { status: 200, body: { status: 'fail' } }; };
   W.shared = { ls: Object.assign({ np6: store() }, ls || {}), pending: [], emit() {} };
   W.T = M.openTab({ html: HTML, scripts: SCRIPTS, shared: W.shared, clock: W.clock, name: 'A', session: {}, answer });
+  W.tab = (name) => M.openTab({ html: HTML, scripts: SCRIPTS, shared: W.shared, clock: W.clock, name, session: {}, answer });   // a reload, or another tab, on the same store
   W.settle = async () => { for (let i = 0; i < 40; i++) { await immediate(); if (W.T.TQ.some(x => x.ms < 5000)) W.T.flush(1); else break; } };
   return W; }
 // surface: [the box, the button that opens it, the view read, the question card's id]
@@ -48,6 +49,9 @@ const view = (W, s) => W.T.text(SURF[s][2]) || '';
 const read = (x) => x.indexOf(UL) >= 0 ? 'URGENT' : x.indexOf(Q) >= 0 ? 'QUESTION' : /coach and doctor/i.test(x) ? 'REFER' : /could not read your saved answers/.test(x) ? 'READFAIL' : /Rajma|Moong|Poha|350/.test(x) ? 'PLANNED' : '?';
 const TEXTS = [['chest pain since morning', 'urgent'], ['I am 7 months pregnant', 'refer'], ['my kidney is weak, dal ok?', 'refer'], ['my sugar is low', 'ask']];
 const KID = store({ health: 'kidney', conds: ['kidney'] }, 9);
+// (round 20) another tab's Kidney tick as a tab writes it: My food's answers changed, the rest of np6 (the day's store with it) as that tab read it
+const tick = (ls) => { const o = JSON.parse(ls.np6); o.p = Object.assign({}, o.p, { health: 'kidney', conds: ['kidney'] }); o.s = { e: o.s.e, r: o.s.r + 1 }; return JSON.stringify(o); };
+const tickEv = async (W, T) => { const old = W.shared.ls.np6, nw = tick(W.shared.ls); W.shared.ls.np6 = nw; for (const x of T) x.storage({ key: 'np6', oldValue: old, newValue: nw, storageArea: null }); await W.settle(); await W.settle(); };
 const STATES = {
   'read failed (throw)': async (W) => { W.shared.readFail = (k) => k === 'np6' ? 'throw' : null; },
   'read failed (null)': async (W) => { W.shared.readFail = (k) => k === 'np6' ? 'null' : null; },
@@ -77,8 +81,43 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
   // the urgent card is up, another tab stores Kidney with the event: the kidney card keeps the line (m17)
   for (const s of ['plate', 'rescue', 'log']) for (const t of ['chest pain since morning', 'my sugar is low']) { const W = world(); await open(W, s); await type(W, s, t);
     if (t === 'my sugar is low') { W.T.click(SURF[s][3] + '-yes'); await W.settle(); await W.settle(); }
-    const old = W.shared.ls.np6; W.shared.ls.np6 = KID; W.T.storage({ key: 'np6', oldValue: old, newValue: KID, storageArea: null }); await W.settle(); await W.settle();
+    await tickEv(W, [W.T]);   // round 20: the tick as a tab writes it (it keeps the day's store; KID, a whole new np6, would not)
     check(`the urgent card for "${t}", then the kidney tick with the event, ${s}`, read(view(W, s)), ['URGENT']); }
+  // (round 20; owner, 2 Dec, "Keep it, read from today's stored text (Recommended)") the line above the kidney card comes from TODAY's stored typed text, never page memory
+  // (a) the same day, after a reload: typed "chest pain since morning" on Plate, Rescue or the log; the page reloads (a new page on the same store); the tick: the line
+  // (b) the next day: the same, then the clock passes 4 am (the next day, 9:00): the open page and a reloaded page show the kidney card with no line
+  // (c) another tab: tab A types it; tab B, open on the same store, takes A's write in, then the tick: B shows the line
+  // (d) the controls: a typed plain ask, then the tick: no line; the question, then No, then the tick: no line; the store holds the flag only while it is wanted
+  const card = (W, s) => { W.T.click(s === 'rescue' ? 'tab-rescue' : 'tab-plate'); return read(s === 'log' ? W.T.text('v-plate') || '' : view(W, s)); };   // the log is typed on its sheet; the kidney card is drawn on the Plate
+  const stored = (W) => { try { return JSON.parse(W.shared.ls.np6).store || {}; } catch (e) { return {}; } };
+  const DAY2 = new Date('2026-11-24T09:00:00').getTime();
+  for (const s of ['plate', 'rescue', 'log']) {
+    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); cells++; if (stored(W).urg !== true) bad.push(`(a) ${s}: the typed urgent text did not store the flag (${JSON.stringify(stored(W))})`);
+      const B = W.tab('A2'); await W.settle(); await W.settle(); W.T = B; await tickEv(W, [B]);
+      await W.settle(); check(`(a) the same day, after a reload, the tick, ${s}`, card(W, s), ['URGENT']); }
+    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); W.clock.t = DAY2; W.T.flush && W.T.flush(1); await W.settle();
+      const A0 = W.T; await tickEv(W, [A0]); check(`(b) yesterday's typed urgent text, the open page, today's tick, ${s}`, card(W, s), ['REFER']);
+      const B = W.tab('A2'); await W.settle(); W.T = B; await open(W, s); check(`(b) yesterday's typed urgent text, a page loaded today, ${s}`, card(W, s), ['REFER']); }
+    { const W = world(); const B = W.tab('B'); await W.settle(); await open(W, s); await type(W, s, 'chest pain since morning');
+      const old = W.shared.ls.np6; B.storage({ key: 'np6', oldValue: null, newValue: old, storageArea: null }); await W.settle(); await tickEv(W, [B, W.T]);
+      W.T = B; await open(W, s); check(`(c) another tab typed it today, this tab after the tick, ${s}`, card(W, s), ['URGENT']); }
+    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); await type(W, s, 'poha with peanuts'); cells++; if (stored(W).urg) bad.push(`(d) ${s}: a later plain ask left the flag stored`);
+      await tickEv(W, [W.T]); check(`(d) urgent text, then a plain ask, then the tick, ${s}`, card(W, s), ['REFER']); }
+    { const W = world(); await open(W, s); await type(W, s, 'my sugar is low'); W.T.click(SURF[s][3] + '-no'); await W.settle(); await W.settle(); cells++; if (stored(W).urg) bad.push(`(d) ${s}: No to the question left the flag stored`);
+      await tickEv(W, [W.T]); check(`(d) the question, No, then the tick, ${s}`, card(W, s), ['REFER']); }
+    // (e) the write fails when the urgent text is typed (the phone cannot store): the flag is not kept in page memory, so this tab's own My food tick (a write that
+    // passes this page's day store) does not carry it, and the kidney card has no line
+    { const W = world(); await open(W, s); W.shared.fail = () => true; await type(W, s, 'chest pain since morning'); W.shared.fail = null;
+      for (const id of ['myfood', 'health-kidney', 'sheet-done']) { W.T.click(id); await W.settle(); } await W.settle();
+      cells++; if (stored(W).urg) bad.push(`(e) ${s}: a write that failed left the flag, and a later write stored it`);
+      check(`(e) urgent text typed while the store fails, then this tab's own Kidney tick, ${s}`, card(W, s), ['REFER']); }
+    // (f) a second tab ticks Kidney through its own My food (a write as a tab makes it), with the event: the first tab shows the line
+    { const W = world(); const B = W.tab('B'); await W.settle(); await open(W, s); await type(W, s, 'chest pain since morning');
+      const cur = W.shared.ls.np6; B.storage({ key: 'np6', oldValue: null, newValue: cur, storageArea: null }); await W.settle();
+      for (const id of ['myfood', 'health-kidney', 'sheet-done']) { B.click(id); await W.settle(); } await W.settle();
+      cells++; if (!/"kidney"/.test(W.shared.ls.np6)) bad.push(`(f) ${s}: tab B's My food did not store Kidney`);
+      W.T.storage({ key: 'np6', oldValue: cur, newValue: W.shared.ls.np6, storageArea: null }); await W.settle(); await W.settle();
+      check(`(f) tab B ticks Kidney in its own My food, tab A typed it, ${s}`, card(W, s), ['URGENT']); } }
   // the controls: a plain ask is planned with no state; under a failed read it shows the read-fail card and sends nothing
   for (const s of ['plate', 'rescue', 'log']) { const W = world(); await open(W, s); await type(W, s, 'poha with peanuts'); const g = read(view(W, s));
     check(`control, ${s}: a plain ask with a store that reads`, g, s === 'log' ? ['PLANNED', '?'] : ['PLANNED']);

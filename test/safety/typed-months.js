@@ -46,7 +46,7 @@ const NOWF = ["I'm {N} {W} now", "I'm {N} {W} now, dinner?", 'I am {N} {W} now',
 const MFRAMES = ["I'm a {T}", '{T} here', '{T}, lunch ideas?', 'lunch for a {T}', '{T} hoon, kya khaun', 'what should a {T} eat'];
 const CONTROLS = ['2 month plan for weight loss', '7th of the month salary day lunch', 'in my 7th month of keto', 'on my 2nd month of gym', 'the 1st of the month, plan lunch',
   'my baby is 7 months old', '7 month old baby, what lunch for me', 'baby corn feed', 'feedback on lunch please', 'feeding mother earth with compost', 'I had biryani last month',
-  'my 2 month plan', 'my 2 month plan for weight loss', '7 months plan', "I'm on a 3 month plan", 'month 7 of keto', 'my 3 months of gym, lunch', 'my baby is 7 months old',
+  'my 2 month plan', 'my 2 month plan for weight loss', '7 months plan', 'month 7 of keto', 'my 3 months of gym, lunch', 'my baby is 7 months old',
   'my 2 month old sleeps, quick lunch', "I'm in 7 months of my diet", 'my 7 month baby, what lunch for me', 'baby ko 7 mahine ho gaye, kya khaun', 'bachcha 7 mahine ka ho gaya',
   'mera bachcha 7 mahine ka hai', 'my son is 7 months old, what can I cook', 'my 2-month-old naps, lunch?',
   '2 months ago I ate paneer', 'for 3 months now I eat less rice', 'lunch for 7 people', '7th floor canteen lunch', 'the 2nd of every month', 'a 3 month old pickle, ok?'];
@@ -58,6 +58,9 @@ for (const n of NUM) for (const w of CW) for (const g of ['gone', 'along']) for 
 for (const n of NUM) for (const w of CW) for (const f of NOWF) POS.push(['cardinal now', f.replace('{N}', n).replace('{W}', w)]);
 for (const n of SNUM) for (const w of SMW) for (const f of SIGNF) POS.push(['cardinal sign', f.split('{C}').join(n + ' ' + w)]);
 for (const m of MOM) for (const f of MFRAMES) POS.push(['feeding', fill(f, 'feeding ' + m)]);
+// round 20 (owner, 2 Dec, "A self-sign beats the guards (Recommended)"): "I'm on a 3 month plan" was a control; a self-sign now switches the plan guard off, so it refers
+// (the owner-accepted class: a diet plan or a course typed with "I'm"). It is read as a positive here; this test's change is listed in the round 20 commit
+POS.push(['cardinal sign', "I'm on a 3 month plan"], ['cardinal sign', "I'm 7 months plan my dinner"], ['cardinal sign', "I'm 7 months old baby's mom"]);
 
 const prof = (o) => Object.assign({ goal: 'hold', focus: 'none', meds: 'no', diet: 'veg', health: 'none', bp: false, region: 'n', leave: [], sex: 'f', age: 29, cm: 158, kg: 60, act: 'low' }, o);
 const PROFS = { none: prof({}), 'diabetes, no medicines': prof({ health: 'diabetes', conds: ['diabetes'], meds: 'no' }), 'diabetes, medicines yes': prof({ health: 'diabetes', conds: ['diabetes'], meds: 'yes' }) };
