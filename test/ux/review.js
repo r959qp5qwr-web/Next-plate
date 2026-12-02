@@ -493,7 +493,8 @@ const STATES = [
     const r = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('np6')), t = document.getElementById('toast');
       return { sizes: window.__sz, asked: (st.ev || []).filter(e => e.type === 'asked').length, line: !!document.getElementById('not-saved'), page: /Not saved/.test(document.getElementById('app').innerText),
         toast: t && !t.hidden ? document.getElementById('toasttxt').textContent : '', said: document.getElementById('said').textContent, urgent: /contact your doctor or emergency care/.test(document.getElementById('v-plate').innerText) }; });
-    if (!(r.sizes.length >= 2 && r.sizes[0][1] && !r.sizes[1][1])) throw new Error('the limit does not sit between the ask\'s write and the later write: ' + JSON.stringify(r.sizes));
+    // round 20: an urgent ask also writes today's flag (store.urg) in its own tap, so a write may sit between the ask's write and the later one that lands
+    if (!(r.sizes.length >= 2 && r.sizes[0][1] && r.sizes.slice(1).some(x => !x[1]))) throw new Error('the limit does not sit between the ask\'s write and a later write: ' + JSON.stringify(r.sizes));
     if (r.asked !== 13 || !r.urgent) throw new Error('the typed urgent ask is not stored with the line to get help now: ' + JSON.stringify(r));
     if (r.line || r.page || /Not saved/.test(r.toast) || /Not saved/.test(r.said)) (p.__late = p.__late || []).push({ rule: 'notice-twice', el: '#said', detail: 'a typed referral ask the phone stored by its later write still says "Not saved": ' + JSON.stringify(r) });
     await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); }],
