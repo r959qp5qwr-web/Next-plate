@@ -895,7 +895,7 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   CL_SIGN=clW("i'm|im|am|my|hoon|hun|hu|hoo|chal|gaye|gaya|gae|gya|gye|gayi|gai|gone|along"),CL_WSIGN=clW("i'm|im|am|gone|along"),CL_WCNT=clW("[0-9]{1,2}"),
   CL_CAL=clW("this|last|next|per|every|each|that|a|an|coming|previous"),CL_MGUARD=clW("plans?|planner|planning|of|old|ago|pehle|pahle|bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),
   CL_BABY=clW("bab(?:y|ies)|bach?ch?(?:a|e|i|on)"),
-  TN_MNAME=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|jan\\w*|feb\\w*|march|april|may|june?|july|aug\\w*|sept?\\w*|oct\\w*|nov\\w*|dec\\w*"),
+  TN_MNAME=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|jan|january|feb|february|march|april|may|june?|july|aug|august|sept?|september|oct|october|nov|november|dec|december"),
   TN_CHEST=clW("chests?|seen[ae]|seeney|sine|chhati|chati"),TN_PAIN=clW("pain(?!t)\\w*|hurt\\w*|pressure|tight\\w*|heav(?!en)\\w*|discomfort|dard|jalan|bhari|bhaari|jakdan|jakad"),
   TN_CHESTX=clW("workouts?|day|days|press|fly|flies|exercises?|muscles?|routine|training|stretch\\w*|freezers?"),
   TN_CANT=clW("can't|cant|cannot|unable|difficult\\w*|hard|harder|trouble|nahi|nahin|nhi"),TN_BR=clW("breath\\w*"),TN_SHORT=clW("short|shorter|shortness"),
@@ -917,7 +917,7 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   TN_BIRTH=clW("birth"),TN_BIRTH2=clW("gave|give|giving|after|since|recently|post|ago|weeks?|days?"),TN_MORNING=clW("mornings?"),TN_SICK=clW("sickness"),
   TN_NATAL=clW("natal"),TN_PREPOST=clW("post|ante|pre"),TN_C=clW("c"),TN_SECTION=clW("section"),TN_STAN=clW("stan"),TN_PAN=clW("pan\\w*"),
   TN_DOODH=clW("d(?:oo|u)dh"),TN_PILA=clW("pila\\w*|pilat\\w*"),TN_PET=clW("pet"),TN_SE=clW("se"),TN_HOON=clW("hoon|hu|hun|hai|hain"),TN_MEIN=clW("mein|me|mai"),
-  TN_MAA=clW("maa"),TN_BAN=clW("ban\\w*"),TN_UMEED=clW("umm?ee?d"),TN_HONE=clW("hone"),TN_WALA=clW("wal\\w*"),
+  TN_MAA=clW("maa"),TN_BAN=clW("ban|bani|banna|banne|banungi|banegi|baney|bano"),TN_UMEED=clW("umm?ee?d"),TN_HONE=clW("hone"),TN_WALA=clW("wal\\w*"),
   TN_PUMP=clW("pump|pumps|pumping|pumped"),TN_PUMP2=clW("milk|breast|months?"),TN_BUMP=clW("bump"),TN_BUMP2=clW("growing|showing|bab(?:y|ies)"),TN_BUN=clW("bun"),TN_OVEN=clW("oven"),
   TN_TRI=clW("tri"),TN_TRIORD=clW("first|second|third|1st|2nd|3rd"),TN_KD=clW("kd"),TN_KD2=clW("stage|patient"),TN_LEAK=clW("leak\\w*"),TN_BF=clW("bf|bfing"),
   TN_EXPECTANT=clW("expectant"),TN_NEWBORN=clW("newborns?|infants?"),TN_PG=clW("pg"),TN_PG2=clW("weeks?|months?|trimester|bab(?:y|ies)|due"),
@@ -966,7 +966,7 @@ var TNR={
   ordinal_month:function(tk){return tnHas(tk,[[CL_ORDD,gOrd],[CL_MONTH,gMonthO]])||tnHas(tk,[[/^[1-9]$/],[/^(?:st|nd|rd|th)$/,gOrd],[CL_MONTH,gMonthO]])||tnHas(tk,[[CL_ORDW,gOrd],[CL_MONTH,gMonthO]]);},
   count_month_sign:function(tk){return noBaby(tk)&&(tnHas(tk,[[CL_SIGN,gSign],[CL_CNTU],[CL_MONTH,gMonthC]])||tnHas(tk,[[CL_SIGN,gSign],[CL_CNTH],[CL_HMONTH,gMonthC]]));},
   weeks_sign:function(tk){return noBaby(tk)&&tnHas(tk,[[CL_WSIGN,gWSign],[CL_WCNT],[CL_WEEK,gMonthC]]);},
-  nurse:function(tk){return tnHas(tk,[[TN_NURSE],[TN_BABY,gBaby]])||tnHas(tk,[[TN_NURSE],[TN_MOM,gMom]])||tnHas(tk,[[TN_NURSE],[TN_MILK]])||tnHas(tk,[[TN_NURSE],[TN_FEED]])||tnHas(tk,[[TN_NURSE],[TN_STILL]])||tnHas(tk,[[TN_NURSE],[TN_KIN]])||tnHas(tk,[[TN_NURSE],[CL_WSIGN,gSign]]);},
+  nurse:function(tk){return tnHas(tk,[[TN_NURSE],[TN_BABY,gBaby]])||tnHas(tk,[[TN_NURSE],[TN_MOM,gMom]])||tnHas(tk,[[TN_NURSE],[TN_MILK]])||tnHas(tk,[[TN_NURSE],[TN_FEED]])||tnHas(tk,[[TN_NURSE],[TN_STILL]])||tnHas(tk,[[TN_NURSE],[TN_KIN]])||tnHas(tk,[[TN_NURSE],[/^(?:i'm|im|am)$/,gSign]]);},
   delivery:function(tk){return tnHas(tk,[[TN_DELIV],[TN_DELIV2]])||tnHas(tk,[[TN_DELIV],[TN_BABY,gBaby]])||tnHas(tk,[[TN_DELIV],[TN_MOM,gMom]])||
     tnHas(tk,[[TN_DELIVD],[TN_BABY,gBaby]])||tnHas(tk,[[TN_DELIVD],[TN_KIN]])||tnHas(tk,[[TN_DELIVD],[CL_MONTH]]);},
   due:function(tk){return tnHas(tk,[[TN_DUE],[TN_DUE2]])||tnHas(tk,[[TN_DUE],[TN_BABY,gBaby]])||tnHas(tk,[[TN_DUE],[TN_MNAME]]);},
@@ -1017,7 +1017,7 @@ function referFor(t,p){return referTyped(t)||medsSign(t,p);}
 var UNWELLQ="Are you feeling unwell right now?";
 /* any other symptom word with the sugar-low sign is the urgent card at once (the owner's list, 1 Dec: chest, breath, faint, blurred, numb arm, shaky, dizzy, sweating,
    kaanp), with the net's other sign words: read here only to keep the question away, never as a referral of its own */
-var ASKNOT=/\b(?:chest\w*|breath\w*|faint\w*|blur\w*|numb\w*|arms?|shak\w*|shiver\w*|trembl\w*|dizz\w*|giddy|giddiness|chakk?ar|sweat\w*|pasina|paseena|kaa?n?p\w*|confus\w*|ghabrahat|behosh\w*|unconscious|collaps\w*|heart|palpitation\w*|jaw|vision|eyesight|hypo\w*|seen[ae]|chhati|saa?ns)\b/i;
+var ASKNOT=/\b(?:chests?|seen[ae]|chhati|breath\w*|faint\w*|blurr?(?:ed|y)|blur|blurring|numb|numbness|shak(?:y|ey|ing)|shiver\w*|trembl\w*|dizz?y|dizziness|giddy|giddiness|chakk?ar|sweat(?:y|ing|s)?|pasina|paseena|kaa?np\w*|confus\w*|ghabrahat|behosh\w*|unconscious|collaps\w*|palpitations?|hypo\w*|saa?ns)\b/i;   /* exact forms: "shake", "number", "chestnut", "heart healthy" still ask */
 function askUnwell(t,p){return sugarLow(t)&&!urgentNow(t)&&!URGENTSIGN.test(t)&&!ASKNOT.test(t)&&!blurSign(t)&&!medsSign(t,p)&&!referOther(t)&&!MEDRX.test(t)&&!medsClause(t)&&!(p&&(p.health==="kidney"||p.health==="preg"));}
 function typedReferral(text,p,unwell){var t=norm(typeof text==="string"?text:"");if(!t)return null;
   if(askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}

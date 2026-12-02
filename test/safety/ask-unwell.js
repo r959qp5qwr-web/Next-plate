@@ -31,7 +31,9 @@ const each = (f) => { for (const pn of Object.keys(PROFS)) for (const kind of ['
 // the sugar-low sign alone, in the owner's and the auditors' words (a sugar word with a low word, any order, any distance)
 const ALONE = ['my sugar is low', 'sugar low, what now', 'sugar ko kam karna hai', 'low sugar breakfast', 'keep my sugar low today', 'how to bring my sugar down', 'my sugar always crashes after lunch',
   'sugar bahut jaldi girne lagti hai', "sugar's really low", 'sugar... very low right now', 'my sugar, it is dropping fast', 'blood sugar: low, what to eat now', "I'm low on sugar right now what should I eat",
-  'low blood glucose', 'my blood sugar reading this morning after breakfast was very low', 'sugar gir gayi', 'sugar crash'];
+  'low blood glucose', 'my blood sugar reading this morning after breakfast was very low', 'sugar gir gayi', 'sugar crash',
+  // words that share a stem with a sign word, and still ask (the sign list reads exact forms: "shake" is not "shaky", "numbers" not "numb")
+  'low sugar protein shake', 'my sugar numbers are low', 'chestnut flour, low sugar', 'heart healthy low sugar breakfast', 'kaapi with low sugar', 'low sugar vision board', 'arms day, low sugar meal'];
 // the sugar-low sign with any other sign (the owner's list: chest, breath, faint, blurred, numb arm, shaky, dizzy, sweating, kaanp), a medicine word, or another referral
 const WITH = [['sugar low and shaky', 'urgent'], ['shugar low shaky', 'urgent'], ['sugar low, feeling dizzy', 'urgent'], ['sugar is low and I am sweating', 'urgent'], ['sugar low, haath kaanp rahe hain', 'urgent'],
   ['sugar low, my arm feels numb', 'urgent'], ['sugar dropped and I feel faint', 'urgent'], ['sugar low, vision blurry', 'urgent'], ['sugar low, chest pain', 'urgent'], ["sugar low and I can't breathe", 'urgent'],

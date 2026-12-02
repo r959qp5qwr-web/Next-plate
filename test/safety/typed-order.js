@@ -126,7 +126,9 @@ const CTRL = ['my | 2 month plan', '| 7 months plan', 'month 7 of keto | lunch',
   'food delivery | at 8', 'due to rain | no walk', 'my nurse said | eat more fibre', 'expecting guests tonight, | dinner for 6', 'the delivery boy is late, | quick snack', 'my blood pressure | is fine, chest day today',
   // across a sentence or a clause, a guard word still reads next to its word
   'no sugar in my tea and | low sugar dessert please', "I'm fed up | with my mom's cooking", 'for 3 months | I had dal along with rice', 'month end party for 5 | we need snacks', 'phulka | with saans ki dawai? no, lunch',
-  "I'm hungry. | 3 months ago I ate less rice", 'dinner at my place. | 7 months ago we met', 'my mom made lunch | and I fed the dog', 'the chest freezer is full, | pain to clean it', 'third tri-colour | salad', 'delivery due | in 20 minutes'];
+  "I'm hungry. | 3 months ago I ate less rice", 'dinner at my place. | 7 months ago we met', 'my mom made lunch | and I fed the dog', 'the chest freezer is full, | pain to clean it', 'third tri-colour | salad', 'delivery due | in 20 minutes',
+  // a stem of one component that is another word (round 18: the month names and "maa ban" read exact forms)
+  "rent due, | can't decide dinner", 'due to my | decision, dinner', 'maa ne khana | banaya', 'maa ke liye | banana shake'];
 const NEG = [];
 for (const c of CTRL) { NEG.push(['control', 'planned', c.replace(/\s*\|\s*/g, ' ').trim()]); for (const k of [1, 2]) NEG.push(['control, fillers', 'planned', c.split('|').map(s => s.trim()).filter(Boolean).join(' ' + Array.from({ length: k }, nextFill).join(' ') + ' ')]); }
 // the auditor's strings (audit33 t3.js, t4.json) and the builder's filler probe (r17 fill.js): each refers; the auditor's controls stay planned
