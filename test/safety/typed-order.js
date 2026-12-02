@@ -193,6 +193,12 @@ for (const t of CORP) { const r0 = row(t); if (r0.every(x => x === 'planned')) c
 // time: a long text, every component word repeated and every guard failing, is read in under a second
 { const long = ('my 7 months baby feeding chest heavy sugar low ').repeat(Math.ceil(20000 / 47)).slice(0, 19990), t0 = Date.now(); for (const pn of Object.keys(PROFS)) route('meals', PROFS[pn], long); const ms = Date.now() - t0;
   if (ms > 3000) bad.push(`time: a 20,000-character text took ${ms} ms on three profiles, wants under 3,000`); }
+// (round 19, m15) the sign guard's worst case: 5,000 "hu" (a sign word whose guard fails) and about 1,400 distinct other words, 20,000 characters, through plan() and the
+// phone's typedReferral() on three profiles; the search reads each sign's companions in the text's word set, so it is linear. Bound: under 1,500 ms in all (generous)
+{ const ws = []; for (let i = 0; ws.join(' ').length < 19000; i++) ws.push(i % 4 ? 'hu' : 'w' + (i * 7919 % 100000).toString(36).replace(/[0-9]/g, c => 'abcdefghij'[c]));
+  const long = ws.join(' ').slice(0, 19990), t0 = Date.now(); for (const pn of Object.keys(PROFS)) { route('meals', PROFS[pn], long); A.typedReferral(long, PROFS[pn], 'ask'); } const ms = Date.now() - t0;
+  if (ms > 1500) bad.push(`time: the sign guard's worst case (20,000 characters) took ${ms} ms on three profiles, wants under 1,500`); else n.timeSign = ms; }
 bad.slice(0, process.env.TO_ALL ? 1e9 : 40).forEach(x => console.log(x)); if (!process.env.TO_ALL && bad.length > 40) console.log(`... and ${bad.length - 40} more`);
+console.log(`time: the sign guard's worst case ${n.timeSign} ms`);
 console.log(`typed order: ${n.strings} strings (${Object.entries(byClass).map(([k, v]) => k + ' ' + v).join(', ')}); (c) ${n.corpus} caught corpus strings, ${n.variants} variants (${n.guardmade || 0} more put a guard word next to its word and are left out); ${n.cells} path, profile and phone cells, ${FILL.length} fillers (${OWN.length} own, ${RECW.length} from the recorded strings), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);

@@ -939,10 +939,10 @@ function gPot(tk,i){return !tnPrev(tk,i,/^(?:high|rich)$/)&&!tnNext(tk,i,/^rich$
 function gMom(tk,i){return !tnNext(tk,i,/^earth$/);}   /* the owner's mother earth */
 function gBaby(tk,i){return !tnNext(tk,i,TN_BABYFOOD);}   /* the owner's baby corn, and the engine's other baby foods */
 function gBreast(tk,i){return !tnPrev(tk,i,TN_MEAT);}   /* chicken breast */
-function gSign(tk,i){var w=tk[i];   /* a sign's own parts, anywhere in the text: "am" with "i", "hoon" with me or ki, "chal" with raha, "gaye" with "ho"; "along" not in "along with" */
-  if(w==="am")return !!tk.has.i;
-  if(/^h/.test(w))return clHas(tk,/^(?:me|mein|mai|main|mei|ki|ka|ke)$/);
-  if(w==="chal")return clHas(tk,/^rah(?:a|i|e)$/);
+function gSign(tk,i){var w=tk[i],h=tk.has;   /* a sign's own parts, anywhere in the text: "am" with "i", "hoon" with me or ki, "chal" with raha, "gaye" with "ho"; "along" not in "along with" */
+  if(w==="am")return !!h.i;   /* each a lookup in the text's word set (round 19, m15: a regex scan of every word per candidate was quadratic) */
+  if(/^h/.test(w))return !!(h.me||h.mein||h.mai||h.main||h.mei||h.ki||h.ka||h.ke);
+  if(w==="chal")return !!(h.raha||h.rahi||h.rahe);
   if(/^ga/.test(w)||/^g[yae]+$/.test(w))return !!tk.has.ho;
   if(w==="along")return !tnNext(tk,i,/^with$/);
   return true;}

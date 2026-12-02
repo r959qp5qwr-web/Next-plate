@@ -3434,10 +3434,10 @@ function gPot(tk,i){return !tnPrev(tk,i,/^(?:high|rich)$/)&&!tnNext(tk,i,/^rich$
 function gMom(tk,i){return !tnNext(tk,i,/^earth$/);}   /* the owner's mother earth */
 function gBaby(tk,i){return !tnNext(tk,i,TN_BABYFOOD);}   /* the owner's baby corn, and the engine's other baby foods */
 function gBreast(tk,i){return !tnPrev(tk,i,TN_MEAT);}   /* chicken breast */
-function gSign(tk,i){var w=tk[i];   /* a sign's own parts, anywhere in the text: "am" with "i", "hoon" with me or ki, "chal" with raha, "gaye" with "ho"; "along" not in "along with" */
-  if(w==="am")return !!tk.has.i;
-  if(/^h/.test(w))return clHas(tk,/^(?:me|mein|mai|main|mei|ki|ka|ke)$/);
-  if(w==="chal")return clHas(tk,/^rah(?:a|i|e)$/);
+function gSign(tk,i){var w=tk[i],h=tk.has;   /* a sign's own parts, anywhere in the text: "am" with "i", "hoon" with me or ki, "chal" with raha, "gaye" with "ho"; "along" not in "along with" */
+  if(w==="am")return !!h.i;   /* each a lookup in the text's word set (round 19, m15: a regex scan of every word per candidate was quadratic) */
+  if(/^h/.test(w))return !!(h.me||h.mein||h.mai||h.main||h.mei||h.ki||h.ka||h.ke);
+  if(w==="chal")return !!(h.raha||h.rahi||h.rahe);
   if(/^ga/.test(w)||/^g[yae]+$/.test(w))return !!tk.has.ho;
   if(w==="along")return !tnNext(tk,i,/^with$/);
   return true;}
@@ -4214,21 +4214,27 @@ function api(path,body,cb,typed){
      wrote in between, this request is not sent (the caller asks again when its answers changed), and after a removal in another tab nothing is sent at all. While My food
      is open in this tab nothing is sent on any endpoint (owner, 24 Nov, "Send nothing (Recommended)"): the caller's request waits and is asked for again when the sheet
      closes, with the saved set-up (code "sheet"). A reply to a request sent before the sheet opened is still taken in. */
-  var sc=storeCheck();if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
-  if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
-  if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
+  var sc=storeCheck(),pf=body&&body.profile;
+  if(sc==="moved"&&typeof profileOut==="function")pf=profileOut();   /* another tab's answers were taken in just now: the typed referral and the set-up referral read them */
   /* S7 on the phone (fix-r15; safety audit of c666d34, m4): typed text goes through the nets plan() runs (np-core's typedReferral), before
      anything is sent; a referral is answered here with no network call, so offline, on a timeout or with a refused code the client still
      gets it, with the line to get help now on an urgent sign. A phone that holds a lock sends nothing and reads nothing typed. */
   /* while the medicine hold is stored, the low-sugar referral reads the set-up as medicines yes (owner, 23 Nov, "Warn them (Recommended)"): a low-sugar sign typed by a client
      who said they take insulin or sugar tablets gets the line to get help now. Only np-core's low-sugar rule reads the set-up's medicines, so this can only add referrals */
-  var trp=medsHeld(body&&body.profile)?medsReferProfile(body.profile):body&&body.profile;
+  /* fix-r21 round 19 (safety audit of 16da826, M2 and m17): the typed referral and the set-up referral run BEFORE every early return below (a store that is gone, another
+     tab's write, a read that failed, My food open): typed urgent, pregnancy, kidney or sugar-low text shows the line to get help now, the referral or the one-tap question
+     whatever state the store is in. Nothing is sent either way: the typed nets read no store. */
+  var trp=medsHeld(pf)?medsReferProfile(pf):pf;
   var tr=body&&body.ctx&&typeof body.ctx.text==="string"&&typeof typedReferral==="function"?typedReferral(body.ctx.text,trp,body.ctx.unwell):null;   /* with the client's answer to the one-tap question, for this text (round 18) */
   /* a kidney condition or pregnancy in the set-up is referred first, on every path, with the same reply plan() gives: the line to get help now when an urgent sign is typed
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
-  var rp=typeof readProfile==="function"?readProfile(body&&body.profile):null;
+  var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
+  if(tx&&typeof UI==="object"&&UI)UI.urg=tr&&tr.urgent?tx:"";   /* the last typed text the line to get help now answered (m17): a kidney or pregnancy card drawn later keeps the line */
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
+  if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
+  if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
+  if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
   if(medsTypedBody(path,body)){medsHoldOn();cb(0,{code:"meds_typed"});return;}   /* typed insulin or sugar tablets with a set-up that does not say so: plates and Rescue are held and the client is asked to add it in My food (fix-r21; owner 22 Nov); after the referral above, before the body hold */
   /* the stored hold (round 7, owner 23 Nov "Until updated (Recommended)"): while it is up, plates and Rescue send nothing and answer meds_typed, unless the set-up now says
      insulin, sugar tablets or not sure, or the client typed this ask or dish (typed comes from the ask box or the dish box only; a chip, an example ask, a Try again or a plan
@@ -4463,8 +4469,14 @@ function bodyCard(withLog){var nd=bodyNeed(),c=el("div","empty-card"),i=el("span
   if(withLog&&!slotOf(C.meal)){c.appendChild(el("p","fine","You can still log this meal."));c.appendChild(logRow());}   /* "Keep log" (owner, 22 Nov): the log needs no body figure, so on the Plate tab it stays one tap away (Critic r21 F2) */
   if(!UI.bodyOpened&&!UI.sheet){UI.bodyOpened=true;setTimeout(function(){var n2=bodyNeed();if(n2&&!UI.sheet)openSheet("food",n2.at);},0);}
   return c;}
+/* (round 19; safety audit of 16da826, m17) a kidney or pregnancy card drawn after typed text keeps the line to get help now, as plan() does (S7: an urgent sign typed with a
+   kidney or pregnancy set-up gets the line first): the last typed text that got the line, or a question still open on Plate, Rescue or the log, read again with this set-up */
+function blockedUrgent(){if(typeof UI!=="object"||!UI||typeof typedReferral!=="function")return false;
+  var ts=[UI.urg,UI.unwell&&UI.unwell.text,UI.rres&&(UI.rres.status==="ask_unwell"||UI.rres.status==="refer")&&UI.rres.ask,UI.lask].filter(function(t){return typeof t==="string"&&!!t;});
+  for(var k=0;k<ts.length;k++){var r=typedReferral(ts[k],profileOut(),"yes");if(r&&r.urgent)return true;}return false;}
 function blockedCard(){
   var c=el("div","empty-card"),i=el("span","safe-ic");i.appendChild(ic("shield"));
+  if(blockedUrgent()){c.id="blocked-urgent";c.appendChild(i);i=null;c.appendChild(el("h2","urgent",URGENTLINE));}
   add(c,i,el("h2",null,"Plan your meals with your coach and doctor"),el("p",null,"You said "+(has("kidney")&&has("preg")?"you have a kidney condition and are pregnant or breastfeeding.":has("preg")?"you are pregnant or breastfeeding.":"you have a kidney condition.")+" For this, your meals are best planned with your coach and doctor, so Next Plate suggests none for now."));
   var b=btn("btn","Change my answers",null,null);b.addEventListener("click",function(){openSheet("food",has("kidney")?"health-kidney":"health-preg");});c.appendChild(b);return c;
 }
@@ -4658,9 +4670,11 @@ function renderPlate(){
   if(blocked()){v.appendChild(blockedCard());return;}
   if(P.done&&bodyNeed()){choices(v);var bs=slotOf(C.meal);if(bs)v.appendChild(loggedCard(bs));v.appendChild(bodyCard(true));return;}
   choices(v);
-  if(READFAIL)v.appendChild(readFailCard("read-fail"));   /* no plate from this page's memory while the store it read cannot be read (round 18, M1): Your day stays, a tap is held as before */
-  else if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
+  var rf=READFAIL&&curRes();   /* a referral or the one-tap question answers typed text whatever the store's state (round 19, M2): it is drawn under a failed read too */
+  if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
     v.appendChild(unwellCard("unwell-card",uw.text,function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"yes");},function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"no");}));return;}
+  else if(READFAIL&&!UI.busy&&rf&&rf.status==="refer"&&STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0)v.appendChild(referCard(rf));
+  else if(READFAIL)v.appendChild(readFailCard("read-fail"));   /* no plate from this page's memory while the store it read cannot be read (round 18, M1): Your day stays, a tap is held as before */
   else{var s=slotOf(C.meal),r=curRes(),asked=STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0;
   var oneAsk=medsHeld()&&!UI.busy&&!!r&&r.once===true&&r.status==="ok";   /* the answer to the one ask the hold lets through ("One ask only"): drawn under the hold card */
   if(oneAsk)v.appendChild(medsCard(false));
@@ -4850,7 +4864,7 @@ function renderRescue0(){
   var sb=el("div","sitbox"),ch=el("div","sits"),chc=el("p","cap","Or tap a common dish");chc.id="dish-cap";add(sb,chc,ch);DISHES.filter(function(e){return appFoodOK(e,profileOut());}).map(function(e){return e[0];}).forEach(function(d,k){var b=btn("sit",d,null,"dish-"+k);b.disabled=wait;b.setAttribute("aria-pressed",UI.rtext===d?"true":"false");b.addEventListener("click",function(){rescue(d);});ch.appendChild(b);});
   if(!held)v.appendChild(sb);   /* no common-dish chips under the hold: only a typed dish counts as asking again (owner, 23 Nov: "Hide all three (Recommended)") */
   ent.appendChild(f);
-  if(READFAIL&&!busy){v.appendChild(readFailCard("read-fail-r"));return;}   /* no dish from this page's memory while the store it read cannot be read (round 18, M1) */
+  if(READFAIL&&!busy&&!(UI.rres&&(UI.rres.status==="refer"||UI.rres.status==="ask_unwell"))){v.appendChild(readFailCard("read-fail-r"));return;}   /* a referral or the one-tap question is drawn under a failed read too (round 19, M2) */   /* no dish from this page's memory while the store it read cannot be read (round 18, M1) */
   if(UI.rbusy){v.appendChild(waitCard("Working out "+UI.rtext.toLowerCase(),"The dish is being worked out",true));return;}
   if(UI.lock&&!UI.rerr){var ln=el("div","note");ln.id="rescue-lock";ln.setAttribute("role","note");ln.appendChild(ic("info"));ln.appendChild(el("p",null,errText(UI.lock,"rescue")));v.appendChild(ln);}   /* why the tools are off */
   if(held&&!busy){if(UI.rres&&UI.rres.status==="refer")v.appendChild(referCardR(UI.rres));else if(UI.rres&&UI.rres.status==="ask_unwell")v.appendChild(unwellCardR(UI.rres));v.appendChild(medsNote());}   /* one hold for every tab (owner, 23 Nov: "All tabs (Recommended)"); a referral the dish brought is drawn ahead of it (S7; safety audit of 3ee7b41, B1) */
@@ -4938,7 +4952,7 @@ function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(sto
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell){
-  if(UI.lbusy||UI.lock||storeCheck()===false)return;UI.lbusy=true;UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
+  if(UI.lbusy||UI.lock)return;if(storeCheck()===false&&!(typeof typedReferral==="function"&&typedReferral(text||"",profileOut(),unwell||"ask")))return;UI.lbusy=true;   /* a store gone in another tab sends nothing, but typed text is still read first (round 19, M2) */UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
   var body={profile:profileOut(),ctx:{meal:C.meal,time:clockText(),text:text||"",photo:false}};body.ctx.unwell=unwell||"ask";
   var sent=askedFor();
   api("/api/log",body,function(s,j){UI.lbusy=false;if(j.code==="sheet"){sheetWait(function(){logOther(text,unwell);});return;}

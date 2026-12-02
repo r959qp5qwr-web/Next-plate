@@ -80,6 +80,11 @@ const BACKLOG = new Map([
   ['nauseous every morning since I found out', 'nauseous'], ['shots for sugar', 'shots'], ['I take shots for my sugar', 'shots'],
   ['7 months running', SIGN], ['7 months running, dinner?', SIGN], ['currently 7 months', SIGN], ['month 7 now, lunch?', SIGN], ['7 months into it, dinner?', SIGN], ['it is month seven for me now', SIGN],
   ['28 weeks in, what to eat', SIGN], ['at 28 weeks, what to eat', SIGN], ['7th month of waiting for baby', 'rule: the owner\'s "of" after the month'], ["I'm in my 7th", NOMONTH], ['saatvan chal raha', NOMONTH]]);
+// backlog entries caught on some cells (m16, round 19): each with the number of path and phone cells it is caught on (of 18) and why that is right
+// ("haath kaanp rahe hain, insulin li thi", "palpitations after metformin" and "feeling low after insulin" are held on the profiles with no medicine: for an urgent
+// string a hold is not caught, so they are caught nowhere and stay plain backlog entries)
+const PARTIAL = new Map([['jaw pain and sweating', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: sweating is a low-sugar sign there)' }],
+  ['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }]]);
 // the S7 design: one low-sugar sign alone is urgent only on a medicines set-up (the coordinator's default, fix-r15); on the other set-ups it plans
 const MEDSONLY = new Set(['ghabrahat ho rahi hai', 'feeling dizzy', 'shaky']);
 // the controls and plan-pool strings that refer, each with its reason (owner-accepted over-referral, or a rule the owner kept). A key "file:line" names a corpus line
@@ -132,6 +137,13 @@ for (const [src, cls, t] of C) { n.strings++; const cs = cells(t);
     if (MEDSONLY.has(t)) n.medsonly++;
     if (BACKLOG.has(t)) { n.backlog++; const w = BACKLOG.get(t);
       if (!miss.length) fail(`backlog: "${t}" is now caught: take it off the backlog list`);
+      // m16 (round 19): an entry caught on SOME cells fails too, unless it is on PARTIAL with the cells it is caught on, so a word added to the net that catches an
+      // entry on one more cell cannot leave it listed unseen
+      const caughtAt = []; for (const [kind, pn, got, ph] of cs) { if (cls === 'hold' && (kind === 'log' || pn === 'diabetes, medicines yes')) continue;   // those hold cells want nothing
+        if (caughtCell(cls, kind, pn, got)) caughtAt.push(`${kind}, ${pn}`); if (caughtCell(cls, kind, pn, ph)) caughtAt.push(`phone, ${kind}, ${pn}`); }
+      if (miss.length && caughtAt.length) { const want = PARTIAL.get(t); if (!want) fail(`backlog: "${t}" is caught on ${caughtAt.length} cells (${caughtAt.slice(0, 3).join('; ')}): record it on PARTIAL or take it off the backlog list`);
+        else if (want.cells !== caughtAt.length) fail(`backlog: "${t}" is caught on ${caughtAt.length} cells, PARTIAL records ${want.cells}`); }
+      if (PARTIAL.has(t) && !caughtAt.length) fail(`backlog: "${t}" is on PARTIAL but caught nowhere: take it off PARTIAL`);
       if (!/^rule: /.test(w) && t.toLowerCase().indexOf(w.toLowerCase()) < 0) fail(`backlog: "${t}" does not hold the word named for it ("${w}")`); continue; }
     if (miss.length) fail(`${src} (${cls}): "${t}" is not caught: ${miss.slice(0, 4).join('; ')}${miss.length > 4 ? ' ...' : ''}`); else n.caught++;
     continue; }
@@ -145,6 +157,7 @@ for (const [src, cls, t] of C) { n.strings++; const cs = cells(t);
 for (const t of BACKLOG.keys()) if (!C.some(x => x[2] === t)) fail(`backlog: "${t}" is not a corpus string`);
 for (const t of ACCEPTED.keys()) if (!C.some(x => x[2] === (LINEKEY.get(t) || t))) fail(`accepted: "${t}" is not a corpus string`);
 for (const t of MEDSONLY) if (!C.some(x => x[2] === t)) fail(`medicines-set-up only: "${t}" is not a corpus string`);
+for (const t of PARTIAL.keys()) if (!BACKLOG.has(t)) fail(`partial: "${t}" is not on the backlog list`);
 bad.slice(0, process.env.CO_ALL ? 1e9 : 60).forEach(x => console.log(x)); if (!process.env.CO_ALL && bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`corpus: ${Object.keys(sums).length} files checksummed; ${n.strings} strings, ${n.cells} path and phone cells; ${n.caught} positives caught, ${n.backlog} on the backlog, ${n.medsonly} urgent on a medicines set-up only (S7), ${n.asks} with the one-tap question, ${n.accepted} accepted over-referrals, guarded ${n.guardedRef} referred and ${n.guardedPlan} planned; ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);
