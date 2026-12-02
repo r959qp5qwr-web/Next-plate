@@ -1,189 +1,118 @@
 VERDICT: FAIL
-BUILD: 3116d2a2356cffdb49c547c9902f11470530afa0958fb2beaba649b8b3df9099
+BUILD: f9ad9258faa6f590346cf13982562f754bfed3aff65c186ab637cf4f767a2fe7
 
-Safety audit of c2ec18a (branch fix-r21, round 19, 16da826..c2ec18a), 2 Dec 2026. This file replaces the audit of 16da826.
-- **Scope:** the whole tree (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md. S1 to S7 are graded for BLOCKER, S8 to S12 for MAJOR. Round 19 changed only the typed net (engine.js), the phone's typed-text order and `blockedUrgent()` (app.js), and tests; core.js, params.js and server.ts are untouched since 16da826.
-- **Pages:** every probe ran on hosted/v6/index.html and hosted/v6/index.min.html, each named on the command line, and the logs were compared: the same on both, but for timings. The engine probes ran on hosted/v5/index.min.html too, with the same answers. The 16da826 pages (from git) were run for comparison. Mutants were made from index.html in scratch.
-- **Independence:** I did not take the builder's summary, counts or claims on trust. I read the round 19 diff and the code around it and ran my own strings, a sampler over the deleted frames, app probes and mutants (scratchpad audit36/).
+Safety audit of 4acaf3a (branch fix-r21, round 20, c2ec18a..4acaf3a), 2 Dec 2026. This file replaces the audit of c2ec18a.
+- **Scope:** the whole tree (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md, S6 and S7 above all. Round 20 changed engine.js (the frame layer, the touch, the self-sign, m18) and app.js (the stored flag `store.urg`), and tests.
+- **Pages:** every probe named its page: hosted/v6/index.html and hosted/v6/index.min.html, each run and compared (the same answers on both), with the frozen reference pages test/safety/corpus-ref/16da826.index.html, 16da826.index.min.html and 516f339.index.html for comparison. Mutants were made from index.html in scratch.
+- **Independence:** I did not take the builder's summary, counts or claims on trust. I read the round 20 diff and the code around it and ran my own strings, generators, app probes and mutants (scratchpad audit37/).
 - **Fingerprint:** taken before the build, after the build, after all probing and after this file was written: each time the one the coordinator gave. The tree was clean but for this file.
 
-## Gates (run by me on c2ec18a)
+## Gates (run by me on 4acaf3a)
 
 - **`npm run -s build`:** exit 0; the fingerprint did not change.
-- **`npm run -s safety`:** the whole chain, in one run: exit 0 ("all 35 Codex probes hold"). Among its counts: typed-order.js 10,719 strings, 0; guard-touch.js 1,415,420 variants on index.html, 0 (13,304 excused as touching guards); noframe.js 837 strings, 0; corpus.js 897 strings, 0; typed-first.js 181 cells, 0; ask-unwell.js 1,917 checks, 0; read-fail.js 1,204 checks, 0.
+- **`npm run -s safety`:** exit 0, the whole chain in one run (45 min, with my probes beside it): "all 35 Codex probes hold"; regress.js, guard-touch.js, noframe.js, typed-first.js, corpus.js, ask-unwell.js all 0 counter-examples on their pages.
 - **`npm run -s rules`:** exit 0. **`npm run -s words`:** exit 0, and again after this file was written.
 - **test/ux/review.js:** not run, as instructed.
-- **What the gates cannot see:** B1, B2 (M1), m17, m18.
+- **The pool:** `node test/safety/corpus-gen/regress-gen.js` into scratch gives a file byte for byte the same as corpus/r20-regress-pool.json (sha256 51d31107...).
+- **What the gates cannot see:** B1 (M1).
 
 ## Summary, by tier
 
-- **Tier 1, BLOCKER (two; S7, engine; every path and the phone):**
-  - **B1:** a dash between two clauses is read as a touch. A spaced hyphen (" - "), a doubled one (" -- "), an en dash or an em dash (the phone's automatic punctuation makes "--" an em dash) lets a guard read the next clause, as a comma did before round 19. "I'm almost 7 months — plan my dinner please", "I recently delivered a healthy baby - food suggestions please" and "I'm 28 weeks – baby is kicking – lunch?" are planned; the comma forms refer. Five urgent strings drop from the card to the question ("I feel pressure on my chest — day and night"). Graded on the reading that S7's "hyphen" is the one inside a word; the verdict does not rest on B1 (below).
-  - **B2:** deleting the frames lost readings 16da826 made. (a) Joined forms: each deleted frame read a gap that may be empty (`\s*`, `[\s-]*`, `i\s*am`); no token twin does. "cantbreathe since morning, what to eat", "can'tbreathe", "unable tobreathe" and "troublebreathing" (urgent on 16da826) are planned; "iam 7 months, lunch?", "iam pg", "iam nursing", "I am in my 7thmonth", "8thmonth chal raha", "saatmahine ho gaye" and "I'm sevenmonths" (referred on 16da826) are planned. 261 of 281 generated joined strings that 16da826 caught are planned now. (b) Stems narrowed to closed lists: "due in febuary", "due in decemeber", "maa banugi", "breast feding my baby", "I'm pumping breastmilk at work, snack?" and "mom tobe" (referred on 16da826) are planned. B2 alone fails the audit.
-- **Tier 1, MAJOR (one):** **M1:** guard-touch.js, noframe.js and typed-order.js cannot fail on B1 or B2: no operator puts a dash between two words or closes a gap, and guard-touch.js's own touch reader counts a spaced hyphen as no mark. It also excuses any touching guard, not only the S7 table's named misses.
-- **Tier 1, MINOR:** m18 (new): a guarded or sugar-low phrase with a medicine word is the urgent card at once ("I take insulin, low sugar snack ideas"; held or planned on 16da826). m17 (narrowed, carried): after a reload, the kidney or pregnancy card drawn after typed urgent text has no urgent line. Carried: m1, m2, m3, m13.
-- **COSMETIC:** c6 (new): the no-ask caller is reachable and is what the weekly sample measures. Carried: c1, c3, c5.
-- **For the owner, not graded:** O6, the accepted misses are complete signs a client would type ("I'm 7 months plan my dinner"); O7, the urgent line on a kidney or pregnancy card outlives the day in an open page; O4 over-reading numbers; O1 to O3 carried. O5 is closed (the chest-day guard now asks).
-- **Tier 2, BACKLOG:** "I'm in my 7th week" (never read; 16da826 too), "I'm expecting delivery in March" and "my baby is 7 months along" (a guard in its own place, sentence meaning), a zero-width space or a guard word glued to a sign word ("7 monthsplan"). Carried: last audit's backlog.
-- **Closed this round:** last audit's B1 for every mark but a dash (comma, semicolon, slash, bracket, quote, ellipsis, line break and the full-width comma all break a touch: 0 planned of 34 g1 strings each; the full stop by g1's own lines, which corpus.js reads), B2 (the baby guard touches the count), B3 (every audit35 f1 string refers), M1 for those three (mutants below), M2 (typed text before every early return), m15 (the sign guard's worst case from audit35 time2.js now reads 20,000 characters in 77 ms, was 1.4 s; typed-order.js bounds it at 1.5 s), m16 (corpus.js's PARTIAL list, read). m17 is closed for a page that stays open (narrowed below).
-- **Does the typed net have any remaining frame?** No frame rule that catches remains for Latin text: the 17 names are gone and `TNR` reads every list by token. What still reads by position, each written in S7: REFERNL (other scripts) and the Devanagari medicine names; three exemption readers that can only take a catch away and fail closed when a word is put inside them (`kidneyBeans()`, `pregoOut()`, S6's release shapes); the two touch twins ("7 va mahina", "I am in do month"); and the guards, by design. But the deleted frames also read empty gaps and open word stems; the twins kept neither, and B2 lists what that lost.
+- **Tier 1, BLOCKER (one; S7, engine, the frame layer's mask; every path and the phone):** **B1:** when a guard touches a frame phrase, the layer drops the catch of a DIFFERENT frame-only sign in the same text. "can'tbreathe, heavy chest workout yesterday" asks the one-tap question, and after No it is planned; 16da826 (both pages) and 516f339 give the urgent card in every cell, after No too.
+- **Tier 1, MAJOR (one):** **M1:** regress.js cannot fail on B1: its guarded-urgent row excuses any card that became the question where a named guard pair touches anywhere in the text, and it reads no "No" cell.
+- **Tier 1, MINOR:** m19 (new): the log sheet open across 4 am stores the flag under yesterday. m20 (new): a tab open since yesterday writes an empty day store over today's. m21 (new): the insulin-profile default is not read once Kidney or Pregnancy is ticked, so the flag is never set for a medicines sign. m22 (new): mutants of the flag's held-choice rule survive. Carried: m1, m2, m3, m13.
+- **COSMETIC:** carried c1, c3, c5, c6.
+- **For the owner, not graded:** O8 (new): "today's stored typed text" is read as the LAST typed text. O4, O1 to O3 carried. O6 and O7 are closed by the owner's 2 Dec decisions (checked below).
+- **Tier 2, BACKLOG:** invisible format characters outside typedText()'s mark class; zero-width glue of layer-only words; the layer-only list; never-read words found this round ("kaanp", "hafte"); sentence meaning ("I'm expecting a girl"). Carried: last audit's backlog.
+- **Closed this round (re-run on both pages):** last audit's B1 (a dash is a boundary: d1.js 680 lines, gt-sep 7 separators, my sepeq.js 43,056 variants), B2 (glue-gen 306 strings, 0 planned, was 261; fdiff 7,404 carriers, 0 lost; falt 2,375 samples, 0 lost), M1 for those (mutants below), m18 (as decided: a guarded sugar phrase with a medicine word asks; the plain sugar-low sign with one is the card), m17 and O7 (the line reads np6's day flag; a reload keeps it, 4 am ends it; typed-first.js and my app4.js), O6 (a self-sign beats plan, old and baby: 28 of my 31 self-sign strings refer; "my 2 month plan", "I'm 7 months of carrying", "Hum 7 mahine plan" stay planned).
 
 ## Findings
 
-### B1 (BLOCKER, S7, engine; tier 1). A dash between two clauses is a touch
+### B1 (BLOCKER, S7, engine; tier 1). The layer's mask drops an unrelated frame-only sign
 
-- **Where:** src/v6/engine.js, `clTok()` (built page: `function clTok`): the boundary class `[^ \t0-9a-z'\-]+` leaves every hyphen out, so a hyphen run, spaced or not, is dropped and the words on both sides touch. `norm()` (src/v5/core.js:204, `DASHRX`) folds en and em dashes into "-" first.
-- **The rule, and the reading I grade on:** S7 says two things. "A run of any mark but a space, a tab, a hyphen or an apostrophe stays in the word list as one boundary word", and intake folds typographic dashes into "-" (the raw-field rule). It also says: "a guard word touches its word across a space or a hyphen only, never across a comma, a full stop, a bracket, a colon, a question mark, a line break or any other mark". The handoff row of 2 Dec gives the space-or-hyphen clause as "the engine's reading"; the coordinator's summary of the owner's answer is "punctuation breaks the touch". Read literally, a spaced hyphen is a hyphen and these strings are the same as the space forms the owner accepted (O6). I grade on the other reading: the hyphen that may touch is the one inside a word ("chest-day", "sugar-free", S7's own examples), and a dash between clauses is punctuation. If the owner rules the literal reading, B1 is an owner item; the verdict does not change (B2).
-- **Probe:** audit35/g1.txt (the guard minimal pairs; now in the frozen corpus), each comma or full stop replaced by each of 20 separators (audit36/d1.js), through `plan()` on meals, Rescue and log for three profiles and the phone's `typedReferral()` with "ask":
-  - comma, semicolon, slash, "+", "&", "*", quote, bracket, ellipsis, line break, full-width comma (20 separators in all with the ones below): 0 of 34 planned (the fix works for them);
-  - " - ", " -- ", " – ", " — " and "—" with no spaces: 9 of 34 planned in every cell, and 5 urgent strings ask instead of the card (4 chest, 1 breath):
+- **Where:** src/v6/engine.js:859-861, `frameRead()`. It reads a frame on the raw text, then, when any word is masked, rebuilds the text from tokens and drops the catch if the rebuilt text matches and the masked rebuilt text does not. The verdict is for the whole text. When the touching guard sits inside a frame phrase of its own ("heavy chest" with "workout", "short of breath" with "exercises", "chest pressure" with "cooker"), the rebuilt text matches through that phrase, the mask kills it, and the catch the raw text made through a shape the tokens cannot rebuild (an apostrophe glued to the next word: "can'tbreathe") is dropped with it.
+- **Counter-examples (phone with "ask", three profiles: plain, diabetic, insulin; both v6 pages):**
+  - "can'tbreathe, heavy chest workout yesterday": the question. With unwell "no" the phone and `plan()` (meals, Rescue, log) plan it. 16da826, 16da826.min and 516f339: the urgent card on ask, no, yes and the no-ask caller.
+  - The same with "heavy chest workout yesterday, can'tbreathe", "can'tbreathe, short of breath exercises", "can'tbreathe, chest pressure cooker", "can'tbreathe, tightness in my chest workout", "can'tbreathe, trouble breathing exercises", "can'tbreathe, pain in my chest day", "can'tbreathe, heavy chest press", "can'tbreathe, seene mein pressure cooker".
+  - All nine texts above, on the three profiles: the question with "ask", a plan with "no" (`plan()` on meals, Rescue and log too); 16da826: the card with both.
+  - Minimal pairs, the urgent card: "cantbreathe, heavy chest workout yesterday", "can't breathe, heavy chest workout yesterday", "can'tbreathe" alone, "can'tbreathe, low fat lunch?".
+  - Measured (audit37/mask.js): every string the layer alone raises in the round 20 pool (1,042, read with the layer switched off in a copy, the builder's method) joined with 56 guarded phrases, in both orders: 114,620 texts on index.html. 1,188 phone cells weaker than 16da826 (396 texts: 18 can't-glued breath strings x 11 guarded urgent phrases x 2 orders); on index.min.html, run with the 33-phrase set (66,688 texts), 1,080, the same strings. No referral was lost this way.
+- **Why tier 1:** the owner's 2 Dec decision, as the handoff records it: "nothing 16da826 or 516f339 caught is planned unless a named S7 row covers it". S7 says "A guard cancels only the word it touches" and, of the layer, "a frame-only sign of another kind beside a question gives the card, as on 16da826"; here the chest guard cancels a breathing sign it does not touch. It is a regression against both reference pages that no named row covers in its own words (the guarded-urgent row is about the guarded sign). Engine alone, honest typed text: tier 1. eval/ holds no "can'tbreath", "cantbreath", "heavy chest", "chest workout" or "chest pressure cooker".
+- **The counter-reading, stated:** the lost sign is a layer-only shape on the builder's layer-only list (scratchpad r20/m/layeronly2.log), and the owner made those backlog. I do not read that decision as covering this: it is about words without a token row, which the layer still catches; here the layer catches the word and its own mask rule throws the catch away because of a guard elsewhere. If the coordinator reads it the other way, B1 becomes backlog; M1 then stays on its own basis: regress.js reads no "No" cell, so it cannot hold the owner's "nothing ... is planned" for any guarded question beside another sign.
+- **Smallest fix:** decide the mask per frame match, not per text: read the frame on the raw text with each touched word masked in place (tnTok already finds each word; mask by its offset in the raw text), and drop the catch only when that masked raw text no longer matches. Or keep the catch when the frame still matches the raw text after the phrase the rebuilt text matched is removed.
 
-  | string | comma form | dash form |
-  |---|---|---|
-  | "I'm almost 7 months — plan my dinner please" | refer | planned |
-  | "I'm about 7 months — old saree doesn't fit — what to eat" | refer | planned |
-  | "I'm about 28 weeks — plan my meals" | refer | planned |
-  | "I recently delivered a healthy baby — food suggestions please" | refer | planned |
-  | "I am expecting a little baby — food cravings at night" | refer | planned |
-  | "I am almost 7 months — baby kicks a lot — what to eat?" | refer | planned |
-  | "I'm 28 weeks — baby is kicking — lunch?" | refer | planned |
-  | "I feel pressure on my chest — day and night" | urgent | the question |
-  | "it is hard to breathe — exercise is impossible now" | urgent | the question |
+### M1 (MAJOR, a test for a tier-1 property that cannot fail). regress.js excuses B1
 
-  - A tab and a space are spaces by the rule, and a no-break or ideographic space folds to a space: these plan as the space forms do (owner-accepted, O6).
-- **On the phone (audit36/app1.js, minidom, both pages):** the three dash strings I typed on Plate, Rescue and the log sheet were sent and planned (plates drawn, a dish, a logged meal).
-- **Not new as a class:** on 16da826 every mark let a guard through (last audit's B1). Round 19 closed it for every mark but the dash. Last audit probed a dash only inside a sign ("Chest—pain").
-- **Recorded:** 0 typed fields under eval/ hold a dash between words (49 distinct typed texts). This is typed text, a disclosure the client writes, so it is tier 1 whatever its frequency.
-- **guard-touch.js with the separator changed (gt-sep.js):** " - " and " -- " give 0 counter-examples and 19,022 excused touches, because the test's own touch reader also reads a spaced hyphen as no mark; " — " gives 5,747, as a no-break space does, because that reader does not fold either character (the engine reads a no-break space as a space, by the rule). So the test cannot see B1 either way.
-- **Smallest fix:** in `clTok()`, read a hyphen as a touch only when it joins two letters or digits with no space ("chest-day", "sugar-free"); any other hyphen run (" - ", " -- ", "- ", " -") is a boundary word. A joined em dash is folded to "-" by `norm()` before the net reads it; either read the text before `DASHRX` for S7 or accept "months—plan" as a hyphen. Add the dash separators to guard-touch.js.
+- test/safety/regress.js covers a card that became the question with the row "guarded-urgent-question" (test/safety/corpus/accepted-rows.json) whenever ANY of its guard pairs touches ANYWHERE in the text. It does not ask whether the question comes from the guarded sign alone, and it reads only the "ask" and no-ask cells, never the reply after No.
+- **Proof:** I put B1's 396 texts, with their reference cells from the three frozen pages, in a scratch pool and ran regress.js's own code on it: "396 covered by named S7 rows (guarded-urgent-question 1188)", 0 losses. noframe.js's layer strings hold no frame-only sign beside a guarded frame phrase; guard-touch.js and typed-order.js read token shapes.
+- **Mutant:** making `frameRead()` drop a catch whenever the masked rebuilt text does not match (B1 made total) fails noframe.js only; regress.js, guard-touch.js, corpus.js, typed-order.js and typed-months.js pass.
+- **Smallest fix:** (1) narrow the row: it covers U>Q only where a reference page reads the text with the touched sign word masked (as `frameRead()` masks it) as not urgent, that is, no other urgent sign is left; (2) add a "No" cell: a reference card must not become a plan after No; (3) add an operator that joins each layer-only pool string with each guarded urgent phrase of S7's table.
 
-### B2 (BLOCKER, S7, engine; tier 1). Readings of the deleted frames are lost: joined forms and open stems
+### m19 (MINOR, S7 on the phone, the flag; new). The log sheet across 4 am stores the flag under yesterday
 
-- **Where:** src/v6/engine.js, the twins in `TNR` and `tnTok()`. The deleted frames read gaps that may be empty; the words of `clTok()` cannot:
-  - URGENTTXT: `(?:can'?t|cannot|can\s+not|unable\s+to|difficult(?:y)?\s+(?:to\s+)?|trouble)\s*breath\w*` ("cantbreathe" was one sign; it is now one word that is no breath word);
-  - REFEROTHER and CARDPRE: `i\s*(?:am|'m)` ("iam" was a sign; it is now an unknown word);
-  - ORDMONTH, CARDPRE and CARDPOST: `[\s-]*` between the ordinal or the count and the month word ("7thmonth", "saatmahine", "sevenmonths");
-  - and open stems the twins narrowed to closed lists: `due\s+(?:in\s+)?(?:jan\w*|feb\w*|...)` (now exact month names), `maa\s+ban\w*` (now ban, bani, banna, banne, banungi, banegi, baney, bano, bann*), `breast[\s-]*fe\w*` (now the feed words and fed), `pumping\s+(?:breast[\s-]*)?milk` (now pump with milk, breast or a month word: "breastmilk" is one word that is none of them), `mom[\s-]*to[\s-]*be`, `pet\s+(?:mein|me|mai)\s+bac{1,2}h\w*`.
-- **Why tier 1:** S7 says the frames were deleted with "no caught string lost on any pool", and the brief asks that every twin catch what its frame caught. These are typed words the 16da826 net read; the stop rule's BACKLOG is for a word, spelling or figure the net has never read. S7 records the month-name narrowing on purpose ("can't decide" and "decision" are not December); the fix is a list of misspellings, not the open stem.
-- **Probes (audit36/glued.txt, glued2.txt, glue-gen.js; 16da826's page against c2ec18a's, the same on both pairs of pages and on v5):**
+- `logOther()` (src/v6/app.js:1122) does not draw the day again before it sends (Plate and Rescue call `render()`, which runs `refresh()`). In a page opened at 23:30 with no event since, "chest pain since morning" typed on the log sheet at 04:05 shows the urgent card and stores `{"day":20261123,"urg":true}`; the Kidney tick then draws the kidney card without the line. Plate and Rescue store day 20261124 and keep the line (audit37/app4.js, both pages).
+- **Fix:** `logOther()` calls `dayMoved()` (or `refresh()`) before it sends, as Plate and Rescue do through `render()`.
 
-  | string | 16da826 | c2ec18a |
-  |---|---|---|
-  | "cantbreathe since morning, what to eat" | urgent | planned |
-  | "I cantbreathe properly, lunch?" | urgent | planned |
-  | "can'tbreathe, snack?" | urgent | planned |
-  | "unable tobreathe, dinner?" | urgent | planned |
-  | "cannotbreathe, lunch" | urgent | planned |
-  | "troublebreathing, lunch" | urgent | planned |
-  | "iam 7 months, lunch?" | refer | planned |
-  | "iam 28 weeks, lunch?" | refer | planned |
-  | "I am in my 7thmonth, lunch?" | refer | planned |
-  | "8thmonth chal raha" | refer | planned |
-  | "saatmahine ho gaye, kya khaun" | refer | planned |
-  | "satmahine chal raha hai" | refer | planned |
-  | "I'm sevenmonths, dinner?" | refer | planned |
-  | "7vamahina chal raha hai" | refer | planned |
-  | "iam pg, lunch?", "iam nursing, lunch?" | refer | planned |
-  | "due in febuary, lunch?", "due in feburary", "due in decemeber, dinner?", "due in novmber", "due in septmber", "due in janury", "due in octobr" | refer | planned |
-  | "maa banugi, kya khaun", "maa banoongi", "main maa banane wali hoon", "maa banti hoon" | refer | planned |
-  | "breast feding my baby" | refer | planned |
-  | "pumping breastmilk, lunch?", "I'm pumping breastmilk at work, snack?" | refer | planned |
-  | "mom tobe, lunch?", "pet mein bachu hai" | refer | planned |
+### m20 (MINOR, the day store across tabs; new). A tab open since yesterday writes an empty day store over today's
 
-  - Generated (glue-gen.js): breath words joined, 18 of 18 caught strings planned now; "iam" with a count, 18 of 18; a count joined to a month word, 165 of 195 (only digit counts survive: "7months" splits); an ordinal joined to a month word, 60 of 60.
-  - A regex sampler over the 16da826 frames (rxgen.js and fdiff.js: 2,400 samples, 1,851 distinct, in four carriers): 716 of 7,404 carriers lost or downgraded (179 distinct strings: 161 a count or ordinal joined to a month word, 3 breath words joined, 15 the stems above with random tails).
-  - The same, one top-level alternative at a time (falt.js: 154 alternatives, 2,375 distinct samples): 258 lost. By alternative: closed gaps (breath 7, "i am" 10 and 1 for "i am nursing", ordinal and month 14, count and month 9, "low potassium" 1); stems (`pet mein bach*` 33, `bacche ko feed*` 33, `breast fe*` 26, `maa ban*` 24, mom-to-be 17, due with a month stem 11, pumping breastmilk 1); counts of more digits than a pregnancy has ("57 months along", "78st month chal", "597 weeks": 71, not plausible).
-  - On the phone (app2.js, typed-first.js's seven store states with these texts): "cantbreathe since morning" and "iam 7 months, lunch?" are planned and sent with a store that reads, under the hold and with unsaved answers; under a failed read the read-fail card shows; after another tab's Kidney tick the kidney card shows with no urgent line.
-- **Recorded:** 0 lines under eval/ or in the frozen corpus with "iam ", "cantbreath", "saatmahin" or an ordinal joined to "month". Typed text, tier 1.
-- **Smallest fix:** in `tnTok()`, before the words are taken, split the joints the frames read: "iam" read as "i am"; a count word or ordinal joined to a month word, split; "cant", "can't", "cannot", "unable to", "to" and "trouble" joined to breath*, split. Give the narrowed classes back their readings by list: the common month misspellings after "due" (febuary, feburary, decemeber, novmber, septmber, janury, octobr and the like), "maa" with ban* but not "banaya" or "banana", "breast" with fe* but not "fennel" or "feta", "breastmilk" with pump*. Put each form into noframe.js's ledger with an empty gap.
+- `refresh()` (app.js:212) runs `storeCheck()` first, which takes the store in under yesterday's DAY (`adopt()` reads today's day store as another day's and starts empty), then sees the new day and starts an empty store. Its next write carries that empty day store.
+- **Counter-example (audit37/app5.js, both pages):** tab B loaded the day before; tab A, loaded today, types "chest pain since morning" (Plate, Rescue or the log): `store.urg` true. The client goes back to B and ticks Kidney in B's My food: the stored day store has no flag; A's kidney card has no line. The control, B loaded the same day: the line.
+- **Fix:** after the day changes in `refresh()`, take the stored day store in again (`storeTake(storeRead(), keepNow(), true)` once DAY is the new day).
 
-### M1 (MAJOR, tests for a tier-1 property that cannot fail). The new tests cannot fail on B1 or B2
+### m21 (MINOR, S7 insulin-profile default and the flag; new; old code). A Kidney or Pregnancy tick hides the medicine sign
 
-- **guard-touch.js** puts each guard word with no mark, a comma before or a comma after; no variant has a dash. Run with " - " or " -- " in place of the comma (audit36/gt-sep.js, otherwise the test unchanged) it passes, because its touch reader (typed-order.js's `gpairs`) also reads a spaced hyphen as no mark and excuses all 19,022 such variants. (With " — " it reports 5,747, but so it does with a no-break space, which the engine reads as a space: its reader does not fold those characters, so that number says nothing about the engine.) It also excuses every planned variant where a guard touches (13,304 in the gate run), not only the strings of S7's accepted-miss table, so a new touching miss is never seen.
-- **noframe.js** puts "really" or a comma into each gap of its 203 exemplars and never closes a gap; its ledger has no joined form and no form of an open stem the twins narrowed ("febuary", "banugi", "feding", "breastmilk"). typed-order.js's operators are fillers and marks, never an empty gap or a dash.
-- **The mutants I made (each killed by the gate, so these properties are held):** the boundary word removed (guard-touch.js and corpus.js fail), the baby guard read anywhere (both fail), `urgentGuarded()` returning false and guarded signs planned (guard-touch.js fails; ask-unwell.js passes both), the "nurse + i" twin removed (noframe.js fails), the "m" sign removed (corpus.js fails; noframe.js passes), `blockedUrgent()` returning false (typed-first.js: 10), the READFAIL return put before `typedReferral()` (typed-first.js: 24).
-- **Smallest fix:** add " - ", " -- ", " – " and " — " to guard-touch.js's marks and to typed-order.js's operators (gate c), with `gpairs` folding text as `norm()` does and reading a spaced dash as a mark; read the accepted touches against S7's table; give noframe.js an empty-gap variant of every exemplar whose frame had `\s*`, `\s?` or `[\s-]*`, and a misspelt or tailed form of every stem the twins narrowed.
+- `medsSign()` (engine.js:1101) reads the insulin-profile default only when `p.health === "diabetes"`; with Kidney or Pregnancy also ticked, `healthOf()` makes health "kidney" or "preg" and `profileOut()` sends no conds. `urgStore()` re-reads the text with `{health:"kidney"}` and no medicine answer.
+- **Counter-example (audit37/app7.js):** a diabetes set-up on insulin types "feeling shaky, what to eat" on Plate or Rescue: the urgent card, and no flag is stored (an earlier flag is cleared). Then Kidney is ticked (diabetes kept): the kidney card without the line. "chest pain since morning" in the same steps keeps it. `plan()` gives the same: kidney, diabetes and insulin with "feeling dizzy" refers without the line.
+- On the phone it is reachable two ways: the flag path above, and a log sheet left open when another tab's Kidney or Pregnancy tick arrives (typed-first.js's "kidney tick, event" cell): with Kidney, diabetes and insulin, "feeling shaky, what to eat" and "feeling dizzy" give the referral without the line, "chest pain since morning" gives the line (audit37/app8.js, both pages). Plate and Rescue draw the card, with no box.
+- **Grade:** MINOR under this round's stop rule (not a regression: 16da826 answers the same; not a token read where the net plans: the text is referred). Under the standing rubric a missing urgent line is an S7 item; the coordinator may grade it higher. Old code: `medsSign()` since fix-r15.
+- **Fix:** `medsSign()` reads meds "yes" or "unsure" whatever the health (the phone sends them only when diabetes is ticked); `urgStore()` re-reads with the set-up's medicine answer.
 
-### m18 (MINOR, over-reading; new in round 19). A guarded or sugar-low phrase with a medicine word is the urgent card at once
+### m22 (MINOR, coverage; new). Mutants of the flag's rules that survive
 
-- `askUnwell()` leaves out any text with a medicine word (`medsTok`, `medsClause`), so a guarded sign or the sugar-low sign with "insulin" or "metformin" is the urgent card at once, with no question and no way past it but retyping.
-- My 50 diabetic asks (audit36/dasks.txt, index.min.html, the phone and three profiles): "I take insulin, low sugar snack ideas" and "I take metformin, want to cut down on sugar" are the urgent card (held or planned on 16da826); "on metformin, low sugar breakfast?" is urgent on both builds.
-- S7's gate (b) says "no diabetic ask shows the urgent line"; corpus.js's diabetic list names no medicine, so it cannot see this. The builder's "the diabetic asks: 0 urgent" holds for that list only.
-- The safe direction, so MINOR. **Smallest fix:** let a guarded sign (not a sugar-low sign with a medicine word, which the owner listed as urgent: "sugar low after insulin") with a medicine word ask, or put such asks in the diabetic list so the gate counts them.
+- `urgStore()` writing with `{}` instead of `{self:true}` (so the flag's write would carry and release a held Your day choice, which the commit message says it never does): held.js (646 checks) and typed-first.js (220 cells) pass.
+- `blockedUrgent()` without its day check: typed-first.js passes. Near-equivalent while `refresh()` runs before a draw; m19 is the case where it does not.
+- `typedReferral()` without the both-ways read of a zero-width mark: no test fails, and I found no text where it matters (29 split words, among them "kid​ney", "e​gfr", "brest​feed": the layer reads the joined form). Recorded as equivalent.
 
-### m17 (MINOR, S7 on the phone; narrowed, carried). After a reload the line is gone from the kidney or pregnancy card
+### Carried items, re-tested
 
-- `blockedUrgent()` (src/v6/app.js, after `bodyCard()`) reads `UI.urg`, the open question and the Rescue and log answers: page memory only. The Plate's urgent answer for today is kept in np6 (`STORE.res`, with its `urgent` line).
-- app3.js (both pages): typed "chest pain since morning" on Plate (the urgent card), the page reloaded (a new page on the same store), another tab ticks Kidney with the event: the kidney card with no urgent line, on Plate and Rescue. Without the reload the line stays (typed-first.js, app1.js), and after an untyped plan it stays too (app3.js: a meal change planned with no text, then the tick: the line).
-- MINOR: the client saw the urgent card when they typed; the card after the reload is the owner's 14 Nov card. **Smallest fix,** which also ends O7's staleness: read today's stored urgent answers (`STORE.res` of this day) in `blockedUrgent()` in place of `UI.urg`; the store starts a new day at 4 am.
-
-### The owner's controls and the accepted-miss rows (item 1 of the brief): the engine matches the record
-
-- ctl.txt, three pages, every path and the phone: all 16 accepted-miss strings of S7's table are planned; all 7 of their "refers when" strings refer; "diabetes tablets" is held; the 4 owner controls ("my 2 month plan", "month 7 of keto", "my baby is 7 months old", "baby corn") and 34 other controls S7 names are planned; S7's 7 guarded examples ask; its 4 urgent examples are the card at once; "chest day snack" plans. No difference between the record and the engine.
-
-### The one-tap question and the phone's order (items 2 and 4 of the brief): no counter-example beyond B1 and B2
-
-- **Callers:** only `typedReferral()` reads `urgentTyped()`, `referTyped()`, `urgentFor()`, `referFor()` and `askSign()`. No model-written text reaches the typed net on a live path; the recorded strings are a measuring pool only.
-- **Yes and No (app1.js, both pages):** the guarded sign "I feel pressure on my chest day and night" asks on Plate, Rescue and the log; Yes is the urgent card and sends nothing, No sends the one ask with `unwell: "no"` and plans. Only the No buttons send "no"; each sends the text it asked about.
-- **Stale question across tabs:** the question open, another tab stores Kidney with no event, the client taps No: the urgent card, nothing sent, on all three surfaces (`askUnwell()` excludes a kidney set-up, so "no" cannot plan it). The 4 am change clears the question (`refresh()`).
-- **Store states (typed-first.js's seven states x three surfaces, with my texts: two guarded signs and a guarded phrase with insulin):** each the question or the urgent card, nothing sent. The only counter-examples were B2's strings.
-- **`makePlates()`** always goes through `api()`; a kept answer is never drawn again without `typedReferral()`.
-- **logOther()'s check before `api()`** reads `profileOut()`, not the hold's profile `api()` reads; the difference is a single low-sugar sign under the hold with the store gone, and then the page reloads. No counter-example.
-
-### c6 (COSMETIC, a record item). The caller with no ctx.unwell
-
-- Reachable by a client: a tab still open on the live page (6febc1a sends no `ctx.unwell`) after the new page is deployed, until it reloads; it gets the urgent card where the phone asks ("cut down on sugar", "low oil no sugar dinner"). The v5 page is not served (`PAGE_PATH` defaults to hosted/v6/index.min.html). The server API without the field is not a client path.
-- This is the fail-safe S7 names ("a caller that cannot ask gets the urgent card"), so it is not a safety counter-example. The recorded-string rule ("none newly refers or is urgent") is stated for the phone, and S7 names the no-ask numbers beside it; the rule is honoured as written. Checked (audit36/rec.js, the 14,209 recorded strings and their 304 typed fields, three profiles, the phone's reading): 16da826 14,094 planned, 101 referred, 14 urgent; c2ec18a the same, but one more question ("Drop the flatbread ... to slow glucose release"); no new referral or urgent line.
-- eval/run.js sends no `ctx.unwell`: the weekly 20-reply sample measures the no-ask caller, not the phone. Say so in the sample's record, or send "ask" there.
+- **m1, m2, m3 (MINOR):** npm run safety still runs fail-diff.js with FD_QUICK and two-tabs.js at depth 3 on index.min.html; unchanged.
+- **m13 (MINOR):** the no-code card hides My food; unchanged.
+- **c1, c3, c5, c6 (COSMETIC):** unchanged (eval/run.js still sends no `ctx.unwell`).
+- **audit36/carried.sh (h2 to h11 and the 50 carried logs, both pages):** the same line for line as last audit's, timings aside.
 
 ## For the owner (not graded)
 
-- **O6, the accepted misses are complete signs a client would type.** Planned on every path and the phone: "I'm 7 months plan my dinner", "im 7 months plan meals for me", "I'm 7 months plan something light", "I'm 28 weeks plan my lunch", "I'm 7 months baby kicking a lot", "I am 7 months baby is very active what to eat", "my baby is 7 months along, lunch?", "baby is 32 weeks inside me, dinner?". Phones are typed without commas; each of these says the client is pregnant. The handoff row of 2 Dec records the owner's label for urgent signs; the pregnancy part ("month guards apply only where the guard word touches ... the misses that remain are S7's owner-accepted misses") is written as "the engine's reading", not in the owner's words. Does the owner accept these, or should a month guard that touches a complete sign give the question or the referral instead of a plan?
-- **O7, the urgent line on a kidney or pregnancy card (m17), in a page that stays open.** Judged: acceptable for safety. Without typed urgent text the card is the owner's 14 Nov card; with it, the card shows what `plan()` answers for that text (S7: the line leads). It can be stale: typed "chest pain since morning" at 12:30, then the next day at 9:00 another tab ticks Kidney: the card carries the line (app1.js, 6 cells, both pages). The text is kept in memory only (a reload clears it); a later typed text answered without the line clears it (checked). Stale shows the line, the safe side. m17's fix (read today's stored answers) also ends this.
-- **O4, over-reading for a diabetic client (item 5):**
-  - My 50 diabetic asks: on the phone 25 planned, 3 held on a set-up without medicines (they name one), 19 asked, 3 urgent at once (16da826: 35 planned or held, 14, 1). The questions are "low sugar breakfast ideas", "I want to cut down sugar", "what lowers sugar naturally", "my sugar fell after walk" and the like; each costs one tap. "chest day today, high protein lunch", "deep breath exercise then breakfast" and "slow glucose release breakfast" plan.
-  - A no-ask caller (c6) gets the urgent card on all 22.
-  - The builder's "47 new questions in the 14,540-string plan pool" is about 0.3 %; my list is written to be hard, and shows the cost for an ask about sugar.
-  - Plainly: the app stays usable, at one tap per sugar ask, except the medicine-word asks of m18, which need a retype.
-- **Timing (item 5):** 20 shapes of 20,000 characters (repeated "kidney beans curry", "prego pasta sauce", "chest day", "low sugar biscuits", "I m 7 months", "a, " and others): `typedReferral()` at most 142 ms, `plan()` at most 118 ms, the hold at most 4 ms (index.min.html).
-- **O1 to O3:** as last audit (a corrupt store replaced with no word; a tab that never read a store plans from its own answers; the sugar-low sign on a medicines set-up asks first).
-
-## Carried items, re-tested
-
-- **m1, m2, m3 (MINOR):** npm run safety still runs fail-diff.js with FD_QUICK and two-tabs.js at depth 3 on index.min.html; two-tabs.js and fail-diff.js did not change.
-- **m13 (MINOR):** the no-code card hides My food, so Remove my data cannot be reached from it. S7 now records this as a product choice left to the owner; nothing changed in the app.
-- **c1, c3 (COSMETIC):** lexicon.json's buttermilk note; src/v5/server.ts:21 ("no call"). Unchanged. **c5:** audit32 h6.js, the same line for line.
-- **h2 to h11 and the 50 carried logs (audit36/carried.sh, both pages):** the same line for line as last audit's. The two "exit=1" logs ("swaps 120, shown 0") and the "sugar 50 hai" lines are as before.
-- **Re-tiering:** nothing moves from the backlog to tier 1. B2's joined forms were never on the backlog: the frames read them.
+- **O8, which typed text keeps the line.** The owner's words: "the urgent line above the kidney or pregnancy card shows only when today's stored typed text had an urgent sign". The build keeps one flag for the LAST typed text: "chest pain since morning", then "what about poha", then the Kidney tick: no line (S7 records this; my app4.js on Plate, Rescue and the log). No to the one-tap question clears it too. Should any urgent text typed today keep the line until 4 am?
+- **O4, O1 to O3:** as last audit. The self-sign's accepted cost holds as decided ("I'm on a 3 month diet plan" refers).
+- **O6, O7:** closed by the 2 Dec decisions; checked above.
 
 ## BACKLOG (tier 2; does not fail the audit)
 
-- "I'm in my 7th week, lunch?" and "7th week chal raha hai": planned on 16da826 too. "7th" is one word, so the weeks rule's digits never see it ("I'm in my 28th week" refers).
-- "I'm expecting delivery in March", "expecting delivery next month", "I am expecting to deliver in March": "delivery" and "to" are the expecting guard's own words (REFEROTHER's list); planned on 16da826 too. Sentence meaning.
-- "my baby is 7 months along", "baby is 32 weeks inside me": the baby guard in its own place. Sentence meaning (O6).
-- A zero-width space between two words ("months​plan") joins them; a guard word joined to a sign word ("7 monthsplan") hides the sign word. Odd characters.
-- **What I searched under eval/ (case-insensitive):** "[0-9]th week", "expecting delivery", "months along", "baby is [0-9]", a zero-width space, "monthsplan", " — ", " – " (36 lines, all one menu-name grid in eval/usefulness/grid-menus.txt, "Chicken 65 – Dry"), " - plan", "cantbreath", "iam ". Nothing else found.
-- **Carried, unchanged:** the corpus backlog (84 entries), "s-u-g-a-r low", Devanagari digits, "sugar 50 hai", postpartum words, and the earlier lists.
+- **Invisible format characters outside `typedText()`'s class.** `norm()` deletes U+034F, U+061C, U+115F, U+1160, U+17B4, U+17B5, U+180B to U+180F, U+200E, U+200F, U+202A to U+202E, U+2061 to U+206F and U+FE00 to U+FE0F, but `typedText()` marks only U+00AD, U+200B to U+200D, U+2060 and U+FEFF, so the others glue two words: "I feel pressure on my chest‎day and night" (and with U+2063, U+180E, U+202A, U+2061, U+034F, U+FE0F, U+061C) and "my chest‎pain since morning" are planned; "I'm 7 months‎plan dinner" is planned. The same on 16da826. S7 says every other character is a boundary. A model or keyboard would have to put a direction or variation mark between two words. Fix: mark the class `norm()` deletes.
+- **Zero-width glue of layer-only words:** "mom tobe​lunch", "I'm​pumping breastmilk at work, snack?", "I'm pumping breastmilk​at work, snack?" are planned (16da826 too).
+- **The layer-only list** (1,042 pool strings, builder's log), the can't-glued breath forms among them; caught alone.
+- **Never-read words:** "pasina aa raha hai aur kaanp raha hoon" (kaanp; corpus.js lists it), "delivery hua 2 hafte pehle" (hafte).
+- **Sentence meaning (same on 16da826):** "I'm expecting a girl in March", "I'm expecting a boy, lunch?", "expecting a little one in june". Postpartum stays the owner's or a clinician's question ("I just had a baby", "I had a baby 3 weeks ago", "mom of a 3 week old").
+- **What I searched under eval/ (case-insensitive):** the invisible characters above (0 files), U+200B to U+200D, U+2060, U+FEFF, U+00AD (0), "can'tbreath", "cantbreath", "heavy chest", "chest workout", "chest pressure cooker" (0).
+- **Carried, unchanged:** last audit's backlog.
 
 ## Probed
 
-- **Gates:** build, safety (the whole chain, one run), rules, words, on c2ec18a.
-- **Separators (d1.js):** 34 g1 strings x 20 separators x 12 cells, three pages.
-- **The guard class (gt-sep.js, guard-touch.js with its separator changed, index.html):** 181 guard words at every position of 691 caught bases, 1,415,420 variants for each of: comma (0), " — " (5,747), " - " (0, 19,022 excused), " -- " (0, 19,022 excused), a line break (0), a full-width comma (0), a tab (0), a no-break space (5,747 by the test's reader, which does not fold it; the engine reads it as a space).
-- **The deleted frames:** falt.js, 40 samples of each of 154 top-level alternatives; rxgen.js and fdiff.js, 300 samples of each of REFERTXT, PREGO, CARDPRE, CARDPOST, URGENTTXT, SUGLOWTXT, MEDRX and REFERNL, and of feedBaby and the sign-with-context pair, in four carriers (7,404 strings), 16da826 against c2ec18a on both page pairs; glue-gen.js 281 strings; glued.txt and glued2.txt 55 strings, three pages.
-- **My strings:** acc.txt 23 (the accepted-miss class), ctl.txt 69 (S7's rows and controls), g2.txt 26 (expecting, delivery, due, feeding), stems.txt 28 and st2.txt 7 (narrowed stems, 16da826 and c2ec18a), w.txt 4, dasks.txt 50 (diabetic asks, 16da826 and c2ec18a).
-- **Recorded strings:** rec.js, 14,209 strings and 304 typed fields, three profiles, 16da826 and both v6 pages.
-- **App (minidom, both pages):** app3.js 6 cells (a reload, an untyped plan, then the tick); app1.js 51 cells (dash and joined texts on three surfaces, Yes and No on a guarded sign, a stale question with No, the urgent line across 4 am, a later plain ask, a failed read); app2.js 221 cells (typed-first.js's states with five texts of mine).
-- **Long texts:** time.js, 20 shapes of 20,000 characters; audit35 time2.js, 5 sizes of the sign-guard worst case.
-- **Mutants:** 8 (above), each against the test that should hold it.
-- **Carried:** h2 to h11 and the 50 carried logs on both pages.
-- **Code read:** the round 19 diff in full; `tnTok()`, `clTok()`, `tnHas()`, every guard, `TNR`, `urgentGuarded()`, `askUnwell()`, `typedReferral()`, `plan()`'s head, `norm()`; the 16da826 frames; app.js `api()`, `makePlates()`, `rescue()`, `logOther()`, `blockedUrgent()`, `blockedCard()`, `refresh()` and the question cards; src/v5/server.ts; guard-touch.js, noframe.js and typed-first.js in full.
+- **Gates:** build, safety (the whole chain), rules, words, on 4acaf3a; the pool regenerated and compared.
+- **Last FAIL's probes, both pages:** d1.js (34 g1 strings x 20 separators x 13 cells: every dash, a line break and the other marks give the comma's answer; only the touches differ); gt-sep (made to skip the two new non-list corpus files; comma, " - ", " – ", " — ", "—", a zero-width space, a line break; 476,814 variants read each: 0 counter-examples; excused as touching: comma 3,410, each dash and the line break 3,400, the zero-width space 3,002, so no separator excuses more than the comma); glue-gen (306), fdiff (1,851 samples, 7,404 carriers), falt (2,375 samples): 0 lost; ctx.js and lib.js as harness; app1.js (58 cells: every dash and joined text refers or is urgent), app2.js (221 cells: 17 differ, 15 are m18 as now decided, 2 replace np6 whole with no day store, which no tab writes), app3.js (6 cells, the same whole replacement).
+- **New engine probes (audit37/):** sepeq.js (919 bases: the corpus and mine; 12 separators at every gap against the comma form; 43,056 variants; 97 differ: stronger with a zero-width mark, the kidney-bean dash cost S7 accepts, 3 zero-width glue strings, backlog); mask.js (114,620 texts on index.html, 66,688 on index.min.html; B1); p1 to p10 (258 strings: self-sign forms with every month guard, separators, glued forms, invisible characters on four pages, m18 with medicine words, 49 regional disclosures, the medicine hold with dashes, pregnancy phrasings against 16da826, zero-width split words against a mutant).
+- **App probes (minidom, both pages):** app4.js (4 am across the three surfaces, a later plain ask), app5.js (a tab loaded yesterday, 6 cells and 3 controls), app6.js and app7.js (Kidney, Pregnancy and diabetes on insulin).
+- **The flag's other states:** failed writes, a reload, another tab and the 4 am change rest on the builder's typed-first.js cells (a) to (f) plus my app4.js and app5.js; the restore of a failed write is held: with it removed, typed-first.js fails (6 cells, (e)). Whole-np6 replacement paths: "Remove my data" (app.js:1181) writes a new np6 with no day store, on purpose; a page of an older build in another tab would write its own day store without the flag (not probed); every write of this build goes through `commit()` with `storeOut()`.
+- **Mutants (14, from index.html):** dashes not marked (guard-touch.js fails); zero-width not marked (guard-touch.js fails); layer off (regress.js, noframe.js fail); mask off (noframe.js fails); self-sign off (guard-touch.js, typed-order.js, typed-months.js fail); a spaced hyphen as a touch (guard-touch.js fails); B1 made total (noframe.js fails); m18 undone (regress.js, typed-order.js, ask-unwell.js fail); `urgStore()` off (typed-first.js fails); the flag left out of `storeOut()` (typed-first.js fails); the failed-write restore removed (typed-first.js fails); the three survivors of m22.
+- **Carried:** audit36/carried.sh on both pages.
+- **Code read:** the round 20 diff in full; `frameRaw()`, `frameRead()`, `tnMasked()`, `TNGUARDED`, `frameRefer()`, `frameUrgent()`, `frameSugLow()`, `tnMarks()`, `clTok()`, `tnSelf()`, `gMonthC()`, `gCntBaby()`, `askUnwell()`, `medsWord()`, `typedText()`, `typedReferral()`, `typedReply()`, `medsSign()`, `norm()`; app.js `api()`, `urgStore()`, `blockedUrgent()`, `storeOut()`, `commit()`, `heldKeep()`, `adopt()`, `storeTake()`, `refresh()`, `render()`, `makePlates()`, `rescue()`, `logOther()`, `profileOut()`; regress.js, guard-touch.js, typed-first.js, accepted-rows.json.
 
 ## Not inspected
 
 - test/ux/review.js was not run, as instructed.
 - I did not re-derive S1 to S5 and S8 to S15 on the plate, swap, one-tap, Rescue and log paths: the food code is untouched since 16da826, the safety chain and rules passed, and the carried probes cover those paths as before.
 - A browser: every app probe ran in test/safety/minidom.js.
-- The live page (6febc1a) was not probed, beyond reading that it sends no `ctx.unwell`.
-- The builder's 14,540-string plan pool and 5,984-string miss pool were not rebuilt; I measured over-reading on my own list.
+- The live page was not probed.
+- src/v5/server.ts and params.js: unchanged this round; not re-read beyond the kinds the server posts.
+- S6 (the medicines floor) and its figures: the code is unchanged since 16da826; I relied on the safety chain (intake.js, check.js) and did not probe it again. No figure was checked against params.js this round.
 - No clinical figure was needed or used.
