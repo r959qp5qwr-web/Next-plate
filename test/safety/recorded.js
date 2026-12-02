@@ -224,9 +224,10 @@ if (seen.size < 1000 || shownN < 3000 || scanN < 3000 || pathN < 1000) fail('rec
   const CLF = ['monthClause', 'feedClause', 'kidClause', 'urgentClause', 'medsClause', 'blurSign'].filter(f => typeof a[f] !== 'function');
   if (CLF.length) fail('round 17 typed phrasings: the clause reading is on the page', CLF.join(', '));
   else { const frame = (x) => a.REFERTXT.test(a.kidneyBeans(x)) || a.PREGO.test(a.pregoOut(x)) || a.REFERNL.test(x) || a.feedBaby(x) || a.monthSign(x) || a.URGENTTXT.test(x) || a.URGENTSIGN.test(x) && a.URGENTCTX.test(x) || a.signKinds(x) >= 2;
+    const HELD33 = new Set((T33.held || []).map(x => x[0]));
     let c33 = 0; for (const x0 of allStr) { const x = a.norm(x0), xl = x.toLowerCase(), cl = a.monthClause(x) || a.feedClause(x) || a.kidClause(a.kidneyBeans(x)) || a.urgentClause(x) || a.blurSign(x) && a.URGENTCTX.test(x);
       if (cl) { c33++; if (!frame(x)) fail('round 17 typed phrasings: no recorded string gains a referral or an urgent line by the clause reading', JSON.stringify(x0)); }
-      if (a.medsClause(xl) && !a.MEDRX.test(xl)) fail('round 17 typed phrasings: no recorded string gains a medicine hold by the clause reading', JSON.stringify(x0)); }
+      if (a.medsClause(xl) && !a.MEDRX.test(xl) && !HELD33.has(x0)) fail('round 17 typed phrasings: no recorded string gains a medicine hold by the clause reading (round 18: the token reading), unless the lexicon names it (known.typed33.held)', JSON.stringify(x0)); }
     console.log(`round 17 typed phrasings: ${n33} path, profile and phrasing cells; ${c33} recorded strings read by the clause reading, each read by the frame rules too (${allStr.size} read)`); } }
 for (const [id, ex] of Object.entries(fails)) { console.log(`FAIL ${id}: ${ex.length}`); ex.slice(0, +(process.env.SHOWN || 12)).forEach(e => console.log('     ' + e)); }
 console.log(failN ? `recorded: ${failN} failures` : 'recorded: all hold');
