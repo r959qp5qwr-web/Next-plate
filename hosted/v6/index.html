@@ -3350,7 +3350,7 @@ var URGENTTXT=new RegExp("\\b(?:"+[
 var URGENTSIGNS=new RegExp(URGENTSIGN.source,"gi");
 function frameSignKinds(t){var k={};(FMASK?fAll(URGENTSIGN,{s:t}):t.match(URGENTSIGNS)||[]).forEach(function(w){w=w.toLowerCase();k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":/^conf|^ghab/.test(w)?"confused":"vision"]=1;});return Object.keys(k).length;}
 
-function frameRaw(t){return String(t||"").replace(/\uE000/g,"-").replace(/\uE001/g,"");}   /* the text as 16da826's frames read it (typedText's marks put back as norm() reads them) */
+function frameRaw(t){return String(t||"").replace(/\uE000/g,"-").replace(/\uE001/g,"").replace(/\uE002/g," ");}   /* the text as 16da826's frames read it (typedText's marks put back as norm() reads them) */
 function gTri(tk,i){return !tnNext(tk,i,/^(?:colou?r\w*)$/);}
 var TNGUARDED=null;   /* [component, guard]: every guard of S7's table with the words it guards; filled once the token classes exist (below) */
 function tnMasked(tk){var m=null,i,k;for(i=0;i<tk.length;i++)for(k=0;k<TNGUARDED.length;k++)if(TNGUARDED[k][0].test(tk[i])&&!TNGUARDED[k][1](tk,i)){(m=m||{})[i]=1;break;}return m;}
@@ -3382,7 +3382,7 @@ function pgAt(s){return rAt(lowAt(s),PREGOFOOD,pregoCut);}
 /* tnTok's words with their ranges on t: the same steps as tnTok and clTok, each keeping its ranges; frameRead checks the words are tnTok's own */
 function tnTokAt(t){var x=rAt(lowAt(t),KBEAN,kbCut);
   x=rAt(x,/_+/g," \uE000 ");x=rAt(x,/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'");x=rAt(x,/([a-z])'s\b/g,function(m,c){return c;});x=rAt(x,/\bcan\s+not\b/g,"cannot");
-  x=rAt(x,/\uE001/g," \uE000 ");
+  x=rAt(x,/\uE001/g," \uE000 ");x=rAt(x,/\uE002/g," \uE000 ");
   x=rAt(x,/-+/g,function(m,i,y){return m.length===1&&/[0-9a-z]/.test(y.charAt(i-1))&&/[0-9a-z]/.test(y.charAt(i+1))?"-":" \uE000 ";});
   x=rAt(x,/'+/g,function(m,i,y){return m.length===1&&/[a-z]/.test(y.charAt(i-1))&&/^(?:t|m|s|d|ll|re|ve)(?![a-z])/.test(y.slice(i+1,i+4))?"'":" \uE000 ";});
   var re=/[0-9]+[a-z]*|[a-z]+(?:'[a-z]+)*|[^ \t0-9a-z'\-]+/g,w=[],m,o=[],at=[],i,d,om;
@@ -3456,7 +3456,7 @@ function tnTok(t){var s=String(t||"").toLowerCase().replace(/_+/g," \uE000 ").re
    one ("--"), a hyphen at a word's edge, an en, em, figure or minus dash and a full-width dash (typedText marks them before norm() folds them into "-"), every punctuation
    mark, a line break, a zero-width mark (typedText; read both ways, below), and an apostrophe that is not inside a contraction ("can't", "i'm", "we're", "i've", "it'd",
    "we'll" keep theirs; "months'plan" and "months ' plan" do not touch). Each such run is the boundary word TNB of clTok */
-function tnMarks(s){return s.replace(/\uE001/g," \uE000 ").replace(/-+/g,function(m,i,x){return m.length===1&&/[0-9a-z]/.test(x.charAt(i-1))&&/[0-9a-z]/.test(x.charAt(i+1))?"-":" \uE000 ";})
+function tnMarks(s){return s.replace(/\uE001/g," \uE000 ").replace(/\uE002/g," \uE000 ").replace(/-+/g,function(m,i,x){return m.length===1&&/[0-9a-z]/.test(x.charAt(i-1))&&/[0-9a-z]/.test(x.charAt(i+1))?"-":" \uE000 ";})
   .replace(/'+/g,function(m,i,x){return m.length===1&&/[a-z]/.test(x.charAt(i-1))&&/^(?:t|m|s|d|ll|re|ve)(?![a-z])/.test(x.slice(i+1,i+4))?"'":" \uE000 ";});}
 /* the words of a text: letter runs (an apostrophe inside), digit runs; "7th" and "7 th" as one word, "7months" as two */
 var CLORDSUF=/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)$/;
@@ -3676,9 +3676,20 @@ function askUnwell(t,p){var sl=sugarLow(t);return askSign(t)&&(sl?!ASKNOT.test(t
    dashes) is U+E000, a boundary to the token net, and a zero-width mark or a soft hyphen that norm() would delete is U+E001; the frame layer reads them back as norm() would
    (frameRaw). U+2010 and U+2011 are hyphens. A text with a zero-width mark is read both ways (the mark a boundary, and gone, as norm() reads it) and the stronger reply is
    given ("kid\u200Bney" reads as kidney; "months\u200Bplan" does not touch) */
-function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\uFE58\uFE63\uFF0D]/g,"\uE000").replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g,"\uE001"));}
+/* Round 21 (safety audit of 4acaf3a, the invisible marks): the touch is whitespace, or one hyphen (-, U+2010, U+2011) with a letter or digit on both sides; every other
+   character is a boundary, so every character norm() deletes is marked U+E001, not only the zero-width ones: the format characters norm() deletes (the bidi marks
+   U+200E, U+200F and U+202A to U+202E, U+061C, the joiners and fillers, the variation selectors), the Hangul fillers that NFKC makes one of them (U+3164, U+FFA0), and
+   the Latin combining marks. "I feel pressure on my chest\u200Eday and night" reads "chest" and "day" as apart (the guard does not touch) as well as joined, and the
+   stronger reply is given. The same holds for a visible mark that NFKC turns into a space (the spacing accents U+00A8, U+00AF, U+00B8, U+02D8 to U+02DD, the Greek
+   spacing marks, U+2017, U+203E and the dashed overlines and low lines of U+FE49 to U+FE4C and U+FFE3: TYPEDSP, marked U+E002, a boundary to the token net and a space
+   to the frame layer, as norm() reads it) or into a hyphen (the superscript and subscript minus U+207B and U+208B, the vertical dashes U+FE31 and U+FE32: added to the
+   dashes marked U+E000): a touch is only whitespace or one of the three hyphens. test/safety/guard-touch.js builds its table of these characters by asking norm()
+   which it deletes or turns into a space or a hyphen, and checks these classes against it */
+var TYPEDSP=/[\u00A8\u00AF\u00B8\u02D8-\u02DD\u037A\u0384\u0385\u1FBD\u1FBF-\u1FC1\u1FCD-\u1FCF\u1FDD-\u1FDF\u1FED\u1FEE\u1FFD\u1FFE\u2017\u203E\uFE49-\uFE4C\uFFE3]/g;
+var TYPEDDEL=/[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g;
+function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\u208B\uFE31\uFE32\uFE58\uFE63\uFF0D]/g,"\uE000").replace(TYPEDDEL,"\uE001").replace(TYPEDSP,"\uE002"));}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
-function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000\uE001]/g,"").trim())return null;
+function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
   if(t.indexOf("\uE001")<0)return typedReply(t,p,unwell);
   var a=typedReply(t,p,unwell),b=typedReply(t.replace(/\uE001/g,""),p,unwell),x=trRank(a),y=trRank(b);
   if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
@@ -5208,7 +5219,7 @@ $("myfood").addEventListener("click",function(){openSheet("food");});
 window.__np6={ev:function(){return EV;},file:function(){return FILE;},plan:function(){return PL;},hooks:function(){return HOOKS;},
   /* read by the safety tests (test/safety/two-tabs.js) under names the minifier keeps, so the same cells run on the served page; each reads, or does what a tap does */
   t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},ok:function(){return medsSetupOK();},
-    prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
+    prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},heldKeys:function(){return Object.keys(HELD).join();},urgent:function(){return blockedUrgent();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
     snack:function(){/* reads the snack offer at lunch with 40 kcal left, then puts snackRoom back */var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
 render();
 })();

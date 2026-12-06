@@ -92,6 +92,9 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
   const card = (W, s) => { W.T.click(s === 'rescue' ? 'tab-rescue' : 'tab-plate'); return read(s === 'log' ? W.T.text('v-plate') || '' : view(W, s)); };   // the log is typed on its sheet; the kidney card is drawn on the Plate
   const stored = (W) => { try { return JSON.parse(W.shared.ls.np6).store || {}; } catch (e) { return {}; } };
   const DAY2 = new Date('2026-11-24T09:00:00').getTime();
+  // read through window.__np6.t, whose names the minifier keeps (round 21); a page from before round 21 has no such hook, and its own names are read
+  const hook = (W, h, own) => { try { return W.T.run('window.__np6.t.' + h + '()'); } catch (e) { return W.T.run(own); } };
+  const heldKeys = (W) => String(hook(W, 'heldKeys', 'Object.keys(HELD).join()')), urgentNow = (W) => hook(W, 'urgent', 'blockedUrgent()');
   for (const s of ['plate', 'rescue', 'log']) {
     { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); cells++; if (stored(W).urg !== true) bad.push(`(a) ${s}: the typed urgent text did not store the flag (${JSON.stringify(stored(W))})`);
       const B = W.tab('A2'); await W.settle(); await W.settle(); W.T = B; await tickEv(W, [B]);
@@ -150,14 +153,14 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
     if (s === 'rescue') { const W = world(); await open(W, 'plate'); const m0 = JSON.stringify(JSON.parse(W.shared.ls.np6).c.mood);
       W.shared.fail = (k) => k === 'np6'; W.T.click('dial-mood'); await W.settle(); const o = W.T.$('v-plate').querySelectorAll('[role="radio"]').filter(x => x.id.indexOf('mood-') === 0 && x.getAttribute('aria-checked') !== 'true');
       cells++; if (!o.length) bad.push(`(k) ${s}: no mood option to tap`); else { o[0].click(); await W.settle(); } W.shared.fail = null;
-      const h0 = String(W.T.run('Object.keys(HELD).join()')); cells++; if (h0.indexOf('c.mood') < 0) bad.push(`(k) ${s}: the failed mood tap is not held (${h0})`);
+      const h0 = heldKeys(W); cells++; if (h0.indexOf('c.mood') < 0) bad.push(`(k) ${s}: the failed mood tap is not held (${h0})`);
       await open(W, s); await type(W, s, 'chest pain since morning');
       cells++; if (stored(W).urg !== true) bad.push(`(k) ${s}: urgent text did not store the flag`);
-      const m1 = JSON.stringify(JSON.parse(W.shared.ls.np6).c.mood), h1 = String(W.T.run('Object.keys(HELD).join()'));
+      const m1 = JSON.stringify(JSON.parse(W.shared.ls.np6).c.mood), h1 = heldKeys(W);
       cells++; if (m1 !== m0) bad.push(`(k) ${s}: the flag's write carried the held mood tap (stored mood ${m0} -> ${m1})`);
       cells++; if (h1.indexOf('c.mood') < 0) bad.push(`(k) ${s}: the flag's write released the held mood tap (held: ${h1})`); }
     { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); W.clock.t = DAY2;
-      cells++; if (W.T.run('blockedUrgent()') !== false) bad.push(`(l) ${s}: blockedUrgent() after 4 am, before any redraw, reads yesterday's flag`); } }
+      cells++; if (urgentNow(W) !== false) bad.push(`(l) ${s}: blockedUrgent() after 4 am, before any redraw, reads yesterday's flag`); } }
   // (m21; round 21; owner, Dec 2026, decision (b), "Urgent line above the card (Recommended)") a Kidney or Pregnancy tick does not hide the medicines answer: with Kidney or
   // Pregnancy, diabetes and insulin, one low-sugar sign gets the line above the card. The phone: (1) the log sheet open when another tab's tick arrives (as app8.js of the
   // audit); (2) Plate and Rescue: the sign typed on a diabetes and insulin set-up stores the flag, then the tick (diabetes kept) draws the card with the line (as app7.js)

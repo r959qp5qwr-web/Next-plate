@@ -942,7 +942,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
       const t = run(['tune'], c2, 'tune'); if (t) { t('k', 0); tsig = 'b'; if (tcb) tcb(200, { status: 'ok', swaps: { protein: [{ food: 'x' }], base: [] }, alchemy: {} }); }
       add('m3 app S11: a stale tune reply is not shown', !!t && !!tcb && !m.swaps && !m.tuned, t ? JSON.stringify(m) : 'tune not found'); }
     // m4, N12: the log referral starts with the line to get help now on an urgent symptom; N16: so does the referral heading
-    { let cb = null; const UI = { sheet: 'log' }; const ctx = { UI, C: { meal: 'lunch' }, renderSheet: () => {}, profileOut: () => ({}), clockText: () => '', askedFor: () => 's', api: (u, b, f) => { cb = f; }, blocked: () => false, $: () => ({}), URGENTLINE, SAFETY, RETRY: () => false, errText: () => '', lockOn: () => {} };
+    { let cb = null; const UI = { sheet: 'log' }; const ctx = { UI, DAY: 'today', dayOf: () => 'today', refresh: () => {}, C: { meal: 'lunch' }, renderSheet: () => {}, profileOut: () => ({}), clockText: () => '', askedFor: () => 's', api: (u, b, f) => { cb = f; }, blocked: () => false, $: () => ({}), URGENTLINE, SAFETY, RETRY: () => false, errText: () => '', lockOn: () => {} };
       const f = run(['logOther'], ctx, 'logOther'); if (f) { f('chest pain after lunch'); if (cb) cb(200, { status: 'refer', urgent: true }); }
       add('m4 app S7: the log referral starts with the line to get help now', !!f && typeof UI.lerr === 'string' && UI.lerr.indexOf(URGENTLINE) === 0 && UI.lerr.indexOf(SAFETY) > 0, f ? JSON.stringify(UI.lerr) : 'logOther not found');
       const kids = []; const ctx2 = { el: (tag, cls, text) => ({ tag, cls, text }), URGENTLINE, SAFETY }; const rh = run(['referHead'], ctx2, 'referHead'); if (rh) rh({ appendChild: (x) => kids.push(x) }, { urgent: true, read: SAFETY });
@@ -969,7 +969,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
     { let sentP = 0; const UIp = { busy: '' }; const cp = { UI: UIp, refresh: () => {}, render: () => {}, logEv: () => {}, C: { meal: 'lunch' }, ctxKey: () => 'k', askedFor: () => 's', api: () => { sentP++; }, profileOut: () => ({}), ctxOut: () => ({}), fileOut: () => ({}), $: () => ({}) };
       const mp = run(['makePlates', 'medsHeld', 'medsHoldOff', 'medsHoldOn', 'boxAsk'], cp, 'makePlates'); if (mp) { mp(''); mp(''); }
       add('m6 app: a second plates request during a wait sends nothing (the wait guard)', !!mp && sentP === 1, mp ? `${sentP} requests` : 'makePlates not found');
-      let sentL = 0; const UIl = { lbusy: false, lock: '' }; const cl = { UI: UIl, C: { meal: 'lunch' }, renderSheet: () => {}, profileOut: () => ({}), clockText: () => '', askedFor: () => 's', api: () => { sentL++; }, $: () => ({}) };
+      let sentL = 0; const UIl = { lbusy: false, lock: '' }; const cl = { UI: UIl, DAY: 'today', dayOf: () => 'today', refresh: () => {}, C: { meal: 'lunch' }, renderSheet: () => {}, profileOut: () => ({}), clockText: () => '', askedFor: () => 's', api: () => { sentL++; }, $: () => ({}) };
       const lo = run(['logOther'], cl, 'logOther'); if (lo) { lo('dal and rice'); lo('dal and rice'); }
       add('m6 app: a second log request during a wait sends nothing (the wait guard)', !!lo && sentL === 1, lo ? `${sentL} requests` : 'logOther not found'); }
     // blocked(): a kidney condition or pregnancy ticked blocks every tab once set-up is done; diabetes or high BP does not
