@@ -3641,7 +3641,13 @@ function tnWhich(t){var tk=tnTok(t);return Object.keys(TNR).filter(function(k){r
    which the owner or a clinician may change; not clinically reviewed). With diabetes and insulin or sugar tablets (meds "yes" or "not sure";
    an unanswered question is read as "not sure"), one low-sugar sign typed is urgent with no medicine named in the text: the profile names
    it. The signs are the net's own list (shaky, sweating, dizzy, confused and the rest); "hypo" and "sugar low" are urgent for everyone. */
-function medsSign(t,p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure")&&signWord(String(t||""));}
+/* Round 21 (safety audit of 4acaf3a, m21; owner, Dec 2026, decision (b), "Urgent line above the card (Recommended)"): a Kidney or Pregnancy tick does not hide the
+   medicines answer. The phone sends health "kidney" or "preg" when either is ticked, with diabetes kept, and sends the medicines answer only when diabetes is ticked
+   ("no" otherwise); so with health kidney or preg, meds "yes" or "unsure" is an insulin or sugar-tablet set-up too, and one low-sugar sign gets the line above the
+   card. plan() reads an unsent medicines answer as "unsure" (readProfile) only for diabetes: with kidney or pregnancy and no medicines answer sent (the v5 screens),
+   no diabetes is known, and it is read as "no" (medsAsked) */
+function medsSign(t,p){return !!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")&&signWord(String(t||""));}
+function medsAsked(p,x){if(!p||p.health!=="kidney"&&p.health!=="preg"||x&&typeof x==="object"&&okOpt("meds",x.meds))return p;var q={},k;for(k in p)q[k]=p[k];q.meds="no";return q;}
 function urgentFor(t,p){return urgentTyped(t)||medsSign(t,p);}
 function referFor(t,p){return referTyped(t)||medsSign(t,p);}
 /* the reply to typed text that is referred before the model: one function for plan() on the server and the app on the phone, which runs it
@@ -3782,7 +3788,7 @@ function carriesPhoto(b){if(!b||typeof b!=="object")return false;var x=b.ctx&&ty
 plan=function(kind,body){
   if(KINDS.indexOf(kind)<0)return {error:"bad_request"};   /* first: a kind not listed (the menu, owner 17 Nov) gets no prompt, reply or check */
   var p=readProfile(body&&body.profile);if(!p)return {error:"bad_request"};
-  var tr=typedReferral(body&&body.ctx&&body.ctx.text,p,body&&body.ctx&&typeof body.ctx==="object"?body.ctx.unwell:undefined);   /* the client's answer to the one-tap question, for this text */
+  var tr=typedReferral(body&&body.ctx&&body.ctx.text,medsAsked(p,body.profile),body&&body.ctx&&typeof body.ctx==="object"?body.ctx.unwell:undefined);   /* the client's answer to the one-tap question, for this text; medsAsked: round 21, m21 */
   /* a kidney condition or pregnancy is referred whatever else is sent; an urgent sign typed with it still gets the line to get help now first (fix-r21; safety audit of 7935ec0, watch note) */
   if(p.health==="kidney"||p.health==="preg")return {reply:tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]}};
   if(tr)return {reply:tr};   /* a kidney condition, pregnancy or an urgent sign typed in any box is referred, not sent to the model (S7); the phone runs the same function */

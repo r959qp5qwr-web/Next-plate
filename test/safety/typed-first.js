@@ -158,12 +158,39 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
       cells++; if (h1.indexOf('c.mood') < 0) bad.push(`(k) ${s}: the flag's write released the held mood tap (held: ${h1})`); }
     { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); W.clock.t = DAY2;
       cells++; if (W.T.run('blockedUrgent()') !== false) bad.push(`(l) ${s}: blockedUrgent() after 4 am, before any redraw, reads yesterday's flag`); } }
+  // (m21; round 21; owner, Dec 2026, decision (b), "Urgent line above the card (Recommended)") a Kidney or Pregnancy tick does not hide the medicines answer: with Kidney or
+  // Pregnancy, diabetes and insulin, one low-sugar sign gets the line above the card. The phone: (1) the log sheet open when another tab's tick arrives (as app8.js of the
+  // audit); (2) Plate and Rescue: the sign typed on a diabetes and insulin set-up stores the flag, then the tick (diabetes kept) draws the card with the line (as app7.js)
+  const PRO = { kid: { health: 'kidney', conds: ['kidney', 'diabetes'], meds: 'yes' }, kidonly: { health: 'kidney', conds: ['kidney'] }, preg: { health: 'preg', conds: ['preg', 'diabetes'], meds: 'yes' }, pregunsure: { health: 'preg', conds: ['preg', 'diabetes'], meds: 'unsure' } };
+  for (const [lab, pc] of Object.entries(PRO)) for (const t of ['feeling shaky, what to eat', 'feeling dizzy', 'chest pain since morning']) {
+    const W = world(); await open(W, 'log'); const K = store(pc, 9), old = W.shared.ls.np6; W.shared.ls.np6 = K; W.T.storage({ key: 'np6', oldValue: old, newValue: K, storageArea: null }); await W.settle(); await W.settle();
+    await open(W, 'log'); const n0 = W.sent.length; const typed = await type(W, 'log', t); cells++; if (!typed) bad.push(`(m21) log, ${lab}: "${t}" could not be typed`);
+    check(`(m21) the log sheet after another tab's tick, ${lab}, "${t}"`, read(view(W, 'log')), lab === 'kidonly' && t !== 'chest pain since morning' ? ['REFER'] : ['URGENT']); cells++; if (W.sent.length !== n0) bad.push(`(m21) log, ${lab}: sent ${W.sent.length - n0}`); }
+  const tickD = (ls, h) => { const o = JSON.parse(ls.np6); o.p = Object.assign({}, o.p, { health: h, conds: [h, 'diabetes'] }); o.s = { e: o.s.e, r: o.s.r + 1 }; return JSON.stringify(o); };
+  for (const s of ['plate', 'rescue', 'log']) for (const h of ['kidney', 'preg']) for (const meds of ['yes', 'unsure']) {
+    let W; if (s !== 'log') { W = world({ np6: store({ health: 'diabetes', conds: ['diabetes'], meds }) }); await open(W, s); }
+    else { W = world(); await open(W, 'log'); const D = store({ health: 'diabetes', conds: ['diabetes'], meds }, 9), o0 = W.shared.ls.np6; W.shared.ls.np6 = D; W.T.storage({ key: 'np6', oldValue: o0, newValue: D, storageArea: null }); await W.settle(); await W.settle(); }   // the log row sits on a plate card, which a diabetes set-up on insulin draws only after its own plan: the set-up arrives from another tab
+    cells++; if (!await type(W, s, 'feeling shaky, what to eat')) bad.push(`(m21) ${s}, diabetes with meds ${meds}: could not type`);
+    cells++; if (stored(W).urg !== true) bad.push(`(m21) ${s}, diabetes with meds ${meds}: "feeling shaky, what to eat" stored no flag`);
+    const old = W.shared.ls.np6, nw = tickD(W.shared.ls, h); W.shared.ls.np6 = nw; W.T.storage({ key: 'np6', oldValue: old, newValue: nw, storageArea: null }); await W.settle(); await W.settle();
+    check(`(m21) diabetes with meds ${meds}, "feeling shaky, what to eat", then the ${h} tick, ${s}`, card(W, s), ['URGENT']); }
+  // plan() (the server and the v5 screens): meals, Rescue and the log, with and without an answer to the one-tap question
+  { const KN = ['meals', 'rescue', 'log'], ctx = (t, u) => Object.assign({ meal: 'lunch', time: '1:10 pm', hour: 13.2, dayNo: 300, mode: 'desk', mood: 'best', cuisine: 'home', prep: 'home', oil: 'min', appetite: 5, text: t, lite: true }, u ? { unwell: u } : {});
+    const FILE = { today: { kcal: 0, protein: 0, meals: [] }, patterns: [], slotProtein: {}, days: 0, recent: [] };
+    const pr = (o) => { const x = Object.assign({}, BASE, o); delete x.done; if (o.meds === undefined) delete x.meds; return x; };
+    const rows = [[{ health: 'kidney', conds: ['kidney', 'diabetes'], meds: 'yes' }, 'U'], [{ health: 'kidney', conds: ['kidney', 'diabetes'], meds: 'unsure' }, 'U'], [{ health: 'preg', conds: ['preg', 'diabetes'], meds: 'yes' }, 'U'],
+      [{ health: 'preg', conds: ['preg', 'diabetes'], meds: 'unsure' }, 'U'], [{ health: 'kidney', conds: ['kidney'], meds: 'no' }, 'R'], [{ health: 'preg', conds: ['preg'], meds: 'no' }, 'R'],
+      [{ health: 'kidney', conds: ['kidney'], meds: undefined }, 'R'], [{ health: 'preg', conds: ['preg'], meds: undefined }, 'R'], [{ health: 'diabetes', conds: ['diabetes'], meds: 'yes' }, 'U']];
+    for (const [o, w] of rows) for (const k of KN) for (const u of [undefined, 'ask', 'no']) for (const t of ['feeling shaky, what to eat', 'feeling dizzy', 'chest pain since morning']) {
+      let r; try { r = A.plan(k, J(k === 'rescue' ? { profile: pr(o), ctx: ctx(t, u), dish: t } : { profile: pr(o), ctx: ctx(t, u), file: FILE })); } catch (e) { r = { error: String(e) }; }
+      const g = r && r.reply ? (r.reply.status === 'refer' ? (r.reply.urgent ? 'U' : 'R') : r.reply.status) : r && r.error ? 'error ' + r.error : 'planned';
+      const ww = t === 'chest pain since morning' ? 'U' : w; cells++; if (g !== ww) bad.push(`(m21) plan() ${k}${u ? ' (' + u + ')' : ''}, ${o.health} meds ${o.meds}: "${t}" is ${g}, wants ${ww}`); } }
   // the controls: a plain ask is planned with no state; under a failed read it shows the read-fail card and sends nothing
   for (const s of ['plate', 'rescue', 'log']) { const W = world(); await open(W, s); await type(W, s, 'poha with peanuts'); const g = read(view(W, s));
     check(`control, ${s}: a plain ask with a store that reads`, g, s === 'log' ? ['PLANNED', '?'] : ['PLANNED']);
     const W2 = world(); await open(W2, s); W2.shared.readFail = (k) => k === 'np6' ? 'throw' : null; const n0 = W2.sent.length; await type(W2, s, 'poha with peanuts');
     check(`control, ${s}: a plain ask under a failed read`, read(view(W2, s)), ['READFAIL']); cells++; if (W2.sent.length !== n0) bad.push(`control, ${s}: a plain ask under a failed read sent ${W2.sent.length - n0}`); }
   bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
-  console.log(`typed first: ${cells} cells (${Object.keys(STATES).length} states x 3 surfaces x ${TEXTS.length} texts, the question and the tick, the urgent card and the tick, the day's flag (a) to (l), the controls), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
+  console.log(`typed first: ${cells} cells (${Object.keys(STATES).length} states x 3 surfaces x ${TEXTS.length} texts, the question and the tick, the urgent card and the tick, the day's flag (a) to (l), the medicines answer with Kidney or Pregnancy (m21), the controls), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.log('ERR', e.stack); process.exit(1); });
