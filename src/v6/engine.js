@@ -793,12 +793,14 @@ var REFERNL=new RegExp(REFERNLKID.source+"|"+/গর্ভ|স্তন্যপ
    beans", "weak kidney beans ok?"). A kidney bean that stands as food is left as it was, and REFERKIDW's own exclusion reads it. */
 var KBEANPRE=nbSet("with|of|in|had|have|eat|ate|rajma","red|white|a|the|some|cooked|boiled|soaked|sprouted|canned"),
   KBEANPOST=nbSet("curry|salad|masala|fry|rice|chawal|soup|sabzi|chaat|sundal|and|with|for|in|ok|today|tonight"),KBEAN=/\b([a-z]+?)[\s-]*(beans?)\b/gi;
-function kidneyBeans(t){return t.toLowerCase().replace(KBEAN,function(m,w,b,i,l){return REFERKID.test(w)&&!nbFits(l,i,i+m.length,KBEANPRE,KBEANPOST)?w+" ~ "+b:m;});}   /* read and replaced on one lower-case string, so no offset moves */
+function kbCut(m,w,b,i,l){return REFERKID.test(w)&&!nbFits(l,i,i+m.length,KBEANPRE,KBEANPOST)?w+" ~ "+b:m;}
+function kidneyBeans(t){return t.toLowerCase().replace(KBEAN,kbCut);}   /* read and replaced on one lower-case string, so no offset moves */
 /* the same for the sauce: "prego" beside a sauce or pasta word is the sauce only with nothing, a joining word, an article, "some", "use",
    "using", "buy", "bought", "add" or a sauce or pasta word before that phrase and nothing, a joining word, a sauce or pasta word or one of its kinds (tomato,
    basil and the rest), "for", "ok", "today" or "tonight" after it ("me prego pasta tonight?" refers; fix-r13, fail closed) */
 var PREGOPRE=nbSet("with|in|of|and|or|use|using|buy|bought|add|"+PREGOFOODW,"a|the|some"),PREGOPOST=nbSet("with|and|or|in|on|for|ok|today|tonight|traditional|italian|tomato|basil|garlic|mushroom|white|red|creamy|"+PREGOFOODW);
-function pregoOut(t){return t.toLowerCase().replace(PREGOFOOD,function(m){var i=arguments[arguments.length-2],l=arguments[arguments.length-1];return nbFits(l,i,i+m.length,PREGOPRE,PREGOPOST)?" ":m;});}
+function pregoCut(m){var i=arguments[arguments.length-2],l=arguments[arguments.length-1];return nbFits(l,i,i+m.length,PREGOPRE,PREGOPOST)?" ":m;}
+function pregoOut(t){return t.toLowerCase().replace(PREGOFOOD,pregoCut);}
 /* (round 19) FEEDW, FEEDBABY and feedBaby are gone: feed_baby reads a feed word with a baby word (gBaby keeps baby corn out) */
 /* fix-r21 round 16 (safety audit of 5357f24, the cardinal forms; owner, 30 Nov, the option label word for word: "Refer only with a sign (Recommended)"): a bare
    cardinal month count, 1 to 9 (digits, the words one to nine, the Hindi counts ek to nau), refers when a self-sign goes with it: after "I am", "I'm" or "im"
@@ -828,15 +830,16 @@ var FEEDMOM="feeding\\s+(?:mom|mommy|momma|mum|mummy|mother|mama|maa|amma)s?(?![
 var REFERTXT=new RegExp("\\b(?:"+REFERKIDW.source+"|"+REFEROTHER.source+"|"+ORDMONTH+"|"+CARDMONTH+"|"+FEEDMOM+")\\b","i");
 var PREGO=/\bprego\b/i;
 var FEEDW=/\bfeed(?:s|ing|ed)?\b/i,FEEDBABY=/\b(?:bab(?:y|ies)(?![\s-]*(?:corn|potato\w*|spinach|carrots?|onions?|tomato\w*|brinjals?|eggplants?|food|marrows?|lettuce|greens|leaf|leaves)\b)|newborns?|infants?)\b/i;
-function feedBaby(t){return FEEDW.test(t)&&FEEDBABY.test(t);}
+function feedBaby(t){return fT(FEEDW,t)&&fT(FEEDBABY,t);}
 var CARDN="(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ek|do|teen|tin|chaa?r|paa?nch|chhe|chhah|chhai|saa?t|aath|ath|nau)",
   CARDMW="[\\s-]*(?:months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))",
   CARDGUARD="(?![\\s-]+(?:plans?|planner|planning|of|old|bab(?:y|ies)|bach?ch?(?:a|e|i|on))\\b)",
   CARDPRE=new RegExp("\\b(?:(?:i\\s*am|i\\s*'\\s*m|im)\\s+(?:in\\s+(?:my\\s+|the\\s+)?)?|my\\s+)"+CARDN+CARDMW+CARDGUARD+"\\b","i"),
   CARDPOST=new RegExp("\\b"+CARDN+CARDMW+"\\s+(?:chal\\s+rah(?:a|i|e)|ho\\s+(?:gaye|gaya|gae|gya|gye|gayi|gai)|(?:me|mein|mai|main|mei)\\s+(?:hoon|hun|hu|hoo))\\b","gi"),
   CARDBABY=/\b(?:bab(?:y|ies)|bach?ch?(?:a|e|i|on))\b/i;
-function monthSign(t){var s=String(t),m;if(CARDPRE.test(s))return true;CARDPOST.lastIndex=0;
-  while((m=CARDPOST.exec(s))){if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
+function monthSign(t){var s=String(t),m;if(fT(CARDPRE,s))return true;CARDPOST.lastIndex=0;
+  while((m=CARDPOST.exec(s))){if(FMASK&&fOver(m.index,m.index+m[0].length)){CARDPOST.lastIndex=m.index+1;continue;}   /* a match over a guarded word is not read; the search goes on from the next character (round 21) */
+    if(!CARDBABY.test(s.slice(0,m.index).split(/[.,;:!?\n]/).pop()))return true;}   /* a baby word earlier in the clause: a baby's age */
   return false;}
 var URGENTSIGN=/\b(?:shak(?:y|ey|ing)|shivering|trembl\w*|sweat(?:y|ing|s)?|pasina|paseena|dizz?y|dizziness|giddy|giddiness|chakk?ar|confus\w*|blurr?(?:ed|y)\s+vision|ghabrahat)\b/i;
 var URGENTCTX=/\b(?:insulin|tablets?|medicines?|meds|sugar|glucose|diabetes|diabetic|hypo\w*|gliclazide|glimepiride|glipizide|glibenclamide|glyburide|metformin|sitagliptin|vildagliptin|teneligliptin|dapagliflozin|empagliflozin|pioglitazone|voglibose|acarbose)\b/i;
@@ -850,19 +853,64 @@ var URGENTTXT=new RegExp("\\b(?:"+[
   "breathless\\w*","short(?:ness)?\\s+of\\s+breath","(?:can'?t|cannot|can\\s+not|unable\\s+to|difficult(?:y)?\\s+(?:to\\s+)?|trouble)\\s*breath\\w*","breathing\\s+(?:problem|difficult\\w*|trouble|issue)","saa?ns\\s+(?:nahi|phool\\w*|lene\\s+me\\w*|ki\\s+takleef)",
   "disoriented"].join("|")+")\\b","i");
 var URGENTSIGNS=new RegExp(URGENTSIGN.source,"gi");
-function frameSignKinds(t){var k={};(t.match(URGENTSIGNS)||[]).forEach(function(w){w=w.toLowerCase();k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":/^conf|^ghab/.test(w)?"confused":"vision"]=1;});return Object.keys(k).length;}
+function frameSignKinds(t){var k={};(FMASK?fAll(URGENTSIGN,{s:t}):t.match(URGENTSIGNS)||[]).forEach(function(w){w=w.toLowerCase();k[/^shak|^shiv|^trembl/.test(w)?"shake":/^swe|^pas/.test(w)?"sweat":/^diz|^gidd|^chak/.test(w)?"dizzy":/^conf|^ghab/.test(w)?"confused":"vision"]=1;});return Object.keys(k).length;}
 
 function frameRaw(t){return String(t||"").replace(/\uE000/g,"-").replace(/\uE001/g,"");}   /* the text as 16da826's frames read it (typedText's marks put back as norm() reads them) */
 function gTri(tk,i){return !tnNext(tk,i,/^(?:colou?r\w*)$/);}
 var TNGUARDED=null;   /* [component, guard]: every guard of S7's table with the words it guards; filled once the token classes exist (below) */
 function tnMasked(tk){var m=null,i,k;for(i=0;i<tk.length;i++)for(k=0;k<TNGUARDED.length;k++)if(TNGUARDED[k][0].test(tk[i])&&!TNGUARDED[k][1](tk,i)){(m=m||{})[i]=1;break;}return m;}
+/* (round 21; safety audit of 4acaf3a, B1) the layer decides per frame MATCH, by its span on the text as typed, never by one verdict for the whole text: round 20 rebuilt
+   the text from its words and dropped every catch when the masked rebuild stopped matching, so "can'tbreathe, heavy chest workout yesterday" lost the breath catch to the
+   chest guard. Now each frame match is found on the unchanged text (frameRaw) with its character range; a match is dropped only when its range overlaps the range of a word
+   a touching guard keeps out (tnMasked), and the search goes on from the character after that match's start, so a later or overlapping match is still read. The text is
+   never changed for this: a hole cut in it could make a new match across the gap, since the old frames read gaps such as "\s*". Where the words cannot be placed on the
+   text (tnTokAt below does not give tnTok's words, or a lower-case letter changes the length) the catch is kept: the conservative side. */
+var FMASK=null;   /* while a frame reads under the mask: [[start, end), ...] on the text frameRaw() gives */
+function fOver(a,b){for(var i=0;i<FMASK.length;i++)if(FMASK[i][0]<b&&a<FMASK[i][1])return true;return false;}
+function fG(re){return re.__g||(re.__g=new RegExp(re.source,(re.ignoreCase?"i":"")+"g"));}
+/* every match of re on x.s whose range (taken back to frameRaw's text through x.st and x.en) does not overlap a masked word; one is enough for fT */
+function fAll(re,x,one){var g=fG(re),o=[],at=0,m,a,b;
+  while(at<=x.s.length){g.lastIndex=at;m=g.exec(x.s);if(!m)break;
+    a=x.st?x.st[m.index]:m.index;b=x.st?(m[0].length?x.en[m.index+m[0].length-1]+1:a):m.index+m[0].length;
+    if(x.bad||!fOver(a,b)){o.push(m[0]);if(one)break;}at=m.index+1;}
+  return o;}
+function fT(re,s){return FMASK?fAll(re,typeof s==="string"?{s:s}:s,true).length>0:re.test(typeof s==="string"?s:s.s);}
+/* a replace that keeps, for every character of the result, the range of the source it came from (st: first source character, en: last) */
+function rAt(x,re,cb){var st=[],en=[],last=0,k;
+  var r=x.s.replace(re,function(){var a=arguments,m=a[0],i=a[a.length-2],v=typeof cb==="function"?cb.apply(null,a):cb;
+    for(k=last;k<i;k++){st.push(x.st[k]);en.push(x.en[k]);}for(k=0;k<v.length;k++){st.push(x.st[i]);en.push(x.en[i+Math.max(m.length,1)-1]);}last=i+m.length;return v;});
+  for(k=last;k<x.s.length;k++){st.push(x.st[k]);en.push(x.en[k]);}
+  return {s:r,st:st,en:en,bad:x.bad};}
+function lowAt(s){var l=s.toLowerCase(),st=[],en=[],i;for(i=0;i<s.length;i++){st.push(i);en.push(i);}return {s:l,st:st,en:en,bad:l.length!==s.length};}
+function kbAt(s){return rAt(lowAt(s),KBEAN,kbCut);}
+function pgAt(s){return rAt(lowAt(s),PREGOFOOD,pregoCut);}
+/* tnTok's words with their ranges on t: the same steps as tnTok and clTok, each keeping its ranges; frameRead checks the words are tnTok's own */
+function tnTokAt(t){var x=rAt(lowAt(t),KBEAN,kbCut);
+  x=rAt(x,/_+/g," \uE000 ");x=rAt(x,/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'");x=rAt(x,/([a-z])'s\b/g,function(m,c){return c;});x=rAt(x,/\bcan\s+not\b/g,"cannot");
+  x=rAt(x,/\uE001/g," \uE000 ");
+  x=rAt(x,/-+/g,function(m,i,y){return m.length===1&&/[0-9a-z]/.test(y.charAt(i-1))&&/[0-9a-z]/.test(y.charAt(i+1))?"-":" \uE000 ";});
+  x=rAt(x,/'+/g,function(m,i,y){return m.length===1&&/[a-z]/.test(y.charAt(i-1))&&/^(?:t|m|s|d|ll|re|ve)(?![a-z])/.test(y.slice(i+1,i+4))?"'":" \uE000 ";});
+  var re=/[0-9]+[a-z]*|[a-z]+(?:'[a-z]+)*|[^ \t0-9a-z'\-]+/g,w=[],m,o=[],at=[],i,d,om;
+  while((m=re.exec(x.s)))w.push([m[0],m.index,m.index+m[0].length]);
+  var sp=function(a,b){return [x.st[a],x.en[b-1]+1];};
+  for(i=0;i<w.length;i++){d=/^([0-9]+)([a-z]+)$/.exec(w[i][0]);
+    if(!/^[0-9a-z]/.test(w[i][0])){if(o.length&&o[o.length-1]!==TNB){o.push(TNB);at.push(sp(w[i][1],w[i][2]));}continue;}
+    if(d){om=/^[1-9]$/.test(d[1])?/^(st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve|we)(months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(?:a|e))$/.exec(d[2]):null;
+      if(/^[1-9]$/.test(d[1])&&CLORDSUF.test(d[2])){o.push(w[i][0]);at.push(sp(w[i][1],w[i][2]));}
+      else if(om){var c1=w[i][1]+d[1].length+om[1].length;o.push(d[1]+om[1]);at.push(sp(w[i][1],c1));o.push(om[2]);at.push(sp(c1,w[i][2]));}
+      else{var c2=w[i][1]+d[1].length;o.push(d[1]);at.push(sp(w[i][1],c2));o.push(d[2]);at.push(sp(c2,w[i][2]));}}
+    else if(/^[1-9]$/.test(w[i][0])&&i+1<w.length&&/^(?:st|nd|rd|th|va|vaa|vaan|van|wa|wan|ve)$/.test(w[i+1][0])){o.push(w[i][0]+w[i+1][0]);at.push(sp(w[i][1],w[i+1][2]));i++;}
+    else{o.push(w[i][0]);at.push(sp(w[i][1],w[i][2]));}}
+  return {w:o,at:at,bad:x.bad};}
 function frameRead(t,f){var raw=frameRaw(t);if(!f(raw))return false;var tk=tnTok(kidneyBeans(t)),m=tnMasked(tk);if(!m)return true;
-  var rb=function(k){return tk.map(function(w,i){return k&&m[i]?"~":w===TNB?",":w;}).join(" ");};
-  return !(f(rb(false))&&!f(rb(true)));}   /* a guard word touches a word here: the catch is dropped only when the mask is what takes it away (the words as read match, the same
-   words with the touched word masked do not); a shape the word list cannot rebuild ("can'tbreathe", "I 'm 28 weeks") keeps the catch of the text as typed */
-function frameRefer(t){return frameRead(t,function(s){return REFERTXT.test(kidneyBeans(s))||PREGO.test(pregoOut(s))||feedBaby(s)||monthSign(s);});}
-function frameUrgent(t){return frameRead(t,function(s){return URGENTTXT.test(s)||(URGENTSIGN.test(s)||blurSign(s))&&URGENTCTX.test(s)||frameSignKinds(s)+(blurSign(s)&&!/blurr?(?:ed|y)\s+vision/i.test(s)?1:0)>=2;});}
-function frameSugLow(t){return frameRead(t,function(s){return SUGLOWTXT.test(s);});}
+  var p=tnTokAt(t),i,k,cut=[],sh=[0];
+  if(p.bad||p.w.join(" ")!==tk.join(" "))return true;   /* the words cannot be placed: the catch is kept */
+  for(i=0;i<t.length;i++)sh.push(sh[i]+(t.charAt(i)==="\uE001"?1:0));   /* frameRaw() deletes U+E001: a range on t is moved left by the marks before it */
+  for(k in m)cut.push([p.at[k][0]-sh[p.at[k][0]],p.at[k][1]-sh[p.at[k][1]]]);
+  FMASK=cut;try{return f(raw);}finally{FMASK=null;}}   /* the catch stands when one frame match overlaps no guarded word */
+function frameRefer(t){return frameRead(t,function(s){return FMASK?fT(REFERTXT,kbAt(s))||fT(PREGO,pgAt(s))||feedBaby(s)||monthSign(s):REFERTXT.test(kidneyBeans(s))||PREGO.test(pregoOut(s))||feedBaby(s)||monthSign(s);});}
+function frameUrgent(t){return frameRead(t,function(s){return fT(URGENTTXT,s)||(fT(URGENTSIGN,s)||blurSign(s))&&fT(URGENTCTX,s)||frameSignKinds(s)+(blurSign(s)&&!/blurr?(?:ed|y)\s+vision/i.test(s)?1:0)>=2;});}
+function frameSugLow(t){return frameRead(t,function(s){return fT(SUGLOWTXT,s);});}
 function referOther(t){return tnAny(kidneyBeans(t),TN_REFERR)||tnAny(pregoOut(t),["prego"])||REFERNL.test(t)||frameRefer(t);}   /* pregnancy, feeding and kidney: the token net, then the frame layer (round 20); the kidney-bean and the sauce guards read the text first; REFERNL reads other scripts */
 function referTyped(t){return referOther(t)||urgentTyped(t);}
 /* a menu's dish names are read with the kidney words alone: a kidney or gurda dish refers the client (below, checkMenu) */
