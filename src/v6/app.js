@@ -122,7 +122,7 @@ function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cu
    first run, or a read that failed at load) keeps "Use it for now" (owner, 29 Nov). The next read that works clears it and takes the store in. */
 function storeCheck(){if(STOREGONE)return false;var cur=storeRead();READFAIL=!cur&&!!SEEN;return cur?storeTake(cur,keepNow()):true;}
 /* the day's store as written: the answers to a one ask under the hold stay in this page only, so a reload or another tab shows the hold card alone ("One ask only") */
-function storeOut(){var o={day:STORE.day,res:{},shown:{}};if(STORE.urg===true)o.urg=true;Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
+function storeOut(){var o={day:STORE.day,res:{},shown:{}};if(STORE.urg===true||STORE.urg==="ask")o.urg=STORE.urg;Object.keys(STORE.res).forEach(function(k){if(STORE.res[k]&&!STORE.res[k].once)o.res[k]=STORE.res[k];});
   Object.keys(STORE.shown).forEach(function(m){var k=STORE.shown[m];o.shown[m]=k&&!o.res[k]?null:k;});return o;}
 /* one write: read the store, take in another tab's write, apply this change (fn), write. o.whole writes My food's answers as this page holds them (Done, a close with
    changes, the end of set-up); o.pick names the answers a Your day tap changes (goal, focus); any other write passes the stored answers through */
@@ -212,7 +212,10 @@ function clockMeal(h){return h<4?"dinner":h<11?"breakfast":h<15.5?"lunch":h<18.5
 function refresh(){storeCheck();now=new Date();hr=now.getHours()+now.getMinutes()/60;CLOCK=clockMeal(hr);
   if(dayOf(now.getTime())!==DAY){DAY=dayOf(now.getTime());C.meal=CLOCK;STORE={day:DAY,res:{},shown:{}};APP={};UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;
     /* yesterday's Rescue and log answers go too (S12): the day starts at 4 am */
-    UI.rres=null;UI.rmoves={};UI.rtext="";UI.rerr="";UI.lres=null;UI.ltext="";UI.lerr="";UI.unwell=null;UI.lask=null;}   /* a tab open past the day's start starts the new day (S12) */FILE=buildFile(EV,now.getTime());PL=planDay(profileOut(),FILE,C.meal,appetite());pruneKept();
+    UI.rres=null;UI.rmoves={};UI.rtext="";UI.rerr="";UI.lres=null;UI.ltext="";UI.lerr="";UI.unwell=null;UI.lask=null;
+    /* the store as stored for the new day (round 21; safety audit of 4acaf3a, m20): storeCheck() above took it in under yesterday's day, which read today's day store as
+       another day's; read it again now, so this tab's next write carries today's plates and flag, not an empty day */
+    var cur=STOREGONE?null:storeRead();if(cur)storeTake(cur,keepNow(),true);}   /* a tab open past the day's start starts the new day (S12) */FILE=buildFile(EV,now.getTime());PL=planDay(profileOut(),FILE,C.meal,appetite());pruneKept();
   HOOKS=hooksFor(profileOut(),FILE,{meal:C.meal,hour:C.meal===CLOCK?hr:null,mode:C.mode},PL);}
 /* a tap that logs or clears first checks the day: after the day changes, the screen is drawn for the new day instead (S12) */
 function dayMoved(){if(dayOf(Date.now())===DAY)return false;refresh();render();try{$("scroll").scrollTop=0;}catch(e){}return true;}
@@ -390,7 +393,7 @@ function api(path,body,cb,typed){
   /* a kidney condition or pregnancy in the set-up is referred first, on every path, with the same reply plan() gives: the line to get help now when an urgent sign is typed
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
   var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
-  if(tx&&typed)urgStore(tx,tr);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
+  if(tx&&typed)urgStore(tx,tr,trp,body.ctx.unwell);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
@@ -630,18 +633,25 @@ function bodyCard(withLog){var nd=bodyNeed(),c=el("div","empty-card"),i=el("span
   if(withLog&&!slotOf(C.meal)){c.appendChild(el("p","fine","You can still log this meal."));c.appendChild(logRow());}   /* "Keep log" (owner, 22 Nov): the log needs no body figure, so on the Plate tab it stays one tap away (Critic r21 F2) */
   if(!UI.bodyOpened&&!UI.sheet){UI.bodyOpened=true;setTimeout(function(){var n2=bodyNeed();if(n2&&!UI.sheet)openSheet("food",n2.at);},0);}
   return c;}
-/* (round 20; safety audit of c2ec18a, m17 and O7; owner, 2 Dec, "Keep it, read from today's stored text (Recommended)") a kidney or pregnancy card keeps the line to get help
-   now, as plan() does (S7: an urgent sign typed with a kidney or pregnancy set-up gets the line first), only when TODAY's stored typed text had an urgent sign: np6's day
-   store holds one flag, store.urg (true or absent), never page memory. It is written by urgStore() in api(), in the tap's own run, for text the client typed (the ask box,
-   the dish box, the log box and the answer to the one-tap question; api()'s typed mark, which a re-ask the page makes itself does not carry on Plate and the log), as a
-   write that carries no held Your day choice (commit's self write): true when that text gets the line or the one-tap question (read as a kidney or pregnancy set-up would
-   read it: the "yes" reading, no profile sign), cleared by a later typed text that gets neither, or by "No" to the question. It lives in the day's store, so the 4 am change
-   clears it with the day's plates (refresh(); adopt() takes a store of another day as empty), a reload reads it back the same day, and another tab's store brings its own.
-   A read that failed writes nothing (commit()); a write the page makes by itself never carries a change to it (only api() sets it, after a tap). */
-function urgStore(tx,tr){if(typeof STORE!=="object"||!STORE)return;var v=!!tr&&(tr.status==="ask_unwell"||!!tr.urgent);if(v){var r=typeof typedReferral==="function"?typedReferral(tx,{health:"kidney",conds:["kidney"]},"yes"):null;v=!!(r&&r.urgent);}
-  if(!!STORE.urg===v||typeof READFAIL!=="undefined"&&READFAIL||typeof STOREGONE!=="undefined"&&STOREGONE)return;
-  var had=false,prev;if(!commit(function(){had=true;prev=STORE.urg;if(v)STORE.urg=true;else delete STORE.urg;},{self:true})&&had){if(prev===true)STORE.urg=true;else delete STORE.urg;}}   /* a write that fails leaves the flag as the store holds it: never page memory, and no later write can carry it */
-function blockedUrgent(){return !!(STORE&&STORE.urg===true&&STORE.day===dayOf(Date.now()));}   /* the day as the clock reads it now, so an open page past 4 am shows no line before refresh() runs */
+/* (round 20; safety audit of c2ec18a, m17 and O7; owner, 2 Dec, "Keep it, read from today's stored text (Recommended)"; round 21: owner, Dec 2026, decision (a),
+   the line stays until 4 am) a kidney or pregnancy card keeps the line to get help now, as plan() does (S7: an urgent sign typed with a kidney or pregnancy set-up gets
+   the line first), when a text the client typed TODAY had an urgent sign: np6's day store holds one flag, store.urg, never page memory. It is written by urgStore() in
+   api(), in the tap's own run, for text the client typed (the ask box, the dish box, the log box and the answer to the one-tap question; api()'s typed mark, which a
+   re-ask the page makes itself does not carry on Plate and the log), as a write that carries no held Your day choice (commit's self write). A text is read as a kidney
+   or pregnancy set-up would read it (the "yes" reading, with the set-up's medicine answer: S7's insulin-profile default, round 21 m21):
+     true    a complete urgent sign was typed today (the urgent card on the client's own set-up). It stays until 4 am: a later text that gets neither the line nor the
+             question does not clear it, nor does "No" to the one-tap question (safety audit of 4acaf3a, O8 and m19 to m22)
+     "ask"   the one-tap question was raised today and not answered "No". "No" to it clears this one (that question's line), a complete urgent sign makes it true,
+             and a later plain text leaves it
+   It lives in the day's store, so the 4 am change clears it with the day's plates (refresh(); adopt() takes a store of another day as empty), a reload reads it back the
+   same day, and another tab's store brings its own. A read that failed writes nothing (commit()); a write the page makes by itself never carries a change to it (only
+   api() sets it, after a tap). pr: the profile the typed referral read; unwell: the client's answer to the one-tap question ("no" clears "ask") */
+function urgStore(tx,tr,pr,unwell){if(typeof STORE!=="object"||!STORE)return;var cur=STORE.urg===true||STORE.urg==="ask"?STORE.urg:undefined,nv=cur,v=!!tr&&(tr.status==="ask_unwell"||!!tr.urgent);
+  if(v){var r=typeof typedReferral==="function"?typedReferral(tx,{health:"kidney",conds:["kidney"],meds:pr&&pr.meds},"yes"):null;v=!!(r&&r.urgent);}
+  if(v)nv=tr.urgent||cur===true?true:"ask";else if(unwell==="no"&&cur==="ask")nv=undefined;   /* otherwise the flag stays as stored (decision (a)) */
+  if(nv===cur||typeof READFAIL!=="undefined"&&READFAIL||typeof STOREGONE!=="undefined"&&STOREGONE)return;
+  var had=false,prev;if(!commit(function(){had=true;prev=STORE.urg;if(nv)STORE.urg=nv;else delete STORE.urg;},{self:true})&&had){if(prev===true||prev==="ask")STORE.urg=prev;else delete STORE.urg;}}   /* a write that fails leaves the flag as the store holds it: never page memory, and no later write can carry it */
+function blockedUrgent(){return !!(STORE&&(STORE.urg===true||STORE.urg==="ask")&&STORE.day===dayOf(Date.now()));}   /* the day as the clock reads it now, so an open page past 4 am shows no line before refresh() runs */
 function blockedCard(){
   var c=el("div","empty-card"),i=el("span","safe-ic");i.appendChild(ic("shield"));
   if(blockedUrgent()){c.id="blocked-urgent";c.appendChild(i);i=null;c.appendChild(el("h2","urgent",URGENTLINE));}
@@ -1120,7 +1130,7 @@ function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(sto
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell,tap){
-  if(UI.lbusy||UI.lock)return;if(storeCheck()===false&&!(typeof typedReferral==="function"&&typedReferral(text||"",profileOut(),unwell||"ask")))return;UI.lbusy=true;   /* a store gone in another tab sends nothing, but typed text is still read first (round 19, M2) */UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
+  if(UI.lbusy||UI.lock)return;if(dayOf(Date.now())!==DAY)refresh();   /* the day first (round 21; safety audit of 4acaf3a, m19): a log sheet open across 4 am stores today's flag under today, as Plate and Rescue do through render() */if(storeCheck()===false&&!(typeof typedReferral==="function"&&typedReferral(text||"",profileOut(),unwell||"ask")))return;UI.lbusy=true;   /* a store gone in another tab sends nothing, but typed text is still read first (round 19, M2) */UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
   var body={profile:profileOut(),ctx:{meal:C.meal,time:clockText(),text:text||"",photo:false}};body.ctx.unwell=unwell||"ask";
   var sent=askedFor();
   api("/api/log",body,function(s,j){UI.lbusy=false;if(j.code==="sheet"){sheetWait(function(){logOther(text,unwell);});return;}

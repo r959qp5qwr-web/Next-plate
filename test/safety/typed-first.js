@@ -87,7 +87,8 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
   // (a) the same day, after a reload: typed "chest pain since morning" on Plate, Rescue or the log; the page reloads (a new page on the same store); the tick: the line
   // (b) the next day: the same, then the clock passes 4 am (the next day, 9:00): the open page and a reloaded page show the kidney card with no line
   // (c) another tab: tab A types it; tab B, open on the same store, takes A's write in, then the tick: B shows the line
-  // (d) the controls: a typed plain ask, then the tick: no line; the question, then No, then the tick: no line; the store holds the flag only while it is wanted
+  // (d) round 21 (owner, Dec 2026, decision (a); safety audit of 4acaf3a, O8): urgent text, then a typed plain ask, then the tick: the line (the flag stays until 4 am);
+  //     the control: the question, then No, then the tick: no line (No clears only the line that question raised)
   const card = (W, s) => { W.T.click(s === 'rescue' ? 'tab-rescue' : 'tab-plate'); return read(s === 'log' ? W.T.text('v-plate') || '' : view(W, s)); };   // the log is typed on its sheet; the kidney card is drawn on the Plate
   const stored = (W) => { try { return JSON.parse(W.shared.ls.np6).store || {}; } catch (e) { return {}; } };
   const DAY2 = new Date('2026-11-24T09:00:00').getTime();
@@ -101,8 +102,8 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
     { const W = world(); const B = W.tab('B'); await W.settle(); await open(W, s); await type(W, s, 'chest pain since morning');
       const old = W.shared.ls.np6; B.storage({ key: 'np6', oldValue: null, newValue: old, storageArea: null }); await W.settle(); await tickEv(W, [B, W.T]);
       W.T = B; await open(W, s); check(`(c) another tab typed it today, this tab after the tick, ${s}`, card(W, s), ['URGENT']); }
-    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); await type(W, s, 'poha with peanuts'); cells++; if (stored(W).urg) bad.push(`(d) ${s}: a later plain ask left the flag stored`);
-      await tickEv(W, [W.T]); check(`(d) urgent text, then a plain ask, then the tick, ${s}`, card(W, s), ['REFER']); }
+    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); await type(W, s, 'poha with peanuts'); cells++; if (stored(W).urg !== true) bad.push(`(d) ${s}: a later plain ask cleared the flag (round 21, decision (a): it stays until 4 am)`);
+      await tickEv(W, [W.T]); check(`(d) urgent text, then a plain ask, then the tick, ${s}`, card(W, s), ['URGENT']); }
     { const W = world(); await open(W, s); await type(W, s, 'my sugar is low'); W.T.click(SURF[s][3] + '-no'); await W.settle(); await W.settle(); cells++; if (stored(W).urg) bad.push(`(d) ${s}: No to the question left the flag stored`);
       await tickEv(W, [W.T]); check(`(d) the question, No, then the tick, ${s}`, card(W, s), ['REFER']); }
     // (e) the write fails when the urgent text is typed (the phone cannot store): the flag is not kept in page memory, so this tab's own My food tick (a write that
@@ -118,12 +119,51 @@ const check = (tag, got, ok, extra) => { cells++; if (ok.indexOf(got) < 0) bad.p
       cells++; if (!/"kidney"/.test(W.shared.ls.np6)) bad.push(`(f) ${s}: tab B's My food did not store Kidney`);
       W.T.storage({ key: 'np6', oldValue: cur, newValue: W.shared.ls.np6, storageArea: null }); await W.settle(); await W.settle();
       check(`(f) tab B ticks Kidney in its own My food, tab A typed it, ${s}`, card(W, s), ['URGENT']); } }
+  // (round 21; owner, Dec 2026, decision (a): the line above the card stays until 4 am once a complete urgent sign was typed today; No to the one-tap question clears
+  // only the line that question raised; safety audit of 4acaf3a, O8, m19, m20 and m22)
+  // (g) urgent text, then the question ("my sugar is low"), then No, then the tick: the line (No does not clear a complete urgent sign)
+  // (h) the question, then a typed plain ask (no answer), then the tick: the line (the question's flag stays until No or 4 am)
+  // (i) m19: a page opened at 23:30 with nothing since; urgent text typed at 04:05: the flag is stored under the new day, and the tick shows the line
+  // (j) m20: tab B was loaded the day before; tab A, loaded today, types urgent text; the client goes back to B and ticks Kidney in B's My food: A shows the line
+  // (k) m22: a Your day mood tap that could not be stored is held; urgent text typed on Rescue then stores the flag with a write that does not carry the held mood (the
+  //     stored mood is unchanged and the tap is still held). Rescue only: Plate's ask is a tap whose own write carries the held choice (round 16), and the log row is not
+  //     drawn while the held tap's plates wait
+  // (l) m22: urgent text typed today, then the clock passes 4 am with no redraw: blockedUrgent() reads the day as the clock reads it now (no line)
+  for (const s of ['plate', 'rescue', 'log']) {
+    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); await open(W, s); await type(W, s, 'my sugar is low'); W.T.click(SURF[s][3] + '-no'); await W.settle(); await W.settle();
+      cells++; if (stored(W).urg !== true) bad.push(`(g) ${s}: No to the question cleared the flag of an earlier urgent text (${JSON.stringify(stored(W).urg)})`);
+      await tickEv(W, [W.T]); check(`(g) urgent text, then the question, No, then the tick, ${s}`, card(W, s), ['URGENT']); }
+    { const W = world(); await open(W, s); await type(W, s, 'my sugar is low'); cells++; if (!stored(W).urg) bad.push(`(h) ${s}: the question stored no flag`);
+      const s2 = s === 'plate' ? 'rescue' : s; await open(W, s2); const typed = await type(W, s2, 'poha with peanuts'); cells++; if (!typed) bad.push(`(h) ${s}: the plain ask could not be typed on ${s2}`);   // the question card stands in Plate's ask box: the plain ask is typed on Rescue
+      cells++; if (!stored(W).urg) bad.push(`(h) ${s}: a plain ask after the question cleared its flag`);
+      await tickEv(W, [W.T]); check(`(h) the question, then a plain ask, then the tick, ${s}`, card(W, s), ['URGENT']); }
+    { const W = world(); W.clock.t = new Date('2026-11-23T23:30:00').getTime(); await open(W, s); W.clock.t = new Date('2026-11-24T04:05:00').getTime();
+      await type(W, s, 'chest pain since morning'); const st = stored(W); cells++; if (st.day !== 20261124 || st.urg !== true) bad.push(`(i) ${s}: urgent text typed at 04:05 on a page opened at 23:30 stored ${JSON.stringify({ day: st.day, urg: st.urg })}, wants day 20261124 with the flag`);
+      await tickEv(W, [W.T]); check(`(i) a page opened at 23:30, urgent text at 04:05, then the tick, ${s}`, card(W, s), ['URGENT']); }
+    { const W = world(); const B = W.T; await open(W, 'plate'); W.clock.t = DAY2; const A1 = W.tab('A'); W.T = A1; await W.settle(); await open(W, s); await type(W, s, 'chest pain since morning');
+      B.storage({ key: 'np6', oldValue: null, newValue: W.shared.ls.np6, storageArea: null }); await W.settle(); B.back(); await W.settle(); await W.settle();
+      for (const id of ['myfood', 'health-kidney', 'sheet-done']) { B.click(id); await W.settle(); } await W.settle();
+      cells++; if (!/"kidney"/.test(W.shared.ls.np6)) bad.push(`(j) ${s}: tab B's My food did not store Kidney`);
+      cells++; if (stored(W).urg !== true) bad.push(`(j) ${s}: tab B, loaded yesterday, wrote today's day store without the flag (${JSON.stringify(stored(W))})`);
+      A1.storage({ key: 'np6', oldValue: null, newValue: W.shared.ls.np6, storageArea: null }); await W.settle(); A1.back(); await W.settle();
+      check(`(j) tab B loaded yesterday ticks Kidney, tab A typed urgent text today, ${s}`, card(W, s), ['URGENT']); }
+    if (s === 'rescue') { const W = world(); await open(W, 'plate'); const m0 = JSON.stringify(JSON.parse(W.shared.ls.np6).c.mood);
+      W.shared.fail = (k) => k === 'np6'; W.T.click('dial-mood'); await W.settle(); const o = W.T.$('v-plate').querySelectorAll('[role="radio"]').filter(x => x.id.indexOf('mood-') === 0 && x.getAttribute('aria-checked') !== 'true');
+      cells++; if (!o.length) bad.push(`(k) ${s}: no mood option to tap`); else { o[0].click(); await W.settle(); } W.shared.fail = null;
+      const h0 = String(W.T.run('Object.keys(HELD).join()')); cells++; if (h0.indexOf('c.mood') < 0) bad.push(`(k) ${s}: the failed mood tap is not held (${h0})`);
+      await open(W, s); await type(W, s, 'chest pain since morning');
+      cells++; if (stored(W).urg !== true) bad.push(`(k) ${s}: urgent text did not store the flag`);
+      const m1 = JSON.stringify(JSON.parse(W.shared.ls.np6).c.mood), h1 = String(W.T.run('Object.keys(HELD).join()'));
+      cells++; if (m1 !== m0) bad.push(`(k) ${s}: the flag's write carried the held mood tap (stored mood ${m0} -> ${m1})`);
+      cells++; if (h1.indexOf('c.mood') < 0) bad.push(`(k) ${s}: the flag's write released the held mood tap (held: ${h1})`); }
+    { const W = world(); await open(W, s); await type(W, s, 'chest pain since morning'); W.clock.t = DAY2;
+      cells++; if (W.T.run('blockedUrgent()') !== false) bad.push(`(l) ${s}: blockedUrgent() after 4 am, before any redraw, reads yesterday's flag`); } }
   // the controls: a plain ask is planned with no state; under a failed read it shows the read-fail card and sends nothing
   for (const s of ['plate', 'rescue', 'log']) { const W = world(); await open(W, s); await type(W, s, 'poha with peanuts'); const g = read(view(W, s));
     check(`control, ${s}: a plain ask with a store that reads`, g, s === 'log' ? ['PLANNED', '?'] : ['PLANNED']);
     const W2 = world(); await open(W2, s); W2.shared.readFail = (k) => k === 'np6' ? 'throw' : null; const n0 = W2.sent.length; await type(W2, s, 'poha with peanuts');
     check(`control, ${s}: a plain ask under a failed read`, read(view(W2, s)), ['READFAIL']); cells++; if (W2.sent.length !== n0) bad.push(`control, ${s}: a plain ask under a failed read sent ${W2.sent.length - n0}`); }
   bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
-  console.log(`typed first: ${cells} cells (${Object.keys(STATES).length} states x 3 surfaces x ${TEXTS.length} texts, the question and the tick, the urgent card and the tick, the controls), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
+  console.log(`typed first: ${cells} cells (${Object.keys(STATES).length} states x 3 surfaces x ${TEXTS.length} texts, the question and the tick, the urgent card and the tick, the day's flag (a) to (l), the controls), ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.log('ERR', e.stack); process.exit(1); });
