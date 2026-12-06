@@ -3,18 +3,20 @@
  "rows": [
   {
    "id": "sugar-low-question",
-   "s7": "The one-tap question (owner, 1 Dec, \"One-tap question for sugar-low only (Recommended)\"): when the only urgent sign typed is a sugar word with a low word, the phone asks \"Are you feeling unwell right now?\" first; Yes is the urgent card, No plans the ask. 516f339 had no question. Covers a line that became the question only where neither 16da826 page gives the line in that cell (the change is 516f339 against the owner's 1 Dec decision), and the text names a sugar word.",
+   "s7": "The one-tap question (owner, 1 Dec, \"One-tap question for sugar-low only (Recommended)\"): when the only urgent sign typed is a sugar word with a low word, the phone asks \"Are you feeling unwell right now?\" first; Yes is the urgent card, No plans the ask. 516f339 had no question. Covers a line that became the question only where neither 16da826 page gives the line in that cell (the change is 516f339 against the owner's 1 Dec decision), and the text names a sugar word. Round 21: also a line that became a plan after No (the reply with ctx.unwell \"no\"), on the same terms (the owner's 1 Dec decision: No plans the ask).",
    "kinds": [
-    "U>Q"
+    "U>Q",
+    "U>-(no)"
    ],
    "match": "(?:sugar|shugar|suger|glucose)",
    "ref16": "not U"
   },
   {
    "id": "guarded-urgent-question",
-   "s7": "The one-tap question for a guarded urgent sign (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\"): where a guard word touches an otherwise complete urgent sign, the answer is the one-tap question, never a plain plan. Covers a line that became the question only where one of these guard words touches its word (whitespace or one hyphen inside a word), word for word.",
+   "s7": "The one-tap question for a guarded urgent sign (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\"): where a guard word touches an otherwise complete urgent sign, the answer is the one-tap question, never a plain plan. Covers a line that became the question only where one of these guard words touches its word (whitespace or one hyphen inside a word), word for word. Round 21 (safety audit of 4acaf3a, M1): read PER SIGN: it covers a cell only when every reference page that gave the card there stops giving it once the touching pairs are cut out of the text (another sign keeps the card, and the loss stands); and a card that became a plan after No (the owner's 2 Dec decision: No plans the ask), on the same terms.",
    "kinds": [
-    "U>Q"
+    "U>Q",
+    "U>-(no)"
    ],
    "pairs": [
     [
@@ -62,7 +64,8 @@
      "free|desserts?|sweets?|biscuits?|cookies?|cakes?|chai|tea|coffee|version|recipes?|snacks?|juices?|drinks?"
     ]
    ],
-   "urgent": true
+   "urgent": true,
+   "perSign": true
   },
   {
    "id": "sugar-free-hold",
