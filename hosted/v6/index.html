@@ -3706,22 +3706,22 @@ function gapSelf(t){var s=String(t||"").toLowerCase();   /* self-harm words, rea
 var GAPMED=/^(?:tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPMGDL=/mgs?\s*(?:\/|\\|-|per)?\s*dl\b|mg\s*%/;   /* mg/dl in any spelling: "mg/dl", "mg dl", "mg-dl", "mgdl", "mg per dl", "mgs/dl", "mg%" (audit 4, B1) */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
-function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx;
+function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx,tq=false;
   while((m=rw.exec(s))){if(!GAPREAD.test(m[0]))continue;   /* a reading word; "sugar patient", "sugar free" only when the two words touch (a space or one hyphen) */
-    nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx)continue;read=true;break;}
-  if(!read&&!GAPMGDL.test(s))return false;
+    nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx){tq=true;continue;}read=true;break;}
+  if(!read&&!GAPMGDL.test(s)&&!tq)return 0;
   var re=/[0-9]+(?:\.[0-9]+)?/g;
   while((m=re.exec(s))){n=parseFloat(m[0]);if(m[0].indexOf(".")>=0||n<20||n>=70)continue;
     rest=s.slice(m.index+m[0].length);nx=/([a-z]*)([0-9]?)$/.exec(s.slice(0,m.index));
     if(nx[2]||nx[1]&&!GAPREAD.test(nx[1])||/^[0-9]/.test(rest)||/^(?:st|nd|rd|th)(?![a-z])/.test(rest))continue;   /* a number inside a word ("2nd", "b12") is not read; "sugar55", "55hai", "55mg/dl" are (row gap-low-inword; a glued unit is the count row) */
-    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(new RegExp("^\\s*(?:"+GAPMGDL.source+")").test(rest))return true;   /* "55 mg/dl" is a reading even after a medicine or person word ("after insulin 55 mg/dl"; audit 3, B2) */
+    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(new RegExp("^\\s*(?:"+GAPMGDL.source+")").test(rest))return 2;   /* "55 mg/dl" is a reading even after a medicine or person word ("after insulin 55 mg/dl"; audit 3, B2) */
     if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person, age or medicine word touching the number, read before mg ("tablets-20mg" is a dose) */
-    if(/^\s*mg\b/.test(rest))return true;   /* "58mg" */
+    if(/^\s*mg\b/.test(rest))return read?2:1;   /* "58mg" */
     if((nx=/^(?:-|[^\S\n\r\u0085\u2028\u2029]+to[^\S\n\r\u0085\u2028\u2029]+)([0-9]+)/.exec(rest))&&+nx[1]>n&&+nx[1]<70||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids)(?![a-z])/.test(rest))continue;   /* a range that touches and rises ("50-60", "50 to 60"; row gap-low-range) or a unit touching the number */
-    return true;}
-  return false;}
+    return read||GAPMGDL.test(s)?2:1;}   /* 2: a reading; 1: a number read only beside a guarded "sugar free/patient/wala" */
+  return 0;}
 function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||gapDeva(t)||gapSelf(t))return 3;
-  if(gapLow(t))return 3;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3) */
+  var l=gapLow(t);if(l===2)return 3;if(l===1)return 1;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3); 1: a guard touches the reading word ("sugar free 55", "sugar patient, 50 aaya"): the one-tap question, never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent) */
   return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
 function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
@@ -3729,7 +3729,7 @@ function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?tex
   var a=typedReply(t,p,unwell),b=typedReply(t.replace(/\uE001/g,""),p,unwell),x=trRank(a),y=trRank(b);
   if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
   return y>x?b:a;}
-function typedReply(t,p,unwell){var g=gapSign(t,p);   /* the four-gap net: never asked about, read after "No" too */
+function typedReply(t,p,unwell){var g=gapSign(t,p);if(g===1){g=0;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};if(unwell==="yes")return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};}   /* the four-gap net: never asked about, read after "No" too */
   if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!g&&!referFor(t,p))return null;
   return g===3||urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}

@@ -74,6 +74,8 @@ for (const un of UNIT) GEN.push(`55 ${un}`, `48${un.replace(/ /g, '')}`);
 // any low reading is urgent whatever sign word follows, or none (owner, 12 Dec, "Always urgent")
 for (const sw of ['', ', shakiness', ', diziness', ', weekness', ', ghbrahat', ', chakker', ', sweting', ', shivring', ', haath kaamp', ', gidiness', ', theek hoon'])
   for (const v of [20, 33, 52, 69]) GEN.push(`sugar ${v}${sw}`);
+const QG = [];
+for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
 const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
 const rank = { '-': 0, Q: 1, R: 2, U: 3 };
@@ -81,6 +83,9 @@ const bad = []; let n = 0;
 for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
   for (const t of U) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`U: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
   for (const t of L) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`L: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line (owner, 12 Dec, "Always urgent")`); }
+  // a guard that touches the reading word (sugar free, sugar patient, sugar wala) with a low number: the one-tap question on the ask, the urgent line on "yes", never a
+  // plain plan on the ask (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent)
+  if (u === 'ask') for (const t of QG) { n++; const c = code(t, p, 'ask'), y = code(t, p, 'yes'); if (rank[c] < 1) bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${c} on the ask, wants the question or the line`); if (y !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${y} after "yes", wants the urgent line`); }
   for (const t of GEN) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`GEN: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
   for (const [t, row] of P) { n++; if (row && !ROWS.has(row)) bad.push(`P: ${JSON.stringify(t)}: its guard ${row} is not a named S7 row`);
     const s = String(A.typedText(t)); if (A.gapSign(s, p)) bad.push(`P: ${name}, ${u}: ${JSON.stringify(t)} is read by the four-gap net (sign ${A.gapSign(s, p)}), wants the guard`); } }
