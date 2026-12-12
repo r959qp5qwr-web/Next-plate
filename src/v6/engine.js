@@ -1205,6 +1205,7 @@ function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\
 var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/i;
 var GAPDEVA=/सा[ंँ]?स\s*फ[ूु]ल|सीने\s*(?:में|मे|मैं)\s*दर्द|बेहोश|चक्कर/;
 var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht)$/;
+var GAPSELF=/\b(?:end(?:ing)?\s+my\s+life|kill(?:ing)?\s+my\s*self|suicid\w*)\b/i;   /* self-harm words: urgent on every profile (owner, 12 Dec, yes to the self-harm line) */
 var GAPMED=/^(?:tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
 var GAPSYM=/\b(?:weak\w*|kamzor\w*|dizz?y|dizziness|giddy|chakk?ar|sweat\w*|pasina|paseena|shak(?:y|ey|ing)|shiver\w*|trembl\w*|kaa?np\w*|confus\w*|ghabra\w*|faint\w*|behosh\w*)\b|चक्कर|बेहोश|कमज़?ोर|पसीन/i;
@@ -1220,7 +1221,7 @@ function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLower
     nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person or age word touching the number */
     return true;}
   return false;}
-function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||GAPDEVA.test(t))return 3;
+function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||GAPDEVA.test(t)||GAPSELF.test(t))return 3;
   if(gapLow(t))return p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure")||GAPSYM.test(t)?3:2;
   return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
