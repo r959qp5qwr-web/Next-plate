@@ -62,7 +62,7 @@ for (const c of BREAKS) SEPS.push([JSON.stringify(c), c, 'boundary']);
 const MAIN = SEPS.filter(s => ['spaced -', '--', 'spaced U+2013', 'spaced U+2014', 'glued U+2014', 'glued U+2013', 'glued ","', 'spaced U+2212'].includes(s[0]));   // the dashes and the comma
 if (MAIN.length !== 8) throw new Error('the main separators moved');
 // ---- the named S7 rows ----
-const ROWS = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.filter(r => r.pairs).map(r => ({ id: r.id, s7: r.s7, n: 0, urgent: !!r.urgent,
+const ROWS = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.filter(r => r.pairs).map(r => ({ id: r.id, s7: r.s7, n: 0, urgent: !!r.urgent, plan: !!r.plan,
   pairs: r.pairs.map(([x, y, links]) => [new RegExp('^(?:' + x + ')$', 'i'), new RegExp('^(?:' + y + ')$', 'i'), links ? new RegExp('^(?:' + links + ')$', 'i') : null]), unless: r.unless ? new RegExp(r.unless, 'i') : null }));
 // the words of a variant and the touches between them, read with this test's table: an array of words, and touch[i] true when word i and word i+1 touch
 // (a base's own word may carry a mark: "months," is the word "months" and a boundary after it; "7mahine" is a count and a month word that touch; a possessive 's is its word)
@@ -97,6 +97,10 @@ const judge = (src, base, c0, v, label) => { const c1 = code(v.t); if (caught(c0
   const touchesL = v.gi > 0 && v.touch[v.gi - 1], touchesR = v.gi + 1 < v.w.length && v.touch[v.gi];
   if (urgent && c1 === 'Q') { const r = rowFor(v.t, v.w, v.touch, v.gi, true); if (r) { r.n++; n.excused++; return false; } }   // a guard that touches an urgent sign, as the named row's pairs say: the question (owner, 2 Dec)
   if (!urgent) { const r = rowFor(v.t, v.w, v.touch, v.gi); if (r) { r.n++; n.excused++; return false; } }
+  // a unit after a low reading: the number is not a reading at all (owner, 11 Dec, Decision 1: "not bare numbers, grams, ml, rupees, minutes, ages, percentages, or
+  // sugar 30 g limit", with 0 new referrals on NUMERIC_ASKS_200), so the plan; only on a row marked plan, and only where the low reading is the base's one urgent sign
+  if (urgent && c1 === '-') { const b = String(A.typedText(base)); if (A.gapLow(b) === 2 && !A.gapDeva(b) && !A.gapSelf(b) && !A.GAPCARD.test(b.replace(/-/g, '')) && !A.urgentFor(b, PLAIN)) {
+    const r = rowFor(v.t, v.w, v.touch, v.gi, true); if (r && r.plan) { r.n++; n.excused++; return false; } } }
   if (c0 === 'H' && c1 === '-' && A.medsRelease && A.medsRelease(A.norm(v.t).toLowerCase())) { n.release++; return false; }   // S6's release shapes (the owner's): "his sugar meds" is someone else's
   bad.push(`${src}: ${label}: ${JSON.stringify(v.t)} is ${c1 === '-' ? 'planned' : c1}, where ${JSON.stringify(base)} is ${c0}; the guard word ${touchesL || touchesR ? 'touches its neighbour by the table, and no named S7 row names that pair' + (urgent ? ' (an urgent sign: the line, or the question where a named row says so)' : '') : 'touches no word by the table'}`); return false; };
 // the brief's own cell (round 21): S7's guarded row "I feel pressure on my chest day and night" with each character of the generated table in place of the space is the
