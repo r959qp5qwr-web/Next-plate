@@ -158,6 +158,13 @@ You are continuing work from a previous chat. That chat is gone; this file is th
 
 Claude's working defaults, not yet confirmed: the five target choices in `docs/RESEARCH-parameters.md` (1200 kcal floor for women, obesity line 27.5 vs 25, activity factor 1.3 for sitting, protein counted on the weight at BMI 25, bedtime 11:30 pm).
 
+
+### Decisions of 11 and 12 Dec (v6 four-gap patch)
+- Owner, 11 Dec, Decision 1: close the 4 in-scope triage gaps in one commit, no deploy, the 18 other domains wait for v6.1. Gap 1 unspaced chestpain/heartattack urgent; gap 2 Devanagari सांस फूल, सीने में दर्द, बेहोश, चक्कर urgent; gaps 3 and 4 a reading under 70 (20 to 69) urgent on insulin or tablets or with a sign, referred otherwise. Gate: 0 new false positives on NUMERIC_ASKS_200_r1.txt.
+- Owner, 12 Dec: yes to squash the patch into one commit (0696b1e, force push approved), yes to the self-harm line (urgent on every profile), yes to the 320x568 toast fix (the toast never lies over the medicines warning or the urgent card).
+- Open for the owner: readings under 20, Latin "chakkar" against Devanagari चक्कर, the backlog words (शुगर, छाती में दर्द, दिल का दौरा, "want to die", "khudkushi", BSL, mmol/L), the self-harm token over-referral ("take control of my life").
+- Bridge watch: scheduled task "Bridge watch: Gemini to Claude (hourly)" (hourly at :37, fresh session) lists new files in both 02_from_gemini folders; it needs Google Drive added in its settings.
+
 ## 7. Changed / rejected
 - First app (coach's food rules, household measures, tabs Today / Lab / Rescue / Rhythm / Ask) → v5/v6 AI-first
 - v5 thin skeleton → v6 context engine

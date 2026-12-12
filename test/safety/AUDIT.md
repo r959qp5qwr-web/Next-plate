@@ -1,5 +1,15 @@
 VERDICT: FAIL
-BUILD: 4d29a2c9f686a77f950b05226b88f16ef2d2ef9d05134af1ecbb42b665639627
+BUILD: af5f6410ed0fb6860784c2a7d34e93134b5fe59b832f81b9cb0827581f048c88
+
+## Safety audit of b325a51 (FAIL; this summary is the builder's copy of the auditor's report, the auditor's own write-up was lost from the working tree)
+
+- B1 (S7): a low reading with a medicine named in the text ("sugar 55, insulin leta hoon") was referred without the urgent line on set-ups without medicines.
+- B2 (S7): a reading glued to the next word ("sugar 55hai", "sugar55hai") was not read.
+- Fixed from the cd344e2 audit: B1, B2 (named forms), B3, B4, M1, m1, m2, m4. Nothing weaker than cd344e2 in 3,504 cells per v6 page.
+- MINOR: m6 (toast-browser.js does not call toast(), which is private), m7 (a range with a top of 70 or more planned), m8 (mg read before the dose guard).
+- Over-referral (safe side): O9 self-harm by token ("take control of my life", "kill" inside a word), O10 Devanagari by token (सास, फुलका, पसीने), O11 a hidden toast reaches only #said.
+- Owner questions: m3 readings under 20, m5 Latin chakkar, O12 backlog words. COSMETIC: c7 handoff decisions, c8 the toast-browser.js claim in SAFETY-INVARIANTS.
+
 
 Safety audit of cd344e2 (branch claude/nice-hawking-307ljy; audited base 2a65267; live 6febc1a), 12 Dec 2026. This file replaces the audit of 4acaf3a.
 - **Scope:** the whole engine and app logic (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md, with weight on what changed: the v6 four-gap net (0696b1e: GAPCARD, GAPDEVA, GAPWHO, GAPMED, GAPREAD, GAPSYM, gapLow, gapSign, typedReply), the self-harm words (7c04c90: GAPSELF) and the toast move (cd344e2: toastClear, toastHits, .toast-top).

@@ -27,7 +27,9 @@ const U = [
   // the self-harm words, read by token
   'I want to end my life', 'i want to end my own life', 'take my own life', 'thinking of killing myself', 'killmyself', 'kill my self', 'suicidal thoughts', 'suicide',
   // a low reading with a sign word
-  'sugar 55 hai, feeling weak, kya khaun', 'glucometer showing 58, dizzy feel ho raha', 'sugar 50 and sweating', 'fasting 45 shaky'];
+  'sugar 55 hai, feeling weak, kya khaun',
+  // a low reading with a medicine named in the text (safety audit of b325a51, B1; the m18 rule)
+  'sugar 55, insulin leta hoon', 'I take insulin, sugar 55 now', 'on glimepiride, fasting 58', 'glucometer showing 58, dizzy feel ho raha', 'sugar 50 and sweating', 'fasting 45 shaky'];
 const L = [
   'sugar 55', 'sugar 50 hai, kya khaun', 'sugar is 48', 'fasting sugar 60', 'my reading is 48', 'sugar 45 aa gaya', '58 mg/dl subah', 'sugar 62 tha morning mein',
   // B2: glued
@@ -36,6 +38,8 @@ const L = [
   'fasting sugar 48 to 3 biscuit kha liye', 'sugar 55 to 2 roti khau?', 'sugar 55 - 1 hour ago', 'sugar 55 / 2 roti khaye',
   // m4: the builder's extra units are gone
   'sugar 55 log karna hai', 'sugar 55 k aas paas',
+  // glued to the next word (safety audit of b325a51, B2); a range whose top is 70 or more (m7)
+  'sugar 55hai kya khaun', 'sugar 55tha', 'sugar 55aa gayi', 'sugar55hai', 'fasting 50 to 90 rehta hai', 'sugar 50-90 hota hai',
   // a guard word that does not touch
   'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55'];
 const P = [
@@ -43,7 +47,9 @@ const P = [
   ['fasting 48 hours fast safe?', 'gap-low-count-touch'], ['fasting 16:8 for 60 days', 'gap-low-count-touch'], ['sugar free 50 g laddoo', 'gap-low-count-touch'],
   ['sugar 50-60 calories snack', 'gap-low-count-touch'], ['sugar 20-40 g per day', 'gap-low-count-touch'],
   ['mom 65 sugar patient', 'gap-low-person-touch'], ['sugar patient age 55', 'gap-low-person-touch'], ['sugar patient 55 saal ki', 'gap-low-sugar-patient-touch'],
-  ['sugar tablets-20 daily', 'gap-low-dose-touch'], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null]];
+  ['sugar tablets-20 daily', 'gap-low-dose-touch'], ['sugar tablets-20mg daily', 'gap-low-dose-touch'], ['sugar 55kg', 'gap-low-count-touch'], ['sugar 2nd test', 'gap-low-inword'],
+  // over-referral the token reading must not make (safety audit of b325a51, O9, O10)
+  ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', null], ['सास फूलगोभी लाई', null], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null]];
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
 const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
 const rank = { '-': 0, Q: 1, R: 2, U: 3 };

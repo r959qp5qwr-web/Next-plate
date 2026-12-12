@@ -312,11 +312,11 @@
   },
   {
    "id": "gap-low-range",
-   "s7": "Guard: a rising range that touches (\"50-60\", \"50 to 60\") is not one reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a falling or spaced-dash pair (\"55 to 2 roti\", \"55 - 1 hour ago\") is read."
+   "s7": "Guard: a rising range that touches and stays under 70 (\"50-60\", \"50 to 60\") is not one reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a falling or spaced-dash pair (\"55 to 2 roti\", \"55 - 1 hour ago\") is read. A range whose top is 70 or more (\"50 to 90\") is read (safety audit of b325a51, m7)."
   },
   {
    "id": "gap-low-inword",
-   "s7": "Guard: a number inside a word (\"2nd\", \"b12\", \"55kg\") is not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a number glued to a reading word or to mg (\"sugar55\", \"55mg/dl\") is read."
+   "s7": "Guard: a number inside a word (\"2nd\", \"b12\") is not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a number glued to a reading word, to mg or to any other word (\"sugar55\", \"55mg/dl\", \"55hai\") is read; a glued unit (\"55kg\") is the count row (safety audit of b325a51, B2)."
   }
  ]
 }
