@@ -248,11 +248,11 @@
   },
   {
    "id": "gap-low-sugar-patient-touch",
-   "s7": "Guard: \"sugar patient\" and \"sugar wala\" name a person, not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
+   "s7": "Guard: \"sugar patient\" and \"sugar wala\" name a person and \"sugar free\" a product, not a reading (audit of ec1a251 chain: the free touch named here) (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
    "pairs": [
     [
      "sugars?|shugars?|sugers?",
-     "patients?|wala|wali|wale"
+     "patients?|free|wala|wali|wale"
     ]
    ]
   },
@@ -280,11 +280,11 @@
   },
   {
    "id": "gap-low-sugar-patient-touch-urgent",
-   "s7": "Guard: \"sugar patient\" and \"sugar wala\" name a person, not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
+   "s7": "Guard: \"sugar patient\" and \"sugar wala\" name a person and \"sugar free\" a product, not a reading (audit of ec1a251 chain: the free touch named here) (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
    "pairs": [
     [
      "sugars?|shugars?|sugers?",
-     "patients?|wala|wali|wale"
+     "patients?|free|wala|wali|wale"
     ]
    ],
    "urgent": true
