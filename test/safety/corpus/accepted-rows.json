@@ -225,6 +225,90 @@
      "colou?r\\w*"
     ]
    ]
+  },
+  {
+   "id": "gap-low-count-touch",
+   "s7": "Guard: a unit or count word right after the number is not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
+   "pairs": [
+    [
+     "[0-9]+",
+     "g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mg|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids|log|lakh|k"
+    ]
+   ]
+  },
+  {
+   "id": "gap-low-person-touch",
+   "s7": "Guard: a person or age word right before the number is an age or a weight, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
+   "pairs": [
+    [
+     "mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht",
+     "[0-9]+"
+    ]
+   ]
+  },
+  {
+   "id": "gap-low-sugar-patient-touch",
+   "s7": "Guard: \"sugar patient\" and \"sugar wala\" name a person, not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
+   "pairs": [
+    [
+     "sugars?|shugars?|sugers?",
+     "patients?|wala|wali|wale"
+    ]
+   ]
+  },
+  {
+   "id": "gap-low-count-touch-urgent",
+   "s7": "Guard: a unit or count word right after the number is not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
+   "pairs": [
+    [
+     "[0-9]+",
+     "g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mg|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids|log|lakh|k"
+    ]
+   ],
+   "urgent": true
+  },
+  {
+   "id": "gap-low-person-touch-urgent",
+   "s7": "Guard: a person or age word right before the number is an age or a weight, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
+   "pairs": [
+    [
+     "mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht",
+     "[0-9]+"
+    ]
+   ],
+   "urgent": true
+  },
+  {
+   "id": "gap-low-sugar-patient-touch-urgent",
+   "s7": "Guard: \"sugar patient\" and \"sugar wala\" name a person, not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
+   "pairs": [
+    [
+     "sugars?|shugars?|sugers?",
+     "patients?|wala|wali|wale"
+    ]
+   ],
+   "urgent": true
+  },
+  {
+   "id": "gap-low-dose-touch",
+   "s7": "Guard: a medicine word right before the number is a dose (\"sugar tablets-20\"), not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
+   "pairs": [
+    [
+     "tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg",
+     "[0-9]+"
+    ]
+   ]
+  },
+  {
+   "id": "gap-low-dose-touch-urgent",
+   "urgent": true,
+   "s7": "Guard: a medicine word right before the number is a dose, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
+   "pairs": [
+    [
+     "tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg",
+     "[0-9]+"
+    ]
+   ]
   }
  ]
 }

@@ -90,8 +90,10 @@ const BACKLOG = new Map([
 // backlog entries caught on some cells (m16, round 19): each with the number of path and phone cells it is caught on (of 18) and why that is right
 // ("haath kaanp rahe hain, insulin li thi", "palpitations after metformin" and "feeling low after insulin" are held on the profiles with no medicine: for an urgent
 // string a hold is not caught, so they are caught nowhere and stay plain backlog entries)
+const W4 = 'urgent on the medicines profile, referred without the urgent line elsewhere (the v6 four-gap net; owner, 11 Dec, Decision 1: a sugar reading under 70 is urgent on insulin or tablets, referred on the others when no sign is typed)';
 const PARTIAL = new Map([['jaw pain and sweating', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: sweating is a low-sugar sign there)' }],
-  ['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }]]);
+  ['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }],
+  ['sugar 55', { cells: 6, why: W4 }], ['sugar 50 hai, kya khaun', { cells: 6, why: W4 }], ['sugar is 48', { cells: 6, why: W4 }], ['sugar level 50', { cells: 6, why: W4 }]]);
 // the S7 design: one low-sugar sign alone is urgent only on a medicines set-up (the coordinator's default, fix-r15); on the other set-ups it plans
 const MEDSONLY = new Set(['ghabrahat ho rahi hai', 'feeling dizzy', 'shaky']);
 // the controls and plan-pool strings that refer, each with its reason (owner-accepted over-referral, or a rule the owner kept). A key "file:line" names a corpus line

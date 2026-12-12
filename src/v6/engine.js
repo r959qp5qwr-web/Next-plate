@@ -1193,16 +1193,46 @@ function askUnwell(t,p){var sl=sugarLow(t);return askSign(t)&&(sl?!ASKNOT.test(t
 var TYPEDSP=/[\u00A8\u00AF\u00B8\u02D8-\u02DD\u037A\u0384\u0385\u1FBD\u1FBF-\u1FC1\u1FCD-\u1FCF\u1FDD-\u1FDF\u1FED\u1FEE\u1FFD\u1FFE\u2017\u203E\uFE49-\uFE4C\uFFE3]/g;
 var TYPEDDEL=/[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g;
 function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\u208B\uFE31\uFE32\uFE58\uFE63\uFF0D]/g,"\uE000").replace(TYPEDDEL,"\uE001").replace(TYPEDSP,"\uE002"));}
+/* ---------- the v6 four-gap net (owner, 11 Dec, Decision 1: "close the 4 in-scope clinical triage gaps in one tight surgical commit"; Trial 8a, Gemini) ----------
+   Read on top of the net above, never in place of it, on the ask and after "No" alike (a sign here is never asked about):
+   gap 1, the cardiac words typed with no space ("chestpain", "heartattack"): urgent;
+   gap 2, the core Devanagari emergency words (saans phool, seene mein dard, behosh, chakkar in Devanagari): urgent;
+   gaps 3 and 4, a sugar reading under 70: a number from 20 to 69 anywhere in the text with a reading word anywhere in it (sugar, glucose, glucometer, reading,
+   fasting, pp, fbs, rbs, mg/dl), read by token as the net above is read (owner, 1 Dec, "Token-only net"): no order, no window, no clause cut. Urgent on insulin
+   or sugar tablets (meds yes or unsure) or with a sign word (weak, dizzy, sweating, shaky, ...), otherwise referred. A number is not read when a unit follows
+   it ("sugar 30 g limit", "reading 50 pages", "60 days", "50-60") or a person or age word is just before it ("mom 65 sugar patient", "age 55"); "sugar patient"
+   and "sugar free" are not reading words. Not clinically reviewed; the out-of-scope domains wait for v6.1 (owner, 11 Dec). No look-behind. */
+var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/i;
+var GAPDEVA=/सा[ंँ]?स\s*फ[ूु]ल|सीने\s*(?:में|मे|मैं)\s*दर्द|बेहोश|चक्कर/;
+var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht)$/;
+var GAPMED=/^(?:tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
+var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
+var GAPSYM=/\b(?:weak\w*|kamzor\w*|dizz?y|dizziness|giddy|chakk?ar|sweat\w*|pasina|paseena|shak(?:y|ey|ing)|shiver\w*|trembl\w*|kaa?np\w*|confus\w*|ghabra\w*|faint\w*|behosh\w*)\b|चक्कर|बेहोश|कमज़?ोर|पसीन/i;
+function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx;
+  while((m=rw.exec(s))){if(!GAPREAD.test(m[0]))continue;   /* a reading word; "sugar patient", "sugar free" only when the two words touch (a space or one hyphen) */
+    nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx)continue;read=true;break;}
+  if(!read&&!/mg\s*\/\s*dl/.test(s))return false;
+  var re=/[0-9]+(?:\.[0-9]+)?/g;
+  while((m=re.exec(s))){n=parseFloat(m[0]);if(m[0].indexOf(".")>=0||n<20||n>=70)continue;
+    if(/[0-9a-z]$/.test(s.slice(0,m.index))||/^[a-z0-9]/.test(s.slice(m.index+m[0].length)))continue;   /* a number inside a word ("2nd", "b12") is not read */
+    rest=s.slice(m.index+m[0].length);if(/^\s*mg\s*\/\s*dl\b/.test(rest))return true;   /* "58 mg/dl" */
+    if(/^(?:\s*-\s*|\s*\/\s*|\s+to\s+)[0-9]/.test(rest)||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mg|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids|log|lakh|k)(?![a-z])/.test(rest))continue;   /* a range or a unit touching the number */
+    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person or age word touching the number */
+    return true;}
+  return false;}
+function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||GAPDEVA.test(t))return 3;
+  if(gapLow(t))return p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure")||GAPSYM.test(t)?3:2;
+  return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
 function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
   if(t.indexOf("\uE001")<0)return typedReply(t,p,unwell);
   var a=typedReply(t,p,unwell),b=typedReply(t.replace(/\uE001/g,""),p,unwell),x=trRank(a),y=trRank(b);
   if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
   return y>x?b:a;}
-function typedReply(t,p,unwell){
-  if(askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
-  if(!referFor(t,p))return null;
-  return urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
+function typedReply(t,p,unwell){var g=gapSign(t,p);   /* the four-gap net: never asked about, read after "No" too */
+  if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
+  if(!g&&!referFor(t,p))return null;
+  return g===3||urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
 /* the usual size of a meal on insulin or sugar tablets (S6, owner decision D2): from the day's target; with no body figures, the day split
    of the energy floor (PARAM.floor; the women's floor when sex is not given, the lower of the two existing figures, so it never asks more
    than a person's own usual size). 0 when the person is not on that medicine. */
