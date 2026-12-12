@@ -49,7 +49,9 @@ const L = [
   'subah 55 mg tha, shaam ko 62 mg/dl, chakkar', 'level 30 mg, then 90 mgdl', 'pehle 66 mg phir 120 mg per dl',
   // a guard word that does not touch (a comma or a full stop between the number and the unit: safety audit of ab0b489, m1)
   'sugar 55, days se aisa hai', 'sugar 48. weeks ho gaye', 'sugar 52, calories kam li', 'fasting 60; kg 70',
-  'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55'];
+  'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55',
+  // a person, age or medicine word before the number across a comma, full stop or semicolon does not touch (safety audit of d6cd94a, M1)
+  'fasting sugar after metformin, 58', 'sugar tablets, 55 aaya subah', 'sugar check after insulin. 52 tha', 'reading after 2 tablets, 60', 'sugar with mom, 55'];
 const P = [
   ['sugar 30 g limit per day', 'gap-low-count-touch'], ['reading 50 pages after dinner', 'gap-low-count-touch'], ['sugar 40 rs ki packet', 'gap-low-count-touch'],
   ['fasting 48 hours fast safe?', 'gap-low-count-touch'], ['fasting 16:8 for 60 days', 'gap-low-count-touch'], ['sugar free 50 g laddoo', 'gap-low-count-touch'],
@@ -78,6 +80,9 @@ for (const un of UNIT) GEN.push(`55 ${un}`, `48${un.replace(/ /g, '')}`);
 // any low reading is urgent whatever sign word follows, or none (owner, 12 Dec, "Always urgent")
 for (const sw of ['', ', shakiness', ', diziness', ', weekness', ', ghbrahat', ', chakker', ', sweting', ', shivring', ', haath kaamp', ', gidiness', ', theek hoon'])
   for (const v of [20, 33, 52, 69]) GEN.push(`sugar ${v}${sw}`);
+// the same class generated: every person, age and medicine guard, every mark that does not touch, four values (safety audit of d6cd94a, M1)
+for (const w of ['insulin', 'metformin', 'tablets', 'tablet', 'units', 'mg', 'mom', 'papa', 'age', 'weight', 'nani']) for (const sep of [',', '.', ';', ' ,', ', ', '. ', '; ', ' ; ', '\n'])
+  for (const v of [20, 48, 55, 69]) GEN.push(`sugar check after ${w}${sep}${v}`, `fasting sugar ${w}${sep}${v} aaya`);
 const QG = [];
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
@@ -98,7 +103,7 @@ for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
 for (const [name, p] of SET.filter(s => s[2] && s[1].health !== 'diabetes')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar 55', 'sugar is 48']) {
   n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch' }, meal: 'lunch', text: t }), rep = r && r.reply;
   if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan: ${name}, ${kind}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
-for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health === 'preg')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar free 55', 'sugar patient hoon, aaj 50 aaya']) for (const un of [undefined, 'no']) {
+for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health === 'preg')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar free 55', 'sugar patient hoon, aaj 50 aaya']) for (const un of [undefined, 'ask', 'no']) {
   n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch', unwell: un }, meal: 'lunch', text: t }), rep = r && r.reply;
   if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan QG: ${name}, ${kind}, ${un}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
