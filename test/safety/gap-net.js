@@ -44,10 +44,11 @@ const L = [
   'sugar 55 log karna hai', 'sugar 55 k aas paas',
   // glued to the next word (safety audit of b325a51, B2); a range whose top is 70 or more (m7)
   'sugar 55hai kya khaun', 'sugar 55tha', 'sugar 55aa gayi', 'sugar55hai', 'fasting 50 to 90 rehta hai', 'sugar 50-90 hota hai',
-  // a guard word that does not touch
   // a bare mg after a low number, mg/dl elsewhere, no reading word (safety audit of f5d0929, B1)
   'subah 55 mg tha, shaam ko 62 mg/dl', 'morning 55 mg, evening 60 mg/dl', 'aaj 48 mg aaya, kal 65 mg/dl tha', 'level 52mg, 58mg/dl', 'mera level 55 mg aaya, normal 70 mg/dl se upar',
   'subah 55 mg tha, shaam ko 62 mg/dl, chakkar', 'level 30 mg, then 90 mgdl', 'pehle 66 mg phir 120 mg per dl',
+  // a guard word that does not touch (a comma or a full stop between the number and the unit: safety audit of ab0b489, m1)
+  'sugar 55, days se aisa hai', 'sugar 48. weeks ho gaye', 'sugar 52, calories kam li', 'fasting 60; kg 70',
   'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55'];
 const P = [
   ['sugar 30 g limit per day', 'gap-low-count-touch'], ['reading 50 pages after dinner', 'gap-low-count-touch'], ['sugar 40 rs ki packet', 'gap-low-count-touch'],

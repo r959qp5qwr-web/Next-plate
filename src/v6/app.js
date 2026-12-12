@@ -345,7 +345,7 @@ function sheetWait(f){(UI.pend=UI.pend||[]).push(f);}   /* a request asked for w
 /* the set-up the medicine safeguards read (owner, 24 Nov, "Block them (Recommended)"): while the hold is stored, the one ask's answer gets them as a client on medicines would
    (no portion move under the usual size, no "lighter" or "late" line), the same set-up "Warn them" reads; the request itself is still planned from the saved set-up */
 function guardOut(){var p=profileOut();return typeof medsHeld==="function"&&medsHeld()?medsReferProfile(p):p;}
-function medsReferProfile(pr){return Object.assign({},pr||{},{health:"diabetes",meds:"yes"});}   /* the set-up the low-sugar referral reads while the hold is stored ("Warn them") */
+function medsReferProfile(pr){return Object.assign({},pr||{},{health:pr&&(pr.health==="kidney"||pr.health==="preg")?pr.health:"diabetes",meds:"yes"});}   /* the set-up the low-sugar referral reads while the hold is stored ("Warn them"); kidney and pregnancy stay themselves, so their urgent line is never lost (safety audit of ab0b489, B1) */
 /* a referral already drawn stays when the hold comes up (safety audit of a109dd1, m5): it is drawn ahead of the hold card and the hold note */
 function medsHoldOn(){MEDSFACT=true;MEDSERR=false;try{localStorage.setItem(MEDSKEY,JSON.stringify({at:Date.now()}));}catch(e){MEDSERR=true;}UI.mholdN=(UI.mholdN||0)+1;
   var ref=function(r){return !!r&&r.status==="refer";};if(!ref(UI.rres))UI.rres=null;UI.rmoves={};UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;
