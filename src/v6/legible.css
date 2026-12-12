@@ -257,6 +257,7 @@
 #app .drawer .choice{padding-top:8px;padding-bottom:8px;line-height:21px;text-align:left}
 #app .card.logged .dish{margin-bottom:0}
 #app .toast{pointer-events:none;font-style:normal}
+#app .toast.toast-top{top:12px;bottom:auto}
 #app .tip .linkbtn{text-decoration:underline;text-underline-offset:3px}
 #app .prompt:disabled,#app .send:disabled,#app .sit:disabled,#app .btn:disabled,#app .linkbtn:disabled{opacity:.5;cursor:default}
 #app .asklock{margin:0 0 10px}
