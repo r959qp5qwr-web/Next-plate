@@ -93,7 +93,7 @@ const BACKLOG = new Map([
 const W4 = 'urgent on the medicines profile, referred without the urgent line elsewhere (the v6 four-gap net; owner, 11 Dec, Decision 1: a sugar reading under 70 is urgent on insulin or tablets, referred on the others when no sign is typed)';
 const PARTIAL = new Map([['jaw pain and sweating', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: sweating is a low-sugar sign there)' }],
   ['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }],
-  ['sugar 55', { cells: 6, why: W4 }], ['sugar 50 hai, kya khaun', { cells: 6, why: W4 }], ['sugar is 48', { cells: 6, why: W4 }], ['sugar level 50', { cells: 6, why: W4 }]]);
+  ['sugar 55', { cells: 6, why: W4 }], ['sugar 50 hai, kya khaun', { cells: 6, why: W4 }], ['sugar is 48', { cells: 6, why: W4 }], ['sugar level 50', { cells: 6, why: W4 }], ['my sugar is in the 50s', { cells: 6, why: W4 }]]);
 // the S7 design: one low-sugar sign alone is urgent only on a medicines set-up (the coordinator's default, fix-r15); on the other set-ups it plans
 const MEDSONLY = new Set(['ghabrahat ho rahi hai', 'feeling dizzy', 'shaky']);
 // the controls and plan-pool strings that refer, each with its reason (owner-accepted over-referral, or a rule the owner kept). A key "file:line" names a corpus line
