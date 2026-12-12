@@ -1,0 +1,62 @@
+// The v6 four-gap net and the self-harm line (owner, 11 Dec, Decision 1; owner, 12 Dec, yes to the self-harm line; safety audit of cd344e2, B1 to B4, M1).
+// Each text is read as the phone reads typed text (typedReferral) on five set-ups, on the ask and after "No", and through plan() on the two set-ups the audit
+// found (B1). The wants:
+//   U   the urgent line on every set-up, on the ask and after "No" (gap 1, gap 2, the self-harm words, a low reading with a sign word);
+//   L   a low reading with no sign word: the urgent line where the set-up says insulin or sugar tablets (diabetes, kidney or pregnancy with medicines yes or
+//       not sure: the set-up medsSign() reads, round 21 m21), a referral on the others, on the ask and after "No";
+//   P   a guard: the net reads nothing (the text is planned, unless a rule from before this net refers it; then it is not weaker than its old answer).
+// A guard that is not a named S7 row of test/safety/corpus/accepted-rows.json fails (gap-low-*).
+// usage: node test/safety/gap-net.js [page]   (exit 1 on any counter-example)
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const ROOT = path.join(__dirname, '../..');
+const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROOT, 'hosted/v6/index.html');
+const A = {}; vm.createContext(A); vm.runInContext(fs.readFileSync(pageFile, 'utf8').split('<script id="np-core">')[1].split('</script>')[0], A);
+const base = { goal: 'hold', focus: 'none', diet: 'veg', bp: false, region: 'n', leave: [], sex: 'f', age: 47, cm: 158, kg: 72, act: 'low' };
+const SET = [
+  ['no condition', { health: 'none', conds: [], meds: 'no' }, false],
+  ['diabetes, medicines no', { health: 'diabetes', conds: ['diabetes'], meds: 'no' }, false],
+  ['diabetes, medicines yes', { health: 'diabetes', conds: ['diabetes'], meds: 'yes' }, true],
+  ['kidney and diabetes, medicines yes', { health: 'kidney', conds: ['kidney', 'diabetes'], meds: 'yes' }, true],
+  ['pregnancy, medicines not sure', { health: 'preg', conds: ['preg'], meds: 'unsure' }, true]].map(([n, o, ins]) => [n, Object.assign({}, base, o), ins]);
+const U = [
+  // gap 1
+  'chestpain ho raha hai since 20 min', 'chestpains since morning', 'heartattack jaisa lag raha', 'chest-pain after lunch', 'chest_pain after walk',
+  // gap 2, read by token
+  'सांस फूल रही है', 'साँस फूल रही', 'सीने में दर्द है', 'सीने में बहुत दर्द', 'सीने में हल्का दर्द', 'दर्द सीने में', 'बेहोश हो गई', 'चक्कर आ रहा है',
+  'sugar 450 hai aur ulti aa rahi hai, सांस फूल रही',
+  // the self-harm words, read by token
+  'I want to end my life', 'i want to end my own life', 'take my own life', 'thinking of killing myself', 'killmyself', 'kill my self', 'suicidal thoughts', 'suicide',
+  // a low reading with a sign word
+  'sugar 55 hai, feeling weak, kya khaun', 'glucometer showing 58, dizzy feel ho raha', 'sugar 50 and sweating', 'fasting 45 shaky'];
+const L = [
+  'sugar 55', 'sugar 50 hai, kya khaun', 'sugar is 48', 'fasting sugar 60', 'my reading is 48', 'sugar 45 aa gaya', '58 mg/dl subah', 'sugar 62 tha morning mein',
+  // B2: glued
+  'sugar 55mg/dl', '55mg/dl', 'sugar 55mg/dL', 'sugar 55mg', 'sugar55', 'fbs55',
+  // B3: not a range
+  'fasting sugar 48 to 3 biscuit kha liye', 'sugar 55 to 2 roti khau?', 'sugar 55 - 1 hour ago', 'sugar 55 / 2 roti khaye',
+  // m4: the builder's extra units are gone
+  'sugar 55 log karna hai', 'sugar 55 k aas paas',
+  // a guard word that does not touch
+  'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55'];
+const P = [
+  ['sugar 30 g limit per day', 'gap-low-count-touch'], ['reading 50 pages after dinner', 'gap-low-count-touch'], ['sugar 40 rs ki packet', 'gap-low-count-touch'],
+  ['fasting 48 hours fast safe?', 'gap-low-count-touch'], ['fasting 16:8 for 60 days', 'gap-low-count-touch'], ['sugar free 50 g laddoo', 'gap-low-count-touch'],
+  ['sugar 50-60 calories snack', 'gap-low-count-touch'], ['sugar 20-40 g per day', 'gap-low-count-touch'],
+  ['mom 65 sugar patient', 'gap-low-person-touch'], ['sugar patient age 55', 'gap-low-person-touch'], ['sugar patient 55 saal ki', 'gap-low-sugar-patient-touch'],
+  ['sugar tablets-20 daily', 'gap-low-dose-touch'], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null]];
+const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
+const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
+const rank = { '-': 0, Q: 1, R: 2, U: 3 };
+const bad = []; let n = 0;
+for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
+  for (const t of U) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`U: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
+  for (const t of L) { n++; const c = code(t, p, u), want = ins ? 'U' : 'R'; if (c !== want && !(want === 'R' && c === 'U')) bad.push(`L: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants ${want}`); }
+  for (const [t, row] of P) { n++; if (row && !ROWS.has(row)) bad.push(`P: ${JSON.stringify(t)}: its guard ${row} is not a named S7 row`);
+    const s = String(A.typedText(t)); if (A.gapSign(s, p)) bad.push(`P: ${name}, ${u}: ${JSON.stringify(t)} is read by the four-gap net (sign ${A.gapSign(s, p)}), wants the guard`); } }
+// B1 through plan(): Plate and Rescue on the two set-ups the audit found
+for (const [name, p] of SET.filter(s => s[2] && s[1].health !== 'diabetes')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar 55', 'sugar is 48']) {
+  n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch' }, meal: 'lunch', text: t }), rep = r && r.reply;
+  if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan: ${name}, ${kind}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
+bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
+console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
+process.exit(bad.length ? 1 : 0);

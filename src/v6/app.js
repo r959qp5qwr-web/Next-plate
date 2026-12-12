@@ -1087,10 +1087,10 @@ function renderRescue0(){
 /* ---------- sheets: my food, how targets are worked out, logging another meal ---------- */
 var SHEETFROM=null;
 function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)return;if(on){x.setAttribute("inert","");x.setAttribute("aria-hidden","true");}else{x.removeAttribute("inert");x.removeAttribute("aria-hidden");}});var t=document.querySelector(".top");if(t){if(on)t.setAttribute("inert","");else t.removeAttribute("inert");}}
-var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);toastClear();}
+var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);toastClear();setTimeout(toastClear,0);setTimeout(toastClear,150);}   /* read again after the tap's redraw (a refuse() comes before render()) */
 /* The toast never lies over the skipped-meal medicines warning or the urgent card (owner, 12 Dec, yes to the 320x568 toast fix): it goes to the top of the screen,
    and where it would cover one there too it is not shown (its sentence is still in #said). Read again while the page scrolls under it. */
-function toastHits(n){var r=n.getBoundingClientRect();return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
+function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
 function toastClear(){var n=$("toast");if(!n)return;n.classList.remove("toast-top");if(n.hidden||!toastHits(n))return;n.classList.add("toast-top");if(toastHits(n))n.hidden=true;}
 (function(){var sc=$("scroll");if(sc)sc.addEventListener("scroll",function(){var n=$("toast");if(n&&!n.hidden)toastClear();},{passive:true});})();
 toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};   /* the tap's own line ("Counted for lunch") is not shown over a change the store does not hold */

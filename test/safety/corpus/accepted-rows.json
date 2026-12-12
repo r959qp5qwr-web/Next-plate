@@ -232,7 +232,7 @@
    "pairs": [
     [
      "[0-9]+",
-     "g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mg|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids|log|lakh|k"
+     "g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids"
     ]
    ]
   },
@@ -262,7 +262,7 @@
    "pairs": [
     [
      "[0-9]+",
-     "g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mg|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids|log|lakh|k"
+     "g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids"
     ]
    ],
    "urgent": true
@@ -309,6 +309,14 @@
      "[0-9]+"
     ]
    ]
+  },
+  {
+   "id": "gap-low-range",
+   "s7": "Guard: a rising range that touches (\"50-60\", \"50 to 60\") is not one reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a falling or spaced-dash pair (\"55 to 2 roti\", \"55 - 1 hour ago\") is read."
+  },
+  {
+   "id": "gap-low-inword",
+   "s7": "Guard: a number inside a word (\"2nd\", \"b12\", \"55kg\") is not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a number glued to a reading word or to mg (\"sugar55\", \"55mg/dl\") is read."
   }
  ]
 }

@@ -1203,9 +1203,10 @@ function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\
    it ("sugar 30 g limit", "reading 50 pages", "60 days", "50-60") or a person or age word is just before it ("mom 65 sugar patient", "age 55"); "sugar patient"
    and "sugar free" are not reading words. Not clinically reviewed; the out-of-scope domains wait for v6.1 (owner, 11 Dec). No look-behind. */
 var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/i;
-var GAPDEVA=/सा[ंँ]?स\s*फ[ूु]ल|सीने\s*(?:में|मे|मैं)\s*दर्द|बेहोश|चक्कर/;
+function gapDeva(t){t=String(t||"");return /सा[ंँ]?स/.test(t)&&/फ[ूु]ल/.test(t)||/सीन[ेा]/.test(t)&&/दर्द/.test(t)||/बेहोश|चक्कर/.test(t);}   /* by token, as the net above (owner, 1 Dec, "Token-only net") */
 var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht)$/;
-var GAPSELF=/\b(?:end(?:ing)?\s+my\s+life|kill(?:ing)?\s+my\s*self|suicid\w*)\b/i;   /* self-harm words: urgent on every profile (owner, 12 Dec, yes to the self-harm line) */
+function gapSelf(t){var s=String(t||"").toLowerCase();   /* self-harm words, read by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net"): urgent on every profile */
+  return /suicid/.test(s)||/kill\w*/.test(s)&&/my\s*self|\bmyself/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\blife\b/.test(s)&&/\bmy\b/.test(s);}
 var GAPMED=/^(?:tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
 var GAPSYM=/\b(?:weak\w*|kamzor\w*|dizz?y|dizziness|giddy|chakk?ar|sweat\w*|pasina|paseena|shak(?:y|ey|ing)|shiver\w*|trembl\w*|kaa?np\w*|confus\w*|ghabra\w*|faint\w*|behosh\w*)\b|चक्कर|बेहोश|कमज़?ोर|पसीन/i;
@@ -1215,14 +1216,15 @@ function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLower
   if(!read&&!/mg\s*\/\s*dl/.test(s))return false;
   var re=/[0-9]+(?:\.[0-9]+)?/g;
   while((m=re.exec(s))){n=parseFloat(m[0]);if(m[0].indexOf(".")>=0||n<20||n>=70)continue;
-    if(/[0-9a-z]$/.test(s.slice(0,m.index))||/^[a-z0-9]/.test(s.slice(m.index+m[0].length)))continue;   /* a number inside a word ("2nd", "b12") is not read */
-    rest=s.slice(m.index+m[0].length);if(/^\s*mg\s*\/\s*dl\b/.test(rest))return true;   /* "58 mg/dl" */
-    if(/^(?:\s*-\s*|\s*\/\s*|\s+to\s+)[0-9]/.test(rest)||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mg|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids|log|lakh|k)(?![a-z])/.test(rest))continue;   /* a range or a unit touching the number */
+    rest=s.slice(m.index+m[0].length);nx=/([a-z]*)([0-9]?)$/.exec(s.slice(0,m.index));
+    if(nx[2]||nx[1]&&!GAPREAD.test(nx[1])||/^[0-9]/.test(rest)||/^[a-z]/.test(rest)&&!/^mg/.test(rest))continue;   /* a number inside a word ("2nd", "b12", "55kg") is not read; "sugar55", "55mg/dl" are (row gap-low-inword) */
+    if(/^\s*mg\b|^\s*mg\s*\/\s*dl|^mgdl/.test(rest))return true;   /* "58 mg/dl", "58mg" */
+    if((nx=/^(?:-|[^\S\n\r\u0085\u2028\u2029]+to[^\S\n\r\u0085\u2028\u2029]+)([0-9]+)/.exec(rest))&&+nx[1]>n||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids)(?![a-z])/.test(rest))continue;   /* a range that touches and rises ("50-60", "50 to 60"; row gap-low-range) or a unit touching the number */
     nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person or age word touching the number */
     return true;}
   return false;}
-function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||GAPDEVA.test(t)||GAPSELF.test(t))return 3;
-  if(gapLow(t))return p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure")||GAPSYM.test(t)?3:2;
+function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||gapDeva(t)||gapSelf(t))return 3;
+  if(gapLow(t))return !!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")||GAPSYM.test(t)?3:2;   /* the set-up medsSign() reads as insulin (round 21, m21) */
   return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
 function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
