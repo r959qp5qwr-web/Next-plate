@@ -1220,7 +1220,7 @@ function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLower
     if(nx[2]||nx[1]&&!GAPREAD.test(nx[1])||/^[0-9]/.test(rest)||/^(?:st|nd|rd|th)(?![a-z])/.test(rest))continue;   /* a number inside a word ("2nd", "b12") is not read; "sugar55", "55hai", "55mg/dl" are (row gap-low-inword; a glued unit is the count row) */
     nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(new RegExp("^\\s*(?:"+GAPMGDL.source+")").test(rest))return 2;   /* "55 mg/dl" is a reading even after a medicine or person word ("after insulin 55 mg/dl"; audit 3, B2) */
     if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person, age or medicine word touching the number, read before mg ("tablets-20mg" is a dose) */
-    if(/^\s*mg\b/.test(rest))return read?2:1;   /* "58mg" */
+    if(/^\s*mg\b/.test(rest))return read||GAPMGDL.test(s)?2:1;   /* "58mg"; mg/dl elsewhere in the text is a reading word too (audit 5, B1) */
     if((nx=/^(?:-|[^\S\n\r\u0085\u2028\u2029]+to[^\S\n\r\u0085\u2028\u2029]+)([0-9]+)/.exec(rest))&&+nx[1]>n&&+nx[1]<70||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids)(?![a-z])/.test(rest))continue;   /* a range that touches and rises ("50-60", "50 to 60"; row gap-low-range) or a unit touching the number */
     return read||GAPMGDL.test(s)?2:1;}   /* 2: a reading; 1: a number read only beside a guarded "sugar free/patient/wala" */
   return 0;}
@@ -1234,7 +1234,8 @@ function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?tex
   if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
   return y>x?b:a;}
 function typedReply(t,p,unwell){var g=gapSign(t,p),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
-  if(unwell==="no")return r;if(unwell==="ask"&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};
+  var kp=!!p&&(p.health==="kidney"||p.health==="preg");   /* kidney and pregnancy are referred and never asked: the urgent line (audit 5, m0) */
+  if(unwell==="no"&&!kp)return r;if(unwell==="ask"&&!kp&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};
   return r&&r.urgent?r:{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};}   /* "yes", a caller that cannot ask, or a referral beside it (both signs typed, as typedReferral joins them): the urgent line */
 function typedReply0(t,p,unwell,g){   /* the four-gap net: never asked about, read after "No" too */
   if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}

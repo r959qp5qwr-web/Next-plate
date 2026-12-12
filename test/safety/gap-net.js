@@ -45,6 +45,9 @@ const L = [
   // glued to the next word (safety audit of b325a51, B2); a range whose top is 70 or more (m7)
   'sugar 55hai kya khaun', 'sugar 55tha', 'sugar 55aa gayi', 'sugar55hai', 'fasting 50 to 90 rehta hai', 'sugar 50-90 hota hai',
   // a guard word that does not touch
+  // a bare mg after a low number, mg/dl elsewhere, no reading word (safety audit of f5d0929, B1)
+  'subah 55 mg tha, shaam ko 62 mg/dl', 'morning 55 mg, evening 60 mg/dl', 'aaj 48 mg aaya, kal 65 mg/dl tha', 'level 52mg, 58mg/dl', 'mera level 55 mg aaya, normal 70 mg/dl se upar',
+  'subah 55 mg tha, shaam ko 62 mg/dl, chakkar', 'level 30 mg, then 90 mgdl', 'pehle 66 mg phir 120 mg per dl',
   'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55'];
 const P = [
   ['sugar 30 g limit per day', 'gap-low-count-touch'], ['reading 50 pages after dinner', 'gap-low-count-touch'], ['sugar 40 rs ki packet', 'gap-low-count-touch'],
@@ -85,7 +88,8 @@ for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
   for (const t of L) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`L: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line (owner, 12 Dec, "Always urgent")`); }
   // a guard that touches the reading word (sugar free, sugar patient, sugar wala) with a low number: the one-tap question on the ask, the urgent line on "yes", never a
   // plain plan on the ask (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent)
-  if (u === 'ask') for (const t of QG) { n++; const c = code(t, p, 'ask'), y = code(t, p, 'yes'); if (rank[c] < 1) bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${c} on the ask, wants the question or the line`); if (y !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${y} after "yes", wants the urgent line`); }
+  if (u === 'ask') for (const t of QG) { n++; const c = code(t, p, 'ask'), y = code(t, p, 'yes'); const kp = p.health === 'kidney' || p.health === 'preg'; if (rank[c] < (kp ? 3 : 1)) bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${c} on the ask, wants ${kp ? 'the urgent line (kidney and pregnancy are never asked; audit of f5d0929, m0)' : 'the question or the line'}`);
+    if (kp && code(t, p, 'no') !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${code(t, p, 'no')} after "no", wants the urgent line (audit of f5d0929, m0)`); if (y !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${y} after "yes", wants the urgent line`); }
   for (const t of GEN) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`GEN: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
   for (const [t, row] of P) { n++; if (row && !ROWS.has(row)) bad.push(`P: ${JSON.stringify(t)}: its guard ${row} is not a named S7 row`);
     const s = String(A.typedText(t)); if (A.gapSign(s, p)) bad.push(`P: ${name}, ${u}: ${JSON.stringify(t)} is read by the four-gap net (sign ${A.gapSign(s, p)}), wants the guard`); } }
@@ -93,6 +97,9 @@ for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
 for (const [name, p] of SET.filter(s => s[2] && s[1].health !== 'diabetes')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar 55', 'sugar is 48']) {
   n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch' }, meal: 'lunch', text: t }), rep = r && r.reply;
   if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan: ${name}, ${kind}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
+for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health === 'preg')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar free 55', 'sugar patient hoon, aaj 50 aaya']) for (const un of [undefined, 'no']) {
+  n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch', unwell: un }, meal: 'lunch', text: t }), rep = r && r.reply;
+  if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan QG: ${name}, ${kind}, ${un}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);

@@ -259,7 +259,7 @@
   {
    "id": "gap-low-count-touch-urgent",
    "plan": true,
-   "s7": "Guard: a unit or count word right after the number is not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
+   "s7": "Guard: a unit or count word right after the number means the number is not a sugar reading, so the plan stands even where a low reading alone is urgent (owner, 11 Dec, Decision 1: \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\", gated on 0 new referrals on NUMERIC_ASKS_200; owner, 12 Dec, \"Always urgent\"). Marked plan: guard-touch.js excuses the plan only where the low reading is the base's one urgent sign; any other urgent sign typed elsewhere keeps its line.",
    "pairs": [
     [
      "[0-9]+",
