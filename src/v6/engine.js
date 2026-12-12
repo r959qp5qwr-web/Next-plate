@@ -1233,7 +1233,10 @@ function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?tex
   var a=typedReply(t,p,unwell),b=typedReply(t.replace(/\uE001/g,""),p,unwell),x=trRank(a),y=trRank(b);
   if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
   return y>x?b:a;}
-function typedReply(t,p,unwell){var g=gapSign(t,p);if(g===1){g=0;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};if(unwell==="yes")return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};}   /* the four-gap net: never asked about, read after "No" too */
+function typedReply(t,p,unwell){var g=gapSign(t,p),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
+  if(unwell==="no")return r;if(unwell==="ask"&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};
+  return r&&r.urgent?r:{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};}   /* "yes", a caller that cannot ask, or a referral beside it (both signs typed, as typedReferral joins them): the urgent line */
+function typedReply0(t,p,unwell,g){   /* the four-gap net: never asked about, read after "No" too */
   if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!g&&!referFor(t,p))return null;
   return g===3||urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
