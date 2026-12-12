@@ -80,9 +80,21 @@ for (const un of UNIT) GEN.push(`55 ${un}`, `48${un.replace(/ /g, '')}`);
 // any low reading is urgent whatever sign word follows, or none (owner, 12 Dec, "Always urgent")
 for (const sw of ['', ', shakiness', ', diziness', ', weekness', ', ghbrahat', ', chakker', ', sweting', ', shivring', ', haath kaamp', ', gidiness', ', theek hoon'])
   for (const v of [20, 33, 52, 69]) GEN.push(`sugar ${v}${sw}`);
-// the same class generated: every person, age and medicine guard, every mark that does not touch, four values (safety audit of d6cd94a, M1)
-for (const w of ['insulin', 'metformin', 'tablets', 'tablet', 'units', 'mg', 'mom', 'papa', 'age', 'weight', 'nani']) for (const sep of [',', '.', ';', ' ,', ', ', '. ', '; ', ' ; ', '\n'])
-  for (const v of [20, 48, 55, 69]) GEN.push(`sugar check after ${w}${sep}${v}`, `fasting sugar ${w}${sep}${v} aaya`);
+// the same class generated, from the page's own lists: every person, age and medicine word the engine guards (GAPWHO, GAPMED, with each "s?" read both ways), every
+// unit word below, and "sugar free/patient/wala", across every mark that does not touch: each ASCII mark, the Unicode dashes, the full-width marks and the five line
+// breaks, glued, spaced and followed by a space, and the spaced, doubled and edge hyphens (safety audit of d6cd94a, M1; safety audit of c7649c9, M1: 9 hand-picked marks
+// let a colon, slash, bracket or "!" mutant through)
+const words = re => { const out = []; for (const w of re.source.replace(/^\^\(\?:/, '').replace(/\)\$$/, '').split('|')) { if (!/^[a-z]+(s\?)?$/.test(w)) throw new Error('guard list form moved: ' + w);
+  if (w.endsWith('s?')) out.push(w.slice(0, -2), w.slice(0, -1)); else out.push(w); } return out; };
+const WHOMED = words(A.GAPWHO).concat(words(A.GAPMED));
+if (WHOMED.length < 60) throw new Error('guard lists not read from the page');
+const MARK1 = [...'!"#$%&\'()*+,./:;<=>?@[\\]^_`{|}~', '‒', '–', '—', '―', '−', '﹘', '﹣', '－', '，', '．', '：', '；', '！', '？', '（', '）', '／', '、', '。', '＂', '＇'];
+const MARKS = []; for (const c of MARK1) MARKS.push(c, ' ' + c + ' ', c + ' ');
+MARKS.push('\n', '\r\n', '\r', '\u0085', ' ', ' ', ' \n ', ' - ', '--', ' -- ', ' -', '- ');
+for (const w of WHOMED) for (const sep of MARKS) { GEN.push(`sugar check after ${w}${sep}55`); }
+for (const w of ['insulin', 'tablets', 'mom', 'age', 'mg']) for (const sep of MARKS) for (const v of [20, 48, 69]) GEN.push(`sugar check after ${w}${sep}${v}`, `fasting sugar ${w}${sep}${v} aaya`);
+for (const un of ['g', 'days', 'kg', 'mins', 'people', 'pages', 'cal', 'years', 'times']) for (const sep of MARKS) for (const v of [20, 55, 69]) GEN.push(`sugar ${v}${sep}${un} se aisa hai`);
+for (const g of ['free', 'patient', 'patients', 'wala', 'wali', 'wale']) for (const sep of MARKS) for (const v of [20, 55, 69]) GEN.push(`sugar${sep}${g} ${v}`);
 const QG = [];
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));

@@ -1,78 +1,81 @@
 VERDICT: FAIL
 BUILD: 83d5871f87ed141bde4d1b1305c5bc32b9688da25d52a5df957d0517a4d8d077
 
-## Safety audit of d6cd94a (branch claude/nice-hawking-307ljy), 12 Dec 2026. Seventh independent audit; it replaces the write-up of ab0b489 that stood here.
+## Safety audit of c7649c9 (branch claude/nice-hawking-307ljy), 12 Dec 2026. Eighth independent audit; it replaces the write-up of d6cd94a that stood here.
 
-Scope: whether the d6cd94a edit to medsReferProfile (src/v6/app.js:348) closes B1 of the ab0b489 audit as a class, on every path that reads the set-up it makes, and what it could newly break: the "Warn them" low-sugar referral under the hold, guardOut(), urgStore, and the hold on kidney and pregnancy set-ups. Also whether the new test (test/safety/hold-kp.js) and the gap-net.js edit can fail. np-core is unchanged from ab0b489, so S1-S6 and S8-S12 were not probed again.
+Scope: c7649c9 changes tests only (test/safety/gap-net.js, 9 lines; no file under src/ changed since d6cd94a, checked with `git diff --stat d6cd94a c7649c9`). I checked whether M1 of the d6cd94a audit is closed as a class: a person, age or medicine word before a low reading across a mark that does not touch. I also tried the same class on the other two gap-net guards (a unit after the number; "sugar free/patient/wala"), and ran fresh probes on S7 and S1. Probes ran on the np-core of hosted/v6/index.min.html (the page src/v5/server.ts loads), and the mutants on scratch copies of hosted/v6/index.html.
 
-Chain on d6cd94a (run by me): `npm run -s build` exit 0, no change in the tree after it; `npm run -s rules` exit 0; `npm run -s words` exit 0; `npm run -s safety`: run in two pieces. The first run stopped at my session's 30-minute limit during hold-browser.js, after every earlier step had passed, so it never exited (log /tmp/claude-0/s/043816705069/scratchpad/a7/safety.log; hold-kp.js gave 10 cells and 0 counter-examples on each page). I then ran hold-browser.js and every later step in one chain, which exited 0 (/tmp/claude-0/s/043816705069/scratchpad/a7/safety2.log). Fingerprint 83d5871f before the build, after it and at the end.
+Chain on c7649c9 (run by me):
+- `npm run -s build`: exit 0, with no change in the tree after it.
+- `npm run -s rules`: exit 0.
+- `npm run -s words`: exit 0, run once before and once after this file was written.
+- `npm run -s safety`: exit 0, in one run in the background (log /tmp/claude-0/s/043816705069/scratchpad/a8/safety.log). It passes while M1 below stands. My mutant runs shared the machine with it, and no step timed out.
+- Fingerprint 83d5871f before the build, after it, midway, and at the end (`bash test/ux/manifest.sh`).
+
+The engine is sound on the class. The test is not: it can fail for four marks but not for the rest.
 
 ## Findings
 
-No BLOCKER. One MAJOR, in the tests; the shipped code gives the urgent line on every string below.
-
-### M1 (MAJOR, S7 test that cannot fail, tier 1 typed disclosure): a person, age or medicine word before a low reading across a comma, full stop or semicolon
-- The property: a guard word touches the number only across whitespace or one hyphen (round 21; docs/SAFETY-INVARIANTS.md:210, row gap-low-person-touch). So "fasting sugar after metformin, 58" is a reading, and the urgent line on every set-up.
-- Counter-example to the tests: a scratch copy of hosted/v6/index.html whose touch rule (src/v6/engine.js:1221, `([^\S\n\r\u0085\u2028\u2029]+|-)$`) also accepts `[,.;]\s*` before the number. On that copy, these texts go from the urgent line to a plain plan on every set-up (diabetes with medicines No and Yes, no condition) on "ask" and "no":
-  - "fasting sugar after metformin, 58"
-  - "sugar tablets, 55 aaya subah"
-  - "sugar check after insulin. 52 tha"
-  - "reading after 2 tablets, 60"
-  - "sugar with mom, 55"
-- These tests all pass on that copy: gap-net.js (0 counter-examples), check, recorded, typed-months, typed-order, guard-touch, regress, compose, noframe, corpus, carve, inject, intake, typed-meds, ask-unwell and typed-first. Each exited 0 (logs: /tmp/claude-0/s/043816705069/scratchpad/a7/mwho_*.log).
-- guard-touch.js counts 0 cells for gap-low-person-touch, gap-low-person-touch-urgent, gap-low-dose-touch and gap-low-dose-touch-urgent in this run's log, and no test file holds a medicine, person or age word before a low number across punctuation (searched test/ for such strings: none).
-- The same check for the other two guards: a copy whose unit rule accepts a comma, full stop or semicolon gives 46 gap-net.js counter-examples (the d6cd94a strings catch it). A copy whose "sugar free/patient" touch accepts a newline gives 6 ("sugar\nfree 55").
-- Smallest fix: add the five strings above to gap-net.js L (wants the urgent line on every set-up), and make guard-touch.js count cells for the person and dose rows, or drop those rows from its count.
+### M1 (MAJOR, S7 test that cannot fail, tier 1 typed disclosure; carried from the d6cd94a audit, now narrowed): the person, age and medicine guard is tested across only a comma, a full stop, a semicolon and a line break
+- The property: a guard word touches the number only across whitespace or one hyphen. Every other mark is a boundary (docs/SAFETY-INVARIANTS.md:210 and :212, rows gap-low-person-touch and gap-low-dose-touch; the round 21 touch rule in src/v6/engine.js:1221). So "sugar after insulin: 55" is a reading, and gets the urgent line on every set-up.
+- The shipped code keeps it. My probe put 66 guard words (every form GAPWHO and GAPMED name) with 60 marks (22 ASCII marks, the CJK and full-width comma and full stop, the en and em dash, five kinds of line break, spaced forms, and "and", "aur", "then", "phir", "to"), 7 values and 5 frames. Over six set-ups and "ask", "no" and no answer that is 2,494,800 cells, and 0 do not give the urgent line.
+- Counter-example to the tests: a scratch copy of hosted/v6/index.html whose touch rule (engine.js:1221, `([^\S\n\r\u0085  ]+|-)$`) also accepts `:\s*` before the number (mutant W_colon). On that copy these texts plan on every set-up, on "ask" and on "no":
+  - "sugar after insulin: 55"
+  - "Glucose — after tablets: 49"
+  - "fasting sugar metformin: 58 aaya"
+  - Over my probe set, 41,580 cells lose the urgent line.
+- These all pass on W_colon, each with exit 0 (logs /tmp/claude-0/s/043816705069/scratchpad/a8/gn_m_W_colon.log and r_W_colon_*.log):
+  - gap-net.js (20,962 checks, 0 counter-examples);
+  - check, recorded, typed-months, typed-order, guard-touch, regress, compose, noframe, corpus, carve, inject, intake, typed-meds, ask-unwell and typed-first.
+- The same holds for a slash (`\s*\/\s*`: "sugar check post insulin / 48"), an opening bracket ("sugar after pills (55) kya khaun") and `!` or `?` ("sugar after insulin! 55"). Each mutant loses 83,160 cells and gives gap-net.js 0 counter-examples. W_slash, W_paren and W_bang also pass guard-touch, compose, corpus and regress (r2_*.log).
+- Why: gap-net.js:84 generates only `, . ;` (glued and spaced) and a line break. guard-touch.js, the test that reads the whole mark table, has no person, age or medicine word in its GUARDS (181 words; none of insulin, metformin, tablet(s), units, mg, mom, papa, age, weight or nani). Its log again counts 0 cells for gap-low-person-touch, gap-low-dose-touch and their -urgent rows. So no test reads this guard across any mark but those four.
+- The other two guards are now covered by the tests:
+  - Unit after the number: mutants that let a comma, a colon, a slash, any whitespace or any mark touch the unit give gap-net.js 26, 0, 0, 10 and 56 counter-examples. guard-touch.js fails on the colon and slash mutants ("sugar 55:calories" and "sugar 55 / calories" are planned; r2_U_colon_guard-touch.log, r3_U_slash_gt.log).
+  - "sugar free/patient": mutants with a comma, a colon, any whitespace or any mark give gap-net.js 0, 0, 6 and 6. guard-touch.js fails on the comma and colon mutants ("sugar,free 55" and "sugar:free 55" are the question; r_F_comma_guard-touch.log, r3_F_colon_gt.log).
+- Smallest fix: in gap-net.js:84, take the marks from the boundary table guard-touch.js documents (every ASCII mark, the en and em dash, the five line breaks, a spaced and a doubled hyphen; each glued, spaced, and with a trailing space), not nine hand-picked marks. A scratch copy that does this for all three guards (/tmp/claude-0/s/043816705069/scratchpad/a8/gapnet_wide.js, about 90,000 checks):
+  - reads all 32 ASCII marks (the 22 above and `$ [ \ ] ^ _ { }` and the backtick, on 10 guard words), and gives 0 counter-examples on all three built pages;
+  - fails all 16 of my mutants, with 108 to 45,770 counter-examples each.
+  - Adding the person, age and medicine words to guard-touch.js GUARDS would also close it, at a far larger cost per run.
 
 ### Minor
-- m1 (tests, new; minor because hold-kp.js does catch the old line, 16 counter-examples): hold-kp.js reaches the class by one way in only: tab B's storage event arrives in tab A, and the log sheet stays open. Two other ways in are closed on d6cd94a, but no test drives them:
-  - (a) The storage event does not arrive (a request in flight, or a browser that drops it). Then api() learns of the move only from storeCheck() ("moved", app.js:382).
-    - Set-up: hold stored, diabetes with medicines No, "sugar low hai" typed in the Rescue dish box, or "sugar free 55" in the Plate ask box. Tab B moves to kidney or pregnancy, tab A's storage event is blocked, and the client presses Enter.
-    - On a scratch copy of the min page with the old line, the client saw the urgent line only through the blocked card, from a flag stored as "ask", not true (2 cells).
-    - On d6cd94a: the urgent line and flag true, on both pages.
-  - (b) The one-tap question is already on screen when the set-up moves, and the client taps No.
-    - Set-up: hold, diabetes with medicines No, "sugar free 55" asks; tab B moves to kidney or pregnancy; the client taps No.
-    - On the old line, the log note said "Your coach and doctor should plan this with you..." with no urgent line (pregnancy). The Plate ask showed no urgent line at all and stored no flag (kidney, storage event blocked).
-    - On d6cd94a: the urgent line on Plate, Rescue and the log sheet, kidney and pregnancy, No and Yes.
-  - Smallest fix: in hold-kp.js, add a cell that blocks tab A's storage event (`addInitScript` with a capture listener that calls `stopImmediatePropagation`) for the ask box and the dish box, and a cell that answers No on the question after the move.
-- m2 (tests, carried from the ab0b489 m1): the unit-word half is closed (46 counter-examples on a scratch copy). The person and dose half is M1 above. guard-touch.js also counts 0 cells for gap-low-sugar-patient-touch and its -urgent row; gap-net.js catches a newline touch there (6), so no counter-example is open on that row.
-- m3 (tests, carried from the ab0b489 m2): gap-net.js:101 still reads plan() for kidney and pregnancy only with no answer and with "no". It does not read "ask" or the log.
+- m1 (tests, carried unchanged from the d6cd94a audit): hold-kp.js still drives only the storage-event path. It does not cover a blocked storage event (storeCheck "moved"), or No tapped on a question already on screen when the set-up moves. Both are closed in the app on d6cd94a, and no app code has changed since. It still matters as a test gap, because the d6cd94a fix is guarded by one way in only.
 
 ### Cosmetic
-- The ab0b489 c1 is closed: the comment at gap-net.js:50 now sits above the strings it names.
+- c1: gap-net.js:83 says "every person, age and medicine guard, every mark that does not touch", but it lists 11 of the 66 guard-word forms and 9 marks.
 
-### Backlog
-- Nothing new. Not re-raised: "haath kaanp rahe hain" alone plans on every set-up, the hold included, on d6cd94a and on the old line alike. "kaanp" is on the owner's recorded backlog (handoff-next-plate.md:363). I searched eval/ for "kaanp" and "kanp" and found none.
+### Backlog (tier 2; does not fail the audit)
+- S1: a regional name with a wrong but non-empty tag ("plain") is offered with the food left out: "Godhuma dosa" (Telugu for wheat), with wheat left out, and "Bhatmas" (Nepali for soybean), with soya left out, in five forms each. With the tag list empty, both are dropped. This is tier 2 by definition (a wrong but non-empty tag on a name the lists do not know), inside the owner's open "tier-2 regional names". Searched eval/ and test/safety/corpus* for godhuma and bhatmas (any case): none.
 
-## B1 of ab0b489, checked as a class
-- Callers: medsReferProfile has two callers. api() (app.js:391, trp) feeds typedReferral (app.js:392) and urgStore (app.js:396). guardOut() (app.js:347) feeds composedWhy (app.js:232) and hookProf (app.js:237). The only other typedReferral caller in app.js is logOther's store-gone check (app.js:1140). That check runs only after "Remove my data", which also deletes the hold (app.js:1198).
-- Built code: the function text in hosted/v6/index.html and its minified twin in hosted/v6/index.min.html (`ba`) were evaluated on 48 set-ups (health none, bp, diabetes, kidney, preg, null, missing, empty, "Kidney"; five medicines answers; null and empty objects). The two pages agree. On every set-up that is not kidney or pregnancy the output equals the old line, so "Warn them" is unchanged there by construction. Kidney and pregnancy keep their health.
-- Engine, through api()'s typed path on the min page's np-core:
-  - Set-ups: nine kidney and pregnancy set-ups as profileOut() sends them (kidney; preg; diabetes with kidney and with preg, medicines yes, no or unsure; kidney with preg).
-  - Answers: "ask", "no", "yes" and none.
-  - Texts: 139,148, from every file in test/safety/corpus, eval/*.json and NUMERIC_ASKS_200_r1.txt (5,009,328 cells). My 49 hand strings were run on their own (below).
-  - Results: under the hold, 0 cells lose the urgent line that the same set-up without the hold gives. 0 cells are lower than on the old line. 82,620 cells are higher (the B1 class, now the urgent line).
-  - Over 22 set-ups and 49 hand strings (4,312 cells), no set-up that is not kidney or pregnancy changed.
-- Chromium, full and min pages, hold stored, tab B moves to kidney or pregnancy:
-  - Storage event blocked in tab A, so storeCheck "moved" is the only signal: four texts on the log sheet, the Plate ask box and the Rescue dish box. That is 24 cells per page plus 3 controls with no hold, and every cell gives the urgent line and flag true. On the old line (min page) two of these cells fail: the urgent line shows only from a flag stored as "ask".
-  - Question on screen, then No or Yes: 12 cells with the storage event delivered (full page) and 12 with it blocked (min page). Every cell shows the urgent line. Where the event arrives, Plate and Rescue redraw as the blocked card with the urgent line (flag "ask"). On the old line, No gave the plain referral (2 of 2 cells).
-- What the edit could newly break:
-  - "Warn them": hold stored, diabetes with medicines No, no condition and high BP; "feeling shaky, what should I eat", "ghabrahat ho rahi hai" and "haath kaanp rahe hain"; Plate, Rescue and the log sheet. That is 27 cells per page, identical on the full page, the min page and a scratch copy with the old line. The first two strings give the urgent line in every cell.
-  - Hold with kidney or pregnancy from load: Plate and Rescue show the blocked card, not the hold card. When tab B moves the set-up back to diabetes with medicines No, the hold card returns on both tabs.
-  - meds_typed: it is reached (app.js:402) only after the kidney and pregnancy return (app.js:397), so the edit cannot reach it.
-  - urgStore reads only pr.meds, which is "yes" before and after the edit.
-  - guardOut(): on kidney and pregnancy under the hold, medsUsual(guardOut()) is now 0, not the usual size. That matches the same set-up without the hold (medsUsual reads health "diabetes" only). Kidney and pregnancy draw no plates and no Rescue dish (blocked(), app.js:848, 945, 1031), and the page's own writes keep health and the ticked conditions in step (app.js:45, 552), so no plate reaches composedWhy there.
-- The tests can fail: hold-kp.js on scratch mutants gives 16 counter-examples with the old line (full page), 16 (min page), and 8 with a kidney-only line (the pregnancy cells).
+### For the owner (not graded)
+- These typed readings are outside the engine's reading words (GAPREAD and GAPMGDL, src/v6/engine.js:1200-1212: sugar, shugar, suger, glucose, glucometer, reading, readings, fasting, pp, fbs, rbs, mg/dl), and they plan on every set-up:
+  - "ppbs 58" (the common lab short form for a reading after a meal);
+  - "sugr 55" and "suagr 55 tha" (typed spellings);
+  - "insulin lagaya tha, ab 55 dikha raha" (no reading word at all).
+  Not graded: that list is the owner's (Decision 1, 11 Dec), and handoff-next-plate.md:167 treats the like word BSL, and mmol, as owner-open. "ppbs" and "sugr" are not on that open list yet, so they need an owner decision. Searched eval/, test/safety/corpus, corpus-gen and corpus-ref for ppbs, sugr, suagr, shuger, sugur: none. I do not propose a list; the owner decides.
+
+## The d6cd94a findings, checked
+- M1: closed for a comma, a full stop, a semicolon and a line break. The five strings are in L (gap-net.js:54), and GEN adds the generated family (gap-net.js:83-85). My a7 copy mWho.html now gives 5,330 gap-net.js counter-examples (run by me), and the built pages give 0. Not closed for the rest of the marks: see M1 above.
+- m1 (hold-kp.js): not done, carried as m1 above.
+- m2 (guard-touch.js counts 0 cells for the person and dose rows): not done. It is the cause of M1 above. For the unit and sugar-free rows, guard-touch.js does read the table (it fails my U_colon, U_slash, F_comma and F_colon mutants), so only the person and dose half is open.
+- m3 (plan() for kidney and pregnancy on "ask"): done (gap-net.js:106). The log kind is still not read there; plan() refers kidney and pregnancy before any kind (engine.js:1347), so this is coverage only.
 
 ## Probed
-- Chain: build, rules, words, safety (as above).
-- 49 hand strings of my own: Hinglish sugar-low signs ("sugar bahut neeche chali gayi, khichdi chalega?", "gur kha lu? shaky lag raha hai", "my sugar went low while fasting for navratri"), Devanagari urgent words, pregnancy and kidney signs, self-harm, doses beside readings. They were read on 22 set-ups and four answers, with the hold, without it and on the old line (4,312 cells).
-- The corpus class sweep (5,009,328 cells) and the 48-case function comparison, as above.
-- Chromium: 54 moved-path cells, 24 question cells, 54 "Warn them" cells and 4 load-and-move cells on d6cd94a; 4 on old-line copies; hold-kp.js on three mutants.
-- gap-net.js on d6cd94a (0) and on three engine copies: the unit rule (46), the sugar free/patient touch (6) and the person and dose touch (0, M1). The 15 other engine-level safety tests on the last copy (all exit 0).
+- typedReferral on the built min page:
+  - the person, age and medicine class: 2,494,800 cells (66 words x 60 marks x 7 values x 5 frames x 6 set-ups x 3 answers), 0 not urgent;
+  - the unit class: 220,320 cells (68 unit words x 27 marks x 4 values x 3 frames x 5 set-ups x 2 answers), 0 not urgent;
+  - "sugar free/patient/wala" across a mark: 12,240 cells, 0 not urgent;
+  - the same words touching (space, hyphen, tab, no-break space, double space, ideographic space): 5,760 cells, 0 cells below the question on the ask or the urgent line on kidney, pregnancy and "yes".
+- 33 hand strings of my own (Hinglish, lab short forms, symbols, number words), on five set-ups, "ask" and "no". Eight plan: four are in "For the owner" above, two (BSL, mmol) are owner-open, and two are a number in words ("sugar fifty five") or a bound ("sugar under 70 today"), which the net does not read by design.
+- plan() on meals, rescue and log: 9 strings with a colon, slash, bracket or `!` before the number, on five set-ups and four answers (540 cells). All 540 give the urgent line.
+- 16 engine mutants on scratch copies of hosted/v6/index.html:
+  - 7 on the person, age and medicine touch, 5 on the unit touch, 4 on the sugar-free touch;
+  - run through gap-net.js and through my widened copy;
+  - W_colon and F_comma also through 15 text scripts;
+  - U_colon, W_slash, W_paren and W_bang also through guard-touch, compose, corpus and regress; F_colon and U_slash through guard-touch.
+- S1: 1,120 checkMeal cells. 112 regional and plural names for dairy, nuts, wheat and soya, with that food left out, in five forms, with no tag and with "plain". 10 cells are offered, all tier 2 (backlog).
 
 ## Not inspected
-- S1-S6 and S8-S12 (the plate check, swaps and one-tap changes, Rescue moves, the log figures). d6cd94a changed none of their code, and np-core is unchanged from ab0b489, so the chain's results are the only reading of them here.
-- src/v5/server.ts and src/v6/params.js were not re-read; no clinical figure was checked (this round changed none).
-- A hand-edited store with health "kidney" and no ticked conditions. The page's own writes cannot make it, and api() still refers it.
-- Browsers other than Chromium.
+- S2-S6 and S8-S12 were not probed by me this round. np-core and app.js are unchanged since d6cd94a; the chain's results are the only reading of them here.
+- The browser paths (hold-browser, two-tabs, toast-browser, hold-kp) were not run on any mutant; they ran only in the chain.
+- W_slash, W_paren, W_bang and U_colon were not run through check, recorded, typed-months, typed-order, noframe, carve, inject, intake, typed-meds, ask-unwell or typed-first. W_colon, which passed all of these, has the same shape.
+- src/v5/server.ts and src/v6/params.js were not re-read; no clinical figure was checked, since this round changed none.
