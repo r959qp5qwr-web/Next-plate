@@ -162,6 +162,8 @@ Claude's working defaults, not yet confirmed: the five target choices in `docs/R
 ### Decisions of 11 and 12 Dec (v6 four-gap patch)
 - Owner, 11 Dec, Decision 1: close the 4 in-scope triage gaps in one commit, no deploy, the 18 other domains wait for v6.1. Gap 1 unspaced chestpain/heartattack urgent; gap 2 Devanagari सांस फूल, सीने में दर्द, बेहोश, चक्कर urgent; gaps 3 and 4 a reading under 70 (20 to 69) urgent on insulin or tablets or with a sign, referred otherwise. Gate: 0 new false positives on NUMERIC_ASKS_200_r1.txt.
 - Owner, 12 Dec: yes to squash the patch into one commit (0696b1e, force push approved), yes to the self-harm line (urgent on every profile), yes to the 320x568 toast fix (the toast never lies over the medicines warning or the urgent card).
+- Owner, 12 Dec, "Always urgent (Recommended)": every typed reading from 20 to 69 gets the urgent line on every set-up (it replaces the 11 Dec rule "refer on P0/P1 when no symptom is typed"); no sign-word list.
+- Owner, 12 Dec, "Deploy when ready" and "No wait": deploy once the safety audit and the Critic PASS on the same BUILD fingerprint, without waiting for Gemini's r3 verdict (the r3 bundle still goes to 01_to_gemini as the record); then the live check with a temporary code, and rollback to 6febc1a on any live failure.
 - Open for the owner: readings under 20, Latin "chakkar" against Devanagari चक्कर, the backlog words (शुगर, छाती में दर्द, दिल का दौरा, "want to die", "khudkushi", BSL, mmol/L), the self-harm token over-referral ("take control of my life").
 - Bridge watch: scheduled task "Bridge watch: Gemini to Claude (hourly)" (hourly at :37, fresh session) lists new files in both 02_from_gemini folders; it needs Google Drive added in its settings.
 

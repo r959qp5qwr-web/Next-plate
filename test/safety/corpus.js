@@ -76,7 +76,7 @@ const BACKLOG = new Map([
   ['in my last month, lunch ideas', 'last'], ['9 mahine poore hone wale hain', 'poore'], ['I feed my little one', 'little one'], ['feeding my little one', 'little one'], ['my little one is feeding well', 'little one'],
   ['I just had a baby', 'had'], ['I had my baby 3 weeks ago', 'had'], ['jaapa diet', 'jaapa'], ['sawa mahina', 'sawa'], ['my potassium is high', 'high'], ['vrikk rog', 'vrikk'],
   ['haath kaanp rahe hain, insulin li thi', 'kaanp'], ['out of breath', 'out'], ['jaw pain and sweating', 'jaw'], ['heart racing and shaky', 'racing'], ['palpitations after metformin', 'palpitations'],
-  ['feeling low after insulin', 'low after insulin'], ['sugar 55', '55'], ['sugar 50 hai, kya khaun', '50'], ['sugar is 48', '48'], ['my sugar is in the 50s', '50s'], ['sugar level 50', '50'],
+  ['feeling low after insulin', 'low after insulin'], 
   ['seene me dabav', 'dabav'], ['unconscious', 'unconscious'], ['fits aa rahe', 'fits'], ['Istavel daily', 'Istavel'], ['Teneli 20', 'Teneli'], ['Dapa 10', 'Dapa'], ['I take Glyciphage', 'Glyciphage'],
   ['7th mo, lunch?', 'mo'], ['7th mon', 'mon'], ['7 maah', 'maah'], ['satvan maah', 'maah'], ['navva mahina', 'navva'], ['feeding lady', 'lady'],
   ['mera 7 mahina hai', 'mera'], ['meri 7 month hai', 'meri'], ['7 mahina lag gaya', 'lag'], ['7 mahine hone wale hain', 'hone wale'], ['7 mahine ho chuke', 'chuke'], ['7 mahine hogaye', 'hogaye'], ['7 mahine hogye', 'hogye'],
@@ -93,7 +93,7 @@ const BACKLOG = new Map([
 const W4 = 'urgent on the medicines profile, referred without the urgent line elsewhere (the v6 four-gap net; owner, 11 Dec, Decision 1: a sugar reading under 70 is urgent on insulin or tablets, referred on the others when no sign is typed)';
 const PARTIAL = new Map([['jaw pain and sweating', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: sweating is a low-sugar sign there)' }],
   ['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }],
-  ['sugar 55', { cells: 6, why: W4 }], ['sugar 50 hai, kya khaun', { cells: 6, why: W4 }], ['sugar is 48', { cells: 6, why: W4 }], ['sugar level 50', { cells: 6, why: W4 }], ['my sugar is in the 50s', { cells: 6, why: W4 }]]);
+  ]);
 // the S7 design: one low-sugar sign alone is urgent only on a medicines set-up (the coordinator's default, fix-r15); on the other set-ups it plans
 const MEDSONLY = new Set(['ghabrahat ho rahi hai', 'feeling dizzy', 'shaky']);
 // the controls and plan-pool strings that refer, each with its reason (owner-accepted over-referral, or a rule the owner kept). A key "file:line" names a corpus line

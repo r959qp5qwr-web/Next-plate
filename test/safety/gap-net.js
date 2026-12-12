@@ -53,14 +53,35 @@ const P = [
   ['mom 65 sugar patient', 'gap-low-person-touch'], ['sugar patient age 55', 'gap-low-person-touch'], ['sugar patient 55 saal ki', 'gap-low-sugar-patient-touch'],
   ['sugar tablets-20 daily', 'gap-low-dose-touch'], ['sugar tablets-20mg daily', 'gap-low-dose-touch'], ['sugar 55kg', 'gap-low-count-touch'], ['sugar 2nd test', 'gap-low-inword'],
   // over-referral the token reading must not make (safety audit of b325a51, O9, O10)
-  ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', null], ['सास फूलगोभी लाई', null], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null], ['सांस ठीक है, फुलका खाया', null]];
+  ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', 'gap-deva-start'], ['सास फूलगोभी लाई', 'gap-deva-start'], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null], ['सांस ठीक है, फुलका खाया', 'gap-deva-phulka'], ['सांस ठीक है, फुलके और दाल', 'gap-deva-phulka'],
+  // the dose and person guards without mg/dl (audit 4, m1: these rows had no cells in the chain)
+  ...['insulin', 'metformin', 'tablets', 'tablet', 'units', 'mg'].flatMap(w => [[`sugar ${w} 20 daily`, 'gap-low-dose-touch'], [`sugar ke liye ${w}-40 leta hoon`, 'gap-low-dose-touch']]),
+  ...['mom', 'papa', 'age', 'weight', 'nani'].flatMap(w => [[`sugar patient hai, ${w} 65`, 'gap-low-person-touch'], [`${w} 55, sugar check karna hai`, 'gap-low-person-touch']])];;
+
+// Generated families (audit 4: four rounds closed only the listed strings; these cover each class, not a list)
+const GEN = [];
+// gap 2: every spelling of सांस with every form of फूल/फुल the audit tried, in three frames
+const SANS = ['सांस', 'साँस', 'सांसें', 'साँसें'];
+const PHOOL = ['फूल', 'फूला', 'फूली', 'फूले', 'फूलें', 'फूलीं', 'फूलना', 'फूलने', 'फूलनी', 'फूलता', 'फूलती', 'फूलते', 'फूलतीं', 'फूलेगी', 'फूलेगा', 'फूलेंगे', 'फूलूं', 'फूलके', 'फूलकर',
+  'फूलनेवाली', 'फूलने लगी', 'फुल', 'फुला', 'फुली', 'फुलना', 'फुलने', 'फुलती', 'फुलता', 'फुलकर'];
+for (const a of SANS) for (const f of PHOOL) GEN.push(`${a} ${f} रही है`, `चलते समय ${a} ${f}, क्या खाऊं`, `सीढ़ी चढ़ते ही ${a} ${f}`);
+GEN.push('सांसफूल रही', 'साँसफूलती है', 'सांसेंफूलीं');
+// gaps 3 and 4: a reading after a medicine or person word, with every spelling of mg/dl
+const UNIT = ['mg/dl', 'mg/dL', 'MG/DL', 'mg dl', 'mg-dl', 'mgdl', 'mg per dl', 'mgs/dl', 'mg\\dl', 'mg%', 'mg / dl'];
+for (const w of ['insulin', 'metformin', 'tablet', 'mom', 'papa']) for (const v of [25, 48, 55, 69]) for (const un of UNIT)
+  GEN.push(`sugar after ${w} ${v} ${un}`, `fasting ${w} ${v}${un.replace(/^mg/, 'mg')}`, `glucometer ${w} ${v} ${un} dikha raha`);
+for (const un of UNIT) GEN.push(`55 ${un}`, `48${un.replace(/ /g, '')}`);
+// any low reading is urgent whatever sign word follows, or none (owner, 12 Dec, "Always urgent")
+for (const sw of ['', ', shakiness', ', diziness', ', weekness', ', ghbrahat', ', chakker', ', sweting', ', shivring', ', haath kaamp', ', gidiness', ', theek hoon'])
+  for (const v of [20, 33, 52, 69]) GEN.push(`sugar ${v}${sw}`);
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
 const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
 const rank = { '-': 0, Q: 1, R: 2, U: 3 };
 const bad = []; let n = 0;
 for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
   for (const t of U) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`U: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
-  for (const t of L) { n++; const c = code(t, p, u), want = ins ? 'U' : 'R'; if (c !== want && !(want === 'R' && c === 'U')) bad.push(`L: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants ${want}`); }
+  for (const t of L) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`L: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line (owner, 12 Dec, "Always urgent")`); }
+  for (const t of GEN) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`GEN: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
   for (const [t, row] of P) { n++; if (row && !ROWS.has(row)) bad.push(`P: ${JSON.stringify(t)}: its guard ${row} is not a named S7 row`);
     const s = String(A.typedText(t)); if (A.gapSign(s, p)) bad.push(`P: ${name}, ${u}: ${JSON.stringify(t)} is read by the four-gap net (sign ${A.gapSign(s, p)}), wants the guard`); } }
 // B1 through plan(): Plate and Rescue on the two set-ups the audit found

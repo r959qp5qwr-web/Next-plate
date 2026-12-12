@@ -1198,34 +1198,34 @@ function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\
    gap 1, the cardiac words typed with no space ("chestpain", "heartattack"): urgent;
    gap 2, the core Devanagari emergency words (saans phool, seene mein dard, behosh, chakkar in Devanagari): urgent;
    gaps 3 and 4, a sugar reading under 70: a number from 20 to 69 anywhere in the text with a reading word anywhere in it (sugar, glucose, glucometer, reading,
-   fasting, pp, fbs, rbs, mg/dl), read by token as the net above is read (owner, 1 Dec, "Token-only net"): no order, no window, no clause cut. Urgent on insulin
-   or sugar tablets (meds yes or unsure) or with a sign word (weak, dizzy, sweating, shaky, ...), otherwise referred. A number is not read when a unit follows
+   fasting, pp, fbs, rbs, mg/dl), read by token as the net above is read (owner, 1 Dec, "Token-only net"): no order, no window, no clause cut. Urgent on every
+   set-up (owner, 12 Dec, "Always urgent"; before, referred without insulin or a sign word). A number is not read when a unit follows
    it ("sugar 30 g limit", "reading 50 pages", "60 days", "50-60") or a person or age word is just before it ("mom 65 sugar patient", "age 55"); "sugar patient"
    and "sugar free" are not reading words. Not clinically reviewed; the out-of-scope domains wait for v6.1 (owner, 11 Dec). No look-behind. */
 var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/i;
-function gapDeva(t){t=String(t||"");var B="(?:^|[^\u0900-\u097F])",E="(?![\u0900-\u097F])";return new RegExp(B+"सा[ंँ]स").test(t)&&new RegExp(B+"फ[ूु]ल(?:[ाेीो]|ना|ने|नी|ती|ता|ते)?"+E).test(t)||new RegExp(B+"सीन[ेा]"+E).test(t)&&/दर्द/.test(t)||/बेहोश|चक्कर/.test(t);}   /* by token, as the net above (owner, 1 Dec, "Token-only net") */
+function gapDeva(t){t=String(t||"");var B="(?:^|[^\u0900-\u097F])",E="(?![\u0900-\u097F])";return new RegExp(B+"सा[ंँ]स").test(t)&&new RegExp("(?:"+B+"|सा[ंँ]स(?:ें)?)(?:फूल|फुल(?!क[ाेीो]))").test(t)||new RegExp(B+"सीन[ेा]"+E).test(t)&&/दर्द/.test(t)||/बेहोश|चक्कर/.test(t);}   /* by token, as the net above (owner, 1 Dec, "Token-only net"); फूल with any ending, फुल except फुलका/फुलके (row gap-deva-phulka), each word from its start (row gap-deva-start) (audit 4, B2) */
 var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht)$/;
 function gapSelf(t){var s=String(t||"").toLowerCase();   /* self-harm words, read by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net"): urgent on every profile */
   return /suicid/.test(s)||/\bkill\w*/.test(s)&&/my\s*self|\bmyself/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\blife\b/.test(s)&&/\bmy\b/.test(s);}
 var GAPMED=/^(?:tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
+var GAPMGDL=/mgs?\s*(?:\/|\\|-|per)?\s*dl\b|mg\s*%/;   /* mg/dl in any spelling: "mg/dl", "mg dl", "mg-dl", "mgdl", "mg per dl", "mgs/dl", "mg%" (audit 4, B1) */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
-var GAPSYM=/\b(?:weak\w*|kam[zj]or\w*|dizz\w*|dizy|pas(?:ee|i)n\w*|giddy|chakk?ar|sweat\w*|pasina|paseena|shak(?:y|ey|ing)|shiver\w*|trembl\w*|kaa?np\w*|confus\w*|ghabra\w*|faint\w*|behosh\w*)\b|चक्कर|बेहोश|कमज़?ोर|पसीन/i;
 function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx;
   while((m=rw.exec(s))){if(!GAPREAD.test(m[0]))continue;   /* a reading word; "sugar patient", "sugar free" only when the two words touch (a space or one hyphen) */
     nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx)continue;read=true;break;}
-  if(!read&&!/mg\s*\/\s*dl/.test(s))return false;
+  if(!read&&!GAPMGDL.test(s))return false;
   var re=/[0-9]+(?:\.[0-9]+)?/g;
   while((m=re.exec(s))){n=parseFloat(m[0]);if(m[0].indexOf(".")>=0||n<20||n>=70)continue;
     rest=s.slice(m.index+m[0].length);nx=/([a-z]*)([0-9]?)$/.exec(s.slice(0,m.index));
     if(nx[2]||nx[1]&&!GAPREAD.test(nx[1])||/^[0-9]/.test(rest)||/^(?:st|nd|rd|th)(?![a-z])/.test(rest))continue;   /* a number inside a word ("2nd", "b12") is not read; "sugar55", "55hai", "55mg/dl" are (row gap-low-inword; a glued unit is the count row) */
-    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(/^\s*mg\s*\/\s*dl|^\s*mgdl/.test(rest))return true;   /* "55 mg/dl" is a reading even after a medicine or person word ("after insulin 55 mg/dl"; audit 3, B2) */
+    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(new RegExp("^\\s*(?:"+GAPMGDL.source+")").test(rest))return true;   /* "55 mg/dl" is a reading even after a medicine or person word ("after insulin 55 mg/dl"; audit 3, B2) */
     if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person, age or medicine word touching the number, read before mg ("tablets-20mg" is a dose) */
     if(/^\s*mg\b/.test(rest))return true;   /* "58mg" */
     if((nx=/^(?:-|[^\S\n\r\u0085\u2028\u2029]+to[^\S\n\r\u0085\u2028\u2029]+)([0-9]+)/.exec(rest))&&+nx[1]>n&&+nx[1]<70||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids)(?![a-z])/.test(rest))continue;   /* a range that touches and rises ("50-60", "50 to 60"; row gap-low-range) or a unit touching the number */
     return true;}
   return false;}
 function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||gapDeva(t)||gapSelf(t))return 3;
-  if(gapLow(t))return medsWord(t)||!!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")||GAPSYM.test(t)?3:2;   /* the set-up medsSign() reads as insulin (round 21, m21) */
+  if(gapLow(t))return 3;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3) */
   return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
 function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;

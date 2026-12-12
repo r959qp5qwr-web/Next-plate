@@ -317,6 +317,14 @@
   {
    "id": "gap-low-inword",
    "s7": "Guard: a number inside a word (\"2nd\", \"b12\") is not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a number glued to a reading word, to mg or to any other word (\"sugar55\", \"55mg/dl\", \"55hai\") is read; a glued unit (\"55kg\") is the count row (safety audit of b325a51, B2)."
+  },
+  {
+   "id": "gap-deva-phulka",
+   "s7": "Guard: the short फुल before क is the bread फुलका/फुलके, not breathlessness; every other फुल and every फूल with any ending is read with सांस (owner, 11 Dec, Decision 1, gap 2: सांस फूल is urgent; audit of ec1a251, B2: fail closed on the verb forms)."
+  },
+  {
+   "id": "gap-deva-start",
+   "s7": "Guard: सांस, फूल/फुल and सीने are read only from the start of a Devanagari word (not inside another word, as सास is not सांस); सांसफूल glued is read (owner, 11 Dec, Decision 1, gap 2; audit of b325a51, O10)."
   }
  ]
 }

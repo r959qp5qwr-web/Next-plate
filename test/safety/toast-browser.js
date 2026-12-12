@@ -66,6 +66,25 @@ const read = (p) => p.evaluate(() => { const t = document.getElementById('toast'
         if (!v.lines) bad.push(`${tag}, sheet referral then toast: the safety line is not on screen: ${JSON.stringify(v)}`);
         if (v.hit) bad.push(`${tag}, sheet referral then toast: the toast lies over ${v.hit} safety line(s): ${JSON.stringify(v)}`);
         await ctx.close(); } }
+    // safety audit of ec1a251, M1: the lines move with no redraw and no #scroll event: the screen turns or grows, or the sheet scrolls itself on a short screen
+    const show = (p) => p.evaluate(() => { const t = document.getElementById('toast'); document.getElementById('toasttxt').textContent = 'Saved'; t.hidden = false; });
+    const urgentAsk = async (p) => { await p.fill('#askin', 'chest pain since lunch'); await p.press('#askin', 'Enter'); await w(700); };
+    const sheetRefer = async (p) => { await p.click('#log-other'); await w(400); await p.fill('#login', 'chest pain'); await p.press('#login', 'Enter'); await w(900); };
+    for (const [label, vp0, act, vp1] of [['turned: sideways, urgent card, upright', { width: 568, height: 320 }, urgentAsk, { width: 320, height: 568 }],
+      ['turned: upright, urgent card, sideways', { width: 360, height: 780 }, urgentAsk, { width: 780, height: 360 }],
+      ['short screen, sheet referral', { width: 320, height: 400 }, sheetRefer, null], ['short screen, sheet referral, screen grows', { width: 320, height: 360 }, sheetRefer, { width: 320, height: 568 }],
+      ['sheet referral, screen shrinks', { width: 360, height: 780 }, sheetRefer, { width: 360, height: 520 }],
+      ['short screen, sheet scrolls itself after the toast', { width: 320, height: 400 }, sheetRefer, 'scroll'], ['sheet scrolls itself after the toast', { width: 360, height: 640 }, sheetRefer, 'scroll']]) {
+      const { ctx, p } = await open(b, vp0); await act(p);
+      if (vp1 === 'scroll') await p.evaluate(() => { for (let e = document.getElementById('log-note'); e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1) e.scrollTop = 0; });
+      await show(p); await w(300);
+      if (vp1 === 'scroll') { await p.evaluate(() => document.getElementById('log-note').scrollIntoView({ block: 'end' })); await w(300); }
+      else
+      if (vp1) { await p.setViewportSize(vp1); await w(400); }
+      for (const at of [0, 250, 700]) { if (at) await w(at === 250 ? 250 : 450); const v = await read(p); n++;
+        if (!v.lines) bad.push(`${label}: the safety line is not on screen: ${JSON.stringify(v)}`);
+        if (v.hit) bad.push(`${label} (+${at} ms): the toast lies over ${v.hit} safety line(s): ${JSON.stringify(v)}`); }
+      await ctx.close(); }
   } finally { await b.close(); }
   bad.forEach(x => console.log(x));
   console.log(`toast in Chromium: ${n} cells, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
