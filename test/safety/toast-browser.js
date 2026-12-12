@@ -29,7 +29,7 @@ async function open(b, vp) { const ctx = await b.newContext({ viewport: vp });
   await p.evaluate((s) => localStorage.setItem('np6', s), JSON.stringify({ p: PROFILE, c: {}, ev: [], k: 'x' })); await p.reload(); await w(900); return { ctx, p }; }
 const read = (p) => p.evaluate(() => { const t = document.getElementById('toast'), r = t && !t.hidden ? t.getBoundingClientRect() : null;
   const box = (e) => { const q = e.getBoundingClientRect(); return { x: q.x, y: q.y, w: q.width, h: q.height }; };
-  const lines = [].map.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved'), e => (e.tagName === 'H2' && e.classList.contains('urgent') ? e.parentNode : e)).map(box).filter(q => q.h > 0);
+  const lines = [].map.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved,#log-note,#sheet [role="note"],#sheet h2.urgent,#unwell-card-l'), e => (e.tagName === 'H2' && e.classList.contains('urgent') ? e.parentNode : e)).map(box).filter(q => q.h > 0);
   const hit = r && r.height > 0 ? lines.filter(q => q.y + q.h > r.top && q.y < r.bottom && q.x + q.w > r.left && q.x < r.right) : [];
   return { shown: !!(r && r.height > 0), lines: lines.length, hit: hit.length, toast: r ? { y: r.top, h: r.height } : null }; });
 (async () => {
@@ -50,6 +50,21 @@ const read = (p) => p.evaluate(() => { const t = document.getElementById('toast'
         // and again after the page scrolls under the shown toast
         if (state !== 'plate' && v.shown) { await p.evaluate(() => { const s = document.getElementById('scroll'); s.scrollTop = Math.max(0, s.scrollTop - 120); }); await w(300); const v2 = await read(p); n++;
           if (v2.hit) bad.push(`${tag}, ${state}, after a scroll: the toast lies over ${v2.hit} safety line(s): ${JSON.stringify(v2)}`); }
+        await ctx.close(); }
+      // safety audit of 760cab2, M1: the order the other way round. (a) the toast is shown first on the plain plate, then the urgent card is drawn under it;
+      // (b) the log sheet is open on a referral (#log-note) and the toast is then shown. Neither fires a scroll event: the page must read the toast again
+      // after a redraw on its own.
+      { const { ctx, p } = await open(b, vp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); document.getElementById('toasttxt').textContent = 'Saved'; t.hidden = false; document.getElementById('scroll').dispatchEvent(new Event('scroll')); }); await w(300);
+        await p.fill('#askin', 'chest pain since lunch'); await p.press('#askin', 'Enter'); await w(700); const v = await read(p); n++;
+        if (!v.lines) bad.push(`${tag}, toast then urgent card: the safety line is not on screen: ${JSON.stringify(v)}`);
+        if (v.hit) bad.push(`${tag}, toast then urgent card: the toast lies over ${v.hit} safety line(s): ${JSON.stringify(v)}`);
+        await ctx.close(); }
+      { const { ctx, p } = await open(b, vp);
+        await p.click('#log-other'); await w(400); await p.fill('#login', 'chest pain'); await p.click('#log-go'); await w(900);
+        await p.evaluate(() => { const t = document.getElementById('toast'); document.getElementById('toasttxt').textContent = 'Saved'; t.hidden = false; }); await w(300); const v = await read(p); n++;
+        if (!v.lines) bad.push(`${tag}, sheet referral then toast: the safety line is not on screen: ${JSON.stringify(v)}`);
+        if (v.hit) bad.push(`${tag}, sheet referral then toast: the toast lies over ${v.hit} safety line(s): ${JSON.stringify(v)}`);
         await ctx.close(); } }
   } finally { await b.close(); }
   bad.forEach(x => console.log(x));

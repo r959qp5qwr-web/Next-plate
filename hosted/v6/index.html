@@ -3699,13 +3699,13 @@ function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\
    it ("sugar 30 g limit", "reading 50 pages", "60 days", "50-60") or a person or age word is just before it ("mom 65 sugar patient", "age 55"); "sugar patient"
    and "sugar free" are not reading words. Not clinically reviewed; the out-of-scope domains wait for v6.1 (owner, 11 Dec). No look-behind. */
 var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/i;
-function gapDeva(t){t=String(t||"");var B="(?:^|[^\u0900-\u097F])",E="(?![\u0900-\u097F])";return new RegExp(B+"सा[ंँ]स").test(t)&&new RegExp(B+"फ[ूु]ल"+E).test(t)||new RegExp(B+"सीन[ेा]"+E).test(t)&&/दर्द/.test(t)||/बेहोश|चक्कर/.test(t);}   /* by token, as the net above (owner, 1 Dec, "Token-only net") */
+function gapDeva(t){t=String(t||"");var B="(?:^|[^\u0900-\u097F])",E="(?![\u0900-\u097F])";return new RegExp(B+"सा[ंँ]स").test(t)&&new RegExp(B+"फ[ूु]ल(?:[ाेीो]|ना|ने|नी|ती|ता|ते)?"+E).test(t)||new RegExp(B+"सीन[ेा]"+E).test(t)&&/दर्द/.test(t)||/बेहोश|चक्कर/.test(t);}   /* by token, as the net above (owner, 1 Dec, "Token-only net") */
 var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht)$/;
 function gapSelf(t){var s=String(t||"").toLowerCase();   /* self-harm words, read by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net"): urgent on every profile */
   return /suicid/.test(s)||/\bkill\w*/.test(s)&&/my\s*self|\bmyself/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\blife\b/.test(s)&&/\bmy\b/.test(s);}
 var GAPMED=/^(?:tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
-var GAPSYM=/\b(?:weak\w*|kamzor\w*|dizz?y|dizziness|giddy|chakk?ar|sweat\w*|pasina|paseena|shak(?:y|ey|ing)|shiver\w*|trembl\w*|kaa?np\w*|confus\w*|ghabra\w*|faint\w*|behosh\w*)\b|चक्कर|बेहोश|कमज़?ोर|पसीन/i;
+var GAPSYM=/\b(?:weak\w*|kam[zj]or\w*|dizz\w*|dizy|pas(?:ee|i)n\w*|giddy|chakk?ar|sweat\w*|pasina|paseena|shak(?:y|ey|ing)|shiver\w*|trembl\w*|kaa?np\w*|confus\w*|ghabra\w*|faint\w*|behosh\w*)\b|चक्कर|बेहोश|कमज़?ोर|पसीन/i;
 function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx;
   while((m=rw.exec(s))){if(!GAPREAD.test(m[0]))continue;   /* a reading word; "sugar patient", "sugar free" only when the two words touch (a space or one hyphen) */
     nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx)continue;read=true;break;}
@@ -3714,8 +3714,9 @@ function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLower
   while((m=re.exec(s))){n=parseFloat(m[0]);if(m[0].indexOf(".")>=0||n<20||n>=70)continue;
     rest=s.slice(m.index+m[0].length);nx=/([a-z]*)([0-9]?)$/.exec(s.slice(0,m.index));
     if(nx[2]||nx[1]&&!GAPREAD.test(nx[1])||/^[0-9]/.test(rest)||/^(?:st|nd|rd|th)(?![a-z])/.test(rest))continue;   /* a number inside a word ("2nd", "b12") is not read; "sugar55", "55hai", "55mg/dl" are (row gap-low-inword; a glued unit is the count row) */
-    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person, age or medicine word touching the number, read before mg ("tablets-20mg" is a dose) */
-    if(/^\s*mg\b|^\s*mg\s*\/\s*dl|^mgdl/.test(rest))return true;   /* "58 mg/dl", "58mg" */
+    nx=/([a-z]+)([^\S\n\r\u0085\u2028\u2029]+|-)$/.exec(s.slice(0,m.index));if(/^\s*mg\s*\/\s*dl|^\s*mgdl/.test(rest))return true;   /* "55 mg/dl" is a reading even after a medicine or person word ("after insulin 55 mg/dl"; audit 3, B2) */
+    if(nx&&(GAPWHO.test(nx[1])||GAPMED.test(nx[1])))continue;   /* a person, age or medicine word touching the number, read before mg ("tablets-20mg" is a dose) */
+    if(/^\s*mg\b/.test(rest))return true;   /* "58mg" */
     if((nx=/^(?:-|[^\S\n\r\u0085\u2028\u2029]+to[^\S\n\r\u0085\u2028\u2029]+)([0-9]+)/.exec(rest))&&+nx[1]>n&&+nx[1]<70||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids)(?![a-z])/.test(rest))continue;   /* a range that touches and rises ("50-60", "50 to 60"; row gap-low-range) or a unit touching the number */
     return true;}
   return false;}
@@ -5145,9 +5146,10 @@ function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)ret
 var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);toastClear();setTimeout(toastClear,0);setTimeout(toastClear,150);}   /* read again after the tap's redraw (a refuse() comes before render()) */
 /* The toast never lies over the skipped-meal medicines warning or the urgent card (owner, 12 Dec, yes to the 320x568 toast fix): it goes to the top of the screen,
    and where it would cover one there too it is not shown (its sentence is still in #said). Read again while the page scrolls under it. */
-function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
+function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved,#log-note,#sheet [role="note"],#sheet h2.urgent,#unwell-card-l'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
 function toastClear(){var n=$("toast");if(!n)return;n.classList.remove("toast-top");if(n.hidden||!toastHits(n))return;n.classList.add("toast-top");if(toastHits(n))n.hidden=true;}
-(function(){var sc=$("scroll");if(sc)sc.addEventListener("scroll",function(){var n=$("toast");if(n&&!n.hidden)toastClear();},{passive:true});})();
+(function(){var sc=$("scroll");if(sc)sc.addEventListener("scroll",function(){var n=$("toast");if(n&&!n.hidden)toastClear();},{passive:true});
+  if(window.MutationObserver)new MutationObserver(function(){var n=$("toast");if(n&&!n.hidden)toastClear();}).observe(document.body,{childList:true,subtree:true});})();   /* read again after any redraw or when the sheet opens (audit 3, M1) */
 toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};   /* the tap's own line ("Counted for lunch") is not shown over a change the store does not hold */
 /* The notice after a tap whose write failed (round 13; round 14, safety audit of b54d20e, B1, m6 and c4). It is decided once, after the tap's last write, background
    writes of the same run included (a typed referral is answered and kept in the same tap), from the store: heldNow() asks whether the store holds the change, never one

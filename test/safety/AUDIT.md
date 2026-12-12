@@ -1,120 +1,72 @@
 VERDICT: FAIL
-BUILD: af5f6410ed0fb6860784c2a7d34e93134b5fe59b832f81b9cb0827581f048c88
+BUILD: 7b0e034e0ba7cffa4f53342432e37cddaf5e2b84185c0b837a103bef2a61658b
 
-## Safety audit of b325a51 (FAIL; this summary is the builder's copy of the auditor's report, the auditor's own write-up was lost from the working tree)
+## Safety audit of 760cab2 (branch claude/nice-hawking-307ljy; base 2a65267), 12 Dec 2026. Third independent audit; it replaces the builder's summary that stood here.
 
-- B1 (S7): a low reading with a medicine named in the text ("sugar 55, insulin leta hoon") was referred without the urgent line on set-ups without medicines.
-- B2 (S7): a reading glued to the next word ("sugar 55hai", "sugar55hai") was not read.
-- Fixed from the cd344e2 audit: B1, B2 (named forms), B3, B4, M1, m1, m2, m4. Nothing weaker than cd344e2 in 3,504 cells per v6 page.
-- MINOR: m6 (toast-browser.js does not call toast(), which is private), m7 (a range with a top of 70 or more planned), m8 (mg read before the dose guard).
-- Over-referral (safe side): O9 self-harm by token ("take control of my life", "kill" inside a word), O10 Devanagari by token (सास, फुलका, पसीने), O11 a hidden toast reaches only #said.
-- Owner questions: m3 readings under 20, m5 Latin chakkar, O12 backlog words. COSMETIC: c7 handoff decisions, c8 the toast-browser.js claim in SAFETY-INVARIANTS.
+Scope: the v6 four-gap net and the self-harm line (gapSign, gapLow, gapDeva, gapSelf, typedReply, typedReferral in src/v6/engine.js 1196-1238), the toast move (toastOut, toastHits, toastClear in src/v6/app.js 1090-1096), the closure of the b325a51 findings, and whether each guard is a named S7 row. Probes ran on the np-core of hosted/v6/index.min.html (the page src/v5/server.ts loads), through typedReferral() on six set-ups (no condition; diabetes with medicines no, yes and not sure; kidney with diabetes and medicines yes; pregnancy), on the ask and after "No", and through plan('meals'). The toast was read in Chromium on the built pages.
 
+Chain on 760cab2 (run by me): `npm run -s build` exit 0, no diff in the tree after it; `npm run -s rules` exit 0; `npm run -s words` exit 0; `npm run -s safety` exit 0. My own run stopped at a 30-minute tool limit after hold-browser.js. Every command up to that point passed (the chain uses &&). I ran the rest of the chain (two-tabs.js to codex.js) separately, and it exited 0. Logs: /tmp/claude-0/s/043816705069/scratchpad/safety_audit3.log and safety_rest.log in the same folder. These pass while the findings below stand: no test in the chain reads them.
 
-Safety audit of cd344e2 (branch claude/nice-hawking-307ljy; audited base 2a65267; live 6febc1a), 12 Dec 2026. This file replaces the audit of 4acaf3a.
-- **Scope:** the whole engine and app logic (src/v5/core.js, src/v6/engine.js, src/v6/params.js, src/v6/app.js, src/v5/server.ts) against docs/SAFETY-INVARIANTS.md, with weight on what changed: the v6 four-gap net (0696b1e: GAPCARD, GAPDEVA, GAPWHO, GAPMED, GAPREAD, GAPSYM, gapLow, gapSign, typedReply), the self-harm words (7c04c90: GAPSELF) and the toast move (cd344e2: toastClear, toastHits, .toast-top).
-- **Probes** ran on the np-core of hosted/v6/index.min.html (the page src/v5/server.ts loads by default) through typedReferral() and plan('meals') / plan('rescue'). `npm run -s build` reproduces the committed hosted/ files (no diff after the build).
-- **Tiers:** by the stop rule (SAFETY-INVARIANTS, watch list after 530a503: words the net already reads, in a frame it does not read, are tier 1; a new word is backlog) and the token-only net (owner, 1 Dec). Every counter-example below is a typed disclosure, honest in shape.
+## Findings
 
-## BLOCKER
+### B1 (BLOCKER, S7, tier 1, a regression from b325a51): the breathlessness phrase in its everyday Devanagari forms is planned on every set-up
+- Counter-examples (typed in the ask box, Rescue or the log; any set-up, the ask and after "No"): "सांस फूलने लगी है", "चलते समय सांस फूलती है", "साँस फूलना शुरू हो गया". At 760cab2 each is planned (plan('meals') builds a prompt; no referral, no urgent line). On b325a51 each was urgent on all six set-ups. The Latin twin "saans phoolne lagi hai" is still urgent.
+- Cause: src/v6/engine.js:1206, gapDeva. The O10 fix (db07544) added an end boundary after फूल: `new RegExp(B+"फ[ूु]ल"+E)` with `E="(?![ऀ-ॿ])"`. फूलना, फूलने, फूलती, फूली are the verb's forms; the bare stem फूल is rare in the phrase. Over-referral on फूलगोभी and फुलका was the trade the end boundary made, and it cost the owner's own word.
+- The test cannot catch it: test/safety/gap-net.js has only "सांस फूल रही है" and "साँस फूल रही" in its U list, and its Devanagari and self-harm controls carry a null row (the boundary guards are not named S7 rows; see m3).
+- Smallest fix: keep the start boundary on both words and drop the end boundary on फूल, or allow the verb endings: `"फ[ूु]ल(?:[ाेीो]|ना|ने|नी|ती|ता|ते)?"+E` (the cauliflower and phulka words do not end so). Checked in scratch: the three strings and "सांस फूल रही है" are read; "सास ने फुलका बनाया", "सास फूलगोभी लाई", "सांस ठीक है, फुलका खाया" and "साँस लेकर फूलगोभी" are not; NUMERIC_ASKS_200_r1.txt does not change. Add the three strings to gap-net.js U.
 
-**B1 (S7, the insulin-profile rule of Decision 1): a low reading is not urgent on a Kidney or Pregnancy set-up with medicines.**
-- `{health:"kidney", conds:["kidney","diabetes"], meds:"yes"}`, typed "sugar 55" (meals and rescue) -> plan() refers without the urgent line. The same profile with "shaky" -> the urgent line.
-- Same for `{health:"preg", meds:"unsure"}`.
-- Round 21 (decision (b), m21) made kidney or preg with meds yes or unsure an insulin or sugar-tablet set-up for medsSign(). gapSign() reads `p.health==="diabetes"` only.
-- File: src/v6/engine.js, gapSign() (the line `if(gapLow(t))return p&&p.health==="diabetes"&&...`).
-- Smallest fix: use medsSign's profile test, (diabetes, kidney or preg) with meds yes or unsure. Add the two profiles to the gap rows.
+### B2 (BLOCKER, S7, tier 1, a regression from b325a51): a reading in mg/dl after a medicine word is read as a dose
+- Counter-examples: "sugar after insulin 55 mg/dl", "fasting after metformin 60 mg/dl", "post insulin 48mg/dl", "glucometer insulin 52 mg/dl dikha raha". Diabetes with medicines yes or not sure: planned (a plate for a 48-60 reading on insulin). Every set-up without medicines: held as meds_typed (the "update My food" line, no referral, no urgent line); once the client updates My food to "yes" as the line asks, the plate is planned. On b325a51 each was urgent on the medicines set-ups and referred on the others.
+- Cause: src/v6/engine.js:1221-1222. The m8 change moved the dose guard (GAPMED word touching the number) in front of the mg reading, so "insulin 55 mg/dl" is skipped as a dose. mg/dl is a reading unit, never a dose; the row gap-low-dose-touch speaks of a dose and the m8 finding was about "tablets-20mg" only.
+- Smallest fix: read `/^\s*mg\s*\/\s*dl|^mgdl/` before the person and medicine guard, and keep the plain `mg` test after it (so "tablets-20mg" stays a dose). Add the four strings to gap-net.js L.
 
-**B2 (S7): "55mg/dl" with no space is not read; on insulin the meals are planned.**
-- "sugar 55mg/dl", "sugar 55mg/dL", "55mg/dl", "sugar 55mg", "fasting 55mg", diabetes with meds yes -> PLAN (the model plans). "sugar 55 mg/dl" -> urgent.
-- Also "sugar55" -> PLAN.
-- Cause: the number-inside-a-word test (`/^[a-z0-9]/` on the text after the number) runs before the mg/dl test, and the comment says "58 mg/dl" is read.
-- Tier 1: sugar, the number and mg/dl are words the net reads, in a frame it does not read.
-- File: src/v6/engine.js, gapLow(), the `continue` before `if(/^\s*mg\s*\/\s*dl\b/.test(rest))`.
-- Smallest fix: test mg/dl (with or without a space) before the inside-a-word test; read a reading word joined to the number ("sugar55").
+### B3 (BLOCKER, S7, tier 1): a low reading with a sign word, in a common spelling of GAPSYM's own words, gets no urgent line on set-ups without medicines
+- The owner's 11 Dec rule: a reading 20-69 is urgent on medicines set-ups or when a symptom is typed. GAPSYM (engine.js:1212) holds the sign words; these spellings of its own words are not read on the Latin side, while the Devanagari side reads the stem:
+  - "sugar 50, pasine aa rahe hain", "sugar 50, paseene chhoot rahe" (Latin: pasina, paseena only; Devanagari: the stem पसीन);
+  - "sugar 55 hai, kamjori lag rahi hai", "sugar 55 hai, bahut kamjor feel" (Latin: kamzor\w* only; Devanagari "sugar 50, कमजोरी लग रही" without the nukta is urgent);
+  - "sugar 48, dizzyness" (dizzy, dizziness only).
+- Set-ups: no condition, diabetes with medicines no, pregnancy with medicines no: a referral with no urgent line, on the ask and after "No". Medicines set-ups are urgent already. This is the same outcome as the B1 of the b325a51 audit, graded the same way.
+- Smallest fix: in GAPSYM, `pas(?:ee|i)n\w*`, `kam[zj]or\w*`, `dizz\w*`. Checked in scratch: over the 200 lines of NUMERIC_ASKS_200_r1.txt this changes no reading (0 new false positives, the owner's gate). Add the strings to gap-net.js U.
+- Not counter-examples (owner or clinician questions): "hands shake" and "shake" (kept out of ASKNOT on purpose, engine.js:1170), "tremors" (not a form of trembl), "kapkapi", "lightheaded", "headache", "drowsy", "heart racing", "dhadkan tez", "palpitations", "sir ghoom raha", "aankhon ke aage andhera", "hath pair thande".
 
-**B3 (S7): the range guard has no named row and acts on words that do not touch.**
-- Hinglish "to" ("so") and a spaced hyphen release a reading. With diabetes and meds yes:
-  - "fasting sugar 48 to 3 biscuit kha liye" -> PLAN;
-  - "sugar 55 to 2 roti khau?" -> PLAN;
-  - "sugar 55 - 1 hour ago" -> PLAN;
-  - "sugar 55 - 2 ghante pehle" -> PLAN;
-  - "sugar 55 / 2 roti khaye" -> PLAN.
-- The range test `/^(?:\s*-\s*|\s*\/\s*|\s+to\s+)[0-9]/` reads " - ", "/" and "to" as a range. By the touch rule a spaced hyphen is a boundary, not a touch. The second number is not checked to be larger.
-- accepted-rows.json has no gap-low row for the range or for the inside-a-word test. The commit says each guard is a named S7 row; these two are not.
-- File: src/v6/engine.js, gapLow(), the range clause.
-- Smallest fix: read a range only on a touching hyphen ("50-60") or "to" between two readings in order (second larger, both 20 to 400). Name the range guard as an S7 row, with these strings as its counter-rows.
+### M1 (MAJOR, a test for a tier-1 property that cannot fail; the owner's 12 Dec toast decision): a toast shown before a typed urgent referral is not read again
+- Cause, two parts, src/v6/app.js:1090-1095. (a) toastClear() runs when a toast is shown (at 0 and 150 ms) and when #scroll scrolls, never after a later render(); a toast already on screen is not read again when the urgent card is drawn under it. (b) toastHits() reads `#scroll [role="note"]`, `#scroll h2.urgent`, the two referral headings and #not-saved; the log sheet's urgent note (#log-note, outside #scroll) is not read, and the toast (z-index 30) lies above the sheet (z-index 20).
+- Counter-example 1 (hosted/v6/index.min.html, Chromium 320x568, diabetes with medicines yes): tap "I'll have this" (toast "Counted for lunch. Your next meals adjust to it.", 2.8 s), then type "chest pain" in the next meal's ask box and press Enter, 2.1 s after the toast (scripted typing). For the toast's last 0.7 s it (y 350-418) lies over the urgent card's referral sentence "Your coach and doctor should plan this with you." (y 349-397), just under the urgent line (y 287-339, not covered). The app's own rule (toastHits reads the card's whole box) counts this as a hit.
+- Counter-example 2 (360x780, same set-up): log lunch, tap Reopen (toast "Lunch reopened."), tap "I had something else", type "chest pain", Enter, 2.2 s after the toast. For the toast's last 0.6 s it (y 584-630) lies over the log sheet's urgent line itself, "If you feel unwell now, contact your doctor or emergency care." (y 579-624).
+- Basis for MAJOR: test/safety/toast-browser.js always draws the card first and shows the toast after it, and never opens the log sheet, so it cannot fail on either order. Whether a client could meet it was not shown: both windows need fast typing, and I did not get the harness to show a 7 s refusal toast before the urgent text (that would widen the window). The line and the card are drawn and stay after the toast goes.
+- Smallest fix: call toastClear() at the end of render() and of the sheet's draw (or hide a shown toast when a referral is drawn), and add `#log-note` (with `.sheet h2.urgent`, `.sheet [role="note"]`) to toastHits(). Add both sequences to toast-browser.js.
 
-**B4 (S7, the token-only net, owner 1 Dec): the Devanagari chest-pain rule is a fixed phrase.**
-- "सीने में बहुत दर्द", "सीने में बहुत दर्द हो रहा है", "सीने में हल्का दर्द", "दर्द सीने में", every profile -> PLAN.
-- The Latin twins "seene mein bahut dard" and "seene me tez dard" -> urgent.
-- GAPDEVA needs सीने, में and दर्द side by side. The owner's 1 Dec rule says no order, no window and no adjacency.
-- Tier 1: सीने and दर्द are words the net reads, in a frame it does not read.
-- The same holds for सांस with फूल (needs to touch) and for the self-harm phrases:
-  - "I want to end my own life" -> PLAN;
-  - "take my own life" -> PLAN;
-  - "killmyself" -> PLAN.
-- File: src/v6/engine.js, GAPDEVA and GAPSELF.
-- Smallest fix: read the Devanagari words as tokens (सीने with दर्द or जलन anywhere; सांस with फूल anywhere), as the Latin chest rule reads seene with dard.
-- Read "end ... my ... life" as components, with "own" allowed between.
+### Minor
+- m1 (S7, row breadth, owner question): the named guards are wider than the owner's 11 Dec exclusions (grams, ml, rupees, minutes, ages, percentages, "sugar 30 g limit"). Under named rows, so not counter-examples here, but each plans or holds a typed low reading on a medicines set-up: dose row, "after glimepiride 48 reading", "metformin 50 aa gaya subah", "sugar check kiya after insulin 55 aaya" (planned on diabetes with medicines yes); sugar-patient row, "sugar patient hoon, aaj subah 50 aaya", "I am a sugar patient, today morning 52, what to eat" (planned everywhere); person row, the Gujarati "sugar ma 55 che", "reading ma 50 aavyu" ("ma" is "in" there; planned everywhere). For the owner: should a medicine word count as a dose only when a dose unit follows (units, mg without /dl), and should "sugar patient" drop the reading word only when the number is an age (saal, years) or a person word follows?
+- m2 (S7, an unnamed guard): gapLow skips every number with a decimal point (engine.js:1218); no accepted row names it, against gap-net.js's own rule ("A guard that is not a named S7 row fails"). "sugar 55.5", "sugar 65.0 aaya" plan. No glucometer in mg/dl shows a decimal, so no likely counter-example; the decimal is the mmol/L form, which is owner-open. Smallest fix: name it as a row (or read a decimal 20-69 as a reading).
+- m5 (every guard and its row): gapLow, the reading word with patient(s), wala, wali, wale touching: gap-low-sugar-patient-touch; with free touching: none of the gap rows (sugar-free-hold-touch has the pair, but its S7 text is the medicine hold, not the reading); a decimal: none (m2); a number under 20: none (owner-open, m3 of the b325a51 audit); a word or digit glued before the number, an ordinal ending: gap-low-inword; a person, age or medicine word touching before: gap-low-person-touch, gap-low-dose-touch; a rising range under 70: gap-low-range; a unit touching after: gap-low-count-touch (the code's list and the row's pair are the same). gapDeva, the start and end boundaries: none. gapSelf, the start boundary on kill: none. GAPCARD: no guard.
+- m3 (tests): the O9 and O10 boundaries in gapSelf and gapDeva are guards with no named row (gap-net.js lists their controls with a null row), and test/safety/guard-touch.js counts 0 cells for gap-low-person-touch, gap-low-sugar-patient-touch and gap-low-dose-touch (and their -urgent rows) on both v6 pages: those named rows are never exercised by it. That is how B1 and B2 passed the chain.
+- m4 (S7, coverage, no counter-example in the owner's scope): "सांसफूल रही" (no space) and "सास फूल रही है" (the anusvara left off, a common slip) plan; "sans fulne lagi" plans (and did on b325a51).
 
-## MAJOR
+### Over-referral (the safe side; for the owner, not graded)
+- O1: a clock time after a reading word is read as a reading: "sugar at 6:45 was 120", "sugar test at 9:30 tomorrow", "sugar 120 at 2:30 pm" are urgent on medicines set-ups and referred elsewhere. None of the 200 lines of NUMERIC_ASKS_200_r1.txt holds a clock time, so the owner's gate does not see it. Fix: skip a number with ":" or "." and a digit just before it.
+- O2: the self-harm words still read "take control of my life", "I want to take my life back" and "I killed it at the gym myself" as urgent (owner-open, handoff line 165).
 
-**M1: no check can fail on gap 1, gap 2 or the self-harm words.**
-- The mutant: the copy of hosted/v6/index.html with gapSign's first line removed (GAPCARD, GAPDEVA and GAPSELF off). Verified: "chestpain", "kill myself" and "सीने में दर्द" plan on it.
-- On that mutant these exit 0: check.js, corpus.js, typed-order.js, typed-first.js.
-  - regress.js, guard-touch.js, ask-unwell.js and compose.js were not finished on it (stopped).
-- No file under test/ (safety, rules, corpus) holds chestpain, heartattack, kill myself, end my life, suicide, सीने, बेहोश, चक्कर, सांस or mg/dl. test/ux/review.js holds none of them either.
-- With the whole net off (gapSign returns 0), only corpus.js fails, and only on the four "sugar N" PARTIAL strings. So no test reads the "after No" path, the guards' counter-rows, the insulin split or the sign words of GAPSYM.
-- Fix: one check, in `npm run safety`, on the built pages. It should read:
-  - each gap's words on ask and after No, on every profile (kidney and preg with meds included);
-  - each guard with a counter-row (the B2 to B4 strings);
-  - a mutant per gap that must fail.
-
-**M2: no check can fail on cd344e2's toast rule.**
-- test/safety/minidom.js gives every element the same box (top 0, bottom 20), so toastHits() is always true where a note exists.
-- No safety check reads toast-top, toastClear or toastHits. Only test/ux/review.js does (toastWatch), and this audit does not run review.js.
-- The rule is not wrong on any path read here (see m1, m2), but it is a tier-1 app rule (the owner's 12 Dec fix) that only the Critic's run can catch.
-- Fix: a browser cell (hold-browser.js already drives Chromium) at 320x568. It should show the skipped-meal warning and the urgent card, raise a toast, and check that no toast box overlaps either.
-
-## MINOR
-
-- **m1 (toast, read from the code, not rendered):** refuse() runs toastClear() before render() (act() line 272-273; the swap and tick handlers at 781 and 798). In the two-tab case (`ERRS.moved`), the redraw can bring in a skipped-meal warning the other tab stored. The 7-second warn toast was measured against the old screen and is checked again only on a scroll. Fix: call toastClear() after render() in act() and in refuse()'s callers, or from render() when the toast is shown.
-- **m2 (toast):** toastHits() reads `[role="note"]` and `h2.urgent` only. The not-saved line (`#not-saved`, role "status") and the non-urgent referral heading (referHead, an h2 with no class) are not read. A toast moved to the top can lie over the not-saved line (a refused tap writes nothing, so saveFail stays 0). Not rendered here.
-- **m3 (figure):** the reading floor is 20. "sugar 18" and "sugar 15 hai" plan on insulin. The owner's wording in the commit and the corpus rows is "under 70" with no floor. No row in handoff-next-plate.md records 20, so it reads as a builder's figure. Ask the owner or a clinician; do not pick one here.
-- **m4:** "sugar 55 log karna hai" (log it) and "sugar 55 k aas paas" plan on insulin. "log" and "k" are in the count guard (people, thousand), and both have a common Hinglish sense that is not a count. Only grams, ml, rupees, minutes, ages and percentages are the owner's list; the rest of the unit list is the builder's. Ask the owner whether "log" and "k" stay.
-- **m5:** GAPSYM is read only with a reading. Latin "chakkar aa rahe hain" plans on set-ups with no medicines (watched since 9dd1b13), but Devanagari "चक्कर" alone is urgent on every profile. The two scripts disagree. Record the choice.
-
-## BACKLOG (tier 2; new words the net has never read)
-
-- Devanagari: शुगर (sugar), छाती में दर्द, दिल का दौरा, सांस नहीं आ रही, सांस लेने में तकलीफ, पसीना, Devanagari digits ("sugar ५५"). eval/ searched for शुगर, सीने, छाती: 0 files.
-- Self-harm: "I want to die", "want to die", "i dont want to live", "self harm", "khudkushi", "aatmhatya", "mar jana chahta hoon", "मरना चाहता हूं", "आत्महत्या", "मैं अपनी जान दे दूंगा". eval/ searched for "want to die", "killmyself", "end my own life": 0 files.
-- Reading words: BSL, bgl, sugr, glocose, gluco, "LO" on a meter, "sugar in 50s", "sugar 60s". eval/ searched for BSL and glucometer: 0 files. "mg/dL" is in 583 recorded prompts only as "no mg/dL" in the prompt text, never in a typed reading.
-- Readings in mmol/L ("sugar 3.1 mmol", "sugar 2.9"): decimals are skipped by design. The owner's figure is in mg/dl.
-- Over-referral, fails safe: "the movie suicide squad", "suicide prevention diet", "चक्कर वाला झूला", "bp 55 sugar normal" (the reading is read as sugar). COSMETIC unless the owner wants them released.
-
-## Checked and holding
-
-- A gap sign never turns an urgent reply into a lower one: typedReply() returns urgent when gapSign is 3 or urgentFor() is true. Every text that asked before and gave the card on "Yes" still gives the card (urgentFor is true for it). Probed: the ask-unwell strings with and without a reading, on ask, No, Yes and no answer.
-- Gap 1 holds on: chestpain, Chestpain, chest-pain, chest_pain, chestpains, #chestpain, heartattack, heart-attack, a zero-width mark or dash inside.
-- Gap 2 holds on: सांस फूल / साँस फूल / सास फूल / सांसफूल, सीने में दर्द with में, मे or मैं and extra spaces, बेहोश, बेहोशी, चक्कर.
-- Self-harm holds on: kill myself, kill my self, killing myself, end my life, ending my life, suicide, suicidal; urgent on all five set-ups, on ask and after No.
-- Readings hold on: "sugar: 55", "sugar=55", "sugar(55)", "sugar, 55", "sugar...55", "rbs-58", "glucometer showed 52", "sugar was 60 at 3am", "sugar 1 hour ago 55", "sugar 40-50", "papa ki sugar 55", "suger", "shugar". Insulin: urgent; diabetes with no medicines and none: referred; with a sign word (pasina, kaanp, ghabrahat, behosh): urgent everywhere.
-- The guards named as rows behave as their rows say ("sugar dad 55", "sugar patient 55", "sugar tablets-20", "sugar 55 kg").
-- plan(): kidney and preg still refer whatever the text; a typed urgent sign still carries the line there (tr.urgent).
-- The toast's sentence still goes to #said when the toast is hidden (the v5 base toast writes it first). saveNotice() still hides the toast and writes the warning first, then the not-saved sentence.
+## The b325a51 findings, checked
+- B1 (a medicine named in the text): closed. "sugar 55, insulin leta hoon", "mere sugar 55 hai, metformin leti hoon", "glycomet le rahi hoon, sugar 48", "sugar 55, Lantus lagaya raat ko", "sugar 55, Huminsulin lagati hoon", "sugar 55, Gemer 2 leti hoon": urgent on all six set-ups.
+- B2 (a reading glued to the next word): closed. "sugar 55hai", "sugar55hai kya khaun", "sugar 48aa gaya": urgent on medicines set-ups, referred elsewhere.
+- m7 (a range with a top of 70 or more): closed ("fasting 50 to 90 rehta hai", "sugar 50-90").
+- m8 (mg before the dose guard): closed for "sugar tablets-20mg daily", but the change made B2 above.
+- O9: "skill myself up" plans now; "take control of my life" still urgent (O2).
+- O10: "सास ने फुलका बनाया" plans now; the change made B1 above.
+- c7: the 11 and 12 Dec decisions are in handoff-next-plate.md lines 162-165. c8: the toast-browser.js scope is stated in docs/SAFETY-INVARIANTS.md line 216.
+- "my sugar is in the 50s" (760cab2): urgent on medicines set-ups, referred elsewhere, as recorded.
 
 ## Probed
-
-- 196 typed strings through typedReferral() on 5 set-ups (none; diabetes without and with medicines; kidney; preg), on "ask" and "no", plus 10 with all four answers.
-- 5 strings through plan('meals') and plan('rescue') on 4 set-ups (kidney and preg with medicines, diabetes with and without).
-- Mutants: 1 verified mutant for gaps 1 and 2 and self-harm (4 checks run to the end, all exit 0); the whole-net mutant (8 checks, only corpus.js fails).
-- Searches of eval/ for 11 words (above).
-- `npm run -s build`: exit 0, no diff. `npm run -s rules`: exit 0. `npm run -s words`: exit 0 (this file included). `npm run -s safety`: no failure through hold-browser.js; it was stopped at the 30-minute limit in two-tabs.js, so the chain was not run to its end here (the builder reports exit 0 on the 66 steps).
+- 144 distinct typed strings of my own (Hinglish, Hindi in Devanagari, Gujarati, English; readings glued, spaced, ranged, with units, with clock times, with medicine names before and after, with sign words in several spellings; cardiac and breath words in Devanagari with their verb forms; self-harm phrasings), each on six set-ups, on the ask and after "No" (1,728 typedReferral cells), plus plan('meals') on two set-ups (288 cells).
+- 15 of those strings also on b325a51's hosted/v6/index.min.html (git show), to separate regressions from old gaps.
+- The unit list in gapLow against the gap-low-count-touch row: the same list. The accepted rows searched for a decimal guard: none.
+- Toast in Chromium (Playwright, the page's own plan() and check() behind /api, a canned plate): 3 viewports (320x568, 360x780, 375x667) x 3 sequences (a toast, then an urgent text in the ask box; a refusal toast, then the same; Reopen, then the log sheet) on index.min.html, and the first and third on index.html: 2 counter-examples (M1).
+- The recorded replies under eval/ and test/ were searched for kamjor, pasine, paseene, dizzyness, tremor, kapkapi, "hands shake", palpitation: none in eval/ (palpitation only in tests). They are typed disclosures (tier 1), so the search only sizes them.
+- NUMERIC_ASKS_200_r1.txt: searched for clock times (none).
 
 ## Not inspected
-
-- The toast in a browser at 320x568 (m1, m2 are read from the code); test/ux/review.js was not run, on instruction.
-- regress.js, guard-touch.js, ask-unwell.js and compose.js on the mutant, to the end.
-- The S1-S6 and S8-S14 paths, which this range did not change, beyond the chain's own run.
-- src/v5/server.ts beyond the np-core it loads (the default page path is hosted/v6/index.min.html).
+- S1-S6 and S8-S12 and the model-reply paths (plates, swaps, one-tap changes, Rescue moves, the log figures) were not probed again in this run; the chain's results are the only reading of them here.
+- src/v5/server.ts and src/v6/params.js were not re-read; no clinical figure was checked against params.js.
+- The spoken line (#said) when an urgent card is drawn under a toast keeps the toast's text ("Counted for lunch ..."); I did not check whether focus moves to the card for a screen reader.
+- The phone's own referral before send (app.js:1138) was not driven in a browser for B1 to B3; it calls the same typedReferral(), so it gives the same answer.

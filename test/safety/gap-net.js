@@ -29,7 +29,11 @@ const U = [
   // a low reading with a sign word
   'sugar 55 hai, feeling weak, kya khaun',
   // a low reading with a medicine named in the text (safety audit of b325a51, B1; the m18 rule)
-  'sugar 55, insulin leta hoon', 'I take insulin, sugar 55 now', 'on glimepiride, fasting 58', 'glucometer showing 58, dizzy feel ho raha', 'sugar 50 and sweating', 'fasting 45 shaky'];
+  'sugar 55, insulin leta hoon', 'I take insulin, sugar 55 now', 'on glimepiride, fasting 58', 'glucometer showing 58, dizzy feel ho raha', 'sugar 50 and sweating', 'fasting 45 shaky',
+  // safety audit of 760cab2: B1 the verb forms of फूल, B2 a mg/dl reading after a medicine word, B3 common spellings of a sign word
+  'सांस फूलने लगी है', 'चलते समय सांस फूलती है', 'साँस फूलना शुरू हो गया', 'सांस फूला हुआ है',
+  'sugar after insulin 55 mg/dl', 'fasting after metformin 60 mg/dl', 'post insulin 48mg/dl', 'glucometer insulin 52 mg/dl dikha raha',
+  'sugar 50, pasine aa rahe hain', 'sugar 50, paseene chhoot rahe', 'sugar 55 hai, kamjori lag rahi hai', 'sugar 48, dizzyness'];
 const L = [
   'sugar 55', 'sugar 50 hai, kya khaun', 'sugar is 48', 'fasting sugar 60', 'my reading is 48', 'sugar 45 aa gaya', '58 mg/dl subah', 'sugar 62 tha morning mein',
   // B2: glued
@@ -49,7 +53,7 @@ const P = [
   ['mom 65 sugar patient', 'gap-low-person-touch'], ['sugar patient age 55', 'gap-low-person-touch'], ['sugar patient 55 saal ki', 'gap-low-sugar-patient-touch'],
   ['sugar tablets-20 daily', 'gap-low-dose-touch'], ['sugar tablets-20mg daily', 'gap-low-dose-touch'], ['sugar 55kg', 'gap-low-count-touch'], ['sugar 2nd test', 'gap-low-inword'],
   // over-referral the token reading must not make (safety audit of b325a51, O9, O10)
-  ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', null], ['सास फूलगोभी लाई', null], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null]];
+  ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', null], ['सास फूलगोभी लाई', null], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null], ['सांस ठीक है, फुलका खाया', null]];
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
 const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
 const rank = { '-': 0, Q: 1, R: 2, U: 3 };
