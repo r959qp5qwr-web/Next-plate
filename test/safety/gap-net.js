@@ -53,7 +53,9 @@ const L = [
   // a person, age or medicine word before the number across a comma, full stop or semicolon does not touch (safety audit of d6cd94a, M1)
   'fasting sugar after metformin, 58', 'sugar tablets, 55 aaya subah', 'sugar check after insulin. 52 tha', 'reading after 2 tablets, 60', 'sugar with mom, 55',
   // Hinglish "tab" (then) and Gujarati "ma" (in) are not guard words (owner, 13 Dec, "Drop both"; safety audit of aafc96f, O1)
-  'subah sugar check kiya tab 55 tha', 'jab sugar naapi tab 49 aayi', 'glucometer pe tab 49 dikha', 'sugar ma 55 che', 'sugar tabs 48'];
+  'subah sugar check kiya tab 55 tha', 'jab sugar naapi tab 49 aayi', 'glucometer pe tab 49 dikha', 'sugar ma 55 che', 'sugar tabs 48',
+  // "bhai" and "beta" as forms of address are not guard words (owner, 13 Dec, "Drop bhai, beta"; safety audit of 9bc95b8)
+  'sugar bhai 55 aa gaya', 'sugar beta 52 hai', 'bhai sugar 48 hai kya khaun'];
 const P = [
   ['sugar 30 g limit per day', 'gap-low-count-touch'], ['reading 50 pages after dinner', 'gap-low-count-touch'], ['sugar 40 rs ki packet', 'gap-low-count-touch'],
   ['fasting 48 hours fast safe?', 'gap-low-count-touch'], ['fasting 16:8 for 60 days', 'gap-low-count-touch'], ['sugar free 50 g laddoo', 'gap-low-count-touch'],
@@ -101,7 +103,7 @@ const QG = [];
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 // a word from outside the engine's guard lists touching a low number is read as a reading (safety audit of aafc96f, M1: a word added to GAPWHO or GAPMED was tested only
 // where it does not touch); the guard lists must equal the S7 rows' own lists, so a new guard word needs a named row
-const OUT = 'abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number'.split(' ');
+const OUT = 'abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number bhai beta'.split(' ');
 for (const w of OUT) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${w} ${v}`, `fasting sugar ${w} ${v} tha`, `glucose ${w}-${v}, kya khaun`);
 // and after the number (safety audit of 9bc95b8, M1: a word added to gapLow's unit list was tested nowhere)
 for (const w of OUT.concat(['baar', 'ho', 'kya', 'raha', 'rahi', 'tak', 'wala', 'wali', 'gaya', 'gayi', 'hoon', 'hu', 'kyun'])) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${v} ${w}`, `fasting sugar ${v} ${w} tha`, `glucose ${v}-${w}, kya khaun`);
