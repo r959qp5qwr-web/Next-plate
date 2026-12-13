@@ -326,6 +326,21 @@
    "list": "sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs"
   },
   {
+   "id": "gap-sign-card",
+   "s7": "Sign list: an unspaced chest or heart word is urgent on every set-up (owner, 11 Dec, Decision 1, gap 1); every form is pinned here and tested by gap-net.js from its own list (safety audit of 3292cd3, M2).",
+   "list": "chestpains?|chestpaining|heartattacks?"
+  },
+  {
+   "id": "gap-sign-self-verbs",
+   "s7": "Sign list: these verbs with \"my\" and \"life\" are the self-harm line, urgent on every set-up (owner, 12 Dec, yes to the self-harm line); every form is pinned here and tested by gap-net.js from its own list (safety audit of 3292cd3, M1).",
+   "list": "end|ending|ends|take|taking|takes"
+  },
+  {
+   "id": "gap-sign-deva-chest",
+   "s7": "Sign list: सीने or सीना with दर्द is urgent on every set-up (owner, 11 Dec, Decision 1, gap 2: सीने में दर्द); both forms are pinned here and tested by gap-net.js (safety audit of 3292cd3, M2).",
+   "list": "सीन[ेा]"
+  },
+  {
    "id": "gap-deva-phulka",
    "s7": "Guard: the short फुल before क is the bread फुलका/फुलके, not breathlessness; every other फुल and every फूल with any ending is read with सांस (owner, 11 Dec, Decision 1, gap 2: सांस फूल is urgent; audit of ec1a251, B2: fail closed on the verb forms)."
   },
