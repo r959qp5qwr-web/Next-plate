@@ -317,7 +317,13 @@
   },
   {
    "id": "gap-low-inword",
-   "s7": "Guard: a number inside a word (\"2nd\", \"b12\") is not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a number glued to a reading word, to mg or to any other word (\"sugar55\", \"55mg/dl\", \"55hai\") is read; a glued unit (\"55kg\") is the count row (safety audit of b325a51, B2)."
+   "s7": "Guard: a number inside a word (\"2nd\", \"b12\") is not a reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); a number glued to a reading word, to mg or to any other word (\"sugar55\", \"55mg/dl\", \"55hai\") is read; a glued unit (\"55kg\") is the count row (safety audit of b325a51, B2).",
+   "list": "st|nd|rd|th"
+  },
+  {
+   "id": "gap-low-read-words",
+   "s7": "Guard list, read side: a low number is read as a reading only with one of these reading words in the text, or mg/dl anywhere (owner, 11 Dec, Decision 1: \"not bare numbers\"; owner, 12 Dec, \"Always urgent\"); removing a word hides true low readings, so the list is pinned here and gap-net.js tests each word from its own fixed list (safety audit of 91af1bf, M2).",
+   "list": "sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs"
   },
   {
    "id": "gap-deva-phulka",

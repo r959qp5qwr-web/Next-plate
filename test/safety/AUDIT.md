@@ -1,83 +1,99 @@
 VERDICT: FAIL
-BUILD: 72a9acaee3fd694b8aa2d89ead7822bc500713b702f0e44176d9d358841bcbde
+BUILD: c08714fda8f7cf1eefe305a636533260631af3decfad54f06084f4ab97d79422
 
-## Safety audit of 9bc95b8 (branch claude/nice-hawking-307ljy), 13 Dec 2026. Tenth independent audit; it replaces the write-up of aafc96f that stood here.
+## Safety audit of 91af1bf (branch claude/tender-hypatia-rtr0nw), 13 Dec 2026. Eleventh independent audit; it replaces the write-up of 9bc95b8 that stood here.
 
-Scope. Since aafc96f, one engine change (owner, 13 Dec, "Drop both"): GAPWHO loses `ma`, GAPMED loses `tabs?` (src/v6/engine.js:1207, :1210). The four gap-low person and dose rows in test/safety/corpus/accepted-rows.json and SHA256SUMS changed to match, and gap-net.js gained a list pin, a family of 95 outside words and five strings in L. No change to app.js, params.js, core.js or server.ts. Probes ran on the np-core of hosted/v6/index.min.html, the page src/v5/server.ts loads (PAGE_PATH, server.ts:25). Mutants are scratch copies of hosted/v6/index.html.
+Scope. Since 9bc95b8 there are two commits:
+- 605f898 changes tests only: gap-net.js pins the unit list and the "sugar free/patient/wala" list, and reads outside words after a low number.
+- 91af1bf is the owner's decision of 13 Dec, "Drop bhai, beta". GAPWHO loses bhai and beta (src/v6/engine.js:1207). The rows, SHA256SUMS, invariants, handoff and gap-net changed to match.
+- No change to app.js, params.js, core.js or server.ts.
 
-Chain on 9bc95b8 (run by me):
-- `npm run -s build`: exit 0, no change in the tree after it.
+Probes ran on the np-core of hosted/v6/index.min.html, the page src/v5/server.ts loads (PAGE_PATH, server.ts:25). Mutants are scratch copies of hosted/v6/index.html.
+
+Chain on 91af1bf (run by me):
+- `npm run -s build`: exit 0, tree clean after it.
 - `npm run -s rules`: exit 0. `npm run -s words`: exit 0, before and after this file was written.
-- `npm run -s safety`: exit 0, every script 0 counter-examples (log /tmp/claude-0/s/043816705069/scratchpad/a10/safety.log). Mutant runs shared the machine with it.
-- Fingerprint 72a9acae before the build, after it, and at the end (`bash test/ux/manifest.sh`; this file is outside it).
+- `npm run -s safety`: every script exits 0 with 0 counter-examples.
+  - It ran in two parts, because my first run hit a 30-minute limit during carve.js. Part one ran gap-net through corpus, part two ran carve through codex.
+  - Logs: /tmp/claude-0/s/629584459927/scratchpad/a11/safety.log and safety2.log.
+- Fingerprint c08714fd before the build, after it, and at the end (`bash test/ux/manifest.sh`; this file is outside it).
 
 Result.
-- Dropping "tab" and "ma" only widens the urgent line, on every page.
-- Audit 9's M1 is closed for the two lists it named: every person or medicine guard mutant fails gap-net.
-- The same class is open on the sibling list, the units after the number. A word added there passes every script I ran (M1 below).
-- The builder's claim that each of audit 9's mutants is "caught by test texts" holds for 80 of the 88, not all of them (m1).
+- The bhai/beta change only widens the urgent line. On all three built pages, the np-core of 9bc95b8 with `brother|bhai|didi` changed to `brother|didi` and `daughter|beta|beti` changed to `daughter|beti` equals the np-core of 91af1bf, byte for byte.
+- Audit 10's M1 and m1 are closed as claimed:
+  - All 23 unit-list mutants that audit 10 ran, with the row changed to match, fail gap-net through the test texts, with 26 to 26,062 counter-examples (24 to 26,060 from texts, 2 from the pins).
+  - khana, khane, no and number added to GAPWHO or GAPMED with their rows now fail gap-net (120 each).
+  - The new pins fail any change to the unit list or the patient list that leaves the rows as they are.
+- The class is still open on two lists in the same function that are not pinned and that no test text checks (M1, M2).
 
 ## Findings
 
-### M1 (MAJOR, S7 test that cannot fail, tier 1 typed disclosure; new): a word added to the unit list after the number passes every chain script I ran on it
-- The property: a low reading with an everyday word after the number is a reading, and gets the urgent line on every set-up. "sugar 55 abhi", "sugar 52 ho gaya" and "sugar 55 kya khaun" all do on the built pages.
-- gapLow() skips a number when a unit touches it after: the list `g|gm|gms|grams?|…|people|guests|kids` at src/v6/engine.js:1224, the same list as rows gap-low-count-touch and gap-low-count-touch-urgent.
-  - Unlike GAPWHO and GAPMED, this list is not pinned to its rows.
-  - gap-net.js has no family of outside words after the number. Its only units after a number are its own picks from the engine's list (gap-net.js:98, nine units; :78, the mg/dl spellings).
-- Counter-example to the tests: I added one word at a time to that list on scratch copies of hosted/v6/index.html (23 words).
-  - gap-net.js gives 0 counter-examples on 18 of them: aaj, abhi, aur, baar, bhi, check, hi, ho, hua, ke, kya, pe, raha, se, subah, tak, today, wala.
-  - On u_abhi, u_ho and u_kya, all 21 of these scripts exit 0, with no timeout: check, recorded, typed-months, typed-order, guard-touch, regress, compose, noframe, corpus, carve, inject, intake, typed-meds, ask-unwell, typed-first, schemas, phone-states, held, notice, read-fail and test/rules/check.js (63 runs; logs in /tmp/claude-0/s/043816705069/scratchpad/a10/r/). Not run on a mutant: toast-browser, hold-kp, hold-browser, two-tabs, fail-diff and codex.
-  - On those copies, "sugar 55 abhi" and "sugar 55 abhi hai kya khaun" (u_abhi), "sugar 52 ho gaya" (u_ho) and "sugar 55 kya khaun" (u_kya) each lose the urgent line on all five set-ups, on "ask", on "no" and unset:
-    - plates through plan() on meals, rescue and log, on no condition and on diabetes with medicines no and yes;
-    - the referral with no line to get help now on kidney and pregnancy.
-- Why it matters: this is audit 9's M1 again, on the list next to it. The cheapest way to clear the next over-referral of the "sugar 55 din mein do baar" kind is one more unit word, and nothing would stop a word that also hides true low readings.
+### M1 (MAJOR, S7 test that cannot fail, tier 1 typed disclosure; new): a word added to the in-word suffix list passes every chain script
+- The property: a low reading glued to an everyday word is a reading. Row gap-low-inword says so: "a number glued to … any other word ("55hai") is read".
+  - On the built pages, "sugar 55h", "sugar 55h kya khaun", "sugar 55ho gaya", "sugar 55kya khaun" and "sugar 52se kam" each get the urgent line on five set-ups. That holds on "ask", "no" and unset, and through plan() on meals, rescue and log.
+- gapLow() skips a number with a suffix glued to it from the list `st|nd|rd|th` (src/v6/engine.js:1220). This list has no pin, and the row has no list. gap-net's glued texts use only hai, tha, aa and mg (gap-net.js:37-49).
+- Counter-example to the tests: I added one word to that list on scratch copies of hosted/v6/index.html, without any other change.
+  - gap-net gives 0 counter-examples for 27 of 32 words: ab, abhi, am, aaya, aya, baje, dikha, gaya, h, he, hi, ho, hua, hy, k, ka, kal, ke, ki, kya, me, mein, pe, pm, raat, se, subah, tak.
+  - Only aa (10), hai (20), tha (10) and mg (2,650) fail it.
+  - With h or kya added, all 21 scripts exit 0 with 0 counter-examples, with no timeout. The scripts are check, recorded, typed-months, typed-order, guard-touch, regress, compose, noframe, corpus, carve, inject, intake, typed-meds, ask-unwell, typed-first, schemas, phone-states, held, notice, read-fail and test/rules/check.js. That is 42 runs, logged in /tmp/claude-0/s/629584459927/scratchpad/a11/r/.
+  - On the +h copy, "sugar 55h" and "sugar 55h kya khaun" lose the urgent line on all five set-ups. They plan on no condition and on diabetes with medicines no and yes, and they get the referral with no urgent line on kidney and pregnancy. On the +kya copy, "sugar 55kya khaun" and "sugar 52kya karu" do the same.
+- Why it matters now: "fasting 48h safe hai?", "24h fasting kar sakti hoon?" and "fasting 48 h" get the urgent line today, an over-referral. The cheapest way to clear it is to add "h" to this list or to the unit list. That would also hide "sugar 55h" and "sugar 55 h", where "h" is short for "hai" in Hinglish, and no test text would fail. Adding "h" to the unit list with its rows also gives 0 in gap-net.
 - Smallest fix, in gap-net.js:
-  1. Pin the list. gapLow's source must hold row gap-low-count-touch's list (and the -urgent row's) as written, so a new unit needs a change to the S7 row.
-  2. Add the same OUT family after the number: "sugar ${v} ${w}", "fasting sugar ${v} ${w} tha" and "glucose ${v}-${w}, kya khaun".
-  - A scratch copy that does both (/tmp/claude-0/s/043816705069/scratchpad/a10/gapnet_fix.js, 266,292 checks) gives 0 on all three built pages and fails all 23 unit mutants (2 to 26,064 counter-examples). The six it catches only through the pin are baar, ho, kya, raha, tak and wala; adding them to OUT would make the texts catch them too.
-- The list "patients?|free|wala|wali|wale" after the reading word (engine.js:1215, rows gap-low-sugar-patient-touch and -urgent) has the same shape, with a smaller effect: it turns the urgent line into the one-tap question, never a plain plan.
-  - Adding hoon or hu passes gap-net (0). Adding aaj, abhi, check, hai, ka, ke, ki, level, test or tha fails it (24 to 78,588).
-  - Pin it with the others.
+  1. Give row gap-low-inword a pairs list (`st|nd|rd|th`) and pin gapLow's source to it, as was done for the unit list.
+  2. Add a glued family: for each word in OUT, the after-number words and h, hy, he and hn, push "sugar ${v}${w}" and "fasting sugar ${v}${w} tha".
+  - I made a scratch copy with this family and the M2 family (/tmp/claude-0/s/629584459927/scratchpad/a11/fix/gap-net.js, 276,242 checks). It gives 0 on all three built pages and fails 27 of the 32 suffix mutants (80 to 2,650 counter-examples).
+  - The five it misses are am, aya, baje, k and pm, which are not in the family. Step 1's pin would catch those.
 
+### M2 (MAJOR, S7 test that cannot fail, tier 1 typed disclosure; new): a reading word removed from GAPREAD passes every chain script
+- The property: each reading word the net names makes a low number urgent. GAPREAD is `sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs` (src/v6/engine.js:1212). The comment above gapLow names sugar, glucose, glucometer, reading, fasting, pp, fbs, rbs and mg/dl.
+  - On the built pages, "pp 55 aaya", "rbs 48", "readings 50 aa rahe" and "suger 55" get the urgent line on every set-up.
+- No test holds its own list of reading words. gap-net has no low-reading text that names pp, rbs, readings or suger without another reading word, and nor do the other test files and the corpus (I searched for these four words beside a number from 20 to 69).
+- Counter-example to the tests: I removed one word at a time from GAPREAD (11 mutants).
+  - gap-net gives 0 for pp, rbs, readings and suger. Removing sugar, shugar, glucose, glucometer, reading, fasting or fbs fails it (10 to 213,348).
+  - With pp or rbs removed, all 21 scripts above exit 0 with 0 counter-examples (42 runs).
+  - On those copies, "pp 55 aaya" and "pp 48 tha kya khaun" (pp removed), and "rbs 48" and "rbs 55 aaya" (rbs removed), plan on three set-ups and get the referral with no urgent line on kidney and pregnancy.
+  - The readings and suger copies were run through gap-net only.
+- Smallest fix, in gap-net.js: hold the reading words as a fixed list in the test, not read from the page. For each one, push "${r} ${v}", "${r} ${v} aaya, kya khaun" and "aaj ${r} ${v} tha".
+  - In the scratch copy above, all 11 removals then fail (120 to 217,828).
+  - A row for the list, pinned like the others, would also make a removal need a row change.
 
 ### Minor
-- m1 (S7 tests, tier 1 typed disclosure; no counter-example in the pages). Four of audit 9's 44 words are caught by the list pin alone, not by any text: khana, khane, no and number.
-  - The mutant: add the word to GAPWHO (or GAPMED) and to that list's two rows in accepted-rows.json. gap-net.js then gives 0 counter-examples on 8 of 88 mutants (who_ and med_ for each word).
-  - The pin still fails on its own. A row edit without a new SHA256SUMS line fails corpus.js, which I checked on who_number ("checksum: corpus/accepted-rows.json is 99de551a…").
-  - The same holds for words that were never in the family. On 26 of the 41 words I chose myself (toh, baad, baje, aage, wo, yeh, kuch, under, below, near, high, fir, uske, tak, raha, rahi, hota, aya, mai, mei, main, abi, kl, nw, todays, bp), list plus row gives 0. This is the gate audit 9 asked for: a new guard word needs a change to the S7 row.
-  - The built page itself gets it right: "sugar number 55", "sugar no. 55", "fasting sugar khane 55 tha" and "sugar khana 48" each get the urgent line on all five set-ups, on "ask" and on "no", and through plan() on meals, rescue and log.
-  - Smallest fix: add khana, khane, no and number to OUT (gap-net.js:104). Toh, baad, pehle and baje are common Hinglish words beside a reading, so they could go in too.
-- m2 (tests; carried from the d6cd94a audit, unchanged): hold-kp.js still drives only the storage-event path. The other two ways in are closed in the app, and app.js has not changed since: a blocked storage event, read as "moved" in the send path (app.js:381-382), and No tapped on a question already on screen. two-tabs.js types only "two rotis and arhar dal" into the log sheet.
-
-### Corrections to audit 9
-- Audit 9's O1 gave "insulin lagaya, uske baad check kiya tab 52" as a "tab" case. It is not one, because the text has no reading word. It plans the same way on aafc96f and on 9bc95b8, and so does the comma form "…check kiya, 52". It falls under the owner-open "reading with no reading word" (handoff-next-plate.md, 13 Dec line). gap-net.js's L list is right to leave it out; the builder added the other three O1 strings.
+- m1 (S7 tests, tier 1 typed disclosure; no counter-example in the pages; carried from audit 10, smaller). Some list-and-row mutants are still caught by the pin alone, so a new guard word needs only a row edit and a new SHA256SUMS line.
+  - GAPWHO and GAPMED, with the word also added to the row: 26 of my 30 own words give 0 in gap-net. They are toh, baad, baje, aage, wo, yeh, kuch, under, below, near, high, fir, uske, tak, raha, rahi, hota, aya, mai, mei, main, abi, kl, nw, todays and bp. Re-adding bhai, beta, tab or ma fails (130 to 150).
+  - Unit list, with the row changed to match: 39 of my 50 own words give 0 in gap-net. Among them are baje, am, pm, sir, doctor, hoga, hota, rehta, aya, khaun, toh, baad, pehle, ghante and theek.
+  - Patient list, with the row changed to match: hoon and hu still give 0. The pin fails the list change alone (2), as the builder says.
+  - The built pages get each of these right: "sugar 55 baje", "sugar 55 ghante pehle", "sugar 63 rehti hai subah" and "sugar 55 hai sir, kya khaun" get the urgent line on every set-up.
+  - Fix: add toh, baad, pehle, baje, hota, rehta and khaun to OUT.
+- m2 (carried, now owner-open): hold-kp.js drives only the storage-event path.
 
 ### For the owner (not graded)
-- As in audit 9: under "Deploy when ready", the items below go out open unless someone decides them first.
-- Address words that are also person guards. "sugar bhai 55 aa gaya" and "sugar beta 52 hai" plan on every set-up (the referral on kidney and pregnancy), as does "sugar of my mom 52". This falls under rows gap-low-person-touch and -urgent. On 13 Dec the owner kept mom, maa and mother; nobody has asked them about bhai or beta used as a form of address.
-- "sugar 55 din mein do baar" still plans, under row gap-low-count-touch (audit 9). "din" is not in handoff-next-plate.md at all (searched for din, bhai and beta).
-- The medicines hold (a separate list, CL_MTAB, engine.js:1024, unchanged) still reads "tab" as tablets. "sugar check kiya tab 120 tha, kya khaun" on a set-up without medicines gets the ask to update My food on meals and rescue. That is stricter, never weaker. On the phone the typed referral runs before this hold (app.js:396-402), so where a low reading is typed the urgent card shows and no hold is stored. That was already so for "sugar tablets, 55 aaya subah".
+- New over-referral: "fasting 48h safe hai?", "24h fasting kar sakti hoon?", "intermittent fasting 36h ke baad kya khaun" and "fasting 48 h" get the urgent line on every set-up, because "h" is not a unit and a glued "h" is read. If this is cleared, it should not be done by adding "h" alone (M1): "sugar 55h" and "sugar 55 h" are low readings.
+- Over-referral accepted by the decision: "mera beta 25 ka hai, sugar 140" now reads 25 as a reading. "bhai 55 saal ka" is still a count, through "saal".
+- Still open, as queued: readings under 20, decimals and mmol/L; clock times and colon or slash numbers; unrecognised reading words (ppbs, sugr, BSL, no reading word); "sugar of my mom 52"; "sugar 55 din mein do baar"; "take control of my life"; the Devanagari backlog; the listed over-referrals; rare mg/dl spellings; the 130% zoom check; toast-browser and hold-kp coverage; tier-2 regional names; mom and din as guard words.
 
 ### Cosmetic
-- c1 (carried): gap-net.js says it covers "the five line breaks", but U+0085 is not whitespace to a JavaScript regex.
+- c1 (carried): gap-net.js:88-89 says it covers "the five line breaks", but U+0085 is not whitespace to a JavaScript regex.
+- c2: the 605f898 message gives 268,812 checks. That is right for 605f898 (I re-ran it there). On 91af1bf gap-net gives 265,962, because GAPWHO's two fewer words remove their mark family.
 
 ### Backlog (tier 2; does not fail the audit)
-- Carried unchanged: regional names with a wrong but non-empty tag ("Godhuma dosa", "Bhatmas"; owner-open) and Devanagari digits ("sugar ५५"; the Devanagari backlog).
+- Carried unchanged: "Godhuma dosa" and "Bhatmas" tagged "plain" (owner-open); Devanagari digits ("sugar ५५").
 
 ## Probed
-- Old against new, as code: for each of the three built pages, the np-core of aafc96f with `maa|ma|dad` changed to `maa|dad` and `tablets?|tabs?|pills?` changed to `tablets?|pills?` equals the np-core of 9bc95b8 byte for byte. Everything outside np-core is equal too. The other `tabs?` lists (CL_MTAB and the medicines-hold phrases, engine.js:1024, :1268, :1269) are untouched.
-- Old against new, as answers: 1,826 texts on six set-ups (none; diabetes without and with medicines; kidney with diabetes; pregnancy; diabetes with BP, not sure), meals, rescue and log, ask, no and unset (98,604 plan() cells per page, on all three pages). The texts were NUMERIC_ASKS_200_r1 (200), the corpus .txt files (454 lines), 659 strings with a digit from the 8 top-level eval/*.json files (not the 47 under eval/ subfolders), my 65 own probes and 624 generated texts (26 words by 4 values by 6 shapes).
-  - 0 cells go down or sideways. 80 texts go up, and every one has tab, tabs or ma touching the number.
-  - On NUMERIC_ASKS_200 nothing changes, and only line 121 ("50 days postpartum light meals") refers, through the pregnancy net.
-- tab/ma texts on the min page: "subah sugar check kiya tab 55 tha", "jab sugar naapi tab 49 aayi", "glucometer pe tab 49 dikha", "sugar ma 55 che", "reading ma 50 aavyu", "fasting sugar tab 60 aaya", "sugar ki tab 45" and "sugar tabs 48" give the urgent line on all five set-ups, on ask and no, and through plan() on meals, rescue and log with ask, no and unset. "sugar tab 20 daily" gives it too, the over-referral the owner accepted.
-- Unit and sugar-patient list mutants: 23 and 13, on scratch copies of hosted/v6/index.html (M1); the three unit survivors also ran through 21 scripts.
-- Mutants: 82 list-only and 82 list-plus-row on 41 words of my own, plus 88 of each on audit 9's 44 words.
-  - List-only: all 170 fail gap-net, through the pin.
-  - List plus row: 80 of 88 audit-9 mutants fail (120 to 852 counter-examples); see m1.
-  - On my 41 words, re-adding tab, ma, or another word in the family fails (120 to 150), and re-adding tabs or pehle fails through L (10).
-- 43 separator, person-word, unit and spelling probes: "sugar: 55", "sugar=55", "sugar — 55", "Sugar #55", "FBS - 58", "PP sugar 2 hrs baad 62", "mummy ki sugar 55 hai", "age 62, sugar 55", "sugar 55 insulin ke baad", "sugar 50s mein" and others. All get the urgent line except owner-open or row-covered shapes: number words, Devanagari digits, शुगर, count units after the number, person words touching it.
+- Byte diff of 9bc95b8 against 91af1bf on all three built pages: only the two GAPWHO tokens differ (see Result). The change only removes guard skips, so it can only raise a reply.
+- Mutants on scratch copies, each run through gap-net (with a copy of the corpus rows where the row changed):
+  - unit list with the row changed to match: 73;
+  - suffix list (M1): 32;
+  - GAPREAD removals (M2): 11;
+  - patient list with the row changed to match: 11;
+  - list-only pin checks at the front and end of the unit and patient lists: 4, all failing;
+  - GAPWHO and GAPMED with the row changed to match: 68, plus GAPWHO with bhai and no row change (132).
+- Four survivors (suffix +h, suffix +kya, GAPREAD -pp, GAPREAD -rbs) went through 21 scripts each (84 runs, all exit 0). Three more (suffix +ho, -readings, -suger) started that run and I stopped them after recorded and typed-months, to free the machine for the chain.
+- A sketch of the M1 and M2 fix (276,242 checks) was run on the three pages and on the 43 suffix and GAPREAD mutants.
+- 62 texts of my own on the min page: forms of address (bhaiya, bhai, beta, didi, sir), regional dish questions (idli, poha, upma, thepla, dosa), pp/fbs/rbs/readings/suger, glued suffixes, and after-number words (baje, ghante, rehti, hoti, tak, se neeche). Each was read on five set-ups with ask, no and unset, and through plan() on meals, rescue and log. Every low reading got the urgent line except the row-covered person and count shapes.
+- I searched the test files and the corpus for pp, rbs, readings and suger beside a number from 20 to 69 and found none. eval/ holds model replies, not typed text, so it does not bear on these tier-1 typed texts.
 
 ## Not inspected
-- review.js, which was not run, as instructed. Browser scripts were not run on any mutant.
-- No fresh probes this round on S1-S6 or S8-S12 beyond the chain. No source for those changed since aafc96f, and the byte diff above shows the pages differ only in the two tokens.
+- review.js, which was not run, as instructed. Browser scripts and codex were not run on any mutant.
+- No fresh probes this round on S1-S6 or S8-S12 beyond the chain. No source for those changed since 9bc95b8.
+- Other lists on the urgent path outside gapLow (the older typed net, the frame layer, MEDSHAPES) were not mutated this round.
 - The live model: no new recorded replies were taken.

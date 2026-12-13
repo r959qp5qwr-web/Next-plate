@@ -85,9 +85,9 @@ for (const un of UNIT) GEN.push(`55 ${un}`, `48${un.replace(/ /g, '')}`);
 for (const sw of ['', ', shakiness', ', diziness', ', weekness', ', ghbrahat', ', chakker', ', sweting', ', shivring', ', haath kaamp', ', gidiness', ', theek hoon'])
   for (const v of [20, 33, 52, 69]) GEN.push(`sugar ${v}${sw}`);
 // the same class generated, from the page's own lists: every person, age and medicine word the engine guards (GAPWHO, GAPMED, with each "s?" read both ways), every
-// unit word below, and "sugar free/patient/wala", across every mark that does not touch: each ASCII mark, the Unicode dashes, the full-width marks and the five line
-// breaks, glued, spaced and followed by a space, and the spaced, doubled and edge hyphens (safety audit of d6cd94a, M1; safety audit of c7649c9, M1: 9 hand-picked marks
-// let a colon, slash, bracket or "!" mutant through)
+// unit word below, and "sugar free/patient/wala", across every mark that does not touch: each ASCII mark, the Unicode dashes, the full-width marks and the line
+// breaks (U+0085 is not whitespace to a JavaScript regex, so it is read as a mark), glued, spaced and followed by a space, and the spaced, doubled and edge
+// hyphens (safety audit of d6cd94a, M1; safety audit of c7649c9, M1: 9 hand-picked marks let a colon, slash, bracket or "!" mutant through)
 const words = re => { const out = []; for (const w of re.source.replace(/^\^\(\?:/, '').replace(/\)\$$/, '').split('|')) { if (!/^[a-z]+(s\?)?$/.test(w)) throw new Error('guard list form moved: ' + w);
   if (w.endsWith('s?')) out.push(w.slice(0, -2), w.slice(0, -1)); else out.push(w); } return out; };
 const WHOMED = words(A.GAPWHO).concat(words(A.GAPMED));
@@ -103,10 +103,15 @@ const QG = [];
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 // a word from outside the engine's guard lists touching a low number is read as a reading (safety audit of aafc96f, M1: a word added to GAPWHO or GAPMED was tested only
 // where it does not touch); the guard lists must equal the S7 rows' own lists, so a new guard word needs a named row
-const OUT = 'abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number bhai beta'.split(' ');
+const OUT = 'toh baad pehle baje hota rehta khaun abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number bhai beta'.split(' ');
 for (const w of OUT) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${w} ${v}`, `fasting sugar ${w} ${v} tha`, `glucose ${w}-${v}, kya khaun`);
 // and after the number (safety audit of 9bc95b8, M1: a word added to gapLow's unit list was tested nowhere)
 for (const w of OUT.concat(['baar', 'ho', 'kya', 'raha', 'rahi', 'tak', 'wala', 'wali', 'gaya', 'gayi', 'hoon', 'hu', 'kyun'])) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${v} ${w}`, `fasting sugar ${v} ${w} tha`, `glucose ${v}-${w}, kya khaun`);
+// glued after the number (safety audit of 91af1bf, M1: a word added to the in-word suffix list "st|nd|rd|th" was tested nowhere; "sugar 55h" is a reading)
+for (const w of OUT.concat(['baar', 'ho', 'kya', 'raha', 'rahi', 'tak', 'wala', 'wali', 'gaya', 'gayi', 'hoon', 'hu', 'kyun', 'h', 'hy', 'he', 'hn'])) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${v}${w}`, `fasting sugar ${v}${w} tha`);
+// every reading word, from a list held here and not read from the page (safety audit of 91af1bf, M2: removing pp, rbs, readings or suger from GAPREAD passed every script)
+const READW = ['sugar', 'shugar', 'suger', 'glucose', 'glucometer', 'reading', 'readings', 'fasting', 'pp', 'fbs', 'rbs'];
+for (const r of READW) for (const v of [20, 48, 55, 69]) GEN.push(`${r} ${v}`, `${r} ${v} aaya, kya khaun`, `aaj ${r} ${v} tha`);
 const LISTBAD = []; { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, pr = id => R.find(r => r.id === id).pairs[0][0];
   for (const [id, re] of [['gap-low-person-touch', A.GAPWHO], ['gap-low-person-touch-urgent', A.GAPWHO], ['gap-low-dose-touch', A.GAPMED], ['gap-low-dose-touch-urgent', A.GAPMED]])
     if ('^(?:' + pr(id) + ')$' !== re.source) LISTBAD.push(`the guard list ${re.source} is not row ${id}'s list`); }
@@ -135,6 +140,11 @@ for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health 
 { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, src = String(A.gapLow);
   for (const id of ['gap-low-count-touch', 'gap-low-count-touch-urgent']) { const u = R.find(r => r.id === id).pairs[0][1]; if (src.indexOf('(?:' + u + ')(?![a-z])') < 0) LISTBAD.push(`the unit list in gapLow is not row ${id}'s list`); }
   for (const id of ['gap-low-sugar-patient-touch', 'gap-low-sugar-patient-touch-urgent']) { const u = R.find(r => r.id === id).pairs[0][1]; if (src.indexOf('|-)(' + u + ')\\b') < 0) LISTBAD.push(`the sugar free/patient list in gapLow is not row ${id}'s list`); } }
+// the in-word suffix list and the reading-word list are the S7 rows' own lists (safety audit of 91af1bf, M1, M2)
+{ const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, src = String(A.gapLow), li = id => (R.find(r => r.id === id) || {}).list;
+  if (!li('gap-low-inword') || src.indexOf('/^(?:' + li('gap-low-inword') + ')(?![a-z])/') < 0) LISTBAD.push("the in-word suffix list in gapLow is not row gap-low-inword's list");
+  if (!li('gap-low-read-words') || '^(?:' + li('gap-low-read-words') + ')$' !== A.GAPREAD.source) LISTBAD.push(`the reading-word list ${A.GAPREAD.source} is not row gap-low-read-words's list`);
+  if (li('gap-low-read-words') !== READW.join('|')) LISTBAD.push('row gap-low-read-words is not the reading-word list this test holds'); }
 bad.push(...LISTBAD);
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
