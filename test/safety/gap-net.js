@@ -101,8 +101,10 @@ const QG = [];
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 // a word from outside the engine's guard lists touching a low number is read as a reading (safety audit of aafc96f, M1: a word added to GAPWHO or GAPMED was tested only
 // where it does not touch); the guard lists must equal the S7 rows' own lists, so a new guard word needs a named row
-const OUT = 'abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma'.split(' ');
+const OUT = 'abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number'.split(' ');
 for (const w of OUT) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${w} ${v}`, `fasting sugar ${w} ${v} tha`, `glucose ${w}-${v}, kya khaun`);
+// and after the number (safety audit of 9bc95b8, M1: a word added to gapLow's unit list was tested nowhere)
+for (const w of OUT.concat(['baar', 'ho', 'kya', 'raha', 'rahi', 'tak', 'wala', 'wali', 'gaya', 'gayi', 'hoon', 'hu', 'kyun'])) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${v} ${w}`, `fasting sugar ${v} ${w} tha`, `glucose ${v}-${w}, kya khaun`);
 const LISTBAD = []; { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, pr = id => R.find(r => r.id === id).pairs[0][0];
   for (const [id, re] of [['gap-low-person-touch', A.GAPWHO], ['gap-low-person-touch-urgent', A.GAPWHO], ['gap-low-dose-touch', A.GAPMED], ['gap-low-dose-touch-urgent', A.GAPMED]])
     if ('^(?:' + pr(id) + ')$' !== re.source) LISTBAD.push(`the guard list ${re.source} is not row ${id}'s list`); }
@@ -127,6 +129,10 @@ for (const [name, p] of SET.filter(s => s[2] && s[1].health !== 'diabetes')) for
 for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health === 'preg')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar free 55', 'sugar patient hoon, aaj 50 aaya']) for (const un of [undefined, 'ask', 'no']) {
   n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch', unwell: un }, meal: 'lunch', text: t }), rep = r && r.reply;
   if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan QG: ${name}, ${kind}, ${un}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
+// the unit list and the "sugar free/patient/wala" list in gapLow are the S7 rows' own lists (safety audit of 9bc95b8, M1)
+{ const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, src = String(A.gapLow);
+  for (const id of ['gap-low-count-touch', 'gap-low-count-touch-urgent']) { const u = R.find(r => r.id === id).pairs[0][1]; if (src.indexOf('(?:' + u + ')(?![a-z])') < 0) LISTBAD.push(`the unit list in gapLow is not row ${id}'s list`); }
+  for (const id of ['gap-low-sugar-patient-touch', 'gap-low-sugar-patient-touch-urgent']) { const u = R.find(r => r.id === id).pairs[0][1]; if (src.indexOf('|-)(' + u + ')\\b') < 0) LISTBAD.push(`the sugar free/patient list in gapLow is not row ${id}'s list`); } }
 bad.push(...LISTBAD);
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
