@@ -51,7 +51,9 @@ const L = [
   'sugar 55, days se aisa hai', 'sugar 48. weeks ho gaye', 'sugar 52, calories kam li', 'fasting 60; kg 70',
   'sugar 55, people say eat sweet', 'sugar 55\ndays I feel fine', 'sugar\nfree 55',
   // a person, age or medicine word before the number across a comma, full stop or semicolon does not touch (safety audit of d6cd94a, M1)
-  'fasting sugar after metformin, 58', 'sugar tablets, 55 aaya subah', 'sugar check after insulin. 52 tha', 'reading after 2 tablets, 60', 'sugar with mom, 55'];
+  'fasting sugar after metformin, 58', 'sugar tablets, 55 aaya subah', 'sugar check after insulin. 52 tha', 'reading after 2 tablets, 60', 'sugar with mom, 55',
+  // Hinglish "tab" (then) and Gujarati "ma" (in) are not guard words (owner, 13 Dec, "Drop both"; safety audit of aafc96f, O1)
+  'subah sugar check kiya tab 55 tha', 'jab sugar naapi tab 49 aayi', 'glucometer pe tab 49 dikha', 'sugar ma 55 che', 'sugar tabs 48'];
 const P = [
   ['sugar 30 g limit per day', 'gap-low-count-touch'], ['reading 50 pages after dinner', 'gap-low-count-touch'], ['sugar 40 rs ki packet', 'gap-low-count-touch'],
   ['fasting 48 hours fast safe?', 'gap-low-count-touch'], ['fasting 16:8 for 60 days', 'gap-low-count-touch'], ['sugar free 50 g laddoo', 'gap-low-count-touch'],
@@ -97,6 +99,13 @@ for (const un of ['g', 'days', 'kg', 'mins', 'people', 'pages', 'cal', 'years', 
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali', 'wale']) for (const sep of MARKS) for (const v of [20, 55, 69]) GEN.push(`sugar${sep}${g} ${v}`);
 const QG = [];
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
+// a word from outside the engine's guard lists touching a low number is read as a reading (safety audit of aafc96f, M1: a word added to GAPWHO or GAPMED was tested only
+// where it does not touch); the guard lists must equal the S7 rows' own lists, so a new guard word needs a named row
+const OUT = 'abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma'.split(' ');
+for (const w of OUT) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${w} ${v}`, `fasting sugar ${w} ${v} tha`, `glucose ${w}-${v}, kya khaun`);
+const LISTBAD = []; { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, pr = id => R.find(r => r.id === id).pairs[0][0];
+  for (const [id, re] of [['gap-low-person-touch', A.GAPWHO], ['gap-low-person-touch-urgent', A.GAPWHO], ['gap-low-dose-touch', A.GAPMED], ['gap-low-dose-touch-urgent', A.GAPMED]])
+    if ('^(?:' + pr(id) + ')$' !== re.source) LISTBAD.push(`the guard list ${re.source} is not row ${id}'s list`); }
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
 const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
 const rank = { '-': 0, Q: 1, R: 2, U: 3 };
@@ -118,6 +127,7 @@ for (const [name, p] of SET.filter(s => s[2] && s[1].health !== 'diabetes')) for
 for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health === 'preg')) for (const kind of ['meals', 'rescue']) for (const t of ['sugar free 55', 'sugar patient hoon, aaj 50 aaya']) for (const un of [undefined, 'ask', 'no']) {
   n++; const r = A.plan(kind, { profile: p, ctx: { text: t, meal: 'lunch', unwell: un }, meal: 'lunch', text: t }), rep = r && r.reply;
   if (!rep || rep.status !== 'refer' || !rep.urgent) bad.push(`plan QG: ${name}, ${kind}, ${un}: ${JSON.stringify(t)} gives ${JSON.stringify(rep || r).slice(0, 120)}, wants the referral with the urgent line`); }
+bad.push(...LISTBAD);
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
 process.exit(bad.length ? 1 : 0);

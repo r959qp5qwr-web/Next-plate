@@ -241,7 +241,7 @@
    "s7": "Guard: a person or age word right before the number is an age or a weight, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
    "pairs": [
     [
-     "mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht",
+     "mom|mother|mummy|mumma|maa|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht",
      "[0-9]+"
     ]
    ]
@@ -273,7 +273,7 @@
    "s7": "Guard: a person or age word right before the number is an age or a weight, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
    "pairs": [
     [
-     "mom|mother|mummy|mumma|maa|ma|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht",
+     "mom|mother|mummy|mumma|maa|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|bhai|didi|behen|son|daughter|beta|beti|age|aged|umar|umr|weight|wt|height|ht",
      "[0-9]+"
     ]
    ],
@@ -295,7 +295,7 @@
    "s7": "Guard: a medicine word right before the number is a dose (\"sugar tablets-20\"), not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\").",
    "pairs": [
     [
-     "tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg",
+     "tablets?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg",
      "[0-9]+"
     ]
    ]
@@ -306,7 +306,7 @@
    "s7": "Guard: a medicine word right before the number is a dose, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
    "pairs": [
     [
-     "tablets?|tabs?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg",
+     "tablets?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg",
      "[0-9]+"
     ]
    ]
