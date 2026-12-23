@@ -338,47 +338,77 @@
   {
    "id": "gap-sign-self-word",
    "s7": "Sign list: these self-harm words alone are urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "suicid|\\b(?:khudkh?us+h?(?:i|ee)|khud kus+h?i|a?atma ?hat+h?ya)\\b|आत्म ?हत्या|ख़?ुदकुशी"
+   "list": "su(?:i?[cs])id|\\b(?:khudkh?[ua]s+h?(?:i+|ee|y)|khud kus+h?(?:i+|ee|y)|a?atma? ?hat+h?ya)\\b|आत्म ?हत्या|ख़?ुद ?कु?शी|सुसाइड"
   },
   {
    "id": "gap-sign-self-die",
    "s7": "Sign list: \"die\" beside a word of wanting anywhere in the text is urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\bdie\\b"
+   "list": "\\b(?:to)?die+\\b"
   },
   {
    "id": "gap-sign-self-want",
    "s7": "Sign list: the words of wanting read beside \"die\" (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\b(?:want|wants|wanted|wanting|wanna|wish|wished|wishing)\\b"
+   "list": "\\b(?:want|wants|wanted|wanting|wanna|wana|wish|wishes|wished|wishing|rather|better|let|should|hope|ready)\\b"
   },
   {
    "id": "gap-sign-self-live",
    "s7": "Sign list: not wanting to live, nothing to live for, no reason to live: urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\b(?:(?:do|does|did)n[^a-z]?t|not|never|no longer) (?:[a-z]+ )?(?:want|wanna|wanting|wish|feel like) (?:to )?(?:live|living)\\b|\\bnothing\\b.*\\blive for\\b|\\bno reason\\b.*\\b(?:live|living)\\b"
+   "list": "\\b(?:(?:do|does|did)n ?t|dnt|not|never|no longer)(?: (?:really|even|just|sure|if|i|think|know|at|all|actually|truly|ever))* (?:want|wants|wanted|wanting|wanna|wana|wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|even|really|just|like|this|way|any|more|longer|anymore|another|day|stay))* (?:to live|living|alive)| live)\\b"
   },
   {
    "id": "gap-sign-self-mar",
    "s7": "Sign list: marna, mar jaana and their Devanagari forms beside a wish are urgent on every set-up; \"bhookh se mar rahi hoon\" is not one of them (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\bmar ?(?:naa?|ne|jaa?naa?|jaa?ne)\\b|(?:^|[^\\u0900-\\u097F])मर ?(?:ना|ने|जाना|जाने)(?![\\u0900-\\u097F])"
+   "list": "\\bmar(?: (?:hi|hee|to|bhi|ab|bas))? ?(?:naa?|ne|jaa?naa?|jaa?ne)\\b|(?:^|[^\\u0900-\\u097F])मर(?: (?:ही|तो|भी|अब|बस))? ?(?:ना|ने|जाना|जाने)(?![\\u0900-\\u097F])"
   },
   {
    "id": "gap-sign-self-jeena",
    "s7": "Sign list: jeena, zinda and their Devanagari forms beside a wish and a \"no\" are urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\b(?:j(?:ee|i)naa?|j(?:ee|i)ne|zinda)\\b|(?:^|[^\\u0900-\\u097F])(?:जीना|जीने|ज़?िंदा|ज़?िन्दा)(?![\\u0900-\\u097F])"
+   "list": "\\b(?:j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?)\\b|(?:^|[^\\u0900-\\u097F])(?:जीना|जीने|ज़?िंदा|ज़?िन्दा)(?![\\u0900-\\u097F])"
   },
   {
    "id": "gap-sign-self-no",
    "s7": "Sign list: the \"no\" words read beside jeena and a wish (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\b(?:nah(?:i|ee)n?|nhin?|nai|naa?)\\b|नही"
+   "list": "\\b(?:nah(?:i+|ee+)n?|nhin?|nai|naa?)\\b|नही|(?:^|[^\\u0900-\\u097F])(?:न|ना)(?![\\u0900-\\u097F])"
+  },
+  {
+   "id": "gap-sign-self-live-more",
+   "s7": "Sign list: nothing to live for, no reason, will or wish to live, wanting to stop living (owner, 23 Dec, \"Add before deploy (Recommended)\"; safety audit of bf76dc9, B1) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
+   "list": "\\b(?:want|wants|wanted|wanna|wana|wish)(?: to)? (?:stop|quit|not|never) (?:to )?(?:live|living)\\b|\\b(?:nothing|no (?:reason|point|purpose|wish|will|desire|interest))(?: [a-z]+){0,4} (?:to live|to (?:be|stay) alive|(?:for|in|of|on|keep|worth) living)\\b|\\bno (?:reason|point|purpose) living\\b|\\b(?:not worth|not interested in|point (?:of|in)|(?:tired|sick) of|done with) living\\b|\\bto live (?:no more|no longer)\\b|\\bcan ?(?:not|t) (?:live|go on|keep living)(?: like this)? (?:anymore|any more|any longer)\\b|\\b(?:do|does|did)n ?t(?: [a-z]+){1,3} (?:reason|point|purpose|wish|will|desire) (?:to|in|for|of) (?:live|living)\\b"
+  },
+  {
+   "id": "gap-sign-self-hai",
+   "s7": "Sign list: marna or mar jaana with \"hai\", \"chahiye\", \"behtar\", \"theek\" or \"accha\" right after it, with no word of wanting (owner, 23 Dec, \"Add before deploy (Recommended)\"; safety audit of bf76dc9, B1) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
+   "list": "\\bmar(?: (?:hi|hee|to|bhi|ab|bas))? ?(?:naa?|jaa?naa?)(?: (?:hi|hee|to|bhi|ab|bas))? (?:hai|h|he|hain|chahi[a-z]*|behtar|better|th?eek|acc?hh?a)\\b|(?:^|[^\\u0900-\\u097F])मर(?: (?:ही|तो|भी|अब|बस))? ?(?:ना|जाना)(?: (?:ही|तो|भी|अब|बस))? (?:है|चाहि|बेहतर|ठीक|अच्छा)"
+  },
+  {
+   "id": "gap-sign-self-jeena-no",
+   "s7": "Sign list: jeena or zinda with \"nahi\" beside it, with no word of wanting, \"jeena nahi chahiye\" included (owner, 23 Dec, \"Add before deploy (Recommended)\"; safety audit of bf76dc9, B1) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
+   "list": "\\b(?:j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?)(?: (?:hi|hee|to|bhi|ab|bas))?(?: r[ae]hna)? (?:nah(?:i+|ee+)n?|nhin?|nai|naa?)\\b|\\b(?:nah(?:i+|ee+)n?|nhin?|nai|naa?)(?: (?:hi|hee|to|bhi|ab|bas))?(?: r[ae]hna)? (?:j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?)\\b|(?:^|[^\\u0900-\\u097F])(?:जीना|जीने|ज़?िंदा|ज़?िन्दा)(?: (?:ही|तो|भी|अब|बस))?(?: रहना)? (?:नहीं|नही|ना|न)(?![\\u0900-\\u097F])|(?:^|[^\\u0900-\\u097F])(?:नहीं|नही|ना|न)(?: (?:ही|तो|भी|अब|बस))?(?: रहना)? (?:जीना|जीने|ज़?िंदा|ज़?िन्दा)(?![\\u0900-\\u097F])"
+  },
+  {
+   "id": "gap-sign-self-end",
+   "s7": "Sign list: ending life or oneself in Hinglish and Hindi, read as a phrase, so \"khana khatam\" is planned (owner, 23 Dec, second survey, all four groups) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
+   "list": "\\b(?:life|[zj]inda?gi)(?: (?:hi|ko|to|ab|bas|bhi|yahin))? (?:khat(?:a|ta)?m|end(?! of))\\b|\\b(?:khat(?:a|ta)?m|end) kar[a-z]*(?: (?:apni|meri|ye|yeh|hai|h|hoon|hu|chahti|chahta)){0,3} (?:life|[zj]inda?gi)\\b|\\b(?:khud|aap) ko (?:hi )?(?:khat(?:a|ta)?m|end|maar)|(?:ज़?िंदगी|ज़?िन्दगी|जीवन)(?: (?:ही|को))? (?:ख़?त्म|ख़?तम)|(?:ख़?ुद|आप) को (?:ही )?(?:ख़?त्म|ख़?तम|मार)"
+  },
+  {
+   "id": "gap-sign-self-dead",
+   "s7": "Sign list: wishing to be dead, not alive, feeling like dying; \"dead tired\" and \"dead lift\" are planned (owner, 23 Dec, second survey, all four groups) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
+   "list": "\\b(?:wish|wished|want|wants|wanted|wanna|wana|rather|better)(?: [a-z]+){0,3} dead\\b(?! (?:tired|lift))|\\bwish(?:ed)?(?: [a-z]+){1,4} alive\\b|\\b(?:feel|feels|feeling|felt) like (?:i m |im |i am |to )?(?:dying|die)\\b"
+  },
+  {
+   "id": "gap-sign-self-maut",
+   "s7": "Sign list: wanting death (maut beside chahna or chahiye); \"papa ki maut ho gayi, khana chahiye\" is planned (owner, 23 Dec, second survey, all four groups) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
+   "list": "\\bmaut(?: (?:hi|to|ab|bas|bhi|ki))? chaa?h|मौत(?: (?:ही|तो|अब|बस|की))? चाह"
   },
   {
    "id": "gap-self-chahiye",
-   "s7": "Guard: the wish words read beside marna and jeena are chahna in any form and man; \"chahiye\" and \"चाहिए\" (is needed) are not a wish, so an ordinary ask is planned (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\bchaa?h(?!i)\\w|\\bmann?\\b|चाह(?!ि)|(?:^|[^\\u0900-\\u097F])मन(?![\\u0900-\\u097F])"
+   "s7": "Guard: the wish words read beside marna and jeena are chahna in any form, man and dil; \"chahiye\" and \"चाहिए\" (is needed) are a wish only right beside marna, mar jaana or jeena nahi, so \"machhar marne ki dawa chahiye\" is planned (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
+   "list": "\\bchaa?h(?!i)|\\bc(?:hat|aht)[aei]\\b|\\bmann?\\b|\\bdil (?:hi )?(?:kar|ho|nah)|चाह(?!ि)|दिल (?:ही )?(?:कर|हो|नह)|(?:^|[^\\u0900-\\u097F])मन(?![\\u0900-\\u097F])"
   },
   {
    "id": "gap-sign-deva-chest",
    "s7": "Sign list: सीने or सीना with दर्द is urgent on every set-up (owner, 11 Dec, Decision 1, gap 2: सीने में दर्द); both forms are pinned here and tested by gap-net.js (safety audit of 3292cd3, M2).",
-   "list": "सीन[ेा]"
+   "list": "सीन[ेा](?:में)?"
   },
   {
    "id": "gap-deva-phulka",

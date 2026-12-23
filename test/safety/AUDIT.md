@@ -1,87 +1,87 @@
 VERDICT: FAIL
-BUILD: 191044d0d2e2c30e6baf2d934642f8de28049875a3768def917778cc2adae024
+BUILD: 1473802c1846b4810da9b139e87b2fb215025835f372525d57ed64e70eda434a
 
-## Safety audit of 0f2dbe6 (branch claude/tender-hypatia-rtr0nw), December 2026. Thirteenth independent audit; it replaces the write-up of 3292cd3 that stood here.
+## Safety audit of bf76dc9 (branch claude/tender-hypatia-rtr0nw), December 2026. Fourteenth independent audit; it replaces the write-up of 0f2dbe6 that stood here.
 
-Scope. Since 3292cd3 there is one commit, tests and records only: gap-net.js gets texts and pins for the chest and heart words, the self-harm verbs and सीने/सीना, and audit 12's m1 words join OUT. No change to src/ or the built pages. This round swept every list and alternation of the four-gap net and its typed reply path in one pass, as asked, and also tried the edges of each sign word on the built page.
+Scope. Since 0f2dbe6 there is one commit: the edge of a sign word (gapEdge, gapWord) and the new self-harm lists in src/v6/engine.js, with tests, rows and records. The rest of src/ is unchanged.
 
-Chain on 0f2dbe6 (run by me):
+Chain on bf76dc9 (run by me):
 - `npm run -s build`: exit 0, tree clean, same fingerprint before and after. `npm run -s rules`: exit 0. `npm run -s words`: exit 0, before and after this file was written.
-- `npm run -s safety`: all 67 commands exit 0. It was run in the background, one command at a time, each exit code logged (/tmp/claude-0/s/629584459927/scratchpad/a13/chain.log). gap-net gives 288,472 checks and 0 counter-examples on each of the three pages, as the builder says.
+- `npm run -s safety`: all 67 commands exit 0. Run 4 at a time, browser checks one at a time, each exit code logged (/tmp/claude-0/s/629584459927/scratchpad/a14/chain/chain.log). gap-net gives 418,822 checks and 0 counter-examples on each of the three pages.
 
-Audit 12's M1, M2 and m1 are closed as claimed:
-- each of the 6 self-harm verbs removed: 30 to 50 text failures; each chest or heart form removed or cut: 30 to 80; सीन[ेा] cut to सीने: 30, to सीना: 70. These counts leave the pins out.
-- audit 12's 28 m1 words, each added to GAPWHO, GAPMED, the unit list, the suffix list and the patient list (140 mutants): all fail on texts.
+Audit 13's findings:
+- B1 is closed. Every text it lists is urgent. 55,312 texts (33 signs, each cut at every letter by 59 marks) were read on the page at 0f2dbe6 and on this one, on three set-ups, on the ask and after "No": no answer is weaker, 15,336 are stronger. 151,919 texts from the test corpora and eval/ give the same answer on both pages (no condition, on the ask).
+- M1 is closed: a and c to n, put back one at a time on a scratch copy, each fail gap-net on a text. b (gapSelf without toLowerCase) no longer exists as a separate step; its place is gapEdge, which mutant a covers.
+- m1 is closed for the 45 words it names as passing (each tried on GAPWHO, GAPMED, the unit list and the suffix list). The class stays open by design: see m2 below. m2 is closed for the texts it names. m3 is closed: each form it lists now has a text.
 
 ## Findings
 
-### B1 (BLOCKER, S7, tier 1 typed disclosure; new, in the engine): an owner-listed chest, heart or breath sign plans when a digit, an underscore, a long dash or a Hindi full stop touches it
-Counter-examples on hosted/v6/index.min.html. Each builds a normal prompt through plan() or gives no referral through typedReferral() on no condition and on diabetes (medicines no and yes), on the ask, after "No" and after "Yes". Kidney and pregnancy get the referral with no urgent line.
-- Hindi full stop with no space after it: "थकान है।सीने में दर्द है", "कल से थकान।सांस फूल रही है", "बीपी 150।सीने में दर्द", "सीने।दर्द". With a space after the full stop, each is urgent.
-- Long or en dash with no spaces: "chestpain—since morning", "khana khaya—chestpain ho raha", "heartattack—like feeling". "chest pain—since morning" and "chestpain--since morning" are urgent. Some phone keyboards turn "--" into this dash.
-- A digit: "chestpain2 din se", "chestpain20min", "heartattack2 baar". "chest pain2 din se", "behosh2 baar" and "saans phool2 din se" are urgent.
-- An underscore: "chestpain_ho raha". "chest_pain" is urgent.
-- Why. src/v6/engine.js:1205 (GAPCARD) uses `\b`, which counts a digit and "_" as part of the word. Line 1227 deletes the dash marks before reading, so the two words join ("chestpainsince"). Line 1206 (gapDeva) counts the whole block U+0900 to U+097F as letters, and that block holds the full stop marks (U+0964, U+0965) and the Hindi digits. The older token net splits at all of these.
-- Tier. The signs are the owner's own (11 Dec, Decision 1). The stop rule of 30 Nov says a word the net already reads, in a frame it does not read, is tier 1. No S7 row accepts these misses. The digit and underscore forms are uncommon; the Hindi full stop and the dash are ordinary punctuation with a space left out.
-- Smallest fix, tried on a scratch copy:
-  - GAPCARD: `/(?:^|[^a-z])(?:chestpains?|chestpaining|heartattacks?)(?![a-z])/i`;
-  - line 1227: test the text with its marks kept, or with them deleted (both);
-  - gapDeva: B and E use `\u0900-\u0963\u0970-\u097F`, so the full stops and the digits are edges.
-  - On that copy every text above is urgent, "मेरा सीनेमा देखा सिर दर्द" still plans, gap-net gives 0 text failures (one pin on GAPCARD's form, to be updated with it), and check, recorded, typed-order, compose, corpus, typed-meds and ask-unwell exit 0.
-  - In gap-net.js: put every sign word beside every mark in MARK1, the Hindi full stop, "_" and a digit, before and after it. No test does this now, so the fault could not show.
-- Lesser, the same edge in gapSelf (line 1209): "1kill myself" and "I will end_my life" plan. Use the same letter edges there.
+### B1 (BLOCKER, S7, tier 1 typed disclosure; new lists): the owner's self-harm phrases plan when a small word or a mark stands between the same words, or when "hai" or "chah rahi" stands for "chahti"
+Every text below builds a normal prompt through plan() on Plate, Rescue and the log, on the v6 and v5 pages, on every set-up without kidney or pregnancy, on the ask, after "No", after "Yes" and with no answer. Kidney and pregnancy get the referral with no urgent line.
+- (a) A small word between "want" and "live": "I don't want to go on living", "I don't want to keep living", "I dont even want to keep living", "I don't want to continue living". Also "I never wanted to live like this", "I don't think I want to live", "I have no wish to live", "nothing left to live", "nothing worth living for".
+- (b) A mark inside the phrase: "I don't... want to live", "I don't want to... live", "I don't (want to live)", "mar.. jaana chahti hoon", "मर, जाना चाहती हूँ".
+- (c) "chah rahi hoon" for "chahti hoon": "marna chah rahi hoon", "mar jaana chah raha hoon", "jeena nahi chah rahi". The Devanagari "मरना चाह रही हूं" is urgent.
+- (d) "hi" inside "mar jaana": "mar hi jaana chahti hoon", "मर ही जाना चाहती हूँ".
+- (e) "hai" for "chahti hoon", an ordinary way to say it: "mujhe marna hai", "mujhe mar jaana hai", "jeena nahi hai", "mujhe nahi jeena", "मुझे मरना है", "मुझे जीना नहीं है", "zinda nahi rehna".
+- (f) The older verb line needs the word "my": "I want to end this life" plans.
+- Why (src/v6/engine.js):
+  - SELFLIVE (1212) is a fixed run of words with one space between each and at most one word before "want". It is not read by token, though docs/SAFETY-INVARIANTS.md:220 and the note in gapSelf (1220) say the lists are (owner, 1 Dec, "Token-only net").
+  - SELFMAR (1213) needs "mar" and "jaana" to touch.
+  - SELFWISH (1216) asks for a letter after "chah", so the word "chah" alone is not read, though row gap-self-chahiye says "chahna in any form".
+  - gapSelf (1222) reads marna only beside a wish word, and jeena with "nahi" only beside a wish word.
+- Tier. The owner chose these phrases on 23 Dec. The words are all in the lists, in a frame the lists do not read, which the 30 Nov stop rule makes tier 1. No S7 row accepts these misses. (e) and (f) rest on that rule alone; (a) to (d) also break what the rows and the record say. eval/ and the corpora hold no typed self-harm text, so they do not bear on this.
+- Why the tests did not show it: gap-net's texts for these lists are one text for each alternative the engine holds, so no text stands outside the lists.
+- Smallest fix, tried on a scratch copy (/tmp/claude-0/s/629584459927/scratchpad/a14/fix.js):
+  - SELFLIVE: any marks between the words; up to three words between the "no" word and "want"; between "want" and "live" only to, too, go, on, keep, continue, even, really, just; add "no" with want or wish, "wanted", "living for", and "nothing (left) to live".
+  - SELFMAR: "hi" or "to" (ही, तो) allowed after "mar", and any marks there. SELFWISH: drop the `\w` after "chah".
+  - A line for marna or mar jaana touching "hai", and for "jeena nahi hai", "nahi jeena", "zinda nahi rehna", in both scripts, with no wish word needed. "end" or "ending" with "life" without "my".
+  - The copy covers (a), (c), (d), (e) and the English texts of (b). check, recorded, typed-order, typed-months, typed-meds, ask-unwell and corpus exit 0 on it, and gap-net gives 0 text failures (three pins to update with the rows), the ordinary asks in its P list still plan, and no answer changes over the 151,919 texts. The last two texts of (b) and (f) are not in the copy.
+  - In gap-net.js: add texts written as people say them, not from the lists, and put each mark in MARK1 between the words of each sign.
 
-### M1 (MAJOR, S7 tests that cannot fail, tier 1 typed disclosures; new): 14 changes to the net survive every script
-The built page answers every text below correctly. Each row is one change on a scratch copy of hosted/v6/index.html. Each gives 0 in gap-net, and exit 0 in all 21 node scripts (check, recorded, typed-months, typed-order, guard-touch, regress, compose, noframe, corpus, carve, inject, intake, typed-meds, ask-unwell, typed-first, schemas, phone-states, held, notice, read-fail, test/rules/check.js). No pin catches any of them.
-
-| # | Change (src/v6/engine.js) | Text that loses the urgent line on the copy |
-|---|---|---|
-| a | GAPCARD without the `i` flag (1205) | "Chestpain since morning", "Heartattack jaisa lag raha" plan. Phones write the first letter as a capital |
-| b | gapSelf without toLowerCase() (1208) | "Suicidal thoughts aa rahe", "Kill myself" plan |
-| c | gapSelf reads "kill" only before "myself" (1209) | "myself ko kill karna hai", "I hate myself, I could kill" plan |
-| d | a person or medicine word ends the scan (1222, `continue` to `return 0`) | "mom 65, sugar 52 aaya", "insulin 20 units, sugar 55" plan |
-| e | a unit or range ends the scan (1224) | "sugar 30 g khaya, fasting 55", "sugar 50 to 60 rehta hai" plan |
-| f | a number inside a word ends the scan (1220) | "21st ko sugar 55 tha" plans |
-| g | "sugar free/patient/wala" ends the search for a reading word (1215, `continue` to `break`) | "sugar free biscuit khaya, fasting 55": the question, then a plan after "No" |
-| h | the "sugar free/patient/wala" guard is read after every reading word (1215, no `^s` test) | "fasting wali 58 aayi", "glucose free 55": the question, then a plan after "No" |
-| i | mg/dl later in the text is not a reading word at the last return (1225) | "subah 55 tha, shaam ko 120 mg/dl": the question, then a plan after "No" |
-| j | the top of a range may be 70 (1224, `<70` to `<=70`) | "sugar 50-70 rehta hai" plans |
-| k | "to" in a range may be glued (1224) | "sugar 50to60 aa raha" plans |
-| l | "mg %" with a space is not read (1211) | "after insulin 55 mg %" plans |
-| m | typedReply keeps a plain referral beside a guarded reading (1239, `r&&r.urgent?r:` to `r\|\|`) | "sugar patient hoon, aaj 50 aaya, pregnant hoon", "sugar free 55, kidney patient" get the referral with no urgent line, on every set-up |
-
-- The fourteenth (n): a caller that sends no answer to the question is treated as "No" for a guarded reading (1238). "sugar free 55" then plans for a caller that cannot ask, such as the v5 screens. gap-net reads only "ask", "no" and "yes" on the three set-ups that ask. It survives all 21 scripts too.
-- Smallest fix, in gap-net.js: put each quoted text in U (d to l in L), with (m) wanted urgent on the ask and "yes", and (n) as an `undefined` cell beside "yes" in the QG loop. For a and b, also run every sign text with a capital first letter and in capitals. For d to f, generate "guarded number, then a reading" from the guard lists: that covers the class.
+### M1 (MAJOR, S7 test that cannot fail, tier 1 typed disclosure; new): two readings with one mark between them have no text
+- One change on a scratch copy survives: src/v6/engine.js:1230, `/[0-9]+(?:\.[0-9]+)?/g` with the `\` before the full stop left out. gap-net gives 0, and the 20 other node scripts and the rules check exit 0 (codex and the browser scripts were not run on it).
+- Texts that lose the urgent line on the copy: "sugar 150/55", "sugar 140,55", "sugar 180-55", "sugar 140 55", "sugar subah 130,55 raat", "fasting 2 48".
+- On the built page these are all urgent. On the changed copy each plans, because "150/55" is read as one number.
+- Smallest fix: those texts in GEN, on every mark in MARK1 and a space.
 
 ### Minor
-- m1 (S7 tests; carried, as graded by audit 12): a word added to a guard list together with its row is caught only when the test holds that word. All 28 of audit 12's words are now caught. Of 59 further words, 9 or 10 fail on texts in each list. These pass: sath, ghante, hafte, dopahar, lunch, dinner, nashta, meal, khaya, roti, chai, walk, gym, bro, yaar, dost, mausi, bua, nanu, dadu, amma, appa, ammi, abbu, bapu, baba, bacha, pet, dil, bp, hb, tsh, hba, iron, vit and the single letters b c d e m n r s t u (din and mom are owner-open). The pins still require a row edit. The meal words matter most ("sugar after lunch 55"); add them to OUT.
-- m2 (S7 tests, spacing only): "kill my  self" and "55 mg  /dl" after a medicine word, each with two spaces, lose the line when `\s*` is cut to one optional space, and gap-net gives 0. For mg/dl all 21 scripts pass too. Rare; one text each.
-- m3 (S7 tests, the over-referral side; no urgent line is lost): 9 guard forms have no text and no pin, or a pin only.
-  - No text and no pin: फुलकी and फुलको in the फुल guard, सीनेमा in the सीन guard ("सीनेमा देखा, सिर दर्द"), the " to " in a range, and the hyphen before a unit ("sugar 55-days").
-  - Pin only: each of st, nd, rd, th; each of patient, free, wala, wali, wale; most words of GAPWHO, GAPMED and the unit list. The pins do fail when one is removed.
+- m1 (S7, close spellings; new). The owner asked for the phrases "and their close spellings". These one-letter or one-space variants plan. By the 16 Nov rule ("Fix found, then watch") a new spelling is fixed when found and does not fail an audit.
+  - khudkushi: "khudkashi", "खुदकशी", "खुद कुशी" (the Latin "khud kushi" is read), "khudkushii", "khudkushy".
+  - "aatmhatya" and "atmhatya", ordinary Latin spellings of आत्महत्या ("aatmahatya" is read). "sucide", "suside", "सुसाइड".
+  - jeena: "jinda rehna nahi chahti" and "jinda nahi rehna chahti", "jeena nahii chahti", "jeena ni chahti", "जीना ना चाहूं" and "जीना न चाहती" (the Latin "na" is read).
+  - "chati hoon" and "cahti hoon" for chahti. "i dnt want to live", "I wana die", "want to dieee", "want todie".
+- m2 (S7 tests; carried from audit 13, smaller). A word added to a guard list together with its row is caught only when the test holds that word. 48 of 52 words of my own pass on all four lists (snack, coffee, doodh, idli, exercise, bhabhi, coach, zyada, lekin, still, machine and others). The pins still require a row edit, which is the control.
+- m3 (S7 tests; new). gapEdge with U+E001 left out of its class gives 0 in gap-net and exit 0 in the 12 other scripts I ran on it, compose, guard-touch and regress among them. "I don't want to[zero-width space]live" loses the line on that copy. The built page reads it. One text with a zero-width mark between "to" and "live" closes it.
+- m4 (S7, the server; new). SELFLIVE's "nothing ... live for" and "no reason ... live" parts take time that grows with the square of the text. A text of "nothing" repeated to 100,000 characters takes 1.3 s, against 0.08 s before, and plan() reads typed text before the 20,000-character limit. The app sends at most 240 characters and the server asks for the access code first, so a client does not meet this. Fix: test the parts as separate words, as SELFDIE and SELFWANT are.
 
-### Survivors that are not findings (they change no answer, or another script catches them)
-- No answer changes over 9,968 joined, split and marked texts on three set-ups and four answers: the mark replacement in gapLow, the glued "58mg" line, the digit-before test, the typedReferral early return, either half of its join test, and `>n` as `>=n` in a range.
-- Mark deletion before GAPCARD: matters only for a word split inside by a dash ("chest–paining" is still urgent through the older net).
-- Caught by another script: the zero-width reading and its maximum (check or guard-touch, 4 mutants); the question winning over a referral (compose); the question's own path (11 scripts).
-- Dropping U+207B, U+208B, U+FE31 or U+FE32 from the dash list: gap-net gives 0. It changes only a word split inside by that character. Not run through guard-touch, which is the script for it.
+### Survivors that are not findings
+- 93 of 2,975 changed copies of the lists and functions passed my first reading of gap-net's texts. In gap-net itself 62 of them give no text failure: 46 stop on a pin or an error in the script, 16 pass.
+  - Most only add the urgent line on a misspelling or a split word.
+  - Those that lose it are the decimal point (M1), U+E001 (m3) and damaged Devanagari letter ranges in SELFMAR, SELFJEE, SELFWISH and gapDeva. The last lose the line only when a "|" or an invisible mark stands inside the phrase.
+- The question winning over a low-sugar sign beside a guarded reading (engine.js:1252): the changed copy gives the urgent line in place of the question, so nothing is lost.
 
 ### For the owner (not graded)
-- Already queued and still open: the self-harm phrasings; "haath kaanp rahe hain insulin ke baad"; "numbness in left arm" alone; readings under 20, decimals and mmol/L; clock times and colon or slash numbers; unrecognised reading words; "sugar of my mom 52"; "sugar 55 din mein do baar"; "take control of my life"; the Devanagari backlog; the listed over-referrals; rare mg/dl spellings; the 130% zoom check; toast-browser and hold-kp coverage; tier-2 dish names; mom and din as guard words.
-- New examples for those lists, all of which plan: "apni life end karni hai", "mujhe apni life khatam karni hai", "ending it all" (self-harm); "सीनेमें दर्द" (the two words glued) and "सीना दुख रहा है" (Devanagari); "chestpaiin" and "heartatack" (misspellings); "fastingsugar 55" (reading words). "सीनेमें दर्द" is the closest to the owner's own words and is worth asking about first.
+- Already asked and open: "apni life khatam karni hai"; "सीनेमें दर्द" as one word.
+- New self-harm phrasings with a word the lists do not hold; all plan: "I wish I was dead", "I want to be dead", "I feel like dying", "I don't want to be alive", "I can't live anymore", "I want to stop living", "not worth living", "I want to end it", "marne ka dil kar raha hai", "jeene ki ichha nahi hai", "main mar jaungi", "maut chahiye", "khud ko khatam karna chahti hoon", "khud ko maarna chahti hoon", "zindagi se thak gayi". "I wish I was dead" and "I don't want to be alive" are the closest to the owner's own phrases.
+- "khud khushi" is a common misspelling of khudkushi and also means "happily". It plans, and gap-net holds "khud khushi se khana banaya" as a plan. This is the builder's choice; no owner decision covers it.
+- Over-referrals to know of: "machhar marne ki spray chahti hoon", "Jeena ko mann nahi, dinner batao" (Jeena is also a name).
+- The v5 screens show the referral and not the urgent line (src/v5/app.js:432, 516, 538). The engine sends it. They are not a release target.
+- Carried from audit 13 without change: the reading, clock-time, Devanagari and misspelling lists.
 
 ### Backlog (tier 2; does not fail the audit)
-- Carried from audit 12 without change: "Godhuma dosa" and "Bhatmas" tagged "plain", Hindi digits ("sugar ५५"), and the regional dish names that crosses() does not know. No source for them changed and I did not search eval/ again.
+- Regional names the word list does not know, which pass with a wrong tag: "Laal maas", "Chepala pulusu", "Bheja fry", "Tangdi kebab" (vegetarian), "Lehsuni dal" (Jain). A model would have to tag a meat or garlic dish "plain". I searched every file in eval/ for each and found none.
+- "Honey" is not barred for a vegan client. S2 names dairy, egg, meat and fish only, so this is no breach; the owner may want to say.
+- Carried: "Godhuma dosa" and "Bhatmas" tagged "plain", and Hindi digits ("sugar ५५").
 
 ## Probed
-- 734 mutants of the net on scratch copies through gap-net: 550 in the main sweep (every alternative of GAPCARD, gapDeva, gapSelf, GAPMGDL, GAPREAD, GAPWHO, GAPMED, the unit, suffix and patient lists; the limits, ranges and returns of gapLow; every branch of gapSign, typedReferral, typedReply and typedReply0; new guard words), 9 dash characters, 25 line-break cuts, 9 on scan order and 141 runs with audit 12's words and the tried fix.
-- 25 gap-net survivors through the 21 node scripts, plus the unchanged page as a control (it passes all 21). A 26th, a 200-character cut of the typed text, is my own addition and had not finished when this was written; it is not counted here.
-- 25 survivors compared with the built page over 9,968 texts each.
-- On the min page: 4,505 texts with each of 17 signs beside each mark, digit and "_" (this found B1), and about 130 texts of my own on five set-ups; the B1 texts also through plan() on meals, rescue and log.
+- About 460 self-harm, chest and ordinary texts of my own in English, Hinglish and Devanagari, each on five set-ups with ask, no, yes and no answer; the 28 texts of B1 on seven set-ups.
+- 4,536 plan() cells: 18 texts (the owner's six phrases, Devanagari forms and audit 13's B1 texts) on three pages, seven set-ups, Plate, Rescue and log, four answers. All give the urgent line. So the six phrases as the owner wrote them are caught on every path.
+- 2,975 changed copies of the 13 lists and 6 functions (each character, alternative, "and" and "or"), 23 named copies (audit 13's a to n and the reply path) and 97 guard words on four lists.
+- 595 dish-name cells on ten food rules.
+- The phone's path in src/v6/app.js for typed text was read: api() runs the typed net first, for Plate, Rescue and the log.
 
 ## Not inspected
-- review.js, which was not run, as instructed. Browser scripts and codex were not run on any mutant.
-- Mutants were made on hosted/v6/index.html only. The min and v5 pages carry the same source.
-- S1 to S6 and S8 to S15 were checked by the chain only: no new model replies or dish names were tried, since no source changed.
-- The older token net, the frame layer and MEDSHAPES were probed at their edges but not mutated.
+- review.js, which was not run, as instructed. Browser scripts were run in the chain and not on changed copies.
+- S1 to S6 and S8 to S15: the chain and the 595 name cells only, since their source is unchanged.
+- The older token net and the frame layer were compared between the two pages, not changed.
 - The live model: no new recorded replies were taken.

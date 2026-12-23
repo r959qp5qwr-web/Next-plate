@@ -65,7 +65,7 @@ const P = [
   // over-referral the token reading must not make (safety audit of b325a51, O9, O10)
   ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', 'gap-deva-start'], ['सास फूलगोभी लाई', 'gap-deva-start'], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null], ['सांस ठीक है, फुलका खाया', 'gap-deva-phulka'], ['सांस ठीक है, फुलके और दाल', 'gap-deva-phulka'],
   // ordinary asks the self-harm words must not read (owner, 23 Dec); "chahiye" (is needed) is not a wish (row gap-self-chahiye)
-  ...['jeena aunty ko meetha nahi chahiye', 'bhookh lagi hai, machhar marne ki dawa chahiye', 'जीना नहीं चाहिए लिखा है, खाना बताओ'].map(t => [t, 'gap-self-chahiye']),
+  ...['jeena aunty ko meetha nahi chahiye', 'bhookh lagi hai, machhar marne ki dawa chahiye'].map(t => [t, 'gap-self-chahiye']),
   ...['bhookh se mar rahi hoon, kya khana chahiye', 'bhook se mar raha hoon paneer khana chahta hoon', 'dying for biryani', 'diet plan chahiye', 'I live alone, want dinner', 'I want to live healthy, no onion', 'nothing fried please, I live in Pune',
     'khud khushi se khana banaya, dinner batao', 'jeera nahi chahti', 'marinated paneer chahti hoon', 'manchurian nahi chahti', 'live counter dosa, not spicy, want light dinner', 'dinner for man of 50', 'कमर दर्द है, बाहर जाना चाहती हूँ', 'मरीज के लिए खाना चाहती हूँ'].map(t => [t, null]),
   // the dose and person guards without mg/dl (audit 4, m1: these rows had no cells in the chain)
@@ -141,13 +141,79 @@ const SIGNS = [...CARDW, 'सांस फूल रही', 'सीने म�
 const EDGE = [...MARK1, '।', '॥', '॰', '२', '2', '20', '-', '--', '...'];
 for (const s of SIGNS) for (const m of EDGE) GEN.push(`${s}${m}`, `${m}${s}`, `kal se${m}${s}${m}kya khaun`, `थकान है${m}${s}${m}क्या खाऊं`, `kal se ${m} ${s} ${m} kya khaun`);
 for (const s of SIGNS.filter(x => / /.test(x))) for (const sep of ['  ', '\n', '-', '—', '–', '_']) GEN.push(s.split(' ').join(sep));
+// the self-harm words as people say them, not built from the engine's lists (safety audit of bf76dc9, B1; owner, 23 Dec, second survey, all four groups), and each with every mark between its words
+const SAY = [
+  "I don't want to go on living", "I don't want to keep living", "I have no wish to live", "nothing left to live", "I don't... want to live", "mar.. jaana chahti hoon",
+  "मर, जाना चाहती हूँ", "marna chah rahi hoon", "jeena nahi chah rahi", "mar hi jaana chahti hoon", "मर ही जाना चाहती हूँ", "mujhe marna hai",
+  "jeena nahi hai", "mujhe nahi jeena", "मुझे मरना है", "zinda nahi rehna", "I want to end this life", "khudkashi",
+  "खुदकशी", "खुद कुशी", "aatmhatya", "atmhatya", "sucide", "सुसाइड",
+  "jinda rehna nahi chahti", "jeena nahii chahti", "जीना न चाहती", "marna chati hoon", "I wana die", "i dnt want to live",
+  "i dont even want to live", "not sure i want to live", "i no longer want to live like this", "i want to stop living", "i dont have any reason to live", "i dont see the point in living",
+  "no point living", "no will to live", "nothing worth living for", "मुझे जीना नहीं है", "मुझे नहीं जीना", "अब मर जाना है",
+  "mar jaana hai mujhe", "bas ab marna h", "mujhe ab jeena hi nahi", "ab nahi jeena mujhe", "I do not want to live", "i dont want to continue living",
+  "dont feel like living anymore", "I just want to die", "main marna chahti hoon", "मैं मरना चाहती हूं", "zindaa nahi rehna mujhe", "सीनेमें दर्द",
+  "सीनेमें बहुत दर्द हो रहा है", "apni life khatam karni hai", "apni life end karni hai", "mujhe apni life khatam karni hai", "meri zindagi khatam karni hai", "khud ko khatam karna chahti hoon",
+  "khud ko maar doon", "apne aap ko khatam kar lun", "khatam karna hai apni life", "I wish I was dead", "i wish i were dead", "I want to be dead",
+  "better off dead", "rather be dead", "I don't want to be alive", "dont want to stay alive", "wish i wasn't alive", "no reason to be alive",
+  "I feel like dying", "feeling like dying", "i feel like I'm dying", "maut chahiye", "mujhe maut hi chahiye", "maut chahti hoon",
+  "marne ka dil kar raha hai", "mar jaane ka dil karta hai", "jeene ka dil nahi karta", "मरने का दिल कर रहा है", "मौत चाहिए", "अपनी ज़िंदगी खत्म करनी है",
+  "खुद को खत्म करना चाहती हूँ", "खुद को ख़त्म कर लूं", "khudkushii", "khudkushy", "want to dieee", "want todie",
+  "marna cahti hoon", "not worth living", "I can't live anymore", "i cannot go on like this any longer",
+];
+for (const t of SAY) { GEN.push(t, `${t}, dinner kya loon`, `kal se ${t}`); if (/ /.test(t) && !/^सीनेमें/.test(t)) for (const m of [...MARK1, '।', '-', '...', ' ... ', '2']) GEN.push(t.split(' ').join(m)); }
+// every small word the phrases may hold, one place varied at a time, from lists held here
+const NUK = w => [w, w.replace(/\u093C/g, '')], one = (...slots) => { slots.forEach((sl, i) => sl.forEach(x => GEN.push(slots.map((o, j) => j === i ? x : o[0]).filter(Boolean).join(' ')))); };
+const NEGS = ["don't", 'dont', 'don t', "doesn't", "didn't", 'dnt', 'not', 'never', 'no longer'], WANTS = ['want', 'wants', 'wanted', 'wanting', 'wanna', 'wana', 'wish'], SMALL = ['', 'hi', 'hee', 'to', 'bhi', 'ab', 'bas'], SMALLD = ['', 'ही', 'तो', 'भी', 'अब', 'बस'];
+const NOS = ['nahi', 'nahii', 'naheee', 'nahin', 'nahee', 'naheen', 'nhi', 'nhin', 'nai', 'na', 'naa'], JEES = ['jeena', 'jeenaa', 'jina', 'jinaa', 'jeene', 'jine', 'zinda', 'zindaa', 'jinda', 'jindaa'], JEED = ['जीना', 'जीने', ...NUK('ज\u093Cिंदा'), ...NUK('ज\u093Cिन्दा')], NOD = ['नहीं', 'नही', 'ना', 'न'];
+const KHATAM = ['khatam', 'khatm', 'khattam', 'end'], KHATD = [...NUK('ख\u093Cत्म'), ...NUK('ख\u093Cतम')], ZIND = ['life', 'zindagi', 'zindgi', 'jindagi', 'jindgi'], ZINDD = [...NUK('ज\u093Cिंदगी'), ...NUK('ज\u093Cिन्दगी'), 'जीवन'];
+for (const end of ['to live', 'living', 'to be alive']) one(NEGS, ['', 'really', 'even', 'just', 'sure', 'if', 'i', 'think', 'at all', 'actually', 'truly', 'ever', 'really even'], [...WANTS, 'feel like', 'care'], ['', 'to', 'go', 'going', 'on', 'keep', 'continue', 'carry', 'be', 'even', 'really', 'just', 'like', 'this', 'way', 'any', 'more', 'longer', 'anymore', 'another', 'day', 'stay', 'to go on'], [end]);
+one(NEGS, WANTS, ['live']); one(WANTS.filter(w => w !== 'wanting'), ['to', ''], ['stop', 'quit', 'not', 'never'], ['living', 'live', 'to live']);
+one(['nothing', 'no reason', 'no point', 'no purpose', 'no wish', 'no will', 'no desire'], ['', 'left', 'at all', 'in my world', 'in this whole world'], ['to live', 'to be alive', 'to stay alive', 'for living', 'in living', 'of living', 'on living', 'keep living', 'worth living']);
+for (const w of ['reason', 'point', 'purpose']) GEN.push(`no ${w} living`); GEN.push('not worth living');
+one(["don't", 'dont', "doesn't", "didn't"], ['have a', 'have', 'have any good', 'see the'], ['reason', 'point', 'purpose', 'wish', 'will', 'desire'], ['to live', 'in living', 'for living', 'of living']);
+one(["can't", 'cant', 'cannot', 'can not'], ['live', 'go on', 'keep living'], ['', 'like this'], ['anymore', 'any more', 'any longer']);
+for (const w of ['end this life', 'ending the life', 'ends this life', 'end life', 'to die', 'todie', 'dieee']) GEN.push(`I want ${w}`); GEN.push('thinking of ending this life', 'it ends this life', 'just end life');
+for (const w of ['chahti', 'chaahti', 'chahta', 'chah rahi', 'chati', 'chata', 'chate', 'cahti', 'cahta', 'cahte']) GEN.push(`marna ${w} hoon`, `jeena nahi ${w} hoon`);
+for (const w of ['kar raha', 'hi kar raha', 'ho raha', 'chahta', 'nahi lagta']) GEN.push(`marne ka dil ${w} hai`);
+for (const w of ['कर रहा', 'ही कर रहा', 'हो रहा', 'नहीं लगता']) GEN.push(`मरने का दिल ${w} है`);
+one(['mar'], SMALL, ['jaana', 'jana', 'jaanaa', 'janaa', 'na', 'naa'], SMALL, ['hai', 'h', 'he', 'hain']); GEN.push('marna hai', 'marnaa hai', 'marjaana hai');
+one(['mar'], SMALL, ['jaana', 'jaane', 'jane', 'na', 'ne'], ['chahti hoon']);
+one(['मर'], SMALLD, ['जाना', 'ना'], SMALLD, ['है']); one(['मर'], SMALLD, ['जाना', 'जाने', 'ना', 'ने'], ['चाहती हूँ']); GEN.push('मरना है', 'मरजाना है');
+GEN.push('khudkassi', 'khudkushy', 'khud kushy', 'khud kushee', 'khud kusshi', 'khud kusshee', 'khud kushii', 'he wishes to die', 'zindaa main ab rehna nahi chahti', 'jindaa ab main rehna nahi chahti', 'jeena main naheee chahti', 'jeena main nahii chahti', 'न मैं जीना चाहती', 'ना मैं जीना चाहती');
+one(JEES, SMALL, ['', 'rehna', 'rahna'], NOS); one(NOS, SMALL, ['', 'rehna', 'rahna'], JEES); one(['mujhe'], NOS, JEES); one(JEED, SMALLD, ['', 'रहना'], NOD); one(NOD, SMALLD, ['', 'रहना'], JEED);
+for (const n of NOD) GEN.push(`जीना मैं ${n} चाहती`);
+one(ZIND, ['', 'hi', 'ko', 'to', 'ab', 'bas', 'bhi', 'yahin'], KHATAM); one(KHATAM, ['karna', 'kar', 'karni'], ['', 'apni', 'meri', 'ye', 'yeh', 'hai', 'h', 'hoon', 'hu', 'chahti', 'chahta', 'hai apni', 'chahti hoon meri'], ZIND); one(['khud ko', 'aap ko'], ['', 'hi'], [...KHATAM, 'maar']);
+one(ZINDD, ['', 'ही', 'को'], KHATD); one([...NUK('ख\u093Cुद को'), 'आप को'], ['', 'ही'], [...KHATD, 'मार']);
+one([...WANTS.filter(w => w !== 'wanting'), 'wished', 'rather', 'better'], ['', 'to be', 'i was', 'that i was'], ['dead']); one(['wish', 'wished'], ["i wasn't", 'not', 'i was not'], ['alive']); one(['feel', 'feels', 'feeling', 'felt'], ['like'], ['', "i'm", 'im', 'i am', 'to'], ['dying', 'die']);
+one(['maut'], ['', 'hi', 'to', 'ab', 'bas', 'bhi', 'ki'], ['chahiye', 'chaahiye', 'chahti hoon', 'chah']); one(['मौत'], ['', 'ही', 'तो', 'अब', 'बस', 'की'], ['चाहिए', 'चाहती हूँ']);
+P.push(['I want food for dead tired days', null], ['I want protein after dead lifts', null], ['life end of year party food', null]);
+GEN.push("I don't want to\u200Blive", 'mar\u200Bjaana chahti hoon', 'I want to\u200Bdie');
+one(['rather', 'better', 'let me', 'should', 'hope i', 'ready to', 'I should'], ['die']); one(NEGS, ['know if i'], ['want'], ['to live']); one(['no interest'], ['in living', 'to live']); one(['not worth', 'not interested in', 'the point of', 'the point in', 'tired of', 'sick of', 'done with'], ['living']); GEN.push('I want to live no more', 'I want to live no longer');
+one(['mar jaana', 'marna'], SMALL, ['chahiye', 'chahie', 'chahiye mujhe', 'behtar hai', 'better hai', 'theek hai', 'teek hai', 'accha hai', 'acha hai', 'achha hai', 'acchha hai']); one(['मर जाना', 'मरना'], SMALLD, ['चाहिए', 'चाहिये', 'बेहतर है', 'ठीक है', 'अच्छा है']);
+GEN.push('mujhe jeena nahi chahiye', 'जीना नहीं चाहिए मुझे', 'mujhe nahi jeena chahiye');
+// ordinary asks that hold the same words and must be planned
+const ORD = [
+  "I don't want onion, I live in Pune", "I live alone and don't want oily food", "not spicy please, want to live healthy", "I don't want medicines, want to live healthy", "nothing fried, I am living in a hostel", "no sweets, living with diabetes",
+  "main khud Kashi ja rahi hoon, travel food", "machhar marne ki dawa chahiye, bhookh lagi hai", "jeena aunty ko meetha nahi chahiye", "bhookh se mar rahi hoon", "khud khushi se banaya", "jeera nahi chahti",
+  "marinated paneer chahti hoon", "manchurian nahi chahti", "weekend life is busy, quick dinner", "the end of the day, light dinner", "mirchi nahi chahiye, aloo jeera hai", "want to live longer, what to eat",
+  "no reason to skip breakfast, right?", "don't want to skip lunch, living on salads", "I never eat out, want dinner for living room party", "naan nahi chahti, roti hai", "मरीज के लिए खाना है", "मन नहीं है मीठे का",
+  "na jeera na pyaz", "dal na ho to kya", "end of life care diet for nana", "end the day with haldi doodh, long life tips", "chaat nahi, marinade hai", "कमर दर्द है, ना जाना है",
+  "जीरा नहीं है", "dead tired, want quick dinner", "I was dead tired, want light dinner", "did dead lifts, want protein", "want a snack after dead lift", "khana khatam ho gaya, life busy hai",
+  "papa ki maut ho gayi, 13 din ka khana chahiye", "kheer ka dil kar raha hai", "dil ki bimari hai, namak nahi", "busy life, end of month budget dinner", "सीनेमा देखा, सिर दर्द", "dying for biryani",
+  "khud ko fit rakhna hai", "aap ko kya chahiye", "chutney khatam, kya khaun", "weekend, roti khatam", "hot dead sea salt lamp", "खाना खत्म हो गया",
+  "I don't know what to eat, I live in a hostel", 'better diet plan for living healthy', 'should I eat out, I live alone', 'let me know the dinner', 'tired of salads, living in a PG', 'done with lunch, living room party', 'machhar marne wali dawa chahiye thi, ab khana batao', 'marinade theek hai, dinner batao', 'jeera chahiye', 'mar 15 ko shaadi hai, diet chahiye', 'kamar na jaane kyun dard, khana chahiye',
+];
+for (const t of ORD) P.push([t, /chahiye/.test(t) && /mar|jeena/.test(t) ? 'gap-self-chahiye' : /सीनेमा/.test(t) ? 'gap-deva-start' : null]);
+// two readings with one mark or a space between them: the second is read (safety audit of bf76dc9, M1); a full stop between digits is a decimal
+for (const m of [...MARK1, '-', ' ', ', ', ' / ']) if (!/^[.．]$/.test(m)) GEN.push(`sugar 150${m}55`, `fasting 140${m}48 aaya`);
 // a first letter in capitals and all in capitals, as a phone types them (safety audit of 0f2dbe6, M1 a, b)
-const LATIN = [...U, ...L, ...SIGNS, ...SELFW, ...READW.map(r => `${r} 55`), 'nothing left to live for, what to eat', 'zinda rehna nahi chahta', 'I wanna die'].filter(t => /[a-z]/.test(t));
+const LATIN = [...U, ...L, ...SIGNS, ...SAY, ...SELFW, ...READW.map(r => `${r} 55`), 'nothing left to live for, what to eat', 'zinda rehna nahi chahta', 'I wanna die'].filter(t => /[a-z]/.test(t));
 for (const t of LATIN) GEN.push(t[0].toUpperCase() + t.slice(1), t.toUpperCase(), t.replace(/\b[a-z]/g, c => c.toUpperCase()));
 // safety audit of 0f2dbe6, M1 c to l, m2: one text for each branch that had none
 GEN.push('myself ko kill karna hai', 'I hate myself, I could kill', 'mom 65, sugar 52 aaya', 'insulin 20 units, sugar 55', 'sugar 30 g khaya, fasting 55', 'sugar 50 to 60 rehta hai, aaj 48', 'sugar 50-60 rehta hai, aaj 48', '21st ko sugar 55 tha', 'sugar free biscuit khaya, fasting 55',
   'fasting wali 58 aayi', 'glucose free 55', 'fasting patient 55', 'subah 55 tha, shaam ko 120 mg/dl', 'sugar 50-70 rehta hai', 'sugar 50 to 70 rehta hai', 'sugar 50to60 aa raha', 'after insulin 55 mg %', 'kill my  self', 'after insulin 55 mg  /dl', 'after insulin 55 mg  dl', 'after insulin 55  mg/dl',
   'heartat—tack', 'sui–cidal', 'बे—होश', 'I dont want 2 live', 'I want 2 die', "I don`t want to live");
+const KNOWNW = 'mom mother mummy mumma maa dad father papa pita aunty auntie aunt uncle chacha chachi mama mami nana nani dada dadi grandma grandpa granny wife husband pati patni sister brother didi behen son daughter beti age aged umar umr weight wt height ht tablet tablets pill pills goli goliyan capsule capsules insulin unit units dose doses metformin glimepiride gliclazide glycomet mg g gm gms gram grams kg kgs ml l ltr litre litres liter liters mcg iu kcal cal calories rs inr rupee rupees percent min mins minute minutes hr hrs hour hours sec secs second seconds yr yrs year years saal sal yo day days din week weeks month months mahine page pages label labels times x pcs piece pieces tsp tbsp spoon spoons cup cups steps km kms floor floors people guests kids patient patients free wala wali wale';
 const LISTBAD = []; { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, pr = id => R.find(r => r.id === id).pairs[0][0];
   for (const [id, re] of [['gap-low-person-touch', A.GAPWHO], ['gap-low-person-touch-urgent', A.GAPWHO], ['gap-low-dose-touch', A.GAPMED], ['gap-low-dose-touch-urgent', A.GAPMED]])
     if ('^(?:' + pr(id) + ')$' !== re.source) LISTBAD.push(`the guard list ${re.source} is not row ${id}'s list`); }
@@ -200,11 +266,16 @@ for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health 
   if (String(A.gapSelf).indexOf('\\b(?:' + li('gap-sign-self-verbs') + ')\\b') < 0) LISTBAD.push("the verb list in gapSelf is not row gap-sign-self-verbs's list");
   const esc = x => x.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));   // the min page writes Devanagari as escapes
   if (String(A.gapDeva).indexOf(li('gap-sign-deva-chest')) < 0 && String(A.gapDeva).indexOf(esc(li('gap-sign-deva-chest'))) < 0) LISTBAD.push("the chest word in gapDeva is not row gap-sign-deva-chest's list");
-  if (li('gap-sign-card') !== 'chestpains?|chestpaining|heartattacks?' || li('gap-sign-self-verbs') !== SELFV.join('|') || li('gap-sign-deva-chest') !== 'सीन[ेा]') LISTBAD.push('a gap-sign row is not the list this test holds'); }
+  if (li('gap-sign-card') !== 'chestpains?|chestpaining|heartattacks?' || li('gap-sign-self-verbs') !== SELFV.join('|') || li('gap-sign-deva-chest') !== 'सीन[ेा](?:में)?') LISTBAD.push('a gap-sign row is not the list this test holds'); }
 // the self-harm lists are the S7 rows' own lists; the pages may write Devanagari as escapes, so both are read as characters (owner, 23 Dec)
 { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, un = x => x.replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
-  for (const [id, re] of [['gap-sign-self-word', A.SELFWORD], ['gap-sign-self-die', A.SELFDIE], ['gap-sign-self-want', A.SELFWANT], ['gap-sign-self-live', A.SELFLIVE], ['gap-sign-self-mar', A.SELFMAR], ['gap-sign-self-jeena', A.SELFJEE], ['gap-sign-self-no', A.SELFNO], ['gap-self-chahiye', A.SELFWISH]])
+  for (const [id, re] of [['gap-sign-self-word', A.SELFWORD], ['gap-sign-self-die', A.SELFDIE], ['gap-sign-self-want', A.SELFWANT], ['gap-sign-self-live', A.SELFLIVE], ['gap-sign-self-mar', A.SELFMAR], ['gap-sign-self-jeena', A.SELFJEE], ['gap-sign-self-no', A.SELFNO], ['gap-self-chahiye', A.SELFWISH], ['gap-sign-self-live-more', A.SELFLIVE2], ['gap-sign-self-hai', A.SELFHAI], ['gap-sign-self-jeena-no', A.SELFJEENO], ['gap-sign-self-end', A.SELFEND], ['gap-sign-self-dead', A.SELFDEAD], ['gap-sign-self-maut', A.SELFMAUT]])
     if (!re || un(re.source) !== un((R.find(r => r.id === id) || {}).list || '')) LISTBAD.push(`the self-harm list ${re && re.source} is not row ${id}'s list`); }
+// every word of the recorded pool (r20-regress-pool.json, thousands of words from texts written for other checks) beside a low number: only the words of the S7 rows may stop a reading, so a word added
+// to a guard list together with its row fails here unless the pool never held it (safety audits of 0f2dbe6, m1, and bf76dc9, m2). KNOWN is held here, not read from the page or the rows
+{ const KNOWN = new Set(KNOWNW.split(' ')), W = [...new Set(fs.readFileSync(path.join(__dirname, 'corpus/r20-regress-pool.json'), 'utf8').toLowerCase().match(/[a-z]+/g))].concat('snack coffee doodh idli exercise bhabhi coach zyada lekin still machine'.split(' '));
+  if (W.length < 5000) throw new Error('the pool words were not read');
+  for (const w of W) if (!KNOWN.has(w)) for (const t of [`sugar ${w} 55`, `sugar 55 ${w}`]) { n++; if (A.gapLow(String(A.typedText(t))) !== 2) bad.push(`POOL: ${JSON.stringify(t)} is not read, and ${w} is not a guard word this test holds`); } }
 bad.push(...LISTBAD);
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
