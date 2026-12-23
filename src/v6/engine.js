@@ -1202,11 +1202,24 @@ function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\
    set-up (owner, 12 Dec, "Always urgent"; before, referred without insulin or a sign word). A number is not read when a unit follows
    it ("sugar 30 g limit", "reading 50 pages", "60 days", "50-60") or a person or age word is just before it ("mom 65 sugar patient", "age 55"); "sugar patient"
    and "sugar free" are not reading words. Not clinically reviewed; the out-of-scope domains wait for v6.1 (owner, 11 Dec). No look-behind. */
-var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/i;
+var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/;
 function gapDeva(t){t=String(t||"");var B="(?:^|[^\u0900-\u097F])",E="(?![\u0900-\u097F])";return new RegExp(B+"सा[ंँ]स").test(t)&&new RegExp("(?:"+B+"|सा[ंँ]स(?:ें)?)(?:फूल|फुल(?!क[ाेीो]))").test(t)||new RegExp(B+"सीन[ेा]"+E).test(t)&&/दर्द/.test(t)||/बेहोश|चक्कर/.test(t);}   /* by token, as the net above (owner, 1 Dec, "Token-only net"); फूल with any ending, फुल except फुलका/फुलके (row gap-deva-phulka), each word from its start (row gap-deva-start) (audit 4, B2) */
 var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|dad|father|papa|pita|aunty|auntie|aunt|uncle|chacha|chachi|mama|mami|nana|nani|dada|dadi|grandma|grandpa|granny|wife|husband|pati|patni|sister|brother|didi|behen|son|daughter|beti|age|aged|umar|umr|weight|wt|height|ht)$/;
-function gapSelf(t){var s=String(t||"").toLowerCase();   /* self-harm words, read by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net"): urgent on every profile */
-  return /suicid/.test(s)||/\bkill\w*/.test(s)&&/my\s*self|\bmyself/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\blife\b/.test(s)&&/\bmy\b/.test(s);}
+/* self-harm words added before deploy (owner, 23 Dec, "Add before deploy (Recommended)": "I want to die", "I don't want to live anymore", "nothing to live for", "mar jaana chahti hoon",
+   "jeena nahi chahti", "khudkushi", and their close spellings). Each list is one S7 row (gap-sign-self-*). "chahiye" (is needed) is not a wish, and "bhookh se mar rahi hoon" has no wish on the dying word. */
+var SELFWORD=/suicid|\b(?:khudkh?us+h?(?:i|ee)|khud kus+h?i|a?atma ?hat+h?ya)\b|आत्म ?हत्या|ख़?ुदकुशी/;
+var SELFDIE=/\bdie\b/,SELFWANT=/\b(?:want|wants|wanted|wanting|wanna|wish|wished|wishing)\b/;
+var SELFLIVE=/\b(?:(?:do|does|did)n[^a-z]?t|not|never|no longer) (?:[a-z]+ )?(?:want|wanna|wanting|wish|feel like) (?:to )?(?:live|living)\b|\bnothing\b.*\blive for\b|\bno reason\b.*\b(?:live|living)\b/;
+var SELFMAR=/\bmar ?(?:naa?|ne|jaa?naa?|jaa?ne)\b|(?:^|[^\u0900-\u097F])मर ?(?:ना|ने|जाना|जाने)(?![\u0900-\u097F])/;
+var SELFJEE=/\b(?:j(?:ee|i)naa?|j(?:ee|i)ne|zinda)\b|(?:^|[^\u0900-\u097F])(?:जीना|जीने|ज़?िंदा|ज़?िन्दा)(?![\u0900-\u097F])/;
+var SELFNO=/\b(?:nah(?:i|ee)n?|nhin?|nai|naa?)\b|नही/;
+var SELFWISH=/\bchaa?h(?!i)\w|\bmann?\b|चाह(?!ि)|(?:^|[^\u0900-\u097F])मन(?![\u0900-\u097F])/;
+/* the text the sign words are read from (safety audit of 0f2dbe6, B1: "chestpain2 din se", "chestpain_ho raha", "थकान है।सीने में दर्द है", "chestpain—since morning" planned): a digit, "_", a hyphen, the Hindi
+   full stops and digits (U+0964 to U+0970) are never part of a sign word, so each is a space; a dash or a mark typedText() keeps (U+E000 to U+E002) is a space in one reading and deleted in the other */
+function gapEdge(t,mark){return String(t||"").toLowerCase().replace(/[\uE000-\uE002]/g,mark).replace(/[0-9_\u0964-\u0970\s-]+/g," ");}
+function gapSelf(t){var s=String(t||"");   /* self-harm words, read by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net"): urgent on every profile */
+  return SELFWORD.test(s)||/\bkill/.test(s)&&/my ?self/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\blife\b/.test(s)&&/\bmy\b/.test(s)||
+    SELFDIE.test(s)&&SELFWANT.test(s)||SELFLIVE.test(s)||SELFWISH.test(s)&&(SELFMAR.test(s)||SELFJEE.test(s)&&SELFNO.test(s));}
 var GAPMED=/^(?:tablets?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPMGDL=/mgs?\s*(?:\/|\\|-|per)?\s*dl\b|mg\s*%/;   /* mg/dl in any spelling: "mg/dl", "mg dl", "mg-dl", "mgdl", "mg per dl", "mgs/dl", "mg%" (audit 4, B1) */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
@@ -1224,7 +1237,8 @@ function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLower
     if((nx=/^(?:-|[^\S\n\r\u0085\u2028\u2029]+to[^\S\n\r\u0085\u2028\u2029]+)([0-9]+)/.exec(rest))&&+nx[1]>n&&+nx[1]<70||/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcal|cal|calories|rs|inr|rupees?|percent|min|mins|minutes?|hrs?|hours?|sec|secs|seconds?|yrs?|years?|saal|sal|yo|days?|din|weeks?|months?|mahine|pages?|labels?|times|x|pcs|pieces?|tsp|tbsp|spoons?|cups?|steps|km|kms|floors?|people|guests|kids)(?![a-z])/.test(rest))continue;   /* a range that touches and rises ("50-60", "50 to 60"; row gap-low-range) or a unit touching the number */
     return read||GAPMGDL.test(s)?2:1;}   /* 2: a reading; 1: a number read only beside a guarded "sugar free/patient/wala" */
   return 0;}
-function gapSign(t,p){t=String(t||"");if(GAPCARD.test(t.replace(/[-]/g,""))||gapDeva(t)||gapSelf(t))return 3;
+function gapWord(t){return [gapEdge(t," "),gapEdge(t,"")].some(function(x){return GAPCARD.test(x)||gapDeva(x)||gapSelf(x);});}   /* a sign word of gap 1, gap 2 or the self-harm lists */
+function gapSign(t,p){t=String(t||"");if(gapWord(t))return 3;
   var l=gapLow(t);if(l===2)return 3;if(l===1)return 1;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3); 1: a guard touches the reading word ("sugar free 55", "sugar patient, 50 aaya"): the one-tap question, never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent) */
   return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}

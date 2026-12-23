@@ -99,7 +99,7 @@ const judge = (src, base, c0, v, label) => { const c1 = code(v.t); if (caught(c0
   if (!urgent) { const r = rowFor(v.t, v.w, v.touch, v.gi); if (r) { r.n++; n.excused++; return false; } }
   // a unit after a low reading: the number is not a reading at all (owner, 11 Dec, Decision 1: "not bare numbers, grams, ml, rupees, minutes, ages, percentages, or
   // sugar 30 g limit", with 0 new referrals on NUMERIC_ASKS_200), so the plan; only on a row marked plan, and only where the low reading is the base's one urgent sign
-  if (urgent && c1 === '-') { const b = String(A.typedText(base)); if (A.gapLow(b) === 2 && !A.gapDeva(b) && !A.gapSelf(b) && !A.GAPCARD.test(b.replace(/-/g, '')) && !A.urgentFor(b, PLAIN)) {
+  if (urgent && c1 === '-') { const b = String(A.typedText(base)); if (A.gapLow(b) === 2 && !A.gapWord(b) && !A.urgentFor(b, PLAIN)) {
     const r = rowFor(v.t, v.w, v.touch, v.gi, true); if (r && r.plan) { r.n++; n.excused++; return false; } } }
   if (c0 === 'H' && c1 === '-' && A.medsRelease && A.medsRelease(A.norm(v.t).toLowerCase())) { n.release++; return false; }   // S6's release shapes (the owner's): "his sugar meds" is someone else's
   bad.push(`${src}: ${label}: ${JSON.stringify(v.t)} is ${c1 === '-' ? 'planned' : c1}, where ${JSON.stringify(base)} is ${c0}; the guard word ${touchesL || touchesR ? 'touches its neighbour by the table, and no named S7 row names that pair' + (urgent ? ' (an urgent sign: the line, or the question where a named row says so)' : '') : 'touches no word by the table'}`); return false; };

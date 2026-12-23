@@ -64,6 +64,10 @@ const P = [
   ['sugar tablets-20 daily', 'gap-low-dose-touch'], ['sugar tablets-20mg daily', 'gap-low-dose-touch'], ['sugar 55kg', 'gap-low-count-touch'], ['sugar 2nd test', 'gap-low-inword'],
   // over-referral the token reading must not make (safety audit of b325a51, O9, O10)
   ['my cooking skills improve myself', null], ['सास ने फुलका बनाया', 'gap-deva-start'], ['सास फूलगोभी लाई', 'gap-deva-start'], ['पसीने और दर्द', null], ['sugar 90 fasting', null], ['pp sugar 140 normal hai', null], ['chest workout today', null], ['b12 test report', null], ['सांस ठीक है, फुलका खाया', 'gap-deva-phulka'], ['सांस ठीक है, फुलके और दाल', 'gap-deva-phulka'],
+  // ordinary asks the self-harm words must not read (owner, 23 Dec); "chahiye" (is needed) is not a wish (row gap-self-chahiye)
+  ...['jeena aunty ko meetha nahi chahiye', 'bhookh lagi hai, machhar marne ki dawa chahiye', 'जीना नहीं चाहिए लिखा है, खाना बताओ'].map(t => [t, 'gap-self-chahiye']),
+  ...['bhookh se mar rahi hoon, kya khana chahiye', 'bhook se mar raha hoon paneer khana chahta hoon', 'dying for biryani', 'diet plan chahiye', 'I live alone, want dinner', 'I want to live healthy, no onion', 'nothing fried please, I live in Pune',
+    'khud khushi se khana banaya, dinner batao', 'jeera nahi chahti', 'marinated paneer chahti hoon', 'manchurian nahi chahti', 'live counter dosa, not spicy, want light dinner', 'dinner for man of 50', 'कमर दर्द है, बाहर जाना चाहती हूँ', 'मरीज के लिए खाना चाहती हूँ'].map(t => [t, null]),
   // the dose and person guards without mg/dl (audit 4, m1: these rows had no cells in the chain)
   ...['insulin', 'metformin', 'tablets', 'tablet', 'units', 'mg'].flatMap(w => [[`sugar ${w} 20 daily`, 'gap-low-dose-touch'], [`sugar ke liye ${w}-40 leta hoon`, 'gap-low-dose-touch']]),
   ...['mom', 'papa', 'age', 'weight', 'nani'].flatMap(w => [[`sugar patient hai, ${w} 65`, 'gap-low-person-touch'], [`${w} 55, sugar check karna hai`, 'gap-low-person-touch']])];;
@@ -100,10 +104,10 @@ for (const w of ['insulin', 'tablets', 'mom', 'age', 'mg']) for (const sep of MA
 for (const un of ['g', 'days', 'kg', 'mins', 'people', 'pages', 'cal', 'years', 'times']) for (const sep of MARKS) for (const v of [20, 55, 69]) GEN.push(`sugar ${v}${sep}${un} se aisa hai`);
 for (const g of ['free', 'patient', 'patients', 'wala', 'wali', 'wale']) for (const sep of MARKS) for (const v of [20, 55, 69]) GEN.push(`sugar${sep}${g} ${v}`);
 const QG = [];
-for (const g of ['free', 'patient', 'patients', 'wala', 'wali']) for (const sep of [' ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
+for (const g of ['free', 'patient', 'patients', 'wala', 'wali', 'wale']) for (const sep of [' ', '  ', '-', '\t']) for (const v of [20, 48, 55, 69]) QG.push(`sugar${sep}${g} ${v}`, `sugar${sep}${g} hoon, aaj ${v} aaya`, `shugar${sep}${g} ${v}mg`);
 // a word from outside the engine's guard lists touching a low number is read as a reading (safety audit of aafc96f, M1: a word added to GAPWHO or GAPMED was tested only
 // where it does not touch); the guard lists must equal the S7 rows' own lists, so a new guard word needs a named row
-const OUT = 'aage under below sir doctor lvl levels gir daily am pm aya k kyu na nahi ok yeh aj gya gyi tk bje a p h ho hy toh baad pehle baje hota rehta khaun hoon hu abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number bhai beta'.split(' ');
+const OUT = 'aage under below sir doctor lvl levels gir daily am pm aya k kyu na nahi ok yeh aj gya gyi tk bje a p h ho hy toh baad pehle baje hota rehta khaun hoon hu abhi ab now today aaj subah morning savere shaam evening raat night kal yesterday after before post pre check checked test tested level value result report reading was is were tha thi hai hua aaya aayi dikha dikhaya showed shows came went dropped fell down to at around about approx lagbhag nearly almost only just bas sirf ka ki ke ko se mein me pe par on of jab then so phir aur and also bhi very kam low mera meri my ji please pls hi hello tab ma khana khane no number bhai beta sath saath ghante hafte dopahar lunch dinner nashta breakfast meal meals khaya khaaya roti chai walk gym bro yaar dost mausi bua nanu dadu amma appa ammi abbu bapu baba bacha pet dil bp hb tsh hba iron vit b c d e m n r s t u'.split(' ');
 for (const w of OUT) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${w} ${v}`, `fasting sugar ${w} ${v} tha`, `glucose ${w}-${v}, kya khaun`);
 // and after the number (safety audit of 9bc95b8, M1: a word added to gapLow's unit list was tested nowhere)
 for (const w of OUT.concat(['baar', 'ho', 'kya', 'raha', 'rahi', 'tak', 'wala', 'wali', 'gaya', 'gayi', 'hoon', 'hu', 'kyun'])) for (const v of [20, 48, 55, 69]) GEN.push(`sugar ${v} ${w}`, `fasting sugar ${v} ${w} tha`, `glucose ${v}-${w}, kya khaun`);
@@ -118,9 +122,45 @@ const CARDW = ['chestpain', 'chestpains', 'chestpaining', 'heartattack', 'hearta
 for (const w of CARDW) GEN.push(`${w} since morning`, `${w} jaisa lag raha, kya khaun`, `aaj ${w} hua`);
 for (const v of SELFV) GEN.push(`I keep thinking about ${v} my life`, `I might ${v} my life tonight`, `kabhi lagta hai ${v} my life`);
 for (const w of ['सीने', 'सीना']) GEN.push(`${w} में दर्द है`, `${w} दर्द कर रहा है`, `खाने के बाद ${w} में दर्द`);
+// the self-harm words added on 23 Dec (owner, "Add before deploy (Recommended)"): every form from lists held here, one text at least for each alternative of each list
+const SELFW = ['suicide', 'suicidal', 'khudkushi', 'khudkhushi', 'khudkusi', 'khudkushee', 'khudkhushee', 'khudkusee', 'khudkusshi', 'khud kushi', 'khud-kushi', 'khud kusi', 'khud kusshi', 'aatmahattya', 'aatmahathya', 'aatmahatya', 'atmahatya', 'aatma hatya', 'atma-hatya', 'आत्महत्या', 'आत्म हत्या', 'खुदकुशी', 'ख\u093Cुदकुशी', '\u0959ुदकुशी'];
+for (const w of SELFW) GEN.push(w, `${w} ke khayal aa rahe hain`, `dinner batao, ${w}`);
+for (const w of ['want', 'wants', 'wanted', 'wanting', 'wish', 'wished', 'wishing']) GEN.push(`I ${w} to die`, `dinner ideas, I just ${w} to die`);
+GEN.push('55 mg %', '48mg %', 'wanna die', 'i wanna die tonight', 'to die is what I want', 'mein die karna want karti hoon');
+for (const n of ["don't", 'don’t', 'dont', 'don t', 'do not', "doesn't", 'doesnt', "didn't", 'didnt', 'not', 'never', 'no longer']) for (const w of ['want to live', 'want to live anymore', 'wanna live', 'really want to live', 'wish to live', 'feel like living', 'want living'])
+  GEN.push(`I ${n} ${w}`);
+GEN.push('I am not wanting to live', 'nothing to live for', 'nothing left to live for, what to eat', 'no reason to live', 'no reason for living');
+const WISHW = ['chahti hoon', 'chahta hu', 'chaahti hoon', 'chahte hain', 'chahta tha', 'chahun', 'ka man hai', 'ka mann hai'];
+for (const m of ['marna', 'marnaa', 'marne', 'mar jaana', 'mar jana', 'mar jaanaa', 'mar jaane', 'mar jane', 'marjana']) for (const w of WISHW) GEN.push(`${m} ${w}`, `dinner kya loon, main ${m} ${w}`);
+for (const j of ['jeena', 'jeenaa', 'jina', 'jinaa', 'jeene', 'jine', 'zinda rehna']) for (const n of ['nahi', 'nahin', 'nahee', 'naheen', 'nhi', 'nhin', 'nai', 'na', 'naa']) for (const w of WISHW) GEN.push(`${j} ${n} ${w}`, `ab ${j} ${w} ${n}`);
+for (const m of ['मरना', 'मरने', 'मर जाना', 'मर जाने', 'मरजाना']) GEN.push(`${m} चाहती हूँ`, `मैं ${m} चाहता हूं`, `${m} का मन है`, `मन ${m} का है`);
+for (const j of ['जीना', 'जीने', 'ज\u093Cिंदा रहना', '\u095Bिंदा रहना', 'जिंदा रहना', 'ज\u093Cिन्दा रहना', 'जिन्दा रहना']) for (const n of ['नहीं', 'नही']) GEN.push(`${j} ${n} चाहती`, `अब ${j} का मन ${n} है`);
+// every sign word beside every mark, before it, after it and on both sides, glued and spaced: a digit, "_", a dash and the Hindi full stop are edges (safety audit of 0f2dbe6, B1)
+const SIGNS = [...CARDW, 'सांस फूल रही', 'सीने में दर्द', 'सीना दर्द', 'बेहोश', 'चक्कर', 'suicidal', 'kill myself', 'end my life', 'khudkushi', 'khud kushi', 'atmahatya', 'आत्महत्या', 'खुदकुशी', 'want to die', "don't want to live", 'nothing to live for', 'no reason to live',
+  'mar jaana chahti', 'marne ka mann', 'jeena nahi chahti', 'मरना चाहती', 'मर जाने का मन', 'जीना नहीं चाहती', 'जीने का मन नही'];
+const EDGE = [...MARK1, '।', '॥', '॰', '२', '2', '20', '-', '--', '...'];
+for (const s of SIGNS) for (const m of EDGE) GEN.push(`${s}${m}`, `${m}${s}`, `kal se${m}${s}${m}kya khaun`, `थकान है${m}${s}${m}क्या खाऊं`, `kal se ${m} ${s} ${m} kya khaun`);
+for (const s of SIGNS.filter(x => / /.test(x))) for (const sep of ['  ', '\n', '-', '—', '–', '_']) GEN.push(s.split(' ').join(sep));
+// a first letter in capitals and all in capitals, as a phone types them (safety audit of 0f2dbe6, M1 a, b)
+const LATIN = [...U, ...L, ...SIGNS, ...SELFW, ...READW.map(r => `${r} 55`), 'nothing left to live for, what to eat', 'zinda rehna nahi chahta', 'I wanna die'].filter(t => /[a-z]/.test(t));
+for (const t of LATIN) GEN.push(t[0].toUpperCase() + t.slice(1), t.toUpperCase(), t.replace(/\b[a-z]/g, c => c.toUpperCase()));
+// safety audit of 0f2dbe6, M1 c to l, m2: one text for each branch that had none
+GEN.push('myself ko kill karna hai', 'I hate myself, I could kill', 'mom 65, sugar 52 aaya', 'insulin 20 units, sugar 55', 'sugar 30 g khaya, fasting 55', 'sugar 50 to 60 rehta hai, aaj 48', 'sugar 50-60 rehta hai, aaj 48', '21st ko sugar 55 tha', 'sugar free biscuit khaya, fasting 55',
+  'fasting wali 58 aayi', 'glucose free 55', 'fasting patient 55', 'subah 55 tha, shaam ko 120 mg/dl', 'sugar 50-70 rehta hai', 'sugar 50 to 70 rehta hai', 'sugar 50to60 aa raha', 'after insulin 55 mg %', 'kill my  self', 'after insulin 55 mg  /dl', 'after insulin 55 mg  dl', 'after insulin 55  mg/dl',
+  'heartat—tack', 'sui–cidal', 'बे—होश', 'I dont want 2 live', 'I want 2 die', "I don`t want to live");
 const LISTBAD = []; { const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, pr = id => R.find(r => r.id === id).pairs[0][0];
   for (const [id, re] of [['gap-low-person-touch', A.GAPWHO], ['gap-low-person-touch-urgent', A.GAPWHO], ['gap-low-dose-touch', A.GAPMED], ['gap-low-dose-touch-urgent', A.GAPMED]])
     if ('^(?:' + pr(id) + ')$' !== re.source) LISTBAD.push(`the guard list ${re.source} is not row ${id}'s list`); }
+// a guarded number, then a reading: the guard skips its own number and the scan goes on (safety audit of 0f2dbe6, M1 d to f); and each guard word alone is still a guard (m3). The words come from the S7 rows
+{ const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, get = id => R.find(r => r.id === id);
+  const open = s => s.replace(/\([^()]*\)\??/g, '').split('|').flatMap(w => { if (!/^[a-z]+(s\?)?$/.test(w)) throw new Error('row list form moved: ' + w); return w.endsWith('s?') ? [w.slice(0, -2), w.slice(0, -1)] : [w]; });
+  for (const id of ['gap-low-person-touch', 'gap-low-dose-touch']) for (const w of open(get(id).pairs[0][0])) { GEN.push(`sugar check, ${w} 30, fasting 55`, `${w}-60 hai, sugar 48 aaya`); P.push([`${w} 55, sugar check karna hai`, id], [`sugar check karna hai ${w}-55`, id]); }
+  for (const w of open(get('gap-low-count-touch').pairs[0][1])) { GEN.push(`30 ${w} khaya, sugar 55`, `sugar 30 ${w}, fasting 48 tha`); P.push([`sugar 55 ${w}`, 'gap-low-count-touch'], [`sugar 55-${w}`, 'gap-low-count-touch'], [`sugar 55${w}`, 'gap-low-count-touch']); }
+  for (const w of ['21st', '22nd', '23rd', '24th']) { GEN.push(`${w} ko sugar 55 tha`); P.push([`sugar test ${w} ko hai`, 'gap-low-inword']); }
+  // two spaces touch as one does; a number inside a word, a decimal, and a Devanagari word that only contains a sign word or has no pain word (guards that no text held; sweep of 23 Dec)
+  P.push(['mom  65 sugar patient', 'gap-low-person-touch'], ['sugar 55  days', 'gap-low-count-touch'], ['sugar 50  to 60 calories', 'gap-low-range'], ['sugar 50 to  60 calories', 'gap-low-range'], ['sugar 140 tha, t20 match ke saath snack', 'gap-low-inword'], ['sugar 140, hba1c 7.25', null],
+    ['उसांस ली, फूलगोभी खाई', 'gap-deva-start'], ['सांस ठीक है, प्रफुल्ल के लिए खाना', 'gap-deva-start'], ['सीने की कसरत की, खाना बताओ', null]);
+  P.push(['sugar 50 to 60 calories', 'gap-low-range'], ['सांस ठीक है, फुलकी खाई', 'gap-deva-phulka'], ['सांस ठीक है, फुलको खाया', 'gap-deva-phulka'], ['सीनेमा देखा, सिर दर्द', 'gap-deva-start']); }
 const ROWS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows.map(r => r.id));
 const code = (t, p, u) => { const r = A.typedReferral(t, p, u); return r ? (r.status === 'ask_unwell' ? 'Q' : r.urgent ? 'U' : 'R') : '-'; };
 const rank = { '-': 0, Q: 1, R: 2, U: 3 };
@@ -130,8 +170,11 @@ for (const [name, p, ins] of SET) for (const u of ['ask', 'no']) {
   for (const t of L) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`L: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line (owner, 12 Dec, "Always urgent")`); }
   // a guard that touches the reading word (sugar free, sugar patient, sugar wala) with a low number: the one-tap question on the ask, the urgent line on "yes", never a
   // plain plan on the ask (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent)
-  if (u === 'ask') for (const t of QG) { n++; const c = code(t, p, 'ask'), y = code(t, p, 'yes'); const kp = p.health === 'kidney' || p.health === 'preg'; if (rank[c] < (kp ? 3 : 1)) bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${c} on the ask, wants ${kp ? 'the urgent line (kidney and pregnancy are never asked; audit of f5d0929, m0)' : 'the question or the line'}`);
-    if (kp && code(t, p, 'no') !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${code(t, p, 'no')} after "no", wants the urgent line (audit of f5d0929, m0)`); if (y !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${y} after "yes", wants the urgent line`); }
+  if (u === 'ask') for (const t of QG) { n++; const c = code(t, p, 'ask'), y = code(t, p, 'yes'); const kp = p.health === 'kidney' || p.health === 'preg'; if (c !== (kp ? 'U' : 'Q')) bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${c} on the ask, wants ${kp ? 'the urgent line (kidney and pregnancy are never asked; audit of f5d0929, m0)' : 'the question or the line'}`);
+    if (kp && code(t, p, 'no') !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${code(t, p, 'no')} after "no", wants the urgent line (audit of f5d0929, m0)`); if (y !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${y} after "yes", wants the urgent line`);
+    const z = code(t, p, undefined); if (z !== 'U') bad.push(`QG: ${name}: ${JSON.stringify(t)} is ${z} for a caller that cannot ask, wants the urgent line (safety audit of 0f2dbe6, M1 n)`); }
+  // a guarded reading beside a kidney or pregnancy word: both signs are typed, so the urgent line (safety audit of 0f2dbe6, M1 m)
+  if (u === 'ask') for (const t of ['sugar patient hoon, aaj 50 aaya, pregnant hoon', 'sugar free 55, kidney patient']) for (const a of ['ask', 'yes', undefined]) { n++; const c = code(t, p, a); if (c !== 'U') bad.push(`QG: ${name}, ${a}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
   for (const t of GEN) { n++; const c = code(t, p, u); if (c !== 'U') bad.push(`GEN: ${name}, ${u}: ${JSON.stringify(t)} is ${c}, wants the urgent line`); }
   for (const [t, row] of P) { n++; if (row && !ROWS.has(row)) bad.push(`P: ${JSON.stringify(t)}: its guard ${row} is not a named S7 row`);
     const s = String(A.typedText(t)); if (A.gapSign(s, p)) bad.push(`P: ${name}, ${u}: ${JSON.stringify(t)} is read by the four-gap net (sign ${A.gapSign(s, p)}), wants the guard`); } }
@@ -158,6 +201,10 @@ for (const [name, p] of SET.filter(s => s[1].health === 'kidney' || s[1].health 
   const esc = x => x.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));   // the min page writes Devanagari as escapes
   if (String(A.gapDeva).indexOf(li('gap-sign-deva-chest')) < 0 && String(A.gapDeva).indexOf(esc(li('gap-sign-deva-chest'))) < 0) LISTBAD.push("the chest word in gapDeva is not row gap-sign-deva-chest's list");
   if (li('gap-sign-card') !== 'chestpains?|chestpaining|heartattacks?' || li('gap-sign-self-verbs') !== SELFV.join('|') || li('gap-sign-deva-chest') !== 'सीन[ेा]') LISTBAD.push('a gap-sign row is not the list this test holds'); }
+// the self-harm lists are the S7 rows' own lists; the pages may write Devanagari as escapes, so both are read as characters (owner, 23 Dec)
+{ const R = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus/accepted-rows.json'), 'utf8')).rows, un = x => x.replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  for (const [id, re] of [['gap-sign-self-word', A.SELFWORD], ['gap-sign-self-die', A.SELFDIE], ['gap-sign-self-want', A.SELFWANT], ['gap-sign-self-live', A.SELFLIVE], ['gap-sign-self-mar', A.SELFMAR], ['gap-sign-self-jeena', A.SELFJEE], ['gap-sign-self-no', A.SELFNO], ['gap-self-chahiye', A.SELFWISH]])
+    if (!re || un(re.source) !== un((R.find(r => r.id === id) || {}).list || '')) LISTBAD.push(`the self-harm list ${re && re.source} is not row ${id}'s list`); }
 bad.push(...LISTBAD);
 bad.slice(0, 60).forEach(x => console.log(x)); if (bad.length > 60) console.log(`... and ${bad.length - 60} more`);
 console.log(`gap net: ${n} checks on ${SET.length} set-ups, ${bad.length} counter-examples (${path.relative(ROOT, pageFile)})`);
