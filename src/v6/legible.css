@@ -258,6 +258,7 @@
 #app .card.logged .dish{margin-bottom:0}
 #app .toast{pointer-events:none;font-style:normal}
 #app .toast.toast-top{top:12px;bottom:auto}
+#app .unwell h2:focus,#app .unwell h2:focus-visible{outline:none}                                     /* the question takes focus to be read out; it is not a field (Critic round 46, c4). Yes and No keep their ring */
 #app .tip .linkbtn{text-decoration:underline;text-underline-offset:3px}
 #app .prompt:disabled,#app .send:disabled,#app .sit:disabled,#app .btn:disabled,#app .linkbtn:disabled{opacity:.5;cursor:default}
 #app .asklock{margin:0 0 10px}

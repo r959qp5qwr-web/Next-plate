@@ -266,6 +266,10 @@ function unwellCard(id,ask,yes,no){var e=el("div","empty-card unwell"),si=el("sp
 function readFailCard(id){var c=el("div","empty-card err"),i=el("span","safe-ic");c.id=id;i.appendChild(ic("info"));add(c,i,el("h2",null,ERRS.read_fail));
   var b=btn("btn primary","Try again","refresh",id+"-retry");b.addEventListener("click",function(){render();});c.appendChild(b);return c;}
 function unwellCardR(r){return unwellCard("unwell-card-r",r.ask,function(){UI.rres=null;rescue(r.ask,r.typed?"answer":false,"yes");},function(){UI.rres=null;rescue(r.ask,r.typed?"answer":false,"no");});}
+/* the spoken line for a card that answers typed text: the urgent line, the referral or the one-tap question, in the card's own words (Critic round 46, F2: Plate and Rescue drew them and said nothing).
+   The next answer that is no such card takes its words away; words written there since by something else stay */
+function referSaid(r){return (r.urgent?URGENTLINE+" ":"")+(r.read||SAFETY);}
+var SAIDCARD="";function sayCard(t){var n=$("said");if(t)n.textContent=t;else if(SAIDCARD&&n.textContent===SAIDCARD)n.textContent="";SAIDCARD=t||"";}
 function referHead(e,r){if(r.urgent){e.appendChild(el("h2","urgent",URGENTLINE));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
 /* Every tap that shows a composed state or writes the log goes through act() (safety round 5): the day is checked first (S12), then the
    composed result the tap would make (S5, S6). test/safety/check.js reads app.js and fails if a click handler that logs or clears does not. */
@@ -434,7 +438,7 @@ function makePlates(text,again,typed,unwell){
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
-    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)$("said").textContent=UI.err;
+    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)$("said").textContent=UI.err;else sayCard(s===200&&j.status==="refer"?referSaid(j):UI.unwell?UNWELLQ:"");
   },typed===true&&!again||typed==="answer");   /* typed: from the ask box only (round 7); a re-ask the page makes itself is not; the answer to the one-tap question goes as the ask it answers went */
 }
 
@@ -726,7 +730,7 @@ function waitCard(text,label,noHooks,more){
 }
 function loggedCard(s){
   var c=el("article","card logged"),nm=mealName(s.meal),kind={had:"from your plates",other:"your own meal",rescued:"eaten out",ordered:"ordered from the menu",skipped:"skipped"}[s.kind];
-  c.appendChild(el("p","cap",s.kind==="skipped"?nm:nm+" · "+kind));
+  if(s.kind!=="skipped")c.appendChild(el("p","cap",nm+" · "+kind));   /* "Skipped lunch" names the meal itself: the low-sugar warning starts higher on a small phone (Critic round 46, c1) */
   if(s.kind==="skipped"){c.appendChild(el("h3","dish","Skipped "+nm.toLowerCase()));
     /* the low-sugar warning reads from the answers, not the targets, so it shows without height and weight too (screen review B2); it leads, as a note */
     if(lowGuard()){var w=el("div","note");w.setAttribute("role","note");w.appendChild(ic("info"));w.appendChild(el("p",null,MEDSWARN));c.appendChild(w);}
@@ -1019,7 +1023,7 @@ function rescue(text,typed,unwell){
     else if(s===200&&j.reason==="diet"){UI.rerr="Rescue helps with a meal, not a supplement or a powder. Name the dish you are having.";boxDish("");UI.rretry=false;}
     else if(s===200){UI.rerr="Next Plate couldn't work out that dish. Try again, or name it another way, with how much you will eat.";boxDish(text||"");UI.rretry=!!text;}   /* the model's reply, which another try can fix (R2-B6 085-1) */
     else{UI.rerr=errText(j.code,"rescue");UI.rcode=j.code;boxDish(text||"");UI.rretry=RETRY(j.code);lockOn(j.code);}   /* "Hide them" and "All tabs", owner 23 Nov */
-    render();if(UI.rerr)$("said").textContent=UI.rerr;},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
+    render();if(UI.rerr)$("said").textContent=UI.rerr;else sayCard(s===200&&j.status==="refer"?referSaid(j):s===200&&j.status==="ask_unwell"?UNWELLQ:"");},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
 }
 /* once there is an answer, a wait or an error, it leads and the entry tools follow it (screen review B4-B6) */
 function renderRescue(){renderRescue0();var v=$("v-rescue");if(blocked()||!(UI.rres||UI.rerr||UI.rbusy||medsHeld()))return;
@@ -1089,8 +1093,9 @@ var SHEETFROM=null;
 function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)return;if(on){x.setAttribute("inert","");x.setAttribute("aria-hidden","true");}else{x.removeAttribute("inert");x.removeAttribute("aria-hidden");}});var t=document.querySelector(".top");if(t){if(on)t.setAttribute("inert","");else t.removeAttribute("inert");}}
 var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);toastClear();toastWatch();setTimeout(toastClear,0);setTimeout(toastClear,150);}   /* read again after the tap's redraw (a refuse() comes before render()) */
 /* The toast never lies over the skipped-meal medicines warning or the urgent card (owner, 12 Dec, yes to the 320x568 toast fix): it goes to the top of the screen,
-   and where it would cover one there too it is not shown (its sentence is still in #said). Read again while the page scrolls under it. */
-function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved,#log-note,#sheet [role="note"],#sheet h2.urgent,#unwell-card-l'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
+   and where it would cover one there too it is not shown (its sentence is still in #said). Read again while the page scrolls under it. Nor over the one-tap question, or "Reopen lunch" and
+   "Plan dinner" on a counted meal: a tap meant to put the message away reached the button under it and took the meal out again (Critic round 46, F1). */
+function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved,#log-note,#sheet [role="note"],#sheet h2.urgent,#unwell-card-l,#unwell-card,#unwell-card-r,#slot-change,#slot-next'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
 function toastClear(){var n=$("toast");if(!n)return;n.classList.remove("toast-top");if(n.hidden||!toastHits(n))return;n.classList.add("toast-top");if(toastHits(n))n.hidden=true;}
 (function(){var sc=$("scroll");if(sc)sc.addEventListener("scroll",function(){var n=$("toast");if(n&&!n.hidden)toastClear();},{passive:true});
   if(window.MutationObserver)new MutationObserver(toastWatch).observe(document.body,{childList:true,subtree:true});})();   /* the toast is shown: watch it (audit 3, M1) */
@@ -1104,7 +1109,7 @@ toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};  
    The spoken line (#said) is written here, not by a toast: after "Skipped it" on medicines the warning first, then the not-saved sentence (round 12, S6). Stored by
    then: nothing says "Not saved", and the tap shows what it shows when its write lands. A later write that stores it takes the line and the sentence away (lineSync). */
 function saveNotice(){if(!UI.saveFail)return false;UI.saveFail=0;if(!heldNow())return false;
-  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);var sd=$("said").textContent||"",lead=UI.saidWarn?MEDSWARN:sd.indexOf(MEDSTYPED)===0?MEDSTYPED:"";$("said").textContent=(lead?lead+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
+  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);var sd=$("said").textContent||"",lead=UI.saidWarn?MEDSWARN:sd.indexOf(MEDSTYPED)===0?MEDSTYPED:SAIDCARD&&sd.indexOf(SAIDCARD)===0?SAIDCARD:"";$("said").textContent=(lead?lead+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
 function lineInView(){try{var l=$("not-saved"),s=$("scroll");if(!l||!s||!l.getBoundingClientRect)return;var a=l.getBoundingClientRect(),b=s.getBoundingClientRect();if(a.top<b.top)s.scrollTop-=b.top-a.top+8;}catch(e){}}
 /* My food: answers changed by any way out (Done, the band above, Escape) make today's plates again; no change keeps them (screen review B3) */
 var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.conds,P.meds]);}

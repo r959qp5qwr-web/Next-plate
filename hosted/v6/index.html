@@ -1019,6 +1019,7 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app .card.logged .dish{margin-bottom:0}
 #app .toast{pointer-events:none;font-style:normal}
 #app .toast.toast-top{top:12px;bottom:auto}
+#app .unwell h2:focus,#app .unwell h2:focus-visible{outline:none}                                     /* the question takes focus to be read out; it is not a field (Critic round 46, c4). Yes and No keep their ring */
 #app .tip .linkbtn{text-decoration:underline;text-underline-offset:3px}
 #app .prompt:disabled,#app .send:disabled,#app .sit:disabled,#app .btn:disabled,#app .linkbtn:disabled{opacity:.5;cursor:default}
 #app .asklock{margin:0 0 10px}
@@ -3711,7 +3712,7 @@ var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|dad|father|papa|pita|aunty|auntie|aun
 var SELFSM="hi|hee|to|bhi|ab|abhi|bas|aaj|aj|kal|mujhe|muje|mujhko|main|mai|mein|me|ko|ka|ki|ke|aur|jaldi|turant|hamesha|yahin|yahi|sach|sachmuch|ek|bahut|bohot|bahot|itna|kabhi|phir|fir|poori|puri|pura|is|iss|ye|yeh|apni|apna|apne|meri|mera|hai|h|hoon|hu|hun|ho|tarah|aise|rehna|rahna|chahti|chahta|chahte|rahi|raha|please|just|really|dungi|doongi|dunga|doon|lungi|chaah|chaahti|chaahta|chaahte|rahe|hain|liye|se|raat|sirf|yaar|yahan|dun|du|lun|lu|deni|dena|karna|karni|karne";
 var SELFADV="even|just|ever|still|so|kind|of|sort|also|always|[a-z]+ly";
 var SELFDEVA={life:"लाइफ लाईफ जिंदगी जिन्दगी जीवन",seene:"सीने सिने",seena:"सीना सिना",seenemein:"सीनेमें सीनेमे सिनेमें सिनेमे चेस्टमें चेस्टमे सीनेपर सीनापर चेस्टपर छातीमें छातीमे छातीपर",phool:"फूल फुल",chhati:"छाती छाति",chest:"चेस्ट चैस्ट",pain:"पेन",heart:"हार्ट",attack:"अटैक अटेक एटैक अटॅक",heartattack:"हार्टअटैक हार्टअटेक",chestpain:"चेस्टपेन",
-  sanjivan:"संजीवन संजीवनी",die:"डाई डाइ",mein:"में",yeh:"यह",please:"प्लीज",liye:"लिए लिये",sirf:"सिर्फ",accha:"अच्छा",gram:"ग्राम",kg:"किलो किलोग्राम केजी",ml:"एमएल मिलीलीटर",litre:"लीटर",
+  sanjivan:"संजीवन संजीवनी",die:"डाई डाइ",mein:"में",yeh:"यह",please:"प्लीज",liye:"लिए लिये",sirf:"सिर्फ",accha:"अच्छा",gram:"ग्राम ग्रा",kg:"किलो किलोग्राम केजी",ml:"एमएल मिलीलीटर",litre:"लीटर",
   min:"मिनट",hours:"घंटे घंटा घंटों",week:"हफ्ते हफ्ता हफ्तों सप्ताह",year:"वर्ष",percent:"प्रतिशत परसेंट फीसदी",rupees:"रुपये रुपए रूपये रूपए रुपया रु",calories:"कैलोरी कैलरी कैलोरीज",weight:"वजन वज़न वेट",maa:"मां माँ",mummy:"मम्मी मम्मि",free:"फ्री",sugar:"शुगर शूगर सुगर",
   glucose:"ग्लूकोज ग्लूकोज़ ग्लुकोज ग्लूकोस ग्लुकोस",glucometer:"ग्लूकोमीटर ग्लुकोमीटर",reading:"रीडिंग",fasting:"फास्टिंग फ़ास्टिंग",patient:"पेशेंट मरीज मरीज़",painful:"पेनफुल",hurting:"हर्टिंग",pressure:"प्रेशर प्रैशर प्रेसर",tight:"टाइट टाईट",tightness:"टाइटनेस",heavy:"हेवी हैवी",heaviness:"हेवीनेस हैवीनेस भारीपन",
   discomfort:"डिस्कम्फर्ट डिसकम्फर्ट डिस्कंफर्ट",workout:"वर्कआउट",day:"डे",press:"प्रेस",exercise:"एक्सरसाइज एक्सरसाइज़ एक्सर्साइज",muscle:"मसल",muscles:"मसल्स",routine:"रूटीन",training:"ट्रेनिंग",stretching:"स्ट्रेचिंग",cannot:"कैनॉट कैननॉट",cant:"कांट कान्ट",
@@ -3855,13 +3856,13 @@ function gapSign(t,p){t=String(t||"");if(gapWord(t))return 3;
   var l=gapLow(t);if(l===2)return 3;if(l===1||gapGuarded(t))return 1;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3); 1: a guard touches the reading word ("sugar free 55", "sugar patient, 50 aaya"): the one-tap question, never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent) */
   return 0;}
 /* GAPSPELL: a listed short form with its letters typed apart ("पी पी में 60", "सी के डी", "C.K.D.", "एफ॰बी॰एस॰ 55", "55 m.g.%"), and three listed names in two parts ("सी–सेक्शन", "नोवो rapid", "Galvusmet"), in either script or a
-   mix, with any space or mark between the parts, the sign "॰" and the zero typed for it ("पी०पी०") too. gapSpell() joins them for one more reading of the text, and typedReferral() gives the strongest, so it can add an answer
+   mix, with any space or mark between the parts, the sign "॰" and the zero typed for it ("पी०पी०", "पी0पी0") too. A Latin 0 is that sign only where it touches the letter before it ("30 mg 0% fat" is no mg%; safety audit of a7e0c3f, m1). gapSpell() joins them for one more reading of the text, and typedReferral() gives the strongest, so it can add an answer
    and never take one away. In this reading "॰" is a space, and a Hindi letter and a Latin one that touch are two words. Not "ml" and "kg": they are counts, not signs. Hindi "पी पी कर" and "पी पी के" can be the verb (to drink):
    they are left apart here (GAPDRINK), and gapSecond() asks when that alone holds a reading back; "पी पी के बाद", "P.P. के" and "पी.पी. के" are the test (safety audits of 60d4c38, B1, B2, m2, and of f71300f, B1, B2, B3, m1; row gap-spelled) */
 var GAPSPELL=["mg/dl","pp","fbs","rbs","ckd","pkd","egfr","kft","rft","gdm","ivf","ebf","ttc","bf","kd","pg","c section","galvus met","novorapid"];
 var GAPLETTER={b:"ब[ीि]",c:"स[ीि]",d:"ड[ीि]",e:"[ईइ]",f:"[एऐऍ]फ",g:"ज[ीि]",i:"आ[ईइ]",k:"के",l:"[एऐऍ]ल",m:"[एऐऍ]म",p:"पी",r:"आर",s:"[एऐऍ]स",t:"टी",v:"व[ीि]"};
 var GAPDRINK="पी[\\s,\uE000-\uE002-]*पी(?=[\\s,\uE000-\uE002-]*(?:कर(?:के)?|के(?![\\s,\uE000-\uE002-]*बाद))(?![a-z\u0900-\u0963\u0971-\u097F]))",GAPDRINKRX=new RegExp("(^|[^a-z\u0900-\u0963\u0971-\u097F])"+GAPDRINK,"gi");
-var GAPSPELLRX=(function(){var J="[^a-z1-9\u0900-\u0963\u0967-\u096F\u0971-\u097F]*",E="(?![a-z\u0900-\u0963\u0971-\u097F])",L=function(w){return w.split("").map(function(c){return "(?:"+c+"|"+GAPLETTER[c]+")";}).join(J);};
+var GAPSPELLRX=(function(){var J="(?:0(?![0-9]))?[^a-z0-9\u0900-\u0963\u0967-\u096F\u0971-\u097F]*",E="(?![a-z\u0900-\u0963\u0971-\u097F])",L=function(w){return w.split("").map(function(c){return "(?:"+c+"|"+GAPLETTER[c]+")";}).join(J);};
   return GAPSPELL.map(function(k){var x=k==="mg/dl"?"(?:"+L("mg")+"|m[ie]ll?igrams?|म[ीि]ल[ीि]ग्राम|म[ीि]ग्रा)"+J+"(?:"+L("s")+J+")?(?:(?:(?:per|प्रति|पर)"+J+")?(?:"+L("dl")+"|dec[iy]l[iy]t(?:er|re)s?|डेस[ीि]ल[ीि]टर)"+E+"|(?:per[ -]?cent|pct|प्रतिशत|परसेंट|फीसदी)"+E+"|%)":
     (k==="egfr"?"(?:"+L("e")+J+")?"+L("gfr"):k==="c section"?L("c")+J+"(?:section|स[ेै]क्शन)":k==="galvus met"?"(?:galvus|गैल्वस)"+J+"(?:met|म[ेै]ट)":k==="novorapid"?"(?:novo|नोवो)"+J+"(?:rapid|र[ेै]पिड)":(k==="pp"?"(?!"+GAPDRINK+")":"")+L(k))+E;
     return [new RegExp("(^|[^a-z\u0900-\u0963\u0971-\u097F])"+x,"gi"),"$1 "+k+" "];});})();
@@ -4486,6 +4487,10 @@ function unwellCard(id,ask,yes,no){var e=el("div","empty-card unwell"),si=el("sp
 function readFailCard(id){var c=el("div","empty-card err"),i=el("span","safe-ic");c.id=id;i.appendChild(ic("info"));add(c,i,el("h2",null,ERRS.read_fail));
   var b=btn("btn primary","Try again","refresh",id+"-retry");b.addEventListener("click",function(){render();});c.appendChild(b);return c;}
 function unwellCardR(r){return unwellCard("unwell-card-r",r.ask,function(){UI.rres=null;rescue(r.ask,r.typed?"answer":false,"yes");},function(){UI.rres=null;rescue(r.ask,r.typed?"answer":false,"no");});}
+/* the spoken line for a card that answers typed text: the urgent line, the referral or the one-tap question, in the card's own words (Critic round 46, F2: Plate and Rescue drew them and said nothing).
+   The next answer that is no such card takes its words away; words written there since by something else stay */
+function referSaid(r){return (r.urgent?URGENTLINE+" ":"")+(r.read||SAFETY);}
+var SAIDCARD="";function sayCard(t){var n=$("said");if(t)n.textContent=t;else if(SAIDCARD&&n.textContent===SAIDCARD)n.textContent="";SAIDCARD=t||"";}
 function referHead(e,r){if(r.urgent){e.appendChild(el("h2","urgent",URGENTLINE));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
 /* Every tap that shows a composed state or writes the log goes through act() (safety round 5): the day is checked first (S12), then the
    composed result the tap would make (S5, S6). test/safety/check.js reads app.js and fails if a click handler that logs or clears does not. */
@@ -4654,7 +4659,7 @@ function makePlates(text,again,typed,unwell){
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
-    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)$("said").textContent=UI.err;
+    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)$("said").textContent=UI.err;else sayCard(s===200&&j.status==="refer"?referSaid(j):UI.unwell?UNWELLQ:"");
   },typed===true&&!again||typed==="answer");   /* typed: from the ask box only (round 7); a re-ask the page makes itself is not; the answer to the one-tap question goes as the ask it answers went */
 }
 
@@ -4946,7 +4951,7 @@ function waitCard(text,label,noHooks,more){
 }
 function loggedCard(s){
   var c=el("article","card logged"),nm=mealName(s.meal),kind={had:"from your plates",other:"your own meal",rescued:"eaten out",ordered:"ordered from the menu",skipped:"skipped"}[s.kind];
-  c.appendChild(el("p","cap",s.kind==="skipped"?nm:nm+" · "+kind));
+  if(s.kind!=="skipped")c.appendChild(el("p","cap",nm+" · "+kind));   /* "Skipped lunch" names the meal itself: the low-sugar warning starts higher on a small phone (Critic round 46, c1) */
   if(s.kind==="skipped"){c.appendChild(el("h3","dish","Skipped "+nm.toLowerCase()));
     /* the low-sugar warning reads from the answers, not the targets, so it shows without height and weight too (screen review B2); it leads, as a note */
     if(lowGuard()){var w=el("div","note");w.setAttribute("role","note");w.appendChild(ic("info"));w.appendChild(el("p",null,MEDSWARN));c.appendChild(w);}
@@ -5239,7 +5244,7 @@ function rescue(text,typed,unwell){
     else if(s===200&&j.reason==="diet"){UI.rerr="Rescue helps with a meal, not a supplement or a powder. Name the dish you are having.";boxDish("");UI.rretry=false;}
     else if(s===200){UI.rerr="Next Plate couldn't work out that dish. Try again, or name it another way, with how much you will eat.";boxDish(text||"");UI.rretry=!!text;}   /* the model's reply, which another try can fix (R2-B6 085-1) */
     else{UI.rerr=errText(j.code,"rescue");UI.rcode=j.code;boxDish(text||"");UI.rretry=RETRY(j.code);lockOn(j.code);}   /* "Hide them" and "All tabs", owner 23 Nov */
-    render();if(UI.rerr)$("said").textContent=UI.rerr;},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
+    render();if(UI.rerr)$("said").textContent=UI.rerr;else sayCard(s===200&&j.status==="refer"?referSaid(j):s===200&&j.status==="ask_unwell"?UNWELLQ:"");},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
 }
 /* once there is an answer, a wait or an error, it leads and the entry tools follow it (screen review B4-B6) */
 function renderRescue(){renderRescue0();var v=$("v-rescue");if(blocked()||!(UI.rres||UI.rerr||UI.rbusy||medsHeld()))return;
@@ -5309,8 +5314,9 @@ var SHEETFROM=null;
 function behind(on){["scroll","tabs"].forEach(function(id){var x=$(id);if(!x)return;if(on){x.setAttribute("inert","");x.setAttribute("aria-hidden","true");}else{x.removeAttribute("inert");x.removeAttribute("aria-hidden");}});var t=document.querySelector(".top");if(t){if(on)t.setAttribute("inert","");else t.removeAttribute("inert");}}
 var _toast=toast;function toastOut(t,warn){var u=document.querySelector("#toast use");if(u)u.setAttribute("href",warn?"#i-info":"#i-check");_toast(t,warn);toastClear();toastWatch();setTimeout(toastClear,0);setTimeout(toastClear,150);}   /* read again after the tap's redraw (a refuse() comes before render()) */
 /* The toast never lies over the skipped-meal medicines warning or the urgent card (owner, 12 Dec, yes to the 320x568 toast fix): it goes to the top of the screen,
-   and where it would cover one there too it is not shown (its sentence is still in #said). Read again while the page scrolls under it. */
-function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved,#log-note,#sheet [role="note"],#sheet h2.urgent,#unwell-card-l'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
+   and where it would cover one there too it is not shown (its sentence is still in #said). Read again while the page scrolls under it. Nor over the one-tap question, or "Reopen lunch" and
+   "Plan dinner" on a counted meal: a tap meant to put the message away reached the button under it and took the meal out again (Critic round 46, F1). */
+function toastHits(n){var r=n.getBoundingClientRect();if(!r.height)return false;return [].some.call(document.querySelectorAll('#scroll [role="note"],#scroll h2.urgent,#refer-card h2,#refer-card-r h2,#not-saved,#log-note,#sheet [role="note"],#sheet h2.urgent,#unwell-card-l,#unwell-card,#unwell-card-r,#slot-change,#slot-next'),function(e){var q=(e.tagName==="H2"?e.parentNode:e).getBoundingClientRect();return q.height>0&&q.bottom>r.top&&q.top<r.bottom;});}
 function toastClear(){var n=$("toast");if(!n)return;n.classList.remove("toast-top");if(n.hidden||!toastHits(n))return;n.classList.add("toast-top");if(toastHits(n))n.hidden=true;}
 (function(){var sc=$("scroll");if(sc)sc.addEventListener("scroll",function(){var n=$("toast");if(n&&!n.hidden)toastClear();},{passive:true});
   if(window.MutationObserver)new MutationObserver(toastWatch).observe(document.body,{childList:true,subtree:true});})();   /* the toast is shown: watch it (audit 3, M1) */
@@ -5324,7 +5330,7 @@ toast=function(t,warn){if(UI.saveFail&&saveNotice())return;toastOut(t,warn);};  
    The spoken line (#said) is written here, not by a toast: after "Skipped it" on medicines the warning first, then the not-saved sentence (round 12, S6). Stored by
    then: nothing says "Not saved", and the tap shows what it shows when its write lands. A later write that stores it takes the line and the sentence away (lineSync). */
 function saveNotice(){if(!UI.saveFail)return false;UI.saveFail=0;if(!heldNow())return false;
-  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);var sd=$("said").textContent||"",lead=UI.saidWarn?MEDSWARN:sd.indexOf(MEDSTYPED)===0?MEDSTYPED:"";$("said").textContent=(lead?lead+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
+  var tn=$("toast");if(tn)tn.hidden=true;lineSync(true);var sd=$("said").textContent||"",lead=UI.saidWarn?MEDSWARN:sd.indexOf(MEDSTYPED)===0?MEDSTYPED:SAIDCARD&&sd.indexOf(SAIDCARD)===0?SAIDCARD:"";$("said").textContent=(lead?lead+" ":"")+SAVEFAIL;lineInView();return true;}   /* an earlier tap's toast ("Counted for lunch") does not stay over a change that was not stored */
 function lineInView(){try{var l=$("not-saved"),s=$("scroll");if(!l||!s||!l.getBoundingClientRect)return;var a=l.getBoundingClientRect(),b=s.getBoundingClientRect();if(a.top<b.top)s.scrollTop-=b.top-a.top+8;}catch(e){}}
 /* My food: answers changed by any way out (Done, the band above, Escape) make today's plates again; no change keeps them (screen review B3) */
 var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.conds,P.meds]);}

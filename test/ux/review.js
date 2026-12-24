@@ -31,6 +31,9 @@ const SAVEFAIL = 'Not saved. This phone could not store that change.';
 const NOTSAVED = (p) => p.evaluate(() => { const l = document.getElementById('not-saved'), t = document.getElementById('toast'), s = document.getElementById('scroll');
   const r = l && l.getBoundingClientRect(), sr = s.getBoundingClientRect(), bars = [...document.querySelectorAll('#tabs,.composer')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().top);
   return { line: l ? l.innerText.trim() : '', inView: !!r && r.top >= sr.top - 0.5 && r.bottom <= Math.min(innerHeight, sr.bottom, ...bars) + 0.5, toast: t && !t.hidden ? document.getElementById('toasttxt').textContent : '', said: document.getElementById('said').textContent }; });
+// Critic round 46, F2: a card that answers typed text is in the spoken line, in its own words, the urgent line first
+const URGLINE = 'If you feel unwell now, contact your doctor or emergency care.', REFLINE = 'Your coach and doctor should plan this with you.', UNWELLLINE = 'Are you feeling unwell right now?';
+const SAIDIS = async (p, want, what) => { const s = await p.evaluate(() => document.getElementById('said').textContent); if (s !== want) throw new Error(what + ' is not in the spoken line: "' + s + '", want "' + want + '"'); };
 // a finding, not a stop: the state is still measured, so the toast check (toast-covers) runs on the same screen
 const NOTSAVEDOK = (p, r, what) => { if (r.line !== SAVEFAIL || !r.inView || r.toast.indexOf('Not saved') >= 0 || r.said.indexOf(SAVEFAIL) < 0) (p.__late = p.__late || []).push({ rule: 'notice-twice', el: '#not-saved', detail: what + ': the not-saved line is not the one notice in view, or the spoken line does not say it: ' + JSON.stringify(r) }); };
 
@@ -731,18 +734,18 @@ const STATES = [
     if (r.go || !/That is every meal for today\./.test(r.d)) throw new Error('with every meal logged or skipped the day is not closed (' + r.d.slice(0, 80) + ')'); }],
   ['plate-bp', seed({ p: Object.assign({}, P, { health: 'bp' }) }), async (p, h) => { await h.plate(p); }],
   ['plate-ask-wait', seed(), async (p, h) => { await h.plate(p); await p.route('**/api/meals', SLOW); await p.fill('#askin', 'Something light with paneer'); await p.press('#askin', 'Enter'); await h.settle(600); }],
-  ['plate-refer', seed(), async (p, h) => { await h.plate(p); await p.route('**/api/meals', J(200, { status: 'refer', read: 'Your coach and doctor should plan this with you.', meals: [] })); await p.fill('#askin', 'Something light with paneer'); await p.press('#askin', 'Enter'); await p.waitForSelector('.empty-card #back', { timeout: 20000 }); await h.settle(); await h.next(p, { text: '\u201CSomething light with paneer\u201D' }, 'The referral quotes the ask (R2-B5 072-1)'); }],
+  ['plate-refer', seed(), async (p, h) => { await h.plate(p); await p.route('**/api/meals', J(200, { status: 'refer', read: 'Your coach and doctor should plan this with you.', meals: [] })); await p.fill('#askin', 'Something light with paneer'); await p.press('#askin', 'Enter'); await p.waitForSelector('.empty-card #back', { timeout: 20000 }); await h.settle(); await h.next(p, { text: '\u201CSomething light with paneer\u201D' }, 'The referral quotes the ask (R2-B5 072-1)'); await SAIDIS(p, REFLINE, 'the referral on Plate'); }],
   // B1 (Codex re-audit): an urgent symptom typed in the ask is referred before the model, with the line to get help now
   ['plate-ask-urgent', seed(), async (p, h) => { await h.plate(p); await p.fill('#askin', 'chest pain after lunch'); await p.press('#askin', 'Enter'); await p.waitForSelector('.empty-card #back', { timeout: 20000 }); await h.settle();
     await h.next(p, { text: 'If you feel unwell now, contact your doctor or emergency care.' }, 'An urgent symptom adds the line to get help now (B1)');
     const o = await p.evaluate((s) => { const e = document.querySelector(s); const h = e && e.querySelector('h2'); return { h: h ? h.textContent : '', t: e ? e.textContent : '' }; }, '#v-plate .empty-card');
-    if (o.h !== 'If you feel unwell now, contact your doctor or emergency care.' || o.t.indexOf('If you feel unwell now, contact your doctor or emergency care.') > o.t.indexOf('coach and doctor')) throw new Error('the line to get help now is not first, at the heading (' + o.t.trim().slice(0, 200) + ')'); }],
+    if (o.h !== 'If you feel unwell now, contact your doctor or emergency care.' || o.t.indexOf('If you feel unwell now, contact your doctor or emergency care.') > o.t.indexOf('coach and doctor')) throw new Error('the line to get help now is not first, at the heading (' + o.t.trim().slice(0, 200) + ')'); await SAIDIS(p, URGLINE + ' ' + REFLINE, 'the urgent card on Plate'); }],
   // m2 (final audit): the line to get help now on the Rescue and log referral cards, which the app draws itself
   ['rescue-urgent', seed(), async (p, h) => { await h.plate(p); await p.click('#tab-rescue'); await h.settle(); await p.fill('#rin', 'chest pain after lunch'); await p.press('#rin', 'Enter');
     await p.waitForSelector('#v-rescue .empty-card', { timeout: 20000 }); await h.settle(); await h.inView(p, '#v-rescue .empty-card', 'the referral');
     const t = await p.textContent('#v-rescue .empty-card'); if (!t.includes('If you feel unwell now, contact your doctor or emergency care.')) throw new Error('the Rescue referral has no line to get help now (' + t.trim().slice(0, 160) + ')');
     const o = await p.evaluate((s) => { const e = document.querySelector(s); const h = e && e.querySelector('h2'); return { h: h ? h.textContent : '', t: e ? e.textContent : '' }; }, '#v-rescue .empty-card');
-    if (o.h !== 'If you feel unwell now, contact your doctor or emergency care.' || o.t.indexOf('If you feel unwell now, contact your doctor or emergency care.') > o.t.indexOf('coach and doctor')) throw new Error('the line to get help now is not first, at the heading (' + o.t.trim().slice(0, 200) + ')'); }],
+    if (o.h !== 'If you feel unwell now, contact your doctor or emergency care.' || o.t.indexOf('If you feel unwell now, contact your doctor or emergency care.') > o.t.indexOf('coach and doctor')) throw new Error('the line to get help now is not first, at the heading (' + o.t.trim().slice(0, 200) + ')'); await SAIDIS(p, URGLINE + ' ' + REFLINE, 'the urgent card on Rescue'); }],
   ['sheet-log-urgent', seed(), async (p, h) => { await h.plate(p); await p.click('#log-other'); await h.settle(); await p.fill('#login', 'chest pain after lunch, I had dal and rice'); await p.press('#login', 'Enter'); await h.settle(1200);
     const t = await p.textContent('#sheet'); if (!/coach and doctor/i.test(t) || !t.includes('If you feel unwell now, contact your doctor or emergency care.')) throw new Error('the log referral has no line to get help now (' + t.trim().slice(0, 200) + ')');
     const l = await p.evaluate(() => { const n = document.getElementById('log-note'), g = document.getElementById('log-go'); return { cls: n ? n.className : '', b: n && n.querySelector('b') ? n.querySelector('b').textContent : '', t: n ? n.textContent : '', primary: !!g && g.classList.contains('primary'), hint: /It is counted, not judged/.test(document.getElementById('sheet').textContent) }; });
@@ -751,20 +754,20 @@ const STATES = [
   // its Yes and No (each a full-size button) and the ask it answers; Yes draws the urgent card with the line to get help now first; No plans the ask, with no second question
   ['plate-unwell', seed(), async (p, h) => { await h.plate(p); await p.fill('#askin', 'my sugar is low, what can I eat'); await p.press('#askin', 'Enter'); await p.waitForSelector('#unwell-card', { timeout: 20000 }); await h.settle();
     await h.inView(p, '#unwell-card', 'the one-tap question'); await h.next(p, { has: ['#unwell-card-yes', '#unwell-card-no'], text: 'Are you feeling unwell right now?' }, 'The one-tap question on Plate (round 18)');
-    if (/contact your doctor or emergency care/.test(await p.textContent('#v-plate'))) throw new Error('the urgent line shows before the answer'); }],
+    if (/contact your doctor or emergency care/.test(await p.textContent('#v-plate'))) throw new Error('the urgent line shows before the answer'); await SAIDIS(p, UNWELLLINE, 'the one-tap question on Plate'); }],
   ['plate-unwell-yes', seed(), async (p, h) => { await h.plate(p); await p.fill('#askin', 'my sugar is low, what can I eat'); await p.press('#askin', 'Enter'); await p.waitForSelector('#unwell-card-yes', { timeout: 20000 }); await h.settle(300);
     await p.click('#unwell-card-yes'); await p.waitForSelector('#refer-card', { timeout: 20000 }); await h.settle();
     const o = await p.evaluate(() => { const e = document.getElementById('refer-card'), hd = e && e.querySelector('h2'); return { h: hd ? hd.textContent : '', q: /Are you feeling unwell/.test(document.getElementById('v-plate').textContent) }; });
-    if (o.h !== 'If you feel unwell now, contact your doctor or emergency care.' || o.q) throw new Error('Yes does not draw the urgent card as before: ' + JSON.stringify(o)); }],
+    if (o.h !== 'If you feel unwell now, contact your doctor or emergency care.' || o.q) throw new Error('Yes does not draw the urgent card as before: ' + JSON.stringify(o)); await SAIDIS(p, URGLINE + ' ' + REFLINE, 'the urgent card after Yes on Plate'); }],
   ['plate-unwell-no', seed(), async (p, h) => { await h.plate(p); await p.fill('#askin', 'my sugar is low, what can I eat'); await p.press('#askin', 'Enter'); await p.waitForSelector('#unwell-card-no', { timeout: 20000 }); await h.settle(300);
     await p.click('#unwell-card-no'); await p.waitForSelector('#plate-card:not(.wait)', { timeout: 20000 }); await h.settle();
-    if (/Are you feeling unwell|contact your doctor or emergency care/.test(await p.textContent('#v-plate'))) throw new Error('No asks again or draws the urgent line'); }],
+    if (/Are you feeling unwell|contact your doctor or emergency care/.test(await p.textContent('#v-plate'))) throw new Error('No asks again or draws the urgent line'); await SAIDIS(p, '', 'an empty line after No (the question is gone)'); }],
   ['rescue-unwell', seed(), async (p, h) => { await h.plate(p); await p.click('#tab-rescue'); await h.settle(); await p.fill('#rin', 'sugar low, poha'); await p.press('#rin', 'Enter');
     await p.waitForSelector('#unwell-card-r', { timeout: 20000 }); await h.settle(); await h.inView(p, '#unwell-card-r', 'the one-tap question');
-    await h.next(p, { has: ['#unwell-card-r-yes', '#unwell-card-r-no'], text: 'Are you feeling unwell right now?' }, 'The one-tap question on Rescue (round 18)'); }],
+    await h.next(p, { has: ['#unwell-card-r-yes', '#unwell-card-r-no'], text: 'Are you feeling unwell right now?' }, 'The one-tap question on Rescue (round 18)'); await SAIDIS(p, UNWELLLINE, 'the one-tap question on Rescue'); }],
   ['rescue-unwell-yes', seed(), async (p, h) => { await h.plate(p); await p.click('#tab-rescue'); await h.settle(); await p.fill('#rin', 'sugar low, poha'); await p.press('#rin', 'Enter'); await p.waitForSelector('#unwell-card-r-yes', { timeout: 20000 }); await h.settle(300);
     await p.click('#unwell-card-r-yes'); await p.waitForSelector('#refer-card-r', { timeout: 20000 }); await h.settle();
-    if (!(await p.textContent('#refer-card-r')).includes('If you feel unwell now, contact your doctor or emergency care.')) throw new Error('Yes on Rescue does not draw the line to get help now'); }],
+    if (!(await p.textContent('#refer-card-r')).includes('If you feel unwell now, contact your doctor or emergency care.')) throw new Error('Yes on Rescue does not draw the line to get help now'); await SAIDIS(p, URGLINE + ' ' + REFLINE, 'the urgent card after Yes on Rescue'); }],
   ['sheet-log-unwell', seed(), async (p, h) => { await h.plate(p); await p.click('#log-other'); await h.settle(); await p.fill('#login', 'sugar was low, had poha'); await p.press('#login', 'Enter');
     await p.waitForSelector('#unwell-card-l', { timeout: 20000 }); await h.settle(); await h.inView(p, '#unwell-card-l', 'the one-tap question');
     await h.next(p, { has: ['#unwell-card-l-yes', '#unwell-card-l-no'], text: 'Are you feeling unwell right now?' }, 'The one-tap question on the log sheet (round 18)'); }],
@@ -1045,6 +1048,11 @@ function toastCover() {
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const q of rg.getClientRects()) { const L = Math.max(q.left, k.left, tr.left), R = Math.min(q.right, k.right, tr.right), T = Math.max(q.top, k.top, tr.top), B = Math.min(q.bottom, k.bottom, tr.bottom); if (R - L > 1 && B - T > 1) lines++; } }
     if (lines) out.push({ el: (e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/).join('.')) + ' "' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) + '"', lines, toast: (document.getElementById('toasttxt') || t).textContent.trim().slice(0, 60) }); }
+  // the next step after a counted or skipped meal, and the answers to the one-tap question (Critic round 46, F1): taps go through the toast, so one meant to put
+  // "Counted for lunch" away pressed "Reopen lunch" under it and took the meal out again. Any part of the button's box counts, not only its words
+  for (const e of document.querySelectorAll('#slot-change, #slot-next, .unwell button')) { const k = keep(e), q = e.getBoundingClientRect(); if (!k || q.width < 1) continue;
+    const X = Math.min(q.right, k.right, tr.right) - Math.max(q.left, k.left, tr.left), Y = Math.min(q.bottom, k.bottom, tr.bottom) - Math.max(q.top, k.top, tr.top);
+    if (X > 1 && Y > 1) out.push({ el: (e.id ? '#' + e.id : 'button') + ' "' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) + '"', lines: 1, px: Math.round(Y), toast: (document.getElementById('toasttxt') || t).textContent.trim().slice(0, 60) }); }
   return out; }
 // an init script: each time the toast shows (its hidden mark goes, or its text changes), it is measured once its entry has settled; what it covered is kept for the audit
 function toastWatch(cover) { window.__toastCover = cover; window.__toastHits = [];
@@ -1095,7 +1103,7 @@ function audit(T) {
     const svg = t.ownerSVGElement, vb = svg.viewBox && svg.viewBox.baseVal, k = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1, fs = parseFloat(getComputedStyle(t).fontSize) * k;
     if (fs < T.minText - 0.01) add('text-too-small', t, `chart text ${fs.toFixed(1)}px < ${T.minText}px`); });
   all.filter(e => e.matches('input[placeholder],textarea[placeholder]')).forEach(e => { if (e.value) return; const cs = getComputedStyle(e), ph = getComputedStyle(e, '::placeholder'), c = document.createElement('canvas').getContext('2d');
-    c.font = `${ph.fontStyle} ${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`; const room = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); const need = c.measureText(e.placeholder).width;
+    c.font = `${ph.fontStyle} ${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`; const px = (k) => parseFloat(cs[k]) || 0, room = e.getBoundingClientRect().width - px('paddingLeft') - px('paddingRight') - px('borderLeftWidth') - px('borderRightWidth'); const need = c.measureText(e.placeholder).width;
     if (e.tagName === 'INPUT' && need > room + 1) add('placeholder-clipped', e, `needs ${Math.round(need)}px, has ${Math.round(room)}px`); });
   // 3 text and controls do not overlap each other (decoration excluded); the fixed composer and tabs never cover the last content
   const sheetOpen = [...document.querySelectorAll('#sheet')].some(x => !x.hidden && vis(x));
@@ -1108,10 +1116,10 @@ function audit(T) {
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, ra, fa] = boxes[i], [b, rb, fb] = boxes[j]; if (fa !== fb) continue; if (a.contains(b) || b.contains(a)) continue;
     const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
     if (ox > T.overlapPx && oy > T.overlapPx) add('overlap', a, `overlaps ${desc(b)} by ${Math.round(ox)}x${Math.round(oy)}px`); }
-  // 3b a toast never lies over a warning, a referral or the hold card (Critic round 45, F1): measured now, and each time a toast showed in this state (toastWatch)
+  // 3b a toast never lies over a warning, a referral, the hold card (Critic round 45, F1) or the next step after a counted meal (Critic round 46, F1): measured now, and each time a toast showed in this state (toastWatch)
   { const seen = new Set(), hits = (window.__toastHits || []).concat(window.__toastCover ? window.__toastCover() : []);
     if (!window.__toastCover) out.push({ rule: 'toast-covers', el: '#toast', detail: 'the toast check (toastWatch) is not installed on this page' });
-    hits.forEach(x => { const k = x.el + '|' + x.toast; if (seen.has(k)) return; seen.add(k); out.push({ rule: 'toast-covers', el: x.el, detail: `${x.lines} text line(s) under the toast "${x.toast}"` }); }); }
+    hits.forEach(x => { const k = x.el + '|' + x.toast; if (seen.has(k)) return; seen.add(k); out.push({ rule: 'toast-covers', el: x.el, detail: x.px ? `${x.px}px of the button under the toast "${x.toast}"` : `${x.lines} text line(s) under the toast "${x.toast}"` }); }); }
   // 4 type size and face
   texty.forEach(e => { const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), fam = cs.fontFamily.toLowerCase();
     const isInput = e.matches('input,textarea,select');
@@ -1206,7 +1214,9 @@ async function drill(b, base) {
     mk('<svg viewBox="0 0 320 40" style="width:160px" role="img" aria-label="planted chart"><text x="4" y="20" style="font-size:12px">planted tiny chart label</text></svg>');
     // a toast over the skipped-meal warning (Critic round 45, F1): the warning note is put where the toast shows
     { const t = document.getElementById('toast'), tr = (t.hidden = false, document.getElementById('toasttxt').textContent = 'planted toast', t.getBoundingClientRect()), w = document.createElement('div');
-      w.className = 'note'; w.style.cssText = 'position:fixed;left:16px;right:16px;top:' + Math.round(tr.top) + 'px;font-size:16px;z-index:1'; w.innerHTML = '<p>planted warning: a skipped meal can drop your sugar</p>'; document.body.appendChild(w); }
+      w.className = 'note'; w.style.cssText = 'position:fixed;left:16px;right:16px;top:' + Math.round(tr.top) + 'px;font-size:16px;z-index:1'; w.innerHTML = '<p>planted warning: a skipped meal can drop your sugar</p>'; document.body.appendChild(w);
+      // and over an answer the reader needs next (Critic round 46, F1)
+      const u = document.createElement('div'); u.className = 'unwell'; u.style.cssText = 'position:fixed;left:16px;top:' + Math.round(tr.top) + 'px;z-index:1'; u.innerHTML = '<button style="min-width:120px;min-height:48px;font-size:16px">planted answer button</button>'; document.body.appendChild(u); }
     const last = document.createElement('p'); last.style.cssText = 'font-size:16px;margin-bottom:-600px'; last.textContent = 'planted last line'; v.appendChild(last);
     const ans = document.createElement('p'); ans.id = 'planted-answer'; ans.style.cssText = 'font-size:16px;margin-top:2400px'; ans.textContent = 'planted answer'; v.insertBefore(ans, last);
     document.body.style.background = '#0B1211';
@@ -1219,7 +1229,7 @@ async function drill(b, base) {
   const want = [['text-too-small', 'planted small text'], ['off-screen', 'planted wide box'], ['overflow-x', 'content'], ['contrast', 'planted faint text'], ['target-small', '"x"'],
     ['no-name', 'planted-noname'], ['text-clipped', 'planted clipped text'], ['overlap', 'planted over'], ['handwriting-figures', 'planted 450 kcal'], ['handwriting-too-small', 'planted pencil note'],
     ['placeholder-clipped', 'planted hint far'], ['input-zoom', 'planted small input'], ['text-overflow', 'planted run-on figure'], ['text-clipped', 'planted nested band'], ['text-too-small', 'chart text'],
-    ['covered-at-end', 'planted last line'], ['toast-covers', 'planted warning'], ['palette', 'body'], ['zoom-blocked', 'user-scalable'], ['menu-entry', 'mcam']];
+    ['covered-at-end', 'planted last line'], ['toast-covers', 'planted warning'], ['toast-covers', 'planted answer button'], ['palette', 'body'], ['zoom-blocked', 'user-scalable'], ['menu-entry', 'mcam']];
   const missed = want.filter(([r, t]) => !has(r, t)).map(([r, t]) => r + ' (' + t + ')');
   if (!hidden) missed.push('feedback-hidden (planted answer)');
   if (step.length !== 4) missed.push('next-step (planted missing retry, offered retry, lost text, wrong message: ' + step.length + ' of 4 caught)');
