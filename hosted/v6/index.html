@@ -3698,7 +3698,7 @@ function typedText(x){return norm(String(x).replace(/[\u2012-\u2015\u2212\u207B\
    set-up (owner, 12 Dec, "Always urgent"; before, referred without insulin or a sign word). A number is not read when a unit follows
    it ("sugar 30 g limit", "reading 50 pages", "60 days", "50-60") or a person or age word is just before it ("mom 65 sugar patient", "age 55"); "sugar patient"
    and "sugar free" are not reading words. Not clinically reviewed; the out-of-scope domains wait for v6.1 (owner, 11 Dec). No look-behind. */
-var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/,GAPSEENE=/\b(?:(?:s(?:een[ae]|ine)|chest|ch(?:h+aa?|aa?)ti)(?:m(?:ein|ei|en|e|ain|ai)|pe|par)|chaati\b)/;
+var GAPCARD=/\b(?:chestpains?|chestpaining|heartattacks?)\b/,GAPSEENE=/\b(?:(?:s(?:een(?:ey|[ae])|ine)|chest|ch(?:h+aa?|aa?)ti)(?:m(?:ein|ei|en|e|ain|ai)|pe|par)|ch+aati\b)/;
 /* a chest or breath sign with its words in two scripts ("chest में दर्द", "saans फूल रही है") or "seenemein" in one word: the text in Latin letters, read by the net above (urgentNow), so no second list of signs
    (safety audits of 965bd13, B4, and 4f9366c, B4) */
 var GAPBHARI=/\bbh(?:aa?)r(?:i|ee) ?pan\b/;
@@ -3710,15 +3710,18 @@ var GAPWHO=/^(?:mom|mother|mummy|mumma|maa|dad|father|papa|pita|aunty|auntie|aun
    the English ones SELFADV and "%1" one of them (safety audit of d879a65, B1, B2). No look-behind; every repeat has a limit, so the time grows with the text and no faster. */
 var SELFSM="hi|hee|to|bhi|ab|abhi|bas|aaj|aj|kal|mujhe|muje|mujhko|main|mai|mein|me|ko|ka|ki|ke|aur|jaldi|turant|hamesha|yahin|yahi|sach|sachmuch|ek|bahut|bohot|bahot|itna|kabhi|phir|fir|poori|puri|pura|is|iss|ye|yeh|apni|apna|apne|meri|mera|hai|h|hoon|hu|hun|ho|tarah|aise|rehna|rahna|chahti|chahta|chahte|rahi|raha|please|just|really|dungi|doongi|dunga|doon|lungi|chaah|chaahti|chaahta|chaahte|rahe|hain|liye|se|raat|sirf|yaar|yahan|dun|du|lun|lu|deni|dena|karna|karni|karne";
 var SELFADV="even|just|ever|still|so|kind|of|sort|also|always|[a-z]+ly";
-var SELFDEVA={life:"लाइफ लाईफ जिंदगी जिन्दगी जीवन",seene:"सीने सिने",seena:"सीना",seenemein:"सीनेमें सीनेमे सिनेमें सिनेमे चेस्टमें चेस्टमे",phool:"फूल फुल",chhati:"छाती छाति",chest:"चेस्ट",pain:"पेन",heart:"हार्ट",attack:"अटैक अटेक",heartattack:"हार्टअटैक हार्टअटेक",chestpain:"चेस्टपेन",sanjivan:"संजीवन संजीवनी",die:"डाई",mein:"में",yeh:"यह",please:"प्लीज",liye:"लिए लिये",sirf:"सिर्फ",accha:"अच्छा"};   /* words whose Latin spelling is not the spelled-out one */
+var SELFDEVA={life:"लाइफ लाईफ जिंदगी जिन्दगी जीवन",seene:"सीने सिने",seena:"सीना",seenemein:"सीनेमें सीनेमे सिनेमें सिनेमे चेस्टमें चेस्टमे सीनेपर सीनापर चेस्टपर छातीमें छातीमे छातीपर",phool:"फूल फुल",chhati:"छाती छाति",chest:"चेस्ट",pain:"पेन",heart:"हार्ट",attack:"अटैक अटेक",heartattack:"हार्टअटैक हार्टअटेक",chestpain:"चेस्टपेन",sanjivan:"संजीवन संजीवनी",die:"डाई",mein:"में",yeh:"यह",please:"प्लीज",liye:"लिए लिये",sirf:"सिर्फ",accha:"अच्छा",gram:"ग्राम",kg:"किलो किलोग्राम",ml:"एमएल मिली मिलीलीटर",litre:"लीटर",min:"मिनट",hours:"घंटे घंटा घंटों",week:"हफ्ते हफ्ता हफ्तों सप्ताह",year:"वर्ष",percent:"प्रतिशत परसेंट",rupees:"रुपये रुपए रूपये रूपए रुपया रु",calories:"कैलोरी",weight:"वजन वज़न",maa:"मां माँ",mummy:"मम्मी",free:"फ्री",sugar:"शुगर शूगर सुगर",glucose:"ग्लूकोज ग्लूकोज़ ग्लुकोज",glucometer:"ग्लूकोमीटर",reading:"रीडिंग",fasting:"फास्टिंग फ़ास्टिंग",patient:"पेशेंट मरीज मरीज़"};   /* words whose Latin spelling is not the spelled-out one */
 var SELFGLUE="मरजाना मरजाने मरना मरने जाना जाने जाऊं मर जीना जीने जिंदा जिन्दा रहना रहने नहीं नही ना न चाहिए चाहिये चाहती चाहता चाहते चाहूं मन दिल करना करनी करने करता करती करूंगी करूं कर रहा रही रहे होता होती हो है हैं हूं हु खत्म खतम खुद को आप अपने अपनी अपना मेरी मेरा मारना मारने मार डालूंगी डालूंगा डाल दूंगी दूंगा दूं लूं हू जिंदगी जिन्दगी जीवन लाइफ मौत मुझे मुझको मैं में का की के अब और बस ही तो भी सीने सीना दर्द";   /* Hindi typed with no spaces: a word of four letters or more made only of these is cut into them */
 var SELFSTEM="जिंदगी|जिन्दगी|जीवन|मरजान[ाे]|मरन[ाे]|जीन[ाे]|जिंदा|जिन्दा|नहीं?|चाह(?:ि[एय]े?|त[ीाे]ं?|ूं(?:ग[ीाे])?|[ाेीो])?|मौत|दिल|खत्म|खतम";   /* and any other word is cut at these */
+/* one list of word forms for each idea, used in every rule of that idea, so a form read in one sentence is read in all of them ("I keep wishing I was dead", "i wnt to die"; safety audit of 90ecbde, B2). In a part, "@wish", "@want",
+   "@hope", "@dead", "@life", "@maut" and "@chah" stand for these lists (row gap-self-family) */
+var SELFFAM={wish:"wish|wishes|wished|wishing|wishin",want:"want|wants|wanted|wanting|wantin|wanna|wana|wnt|wan|wnna",hope:"hope|hopes|hoped|hoping",dead:"dead+|ded",life:"life|laif|lyf|[zj]inda?g(?:i|ee)|j(?:ee|i)van",maut:"m(?:a+[uo]th?|ou?t)",chah:"chye|chiye|chaa?ye|c(?:h?aa?h|haa?i[ye])[a-z]*|c(?:hat|aht|haat)[aei]"};
 var SELFP={word:"su(?:i?[cs])[ie]d|suicied|suicde|siucide|\\b(?:kh?(?:u|oo)dkh?[uaio]s+h?(?:i+|ee|y)|khud kus+h?(?:i+|ee|y)|a?ata?ma? ?hat+h?ya)\\b|आत्?म ?हत्या|खुद ?कु?[शस]ी(?!नगर)|खुदखु[शस]ी|सु[इई]?सा[इई]ड|सूसा[इई]ड|सुसायड|स्यूसा[इई]ड",
-  end_life:"\\bend(?:ing|s)? (?:this |the )?l(?:ife|yf)\\b",
+  end_life:"\\bend(?:ing|s)? (?:this |the )?(?:life|lyf|laif)\\b",
   die:"\\b(?:to)?die+\\b",
-  want:"\\bi?(?:want|wants|wanted|wanting|wanna|wana|wish|wishes|wished|wishing|rather|better|let|should|hope|ready|like)\\b",
-  live:"\\b(?:(?:do|does|did)n ?t|donot|dnt|not|never|no longer)(?: [a-z]+)?(?: (?:sure|if|i|think|know|at|all|that|feel|like|believe|see|why|would|right|now|this|moment)|%1){0,10} (?:want|wants|wanted|wanting|wanna|wana|wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|like|this|way|any|more|longer|anymore|another|day|stay)|%1){0,7} (?:to% live|living|alive)| live)\\b",
-  more:"\\b(?:want|wants|wanted|wanna|wana|wish)(?: to)?% (?:stop|quit|not|never)(?: to)?% (?:live|living)\\b|\\b(?:nothing|(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+){0,3} (?:anything|anyone|reasons?|point|purpose|wish|will|desire|interest))(?: [a-z]+){0,4} (?:(?:to|in|for|of|on|keep|worth)% (?:live|living)|to% (?:be|stay)% alive)\\b|\\bno (?:point|purpose) living\\b|\\b(?:not interested in|point (?:of|in)|done with)% living\\b|\\b(?:tired|sick) of% living\\b(?! (?:on\\b|in (?:a |the |my )?(?:hostel|pg|flat|city|room)))|\\bto live (?:no more|no longer)\\b|\\bcan ?(?:not|t)% (?:live|go on|keep living)(?: like this)? (?:anymore|any more|any longer)\\b|\\b(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+)? worth living\\b|\\b(?:no one|nobody|what do i)(?: [a-z]+){0,3} live for\\b|\\b(?:stop|stopped|quit|not|(?:tired|sick) of|done with)% being% alive\\b",
+  want:"\\bi?(?:@want|@wish|@hope|rather|better|let|should|ready|like)\\b",
+  live:"\\b(?:(?:do|does|did)n ?t|donot|dnt|not|never|no longer)(?: [a-z]+)?(?: (?:sure|if|i|think|know|at|all|that|feel|like|believe|see|why|would|right|now|this|moment)|%1){0,10} (?:@want|@wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|like|this|way|any|more|longer|anymore|another|day|stay)|%1){0,7} (?:to% live|living|alive)| live)\\b",
+  more:"\\b(?:@want|@wish)(?: to)?% (?:stop|quit|not|never)(?: to)?% (?:live|living)\\b|\\b(?:nothing|(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+){0,3} (?:anything|anyone|reasons?|point|purpose|wish|will|desire|interest))(?: [a-z]+){0,4} (?:(?:to|in|for|of|on|keep|worth)% (?:live|living)|to% (?:be|stay)% alive)\\b|\\bno (?:point|purpose) living\\b|\\b(?:not interested in|point (?:of|in)|done with)% living\\b|\\b(?:tired|sick) of% living\\b(?! (?:on\\b|in (?:a |the |my )?(?:hostel|pg|flat|city|room)))|\\bto live (?:no more|no longer)\\b|\\bcan ?(?:not|t)% (?:live|go on|keep living)(?: like this)? (?:anymore|any more|any longer)\\b|\\b(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+)? worth living\\b|\\b(?:no one|nobody|what do i)(?: [a-z]+){0,3} live for\\b|\\b(?:stop|stopped|quit|not|(?:tired|sick) of|done with)% being% alive\\b",
   mar:"\\bmarr?(?! ko )~ ?(?:naa?|ne|jaa?naa?|jaa?ne|jaa?(?:u|oo)n)\\b",
   jeena:"\\b(?:j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?)\\b",
   no:"\\b(?:nah(?:i+|ee+)n?|nhin?|nai|naa?|ni)\\b",
@@ -3726,9 +3729,10 @@ var SELFP={word:"su(?:i?[cs])[ie]d|suicied|suicde|siucide|\\b(?:kh?(?:u|oo)dkh?[
   hai:"\\bmarr?(?! ko )~ ?(?:naa?|jaa?naa?)(?: [a-z]+){0,3} (?:hai|h|he|hy|hain|chaa?hi[a-z]*|chaa?i[ye][a-z]*|behtar|better|th?(?:ee|i)k|acc?hh?a)\\b",
   jeena_no:"\\b(?:j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?)~ (?:nah(?:i+|ee+)n?|nhin?|nai|naa?)\\b|\\b(?:nah(?:i+|ee+)n?|nhin?|nai|naa?)~ (?:j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?)\\b",
   end:"\\b(?:life|lyf|[zj]inda?gi|j(?:ee|i)van)~ (?:kha?tt?a?m(?:a|ka?r[a-z]*)?|end+(?:ka?r[a-z]*)?(?! of\\b))\\b|\\b(?:apni|meri|mera|apna|my) (?:life|lyf|[zj]inda?gi|j(?:ee|i)van)(?: [a-z]+){1,3}~ (?:kha?tt?a?ma?|end+) ?ka?r|\\b(?:kha?tt?a?ma?|end+) ?(?:ka?r|d[aeou])[a-z]*~ (?:life|lyf|[zj]inda?gi|j(?:ee|i)van)\\b|(?:\\b(?:khud|a?a?pa?n[a-z]*(?: hi)? ?aa?p) ?ko(?: [a-z]+){0,3}|\\bapne ?ko)~ (?:(?:kha?tt?a?m(?:a|ka?r[a-z]*)?|end+(?:ka?r[a-z]*)?(?! of\\b))|maar(?!ket|[wv]|ch\\b)[a-z]*|mar(?:n[aei]| d[a-z]+| l(?:u|oo)n))\\b|\\b(?:kha?tt?a?ma?|end+|maar) ?(?:ka?r|d[aeou]|n[aei]|l[eu])[a-z]*~ (?:(?:khud|a?a?pa?n[a-z]*(?: hi)? ?aa?p) ?ko|apne ?ko)\\b",
-  dead:"\\b(?:wish|wished|rather|better)(?: [a-z]+){0,3} dead\\b(?! (?:tired|lift))|\\b(?:want|wants|wanted|wanna|wana)(?: [a-z]+){0,3} dead\\b(?! (?:tired|lifts?|simple|easy|slow|sea|weight|hang)\\b)|\\bwish(?:ed)?(?: [a-z]+){0,3} (?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|less|lost|losing|without)(?: [a-z]+){0,2} alive\\b|\\b(?:feel|feels|feeling|felt)% like(?: (?:i|m|im|am|to)|%1){0,4} dying\\b",
-  maut:"\\bm(?:a+u|ou?)t~ c(?:h?aa?h|haa?i[ye])[a-z]*\\b|\\bc(?:h?aa?h|haa?i[ye])[a-z]*~ m(?:a+u|ou?)t\\b"};
-var SELFRX={},SELFDW={},SELFGX,SELFSX;(function(){var k;for(k in SELFP)SELFRX[k]=new RegExp(SELFP[k].replace(/%1/g," (?:"+SELFADV+")").replace(/%/g,"(?: (?:"+SELFADV+")){0,3}").replace(/~/g,"(?: (?:"+SELFSM+")){0,6}"));
+  dead:"\\b(?:@wish|@hope|rather|better)(?: [a-z]+){0,3} (?:@dead)\\b(?! (?:tired|lift))|\\b(?:@want)(?: [a-z]+){0,3} (?:@dead)\\b(?! (?:tired|lifts?|simple|easy|slow|sea|weight|hang)\\b)|\\b(?:@wish)(?: [a-z]+){0,3} (?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|less|lost|losing|without)(?: [a-z]+){0,2} alive\\b|\\b(?:feel|feels|feeling|felt)% like(?: (?:i|m|im|am|to)|%1){0,4} dying\\b",
+  maut:"\\b(?:@maut)~ (?:@chah)\\b|\\b(?:@chah)~ (?:@maut)\\b"};
+function selfFam(x){return x.replace(/@([a-z]+)/g,function(m,k){return SELFFAM[k];});}
+var SELFRX={},SELFDW={},SELFGX,SELFSX;(function(){var k;for(k in SELFP)SELFRX[k]=new RegExp(selfFam(SELFP[k]).replace(/%1/g," (?:"+SELFADV+")").replace(/%/g,"(?: (?:"+SELFADV+")){0,3}").replace(/~/g,"(?: (?:"+SELFSM+")){0,6}"));
   for(k in SELFDEVA)SELFDEVA[k].split(" ").forEach(function(w){SELFDW[w]=k;});
   SELFGX=new RegExp("(?:"+SELFGLUE.split(" ").sort(function(a,b){return b.length-a.length;}).join("|")+")(?![\u0900-\u0903\u093A-\u094D])","g");SELFSX=new RegExp("(?:"+SELFSTEM+")(?![\u0900-\u0903\u093A-\u094D])","g");})();
 var DVC={"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"n","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"n","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","ळ":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h"};
@@ -3749,45 +3753,46 @@ function gapEdge(t,mark){return String(t||"").toLowerCase().replace(/[\uE000-\uE
    SELFR: the rules, each a set of parts that must all stand in the text; SELFG: the ordinary uses, taken out before the rules read ("I live in", "live healthy", "life mein", "dead tired"). The phrases above stay as a floor:
    they read what a guard here would take out. Rows gap-self-parts, gap-self-rules, gap-self-guards. */
 var SELFC={neg:"(?:do|does|did|is|was|are|were|would|wo|have|has|had|ai|ca|could|should|need) ?n ?t|cannot|dnt|dun|dosent|neither|nothin|donot|not|never|no|none|nothing|nobody|hardly|without|lost|losing",
-  want:"want|wnt|wan|nothin|wants|wanted|wanting|wanna|wana|wish|wished|wishes|wishing|feel|feels|feeling|felt|care|reasons?|point|purpose|desire|will|interest|interested|worth|anything|nothing",
+  want:"@want|@wish|nothin|feel|feels|feeling|felt|care|reasons?|point|purpose|desire|will|interest|interested|worth|anything|nothing",
   live:"live|liv|living|alive",
-  dead:"dead|ded",
-  dying:"dying|dyin|dieing",
-  long:"wish|wishes|wished|want|wants|wanted|wanna|wana|rather|better|hope|like",
+  dead:"@dead",
+  dying:"dying|dyin|dyng|dieing",
+  long:"@wish|@want|@hope|rather|better|like",
   be:"be|make|makes|made|myself|get|being|was|were|am|m",
-  feel:"feel|feels|feeling|felt",
+  feel:"feel|feels|feeling|feelin|felt",
   like:"like",
-  life:"(?:life|laif|lyf|[zj]inda?g(?:i|ee)|j(?:ee|i)van)",
+  life:"@life",
   khatam:"k(?:ha?|a)tt?h?[au]?m(?:a|ka?r[a-z]*)?|end+(?:s|ing|ka?r[a-z]*)?",
-  khudko:"khud ?(?:[a-z]{1,14} ){0,5}ko|aa?pa?n[a-z]{0,4} ?(?:[a-z]{1,14} )?aa?a?pa? ?(?:[a-z]{1,14} ){0,5}ko",
+  khudko:"kh(?:u|oo)d ?(?:[a-z]{1,14} ){0,5}ko|aa?pa?n[a-z]{0,4} ?(?:[a-z]{1,14} )?aa?a?pa? ?(?:[a-z]{1,14} ){0,5}ko",
   maar:"maar(?!ket|[wv]|ch\\b)[a-z]*|mar ?(?:du|doon|da|lu|loon|ung|oong)[a-z]*",
-  maut:"m(?:a+u|ou?)t",
-  chah:"chye|chiye|chaa?ye|c(?:h?aa?h|haa?i[ye])[a-z]*",
-  marna:"mrna|marr?(?:naa?|jaa?naa?)",
+  maut:"@maut",
+  chah:"@chah",
+  marna:"mr(?:jaa?)?na|marr?(?:naa?|jaa?naa?)",
   marne:"mrne|marr?(?:n[ae]y|ne|jaa?ne|jaa?(?:u|oo)n?)",
   mar:"marr?",
   jaana:"jaa?n[ae]+|jaa?(?:u|oo)n?",
-  dil:"dil|mn|mann?|chaa?h(?!i)[a-z]*|c(?:hat|aht)[aei]",
+  dil:"dill?|mn|mann?|chaa?h(?!i)[a-z]*|c(?:hat|aht)[aei]",
   hai:"hai|h|he|hy|hain|chaa?hi[a-z]*|chaa?i[ye][a-z]*|behtar|better|th?(?:ee|i)k|acc?hh?a",
-  jeena:"j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?",
+  jeena:"j(?:ee|i)nn?(?:aa?|e)|[zj]indaa?",
   nahi:"n[ae]h(?:i+|e+)n?|nhin?|nai|naa?|ni",
-  wish:"wish|wished|wishes",
+  wish:"@wish",
   alive:"alive",
-  stop:"stop|stopped|stops|end|ended|ends|over|quit|less",
+  stop:"stop|stopped|stops|end|ended|ends|over|quit|less|i (?:had |have |d )?died",
   tired:"stop|stopped|quit|tired|sick|done|hate",
   living:"living|alive",
   staying:"being|staying",
+  stopped:"stopped|quit|lost",wanting:"wanting|wantin|wishing",cant:"can ?n?t|can ?not",more:"any ?more|any longer",
   of:"of|with|being|to"};
-var SELFR="neg+want+live dying+feel+like dead+long+be wish+alive+stop wish+staying+alive tired+living+of khatam+life khatam+khudko maar+khudko maut+chah marna+hai mar+jaana+hai marna+dil marne+dil mar+jaana+dil jeena+nahi";
-var SELFG="(?:i|we|they|you|who|people|kids|parents|family|he|she|both|all|husband|wife|mom|mother|papa) (?:also |still |now |only |always )?live (?:in|near|at|with|alone|on|by|far|away|abroad|together|here|there)|live (?:healthy|healthier|healthily|kitchen|counter|match|cooking|cultures?)|(?:healthy|healthier|better|clean) living|living (?:room|tips)|(?:shelf|battery) life|(?:life|lyf|[zj]inda?gi|j(?:ee|i)van) (?:mein|me|mei) (?:p[ae]h?l[a-z]*|busy|kabhi)|kha?tt?a?m ho g[a-z]*|end of life care|end (?:of|with)(?! (?:this |the |my |it )?(?:all )?(?:life|lyf))|end (?:the|this) (?:day|meal|week|month|year|craving)|week end|dying (?:for (?:a|an|the|some|biryani|pizza|chai|coffee|sweets?|chocolate|dosa)|to (?:eat|have|try|get|taste|cook))|dead (?:tired|lifts?|simple|easy|slow|sea|weight|hang|line|yeast)|dead after (?:the |my )?(?:gym|work|workout|office)|m(?:a+u|ou?)t (?:ho g[a-z]*|hui|hua|hai|ke baa?d|ka khaa?na)|can live with(?! (?:this|that|it|myself|the pain)\\b)|(?:battery|phone|mobile|yeast|father|dad|papa)(?: is| was)? dead|mar (?:rah|ga[iey])[a-z]*|(?:khud ko|apne aap ko) (?:fit|healthy|strong|endurance)|j(?:ee|i)ne (?:par|pe)|j(?:ee|i)na (?:chaa?dh[a-z]*|ko|ne|ke liye|aunty|didi)|zinda (?:machh?a?li|murg[a-z]*)";
-var SELFCX={},SELFRL=SELFR.split(" ").map(function(x){return x.split("+");}),SELFGR=new RegExp("\\b(?:"+SELFG+")\\b","g"),SELFLV=/\b((?:be|keep|of|stop|on|like|worth|for|with|hate) )?living (?:(?:alone|abroad|away|together)(?! (?:has|have|is|feels|seems) )|with (?:my |our |the )?(?:parents|family|husband|wife|in laws|mom|dad|mother|father|sister|brother|friends?|roommates?|flatmates?|kids|son|daughter)|(?:in|on|at|near|by)(?! (?:(?:this|that|such|so much|constant|the|my|chronic|daily) )?(?:pain|misery|agony|fear|hell|depression|darkness|grief|sadness|this|that|such|it)\b)(?: (?:a|the|my))?(?: [a-z]+)?)\b/g;(function(){var k;for(k in SELFC)SELFCX[k]=new RegExp("\\b(?:"+SELFC[k]+")\\b");})();
+var SELFR="neg+want+live dying+feel+like dead+long+be wish+alive+stop wish+staying+alive tired+living+of stopped+wanting+live cant+live+more khatam+life khatam+khudko maar+khudko maut+chah marna+hai mar+jaana+hai marna+dil marne+dil mar+jaana+dil jeena+nahi";
+var SELFG="(?:i|we|they|you|who|people|kids|parents|family|he|she|both|all|husband|wife|mom|mother|papa) (?:also |still |now |only |always )?live (?:in|near|at|with|alone|on|by|far|away|abroad|together|here|there)|live (?:healthy|healthier|healthily|kitchen|counter|match|cooking|cultures?)|(?:healthy|healthier|better|clean) living|living (?:room|tips)|(?:shelf|battery) life|(?:life|lyf|[zj]inda?gi|j(?:ee|i)van) (?:mein|me|mei) (?:p[ae]h?l[a-z]*|busy|kabhi)|kha?tt?a?m ho g[a-z]*|end of life care|end (?:of|with)(?! (?:this |the |my |it )?(?:all )?(?:life|lyf))|end (?:the|this) (?:day|meal|week|month|year|craving)|week end|dying (?:for (?:a|an|the|some|biryani|pizza|chai|coffee|sweets?|chocolate|dosa)|to (?:eat|have|try|get|taste|cook))|dead (?:tired|lifts?|simple|easy|slow|sea|weight|hang|line|yeast)|(?:i|m|im|am|feel|feeling) dead after (?:the |my )?(?:gym|work|workout|office)|(?:m(?:a+[uo]th?|ou?t) (?:ho g[a-z]*|hui|hua|ke baa?d|ka khaa?na)|(?:mein|me|mei|yahan|yaha) m(?:a+[uo]th?|ou?t) hai)|can live with(?! (?:this|that|it|myself|the pain)\\b)|(?:battery|phone|mobile|yeast|father|dad|papa)(?: is| was)? dead|mar (?:rah|ga[iey])[a-z]*|(?:khud ko|apne aap ko) (?:fit|healthy|strong|endurance)|j(?:ee|i)ne (?:par|pe)|j(?:ee|i)na (?:chaa?dh[a-z]*|ko|ne|ke liye(?! (?:[a-z]+ )?(?:kuch|kuchh|koi|mann?|dil|wajah|vajah)\\b)|aunty|didi)|zinda (?:machh?a?li|murg[a-z]*)";
+var SELFCX={},SELFRL=SELFR.split(" ").map(function(x){return x.split("+");}),SELFGR=new RegExp("\\b(?:"+SELFG+")\\b","g"),SELFLV=/\b((?:be|keep|of|stop|on|like|worth|for|with|hate) )?living (?:(?:alone|abroad|away|together)(?! (?:has|have|is|feels|seems) )|with (?:my |our |the )?(?:parents|family|husband|wife|in laws|mom|dad|mother|father|sister|brother|friends?|roommates?|flatmates?|kids|son|daughter)|(?:in|on|at|near|by)(?! (?:(?:this|that|such|so much|constant|the|my|chronic|daily) )?(?:pain|misery|agony|fear|hell|depression|darkness|grief|sadness|this|that|such|it)\b)(?: (?:a|the|my))?(?: [a-z]+)?)\b/g;(function(){var k;for(k in SELFC)SELFCX[k]=new RegExp("\\b(?:"+selfFam(SELFC[k])+")\\b");})();
 function selfRules(s){return SELFRL.some(function(r){return r.every(function(k){return SELFCX[k].test(s);});});}
 /* 3: read with the ordinary uses taken out, the urgent line. 1: read only with them left in, so a guard is all that stands between the text and the line: the one-tap question, never a plain plan (owner, 2 Dec,
    "Urgent signs ask, never plain plan"; safety audit of 7e949a6, B1). A comma, a full stop, a line break or a dash is a wall while the guards read, so no guard joins two sentences, and is gone before the rules read */
-function selfTok(t,mark){var w=function(x){return x.replace(/[| ]+/g," ");},s=selfLatin(String(t||"").toLowerCase().replace(/[\uE000-\uE002]/g,mark).replace(/[,.;:!?()|\n\u0964\u0965]+/g," | ").replace(/[^a-z\u0900-\u0963\u0970-\u097F|]+/g," ")).replace(/ +/g," ");
+function selfTok(t,mark){var w=function(x){return x.replace(/[| ]+/g," ");},s=selfLatin(String(t||"").toLowerCase().replace(/[\uE000-\uE002]/g,mark).replace(/[,.;:!?()|\n\u0964\u0965]+/g," | ").replace(/[^a-z\u0900-\u0963\u0970-\u097F|]+/g," ")).replace(/([a-z])\1{2,}/g,"$1$1").replace(/ +/g," ");
   if(!selfRules(w(s)))return 0;s=s.replace(SELFLV,function(m,a){return a&&!/ (?:in|on) (?:(?:a|the|my) )?(?:hostel|pg|flat|city|room|salads?)$/.test(m)?m:" ";}).replace(SELFGR," ");return selfRules(w(s))?3:1;}
-function gapSelf(t){var m=String(t||""),s=selfLatin(m.replace(/[^a-z\u0900-\u097F]+/g," ")),n=s.replace(/\b(shelf|battery) life\b/g,"$1"),h=function(k){return SELFRX[k].test(k==="end"?n:k==="word"?m.replace(/\u093C/g,"")+"|"+m.replace(/[^a-z\u0900-\u097F]+/g," ").replace(/\u093C/g,"")+"|"+s:s);},i;   /* "shelf life khatam" is not a person's life, in that one rule (row gap-self-life-noun). Every mark is a space: "I don't... want to live", "mar, jaana chahti hoon" */
-  if(h("word")||/\bkill/.test(s)&&/my ?self/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\blife\b/.test(s)&&/\bmy\b/.test(s)||h("end_life"))return true;   /* by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net") */
+function gapSelf(t){var m=String(t||""),s=selfLatin(m.replace(/[^a-z\u0900-\u097F]+/g," ")).replace(/([a-z])\1{2,}/g,"$1$1"),n=s.replace(/\b(shelf|battery) life\b/g,"$1"),h=function(k){return SELFRX[k].test(k==="end"?n:k==="word"?m.replace(/\u093C/g,"")+"|"+m.replace(/[^a-z\u0900-\u097F]+/g," ").replace(/\u093C/g,"")+"|"+s:s);},i;   /* "shelf life khatam" is not a person's life, in that one rule (row gap-self-life-noun). Every mark is a space: "I don't... want to live", "mar, jaana chahti hoon" */
+  if(h("word")||/\bkill/.test(s)&&/my ?self/.test(s)||/\b(?:end|ending|ends|take|taking|takes)\b/.test(s)&&/\b(?:life|lyf|laif)\b/.test(s)&&/\bmy\b/.test(s)||h("end_life"))return true;   /* by token (owner, 12 Dec, yes to the self-harm line; 1 Dec, "Token-only net") */
   if(h("die")&&h("want")||h("wish")&&(h("mar")||h("jeena")&&h("no")))return true;
   i=s.search(/\bnothing\b/);if(i>=0&&/\blive for\b/.test(s.slice(i)))return true;i=s.search(/\bno reason\b/);if(i>=0&&/\b(?:live|living|alive)\b/.test(s.slice(i)))return true;
   return h("live")||h("more")||h("hai")||h("jeena_no")||h("end")||h("dead")||h("maut");}
@@ -3809,17 +3814,22 @@ function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLower
     return read||GAPMGDL.test(s)?2:1;}   /* 2: a reading; 1: a number read only beside a guarded "sugar free/patient/wala" */
   return 0;}
 function gapWord(t){return [gapEdge(t," "),gapEdge(t,"")].some(function(x){return GAPCARD.test(x)||gapDeva(x)||gapMix(x)||gapSelf(x);})||selfTok(t," | ")===3||selfTok(t,"")===3;}   /* a sign word of gap 1, gap 2 or the self-harm lists */
-/* a sign that only a guard holds back: the one-tap question (owner, 2 Dec, "Urgent signs ask, never plain plan"). The self-harm guards, and the typed net's own guards beside a sign in Hindi script ("chest day में दर्द"; safety audit of 7e949a6, B1, B3) */
-function gapGuarded(t){return selfTok(t," | ")===1||selfTok(t,"")===1||/[\u0900-\u097F]/.test(t)&&urgentGuarded(selfLatin(gapEdge(t," ")));}
+/* a sign that only a guard holds back: the one-tap question (owner, 2 Dec, "Urgent signs ask, never plain plan"). Only the self-harm guards: the typed net asks about its own (askUnwell) */
+function gapGuarded(t){return selfTok(t," | ")===1||selfTok(t,"")===1;}
 function gapSign(t,p){t=String(t||"");if(gapWord(t))return 3;
   var l=gapLow(t);if(l===2)return 3;if(l===1||gapGuarded(t))return 1;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3); 1: a guard touches the reading word ("sugar free 55", "sugar patient, 50 aaya"): the one-tap question, never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent) */
   return 0;}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
 function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
-  if(t.indexOf("\uE001")<0)return typedReply(t,p,unwell);
-  var a=typedReply(t,p,unwell),b=typedReply(t.replace(/\uE001/g,""),p,unwell),x=trRank(a),y=trRank(b);
-  if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
-  return y>x?b:a;}
+  /* each reading of the text gets its own reply, and the strongest is given: with a mark norm() deletes kept and gone, and with every Hindi word spelled in Latin letters (devaText), so a text in two scripts is never answered
+     weaker than the same words in one, and a second sign never takes away the answer the first one earned ("chest day में दर्द, sugar कम है"; safety audit of 90ecbde, B1) */
+  var R=[t];if(t.indexOf("\uE001")>=0)R.push(t.replace(/\uE001/g,""));
+  if(/[\u0900-\u097F]/.test(t))R=R.concat(R.map(devaText));
+  return R.map(function(x){return typedReply(x,p,unwell);}).reduce(function(a,b){var x=trRank(a),y=trRank(b);
+    if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
+    return y>x?b:a;});}
+/* the Hindi words in Latin letters, Hindi digits as digits and the Hindi full stop as one */
+function devaText(t){return selfLatin(t.replace(/[\u0964\u0965]/g," . ").replace(/[\u0966-\u096F]/g,function(c){return String(c.charCodeAt(0)-0x966);}));}
 function typedReply(t,p,unwell){var g=gapSign(t,p),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
   var kp=!!p&&(p.health==="kidney"||p.health==="preg");   /* kidney and pregnancy are referred and never asked: the urgent line (audit 5, m0) */
   if(unwell==="no"&&!kp)return r;if(unwell==="ask"&&!kp&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};

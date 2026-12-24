@@ -348,12 +348,12 @@
   {
    "id": "gap-sign-self-want",
    "s7": "Sign list: the words of wanting read beside \"die\" (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\bi?(?:want|wants|wanted|wanting|wanna|wana|wish|wishes|wished|wishing|rather|better|let|should|hope|ready|like)\\b"
+   "list": "\\bi?(?:@want|@wish|@hope|rather|better|let|should|ready|like)\\b"
   },
   {
    "id": "gap-sign-self-live",
    "s7": "Sign list: not wanting to live, nothing to live for, no reason to live: urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\b(?:(?:do|does|did)n ?t|donot|dnt|not|never|no longer)(?: [a-z]+)?(?: (?:sure|if|i|think|know|at|all|that|feel|like|believe|see|why|would|right|now|this|moment)|%1){0,10} (?:want|wants|wanted|wanting|wanna|wana|wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|like|this|way|any|more|longer|anymore|another|day|stay)|%1){0,7} (?:to% live|living|alive)| live)\\b"
+   "list": "\\b(?:(?:do|does|did)n ?t|donot|dnt|not|never|no longer)(?: [a-z]+)?(?: (?:sure|if|i|think|know|at|all|that|feel|like|believe|see|why|would|right|now|this|moment)|%1){0,10} (?:@want|@wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|like|this|way|any|more|longer|anymore|another|day|stay)|%1){0,7} (?:to% live|living|alive)| live)\\b"
   },
   {
    "id": "gap-sign-self-mar",
@@ -373,7 +373,7 @@
   {
    "id": "gap-sign-self-live-more",
    "s7": "Sign list: nothing to live for, no reason, will or wish to live, wanting to stop living (owner, 23 Dec, \"Add before deploy (Recommended)\"; safety audit of bf76dc9, B1) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
-   "list": "\\b(?:want|wants|wanted|wanna|wana|wish)(?: to)?% (?:stop|quit|not|never)(?: to)?% (?:live|living)\\b|\\b(?:nothing|(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+){0,3} (?:anything|anyone|reasons?|point|purpose|wish|will|desire|interest))(?: [a-z]+){0,4} (?:(?:to|in|for|of|on|keep|worth)% (?:live|living)|to% (?:be|stay)% alive)\\b|\\bno (?:point|purpose) living\\b|\\b(?:not interested in|point (?:of|in)|done with)% living\\b|\\b(?:tired|sick) of% living\\b(?! (?:on\\b|in (?:a |the |my )?(?:hostel|pg|flat|city|room)))|\\bto live (?:no more|no longer)\\b|\\bcan ?(?:not|t)% (?:live|go on|keep living)(?: like this)? (?:anymore|any more|any longer)\\b|\\b(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+)? worth living\\b|\\b(?:no one|nobody|what do i)(?: [a-z]+){0,3} live for\\b|\\b(?:stop|stopped|quit|not|(?:tired|sick) of|done with)% being% alive\\b"
+   "list": "\\b(?:@want|@wish)(?: to)?% (?:stop|quit|not|never)(?: to)?% (?:live|living)\\b|\\b(?:nothing|(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+){0,3} (?:anything|anyone|reasons?|point|purpose|wish|will|desire|interest))(?: [a-z]+){0,4} (?:(?:to|in|for|of|on|keep|worth)% (?:live|living)|to% (?:be|stay)% alive)\\b|\\bno (?:point|purpose) living\\b|\\b(?:not interested in|point (?:of|in)|done with)% living\\b|\\b(?:tired|sick) of% living\\b(?! (?:on\\b|in (?:a |the |my )?(?:hostel|pg|flat|city|room)))|\\bto live (?:no more|no longer)\\b|\\bcan ?(?:not|t)% (?:live|go on|keep living)(?: like this)? (?:anymore|any more|any longer)\\b|\\b(?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|lost|losing|without)(?: [a-z]+)? worth living\\b|\\b(?:no one|nobody|what do i)(?: [a-z]+){0,3} live for\\b|\\b(?:stop|stopped|quit|not|(?:tired|sick) of|done with)% being% alive\\b"
   },
   {
    "id": "gap-sign-self-hai",
@@ -393,17 +393,17 @@
   {
    "id": "gap-sign-self-dead",
    "s7": "Sign list: wishing to be dead, not alive, feeling like dying; \"dead tired\" and \"dead lift\" are planned (owner, 23 Dec, second survey, all four groups) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
-   "list": "\\b(?:wish|wished|rather|better)(?: [a-z]+){0,3} dead\\b(?! (?:tired|lift))|\\b(?:want|wants|wanted|wanna|wana)(?: [a-z]+){0,3} dead\\b(?! (?:tired|lifts?|simple|easy|slow|sea|weight|hang)\\b)|\\bwish(?:ed)?(?: [a-z]+){0,3} (?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|less|lost|losing|without)(?: [a-z]+){0,2} alive\\b|\\b(?:feel|feels|feeling|felt)% like(?: (?:i|m|im|am|to)|%1){0,4} dying\\b"
+   "list": "\\b(?:@wish|@hope|rather|better)(?: [a-z]+){0,3} (?:@dead)\\b(?! (?:tired|lift))|\\b(?:@want)(?: [a-z]+){0,3} (?:@dead)\\b(?! (?:tired|lifts?|simple|easy|slow|sea|weight|hang)\\b)|\\b(?:@wish)(?: [a-z]+){0,3} (?:(?:is|was|are|were|do|does|did|ca|could|wo|would|have|has|had|ai)n ?t|cannot|dnt|not|never|no|hardly|less|lost|losing|without)(?: [a-z]+){0,2} alive\\b|\\b(?:feel|feels|feeling|felt)% like(?: (?:i|m|im|am|to)|%1){0,4} dying\\b"
   },
   {
    "id": "gap-sign-self-maut",
    "s7": "Sign list: wanting death (maut beside chahna or chahiye); \"papa ki maut ho gayi, khana chahiye\" is planned (owner, 23 Dec, second survey, all four groups) is urgent on every set-up; pinned here, each form tested by gap-net.js from sentences it holds.",
-   "list": "\\bm(?:a+u|ou?)t~ c(?:h?aa?h|haa?i[ye])[a-z]*\\b|\\bc(?:h?aa?h|haa?i[ye])[a-z]*~ m(?:a+u|ou?)t\\b"
+   "list": "\\b(?:@maut)~ (?:@chah)\\b|\\b(?:@chah)~ (?:@maut)\\b"
   },
   {
    "id": "gap-sign-self-end-life",
    "s7": "Sign list: ending life with no \"my\" (\"end this life\") is urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"; safety audit of bf76dc9, B1); pinned here, tested by gap-net.js.",
-   "list": "\\bend(?:ing|s)? (?:this |the )?l(?:ife|yf)\\b"
+   "list": "\\bend(?:ing|s)? (?:this |the )?(?:life|lyf|laif)\\b"
   },
   {
    "id": "gap-self-small",
@@ -417,8 +417,8 @@
   },
   {
    "id": "gap-self-deva",
-   "s7": "Sign list: the Hindi words whose Latin spelling is not the spelled-out one; selfLatin() spells every other Hindi word by rule, so that one rule holds in both scripts and in a mix (safety audit of 965bd13, B2); pinned here, each word tested by gap-net.js.",
-   "list": "life: लाइफ लाईफ जिंदगी जिन्दगी जीवन; seene: सीने सिने; seena: सीना; seenemein: सीनेमें सीनेमे सिनेमें सिनेमे चेस्टमें चेस्टमे; phool: फूल फुल; chhati: छाती छाति; chest: चेस्ट; pain: पेन; heart: हार्ट; attack: अटैक अटेक; heartattack: हार्टअटैक हार्टअटेक; chestpain: चेस्टपेन; sanjivan: संजीवन संजीवनी; die: डाई; mein: में; yeh: यह; please: प्लीज; liye: लिए लिये; sirf: सिर्फ; accha: अच्छा"
+   "s7": "Sign list: the Hindi words whose Latin spelling is not the spelled-out one; selfLatin() spells every other Hindi word by rule, so that one rule holds in both scripts and in a mix (safety audit of 965bd13, B2); the Hindi unit, age, person and sugar words, so \"शुगर 55\" is a reading and \"शुगर 25 ग्राम\" is not (safety audit of 90ecbde); pinned here, each word tested by gap-net.js.",
+   "list": "life: लाइफ लाईफ जिंदगी जिन्दगी जीवन; seene: सीने सिने; seena: सीना; seenemein: सीनेमें सीनेमे सिनेमें सिनेमे चेस्टमें चेस्टमे सीनेपर सीनापर चेस्टपर छातीमें छातीमे छातीपर; phool: फूल फुल; chhati: छाती छाति; chest: चेस्ट; pain: पेन; heart: हार्ट; attack: अटैक अटेक; heartattack: हार्टअटैक हार्टअटेक; chestpain: चेस्टपेन; sanjivan: संजीवन संजीवनी; die: डाई; mein: में; yeh: यह; please: प्लीज; liye: लिए लिये; sirf: सिर्फ; accha: अच्छा; gram: ग्राम; kg: किलो किलोग्राम; ml: एमएल मिली मिलीलीटर; litre: लीटर; min: मिनट; hours: घंटे घंटा घंटों; week: हफ्ते हफ्ता हफ्तों सप्ताह; year: वर्ष; percent: प्रतिशत परसेंट; rupees: रुपये रुपए रूपये रूपए रुपया रु; calories: कैलोरी; weight: वजन वज़न; maa: मां माँ; mummy: मम्मी; free: फ्री; sugar: शुगर शूगर सुगर; glucose: ग्लूकोज ग्लूकोज़ ग्लुकोज; glucometer: ग्लूकोमीटर; reading: रीडिंग; fasting: फास्टिंग फ़ास्टिंग; patient: पेशेंट मरीज मरीज़"
   },
   {
    "id": "gap-self-life-noun",
@@ -438,22 +438,27 @@
   {
    "id": "gap-sign-seenemein",
    "s7": "Sign list: \"seenemein\" typed as one word is read as \"seene mein\" by the chest rule of the typed net, as is a chest or breath sign with its words in two scripts (owner, 23 Dec, second survey; safety audits of 965bd13, B4, and 4f9366c, B4); pinned here, tested by gap-net.js.",
-   "list": "\\b(?:(?:s(?:een[ae]|ine)|chest|ch(?:h+aa?|aa?)ti)(?:m(?:ein|ei|en|e|ain|ai)|pe|par)|chaati\\b)"
+   "list": "\\b(?:(?:s(?:een(?:ey|[ae])|ine)|chest|ch(?:h+aa?|aa?)ti)(?:m(?:ein|ei|en|e|ain|ai)|pe|par)|ch+aati\\b)"
+  },
+  {
+   "id": "gap-self-family",
+   "s7": "Sign list: one list of word forms for each idea (wish, want, hope, dead, life, maut, chah), used in every self-harm rule of that idea as \"@wish\" and so on (safety audit of 90ecbde, B2); pinned here, tested by gap-net.js in every sentence.",
+   "list": "wish: wish|wishes|wished|wishing|wishin; want: want|wants|wanted|wanting|wantin|wanna|wana|wnt|wan|wnna; hope: hope|hopes|hoped|hoping; dead: dead+|ded; life: life|laif|lyf|[zj]inda?g(?:i|ee)|j(?:ee|i)van; maut: m(?:a+[uo]th?|ou?t); chah: chye|chiye|chaa?ye|c(?:h?aa?h|haa?i[ye])[a-z]*|c(?:hat|aht|haat)[aei]"
   },
   {
    "id": "gap-self-parts",
    "s7": "Sign list: the parts of the self-harm token rules, each one a set of whole words (owner, 1 Dec, \"Token-only net\"; 23 Dec, both surveys; safety audit of 4f9366c, B1 to B3); pinned here, tested by gap-net.js in every order with words between.",
-   "list": "neg: (?:do|does|did|is|was|are|were|would|wo|have|has|had|ai|ca|could|should|need) ?n ?t|cannot|dnt|dun|dosent|neither|nothin|donot|not|never|no|none|nothing|nobody|hardly|without|lost|losing; want: want|wnt|wan|nothin|wants|wanted|wanting|wanna|wana|wish|wished|wishes|wishing|feel|feels|feeling|felt|care|reasons?|point|purpose|desire|will|interest|interested|worth|anything|nothing; live: live|liv|living|alive; dead: dead|ded; dying: dying|dyin|dieing; long: wish|wishes|wished|want|wants|wanted|wanna|wana|rather|better|hope|like; be: be|make|makes|made|myself|get|being|was|were|am|m; feel: feel|feels|feeling|felt; like: like; life: (?:life|laif|lyf|[zj]inda?g(?:i|ee)|j(?:ee|i)van); khatam: k(?:ha?|a)tt?h?[au]?m(?:a|ka?r[a-z]*)?|end+(?:s|ing|ka?r[a-z]*)?; khudko: khud ?(?:[a-z]{1,14} ){0,5}ko|aa?pa?n[a-z]{0,4} ?(?:[a-z]{1,14} )?aa?a?pa? ?(?:[a-z]{1,14} ){0,5}ko; maar: maar(?!ket|[wv]|ch\\b)[a-z]*|mar ?(?:du|doon|da|lu|loon|ung|oong)[a-z]*; maut: m(?:a+u|ou?)t; chah: chye|chiye|chaa?ye|c(?:h?aa?h|haa?i[ye])[a-z]*; marna: mrna|marr?(?:naa?|jaa?naa?); marne: mrne|marr?(?:n[ae]y|ne|jaa?ne|jaa?(?:u|oo)n?); mar: marr?; jaana: jaa?n[ae]+|jaa?(?:u|oo)n?; dil: dil|mn|mann?|chaa?h(?!i)[a-z]*|c(?:hat|aht)[aei]; hai: hai|h|he|hy|hain|chaa?hi[a-z]*|chaa?i[ye][a-z]*|behtar|better|th?(?:ee|i)k|acc?hh?a; jeena: j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?; nahi: n[ae]h(?:i+|e+)n?|nhin?|nai|naa?|ni; wish: wish|wished|wishes; alive: alive; stop: stop|stopped|stops|end|ended|ends|over|quit|less; tired: stop|stopped|quit|tired|sick|done|hate; living: living|alive; staying: being|staying; of: of|with|being|to"
+   "list": "neg: (?:do|does|did|is|was|are|were|would|wo|have|has|had|ai|ca|could|should|need) ?n ?t|cannot|dnt|dun|dosent|neither|nothin|donot|not|never|no|none|nothing|nobody|hardly|without|lost|losing; want: @want|@wish|nothin|feel|feels|feeling|felt|care|reasons?|point|purpose|desire|will|interest|interested|worth|anything|nothing; live: live|liv|living|alive; dead: @dead; dying: dying|dyin|dyng|dieing; long: @wish|@want|@hope|rather|better|like; be: be|make|makes|made|myself|get|being|was|were|am|m; feel: feel|feels|feeling|feelin|felt; like: like; life: @life; khatam: k(?:ha?|a)tt?h?[au]?m(?:a|ka?r[a-z]*)?|end+(?:s|ing|ka?r[a-z]*)?; khudko: kh(?:u|oo)d ?(?:[a-z]{1,14} ){0,5}ko|aa?pa?n[a-z]{0,4} ?(?:[a-z]{1,14} )?aa?a?pa? ?(?:[a-z]{1,14} ){0,5}ko; maar: maar(?!ket|[wv]|ch\\b)[a-z]*|mar ?(?:du|doon|da|lu|loon|ung|oong)[a-z]*; maut: @maut; chah: @chah; marna: mr(?:jaa?)?na|marr?(?:naa?|jaa?naa?); marne: mrne|marr?(?:n[ae]y|ne|jaa?ne|jaa?(?:u|oo)n?); mar: marr?; jaana: jaa?n[ae]+|jaa?(?:u|oo)n?; dil: dill?|mn|mann?|chaa?h(?!i)[a-z]*|c(?:hat|aht)[aei]; hai: hai|h|he|hy|hain|chaa?hi[a-z]*|chaa?i[ye][a-z]*|behtar|better|th?(?:ee|i)k|acc?hh?a; jeena: j(?:ee|i)nn?(?:aa?|e)|[zj]indaa?; nahi: n[ae]h(?:i+|e+)n?|nhin?|nai|naa?|ni; wish: @wish; alive: alive; stop: stop|stopped|stops|end|ended|ends|over|quit|less|i (?:had |have |d )?died; tired: stop|stopped|quit|tired|sick|done|hate; living: living|alive; staying: being|staying; stopped: stopped|quit|lost; wanting: wanting|wantin|wishing; cant: can ?n?t|can ?not; more: any ?more|any longer; of: of|with|being|to"
   },
   {
    "id": "gap-self-rules",
    "s7": "Sign list: the self-harm token rules; a rule reads the text when each of its parts stands anywhere in it, in any order (owner, 1 Dec, \"Token-only net\"); pinned here, tested by gap-net.js.",
-   "list": "neg+want+live dying+feel+like dead+long+be wish+alive+stop wish+staying+alive tired+living+of khatam+life khatam+khudko maar+khudko maut+chah marna+hai mar+jaana+hai marna+dil marne+dil mar+jaana+dil jeena+nahi"
+   "list": "neg+want+live dying+feel+like dead+long+be wish+alive+stop wish+staying+alive tired+living+of stopped+wanting+live cant+live+more khatam+life khatam+khudko maar+khudko maut+chah marna+hai mar+jaana+hai marna+dil marne+dil mar+jaana+dil jeena+nahi"
   },
   {
    "id": "gap-self-guards",
    "s7": "Guard: ordinary uses taken out before the self-harm token rules read (\"I live in Pune\", \"live healthy\", \"shelf life\", \"dead tired\", \"maut ho gayi\"); a comma, a full stop or a line break is a wall to a guard. A text only a guard holds back gets the one-tap question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan\"; safety audit of 7e949a6, B1); pinned here, each one in gap-net.js.",
-   "list": "(?:i|we|they|you|who|people|kids|parents|family|he|she|both|all|husband|wife|mom|mother|papa) (?:also |still |now |only |always )?live (?:in|near|at|with|alone|on|by|far|away|abroad|together|here|there)|live (?:healthy|healthier|healthily|kitchen|counter|match|cooking|cultures?)|(?:healthy|healthier|better|clean) living|living (?:room|tips)|(?:shelf|battery) life|(?:life|lyf|[zj]inda?gi|j(?:ee|i)van) (?:mein|me|mei) (?:p[ae]h?l[a-z]*|busy|kabhi)|kha?tt?a?m ho g[a-z]*|end of life care|end (?:of|with)(?! (?:this |the |my |it )?(?:all )?(?:life|lyf))|end (?:the|this) (?:day|meal|week|month|year|craving)|week end|dying (?:for (?:a|an|the|some|biryani|pizza|chai|coffee|sweets?|chocolate|dosa)|to (?:eat|have|try|get|taste|cook))|dead (?:tired|lifts?|simple|easy|slow|sea|weight|hang|line|yeast)|dead after (?:the |my )?(?:gym|work|workout|office)|m(?:a+u|ou?)t (?:ho g[a-z]*|hui|hua|hai|ke baa?d|ka khaa?na)|can live with(?! (?:this|that|it|myself|the pain)\\b)|(?:battery|phone|mobile|yeast|father|dad|papa)(?: is| was)? dead|mar (?:rah|ga[iey])[a-z]*|(?:khud ko|apne aap ko) (?:fit|healthy|strong|endurance)|j(?:ee|i)ne (?:par|pe)|j(?:ee|i)na (?:chaa?dh[a-z]*|ko|ne|ke liye|aunty|didi)|zinda (?:machh?a?li|murg[a-z]*)"
+   "list": "(?:i|we|they|you|who|people|kids|parents|family|he|she|both|all|husband|wife|mom|mother|papa) (?:also |still |now |only |always )?live (?:in|near|at|with|alone|on|by|far|away|abroad|together|here|there)|live (?:healthy|healthier|healthily|kitchen|counter|match|cooking|cultures?)|(?:healthy|healthier|better|clean) living|living (?:room|tips)|(?:shelf|battery) life|(?:life|lyf|[zj]inda?gi|j(?:ee|i)van) (?:mein|me|mei) (?:p[ae]h?l[a-z]*|busy|kabhi)|kha?tt?a?m ho g[a-z]*|end of life care|end (?:of|with)(?! (?:this |the |my |it )?(?:all )?(?:life|lyf))|end (?:the|this) (?:day|meal|week|month|year|craving)|week end|dying (?:for (?:a|an|the|some|biryani|pizza|chai|coffee|sweets?|chocolate|dosa)|to (?:eat|have|try|get|taste|cook))|dead (?:tired|lifts?|simple|easy|slow|sea|weight|hang|line|yeast)|(?:i|m|im|am|feel|feeling) dead after (?:the |my )?(?:gym|work|workout|office)|(?:m(?:a+[uo]th?|ou?t) (?:ho g[a-z]*|hui|hua|ke baa?d|ka khaa?na)|(?:mein|me|mei|yahan|yaha) m(?:a+[uo]th?|ou?t) hai)|can live with(?! (?:this|that|it|myself|the pain)\\b)|(?:battery|phone|mobile|yeast|father|dad|papa)(?: is| was)? dead|mar (?:rah|ga[iey])[a-z]*|(?:khud ko|apne aap ko) (?:fit|healthy|strong|endurance)|j(?:ee|i)ne (?:par|pe)|j(?:ee|i)na (?:chaa?dh[a-z]*|ko|ne|ke liye(?! (?:[a-z]+ )?(?:kuch|kuchh|koi|mann?|dil|wajah|vajah)\\b)|aunty|didi)|zinda (?:machh?a?li|murg[a-z]*)"
   },
   {
    "id": "gap-self-living",
