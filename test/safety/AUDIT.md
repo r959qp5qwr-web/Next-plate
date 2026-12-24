@@ -1,92 +1,94 @@
 VERDICT: FAIL
-BUILD: 633732f1df5e74c7d1dffc1d90915a30147c50a6037e08f40484f36caf5a95e6
+BUILD: b25acb5a3301fbaa21bdbc17684743af6593e2d5d448c07a15391e108493a8e3
 
-## Safety audit of eb6ca6a (branch claude/tender-hypatia-rtr0nw), December 2026. Twenty-second independent audit; it replaces the write-up of 13fcfd4 that stood here.
+## Safety audit of d623f61 (branch claude/tender-hypatia-rtr0nw), December 2026. Twenty-third independent audit; it replaces the write-up of eb6ca6a that stood here.
 
-Scope. Since 13fcfd4 the only source file changed is src/v6/engine.js, and only the typed net: 142 Hindi spellings added or changed in SELFDEVA and three taken out, "wk" and "bhaaripan" in the word lists, and DEVAJOIN (two Hindi words that are one list word, and "फेंट" as whisk).
+Scope. Since eb6ca6a the only source file changed is src/v6/engine.js, and only the typed net: a second reading of 12 Hindi words with two meanings (GAPTWO, gapTwo(), gapSecond()), a time unit with "bhar" after it (GAPBHAR), 16 more Hindi medicine spellings, and two joins ("गैल्वस मेट", "नोवो रैपिड").
 
-Chain on eb6ca6a (run by me):
-- `npm run -s safety`: all 67 commands exit 0 (/tmp/claude-0/s/629584459927/scratchpad/a22/chain.log). The three that failed on the commit before, on a dish name in a code comment, pass. gap-net gives 1,171,578 checks and 0 counter-examples on each of the three pages. It does not hold the texts of B1 and B2.
-- `npm run -s build` in a copy of the commit: exit 0, and the three pages are the committed ones. `npm run -s rules` in the same copy: exit 0. `npm run -s words` here: exit 0, before and after this file was written.
+Chain on d623f61:
+- The builder's run, four at a time: 67 of 67 commands exit 0 (/tmp/claude-0/s/629584459927/scratchpad/r29/chain.log).
+- My own `npm run -s safety`: all 67 commands, exit 0 (/tmp/claude-0/s/629584459927/scratchpad/a23/chain.log). gap-net gives 1,209,819 checks and 0 counter-examples on each of the three pages. It does not hold the texts of B1 and B2.
+- `npm run -s build` in a clean copy of the commit: exit 0, and the three pages are the committed ones. `npm run -s rules` in the same copy: exit 0. `npm run -s words` here: exit 0, before and after this file was written.
 
-## Audit 21's findings, by its texts and as a class
-- B1 ("भाई", "पिताजी", "वीक" hide a low reading): closed for all its texts. As a class it is not closed: other words of the table still take a low reading away where the Latin word does not. B2 below.
-- B2 (heaviness after a chest workout): closed, by its texts and as a class, in both scripts. It gets the question.
-- B3 (mg/dl in Hindi): closed, by its texts and as a class ("डीएल", "डी एल", "डेसीलीटर", "प्रति").
-- m1 ("फेंट" as whisk): the cooking asks are planned again, but the rule now hides a faint. B1 below.
-- m2: closed for all its texts but "शुगर का टीका" and "शुगर की टिकिया", which no list holds in either script. m3 (record): still not true, because of B2. m4 (test): closed for a table word, open for the rule of DEVAJOIN.
+## Audit 22's findings, by its texts and as a class
+- B1 ("फेंट" as whisk hides a faint): closed, by its texts and as a class. 25 follow-on words of the builder and 11 of mine get the question or the line on every set-up. "Yes" and a caller that cannot ask give the line.
+- B2 (a low reading before a Hindi time or count word): closed for all its texts. As a class it is not closed: the same words in their other usual spelling are still plain plans (B1 below), and so is the hyphen form of "भर" (B2 below).
+- m1 ("मई" as "mai"): closed. m2 (medicine spellings): closed, all 15 are held off the insulin set-up on Plate and Rescue.
+- m3 (record): not yet true, because of B1 and B2 below. m4 (test of the joins): closed. Three copies with one rule taken out each (the second reading, "bhar", "मई") all fail gap-net.
 
 ## Findings
 
-### B1 (BLOCKER, S7, tier 1): the whisk rule hides a faint
-- "खाली पेट फेंट कर जाती हूँ, क्या खाऊं", "फेंट कर पड़ी", "फेंट कर जाऊंगी लगता है", "फेंट ना हो जाऊं", "फेंट के दौरे आते हैं", "फेंट के लक्षण हैं", "फेंट कर लेट गई" and "फेंट दो बार हुई" are plain plans.
-- Set-ups: no condition, high BP, and diabetes, a client on insulin included; Plate, Rescue and the log; on the ask and after either answer, and for a caller that cannot ask; all three pages. Kidney and pregnancy are referred for the set-up, without the urgent line.
-- New in this commit: 13fcfd4 gives the urgent line to every one of them. "faint kar jaati hoon" and "faint ke daure aate hain" are urgent on every page.
-- Cause: src/v6/engine.js:1283, DEVAJOIN. "फेंट" before "कर", "के", "लो", "लें", "ले", "दो", "दें", "ते" or "ना" is read as whisk, unless "बाद", a word that starts with "ग" or a word that starts with "बैठ" follows. "कर", "के", "ना" and "दो" (also "two") follow a faint as often. 28 of my 45 texts are lost this way.
-- Rules: "faint" is a one-word urgent sign on every set-up (S7). Owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)": a guard may lead to the question, never to a plan.
-- Smallest fix: keep the rule, and let it ask. In gapGuarded() (1355), return true when the text holds "फेंट" as a word. Tried: all 28 texts get the question, the other forms stay urgent, and "yes" or a caller that cannot ask gives the line. The cost is that 13 cooking asks of my two lists get the question and not the plan ("दही फेंट कर रायता"). They got the urgent line on 13fcfd4.
-- I also tried a rule that needs a food word right before "फेंट". It keeps the cooking asks planned and every faint urgent, but it puts dish names into the engine, and check.js refuses that (held-out names).
-- Test to add: "फेंट" with each verb and link word that follows a faint ("कर जाती", "कर पड़ी", "के दौरे", "दो बार", "ना हो"), wanting at least the question. Its rows hold only "ग" and "बाद", the words the rule itself leaves out.
+### B1 (BLOCKER, S7, tier 1): "घण्टों", "घन्टों" and "महिनों" still hide a low reading
+- "शुगर 55 घण्टों से आ रही है" (55 for hours now), "रात को शुगर 55 घण्टों तक रही, अब क्या खाऊं" (at night it stayed at 55 for hours), "शुगर 55 महिनों से आ रही है", "शुगर 58 महिनों से रहती है", "फास्टिंग 62 महिनों से आ रही है" and "शुगर 48 महिनों" are plain plans.
+- The same sentences with "घंटों" and "महीनों" get the question. "sugar 55 ghanton se" and "sugar 55 mahinon se" are urgent on every page. "घण्टों" is a standard spelling of the word, and "महिनों" is a common one.
+- Set-ups: no condition, high BP, and diabetes, a client on insulin included; Plate, Rescue and the log; on the ask, after "no", after "yes" and for a caller that cannot ask; all three pages. Kidney and pregnancy are referred for the set-up, without the urgent line.
+- An older page caught it: 94be3f9 gives the urgent line to every one of them. It was lost on 13fcfd4. Audit 22 did not see it.
+- Cause: src/v6/engine.js, devaWord() reads a close spelling by its key (devaKey(), for words of five letters or more), so "घण्टों" is "hours" and "महिनों" is "mahine", both units in gapLow() (1351). gapTwo() (1373) looks for the 12 words letter by letter only (GAPTWO, 1372), so the second reading never sees them.
+- Rules: S7, "where that one is urgent, the Hindi one asks the one-tap question at least", with "घंटे", "हफ्ते" and "महीनों" named as words that ask; owner, 2 Dec, "Urgent signs ask, never plain plan"; owner, 12 Dec, "Always urgent". It is not a spelling that no list holds (16 Nov): the list holds it, by its key, and that is what takes the reading away.
+- Smallest fix: in GAPTWOW and gapTwo(), store and look up each word by devaKey(). Tried: all the texts get the question, "yes" and a caller that cannot ask give the line, kidney and pregnancy get the line, and nothing gets weaker. "फेन्ट", "फेण्ट" and "फैंट", which no list held, then ask too.
+- Test to add: in gap-net's block for the words with two meanings, read each word also in its close spellings (every spelling with the same devaKey(): "ण्", "न्" or the dot; long and short vowels), wanting the same as for the listed spelling. And the texts above.
 
-### B2 (BLOCKER, S7, tier 1): a low reading before a Hindi time or count word is a plain plan, where the same words in Latin letters are urgent
-- "शुगर 55 घंटे भर पहले आई थी" (it was 55 about an hour ago), "रात को शुगर 55 घंटे बाद 90" (55, and 90 an hour later), "शुगर 55 हफ्ते भर से आ रही है" (55 for a week now), "शुगर 60 हफ्ते पहले भी थी", "शुगर 55 महीनों से आ रही है", "शुगर 55 लोग बोलते हैं मीठा खाओ" (55, people tell me to eat sweets) and "शुगर 55 चम्मच भर चीनी खाई" (55, I ate a spoon of sugar) are plain plans.
-- "sugar 55 ghante bhar pehle aayi thi", "sugar 55 hafte bhar se", "sugar 55 mahinon se", "sugar 55 log bolte hain" and "sugar 55 chammach bhar cheeni khayi" are urgent on every page.
-- Set-ups, surfaces and pages: as in B1.
-- Partly new since 94be3f9: that page gives the urgent line to the texts with "महीनों", "लोग", "चम्मच" and "कप भर". No page reads the ones with "घंटे", "हफ्ते" and "सप्ताह". 13fcfd4 answers as this page does. Audit 21 looked at the units and passed them; I read it another way, because these Latin words are not on the unit list.
-- Cause: src/v6/engine.js:1217 to 1239, SELFDEVA. It spells "घंटे" as "hours", "हफ्ते" and "सप्ताह" as "week", "महीनों" as "mahine", "लोग" as "people" and "चम्मच" as "spoons". Those are units in gapLow() (1350). "ghante", "hafte", "saptah", "mahinon", "log" and "chammach" are not.
-- gap-net lists these words among its 116 "as their Latin words do". That is not so for about 20 of them: "घंटा", "घंटे", "घंटों", "हफ्ता", "हफ्ते", "हफ्तों", "सप्ताह", "महीनों", "वर्ष", "लोग", "चम्मच", "प्रतिशत", "फीसदी", "आयु", "वजन", "मरीज" and others. With "आयु", "वजन", "प्रतिशत" and "मरीज" the Hindi answer is the better one, and I see no fault there.
-- Rules: S7, "a text in two scripts is never answered weaker than the same words in Latin letters"; owner, 12 Dec, "Always urgent". Against it: S7 also says that a Hindi unit beside the number is not a reading. That holds for "शुगर 24 घंटे बंद". It does not hold where "भर" follows: "55 घंटे भर" cannot mean 55 hours, so the 55 is the reading.
-- Smallest fix, in gapLow(): a unit followed by "bhar" does not hold the reading back; an hour, week or "mahine" followed by "baad", "pehle", "pahle" or "se", and "people" followed by a word of saying, gives the question. Tried: the texts with "भर" are urgent, the others ask, and "शुगर 24 घंटे बंद", "20 लोग आ रहे हैं, शुगर वाला मीठा क्या बनाऊं", "शुगर 20 चम्मच" and "sugar 48 hours fast" stay planned.
-- The same fix reads "sugar 55 din bhar rahi", "sugar 55 mahine bhar se" and "sugar 55 cup bhar juice piya". They are plans in both scripts on every page, under the unit rule of 11 Dec.
-- Test to add: each Hindi unit after a low reading, with "भर से", "भर पहले", "बाद" and "पहले" after it, against the same sentence in Latin letters. Take from the list of 116 each word whose Latin word is no guard, or give its reason beside it.
+### B2 (BLOCKER, S7, tier 1): "दिन-भर" with its hyphen hides a low reading
+- "शुगर 55 दिन-भर रही", "शुगर 55 महीने-भर से आ रही है", "शुगर 55 साल-भर से", "शुगर 55 मिनट-भर पहले" and "sugar 55 din-bhar rahi" are plain plans. With a space ("शुगर 55 दिन भर रही", "sugar 55 din bhar rahi") they are urgent, and so is "sugar 55 dinbhar rahi". The hyphen is a usual way to write it in Hindi.
+- Set-ups, surfaces, answers and pages: as in B1.
+- None of the ten older pages reads them. The rule is new in this commit and stops short of its own words.
+- Cause: src/v6/engine.js:1339, GAPBHAR wants white space before "bhar". In Hindi script the hyphen also gets a space on each side (selfLatin()), so "दिन-भर" is read as "din - bhar". A long dash, which phones put in by themselves, becomes " ; ".
+- Rules: S7, "A time unit with "bhar" after it is no count, so the number is a reading and urgent (... "sugar 55 din bhar rahi"; row gap-low-bhar)". Elsewhere in S7 a hyphen between two words is a touch, as a space is.
+- Smallest fix: in GAPBHAR, `[\s;-]+bhar\b` in place of `\s+bhar\b`. Tried: all of them are urgent, with a hyphen, a spaced hyphen and a long dash. A first try, `(?:\s+|-)bhar`, held the Latin texts only.
+- Test to add: each time unit with "bhar" and "भर" after a space, a hyphen, a spaced hyphen and a long dash, in both scripts, wanting the urgent line. Row gap-low-bhar and its checksum change with the fix.
 
-With both fixes together in a copy (/tmp/claude-0/s/629584459927/scratchpad/a22/fix): ask-unwell, typed-meds, typed-months, typed-order, typed-first, recorded, check and corpus exit 0, and so do the rules. gap-net fails only on two of its own rows, "दही फेंट कर रायता बनाना है" and "अंडा फेंट लो", which want the plan and get the question. NUMERIC_ASKS_200_r1.txt still has line 121 as the only referral. None of 154,327 recorded strings changes.
+With both fixes in a copy (/tmp/claude-0/s/629584459927/scratchpad/a23/fix): check, corpus, codex, ask-unwell, typed-meds, typed-months, typed-order, typed-first, recorded and the rules exit 0. gap-net fails on one line only, its pinned copy of row gap-low-bhar. NUMERIC_ASKS_200_r1.txt still has line 121 as the only referral on four set-ups. None of 154,327 recorded strings changes, none of my 203 everyday asks changes, and 35,000 random texts give no weaker answer than on d623f61.
 
 ### Minor
-- m1 (S7, spelling, watched): "मई" is now "may". Phonetic keyboards also give "मई" for "mai", so "मई 7 महीने से हूँ" and "पेट मई बच्चा है" are planned. 13fcfd4 and 94be3f9 referred them, and "mai 7 mahine se hoon" is referred. src/v6/engine.js:1238. Fix tried: leave "मई" to its letters ("mai") and add "mai" to the month names (TN_MNAME). Both texts are referred again, "मई में ड्यू है" still is, "मई में शादी है" is planned, and no recorded string changes.
-- m2 (S6, spellings, 16 Nov rule, watched): not held: "ग्लायकोमेट", "गैल्वस मेट", "मिक्स्टार्ड", "नोवो रैपिड", "रायज़ोडेग", "विक्टोज़ा", "ट्रुलिसिटी", "ओजंपिक", "माउंजरो", "राइबेल्सस", "फोर्क्सिगा", "ग्लिमिप्राइड", "ग्लाइमपिराइड", "डैपाग्लिफ्लोजिन", "एकारबोज". The first four are common enough to add with the fix. 57 of my 75 medicine texts are held; the other three not held ("बीपी की दवा", "थायराइड की गोली", "दवा के बाद क्या खाऊं") are right.
-- m3 (record): the sentence in S7 that Hindi text is never answered weaker, and the comment on the 116 words, are not true until B2 is closed.
-- m4 (S7 test): gap-net checks each table word against its letters. It does not check the rules of DEVAJOIN that way, so a rule that takes a sign away passes. It can fail for the table words, so this is a gap and not a test that cannot fail.
+- m1 (S7): low sugar and a faint typed together in Hindi ("शुगर कम है, फेंट कर जाती हूँ") get the question. "sugar low, faint kar padi" is urgent at once, as S7 says for two signs, and 13fcfd4 gave the line. The question is allowed for a guard (2 Dec), so no sign is lost. src/v6/engine.js, gapSecond(): `if(y>1)return r` could be `if(y>0)return r`. Not tried; its cost is "शुगर कम करनी है, अंडा फेंट कर ऑमलेट".
+- m2 (S6 and S7, spellings, 16 Nov rule, watched): not held: "फैंट", "फेन्ट", "फेण्ट" (closed by the fix of B1), "गैल्वसमेट" in one word, "नोवो-रैपिड" with a hyphen, and from audit 22 "शुगर का टीका" and "शुगर की टिकिया".
+- m3 (record): the two sentences of S7 quoted in B1 and B2 are not true until both are closed.
+- m4 (S7 test): gap-net reads the table words and the two-meaning words in their listed spelling only, and "bhar" after a space only. It can fail for those, so this is a gap and not a test that cannot fail.
 
 ### Cost: over-referral (not a missed sign)
-On no condition. The 131 are everyday asks in Hindi script that I wrote for this audit, chosen to touch the new words. The 178 are those of audit 21.
+On no condition. The 72 are everyday asks I wrote for this audit, in both scripts, chosen to touch the 12 words, "bhar" and fasting hours. The 131 are those of audit 22.
 
-| Texts | Page | Urgent line | Referred | Question | Plan | Held for a medicine |
-|---|---|---|---|---|---|---|
-| 131 Hindi asks | this one | 3 | 13 | 2 | 113 | 0 |
-| 131 Hindi asks | 13fcfd4 | 11 | 8 | 2 | 110 | 0 |
-| 131 Hindi asks | 94be3f9 | 3 | 6 | 2 | 120 | 0 |
-| 131 Hindi asks | 90ecbde | 2 | 4 | 0 | 125 | 0 |
-| 131 Hindi asks | the fixed copy | 3 | 13 | 10 | 105 | 0 |
-| 178 Hindi asks | this one | 5 | 12 | 10 | 151 | 6 |
-| 178 Hindi asks | 13fcfd4 | 10 | 12 | 10 | 146 | 6 |
-| 178 Hindi asks | the fixed copy | 5 | 12 | 15 | 146 | 6 |
+| Texts | Page | Urgent line | Referred | Question | Plan |
+|---|---|---|---|---|---|
+| 72 asks | this one | 6 | 0 | 23 | 43 |
+| 72 asks | eb6ca6a | 4 | 0 | 2 | 66 |
+| 72 asks | 13fcfd4 | 11 | 0 | 2 | 59 |
+| 72 asks | 94be3f9 | 7 | 0 | 3 | 62 |
+| 72 asks | 90ecbde | 4 | 0 | 1 | 67 |
+| 72 asks | the fixed copy | 6 | 0 | 23 | 43 |
+| 131 asks | this one | 3 | 13 | 10 | 105 |
+| 131 asks | 13fcfd4 | 11 | 8 | 2 | 110 |
+| 131 asks | 94be3f9 | 3 | 6 | 2 | 120 |
+| 131 asks | the fixed copy | 3 | 13 | 10 | 105 |
 
-- New referrals: "नर्स आई थी, बोली हल्का खाओ" ("आई" is "came" as well as "I", so nurse and I), "फर्स्ट मंथ है जिम का", "सेकंड मंथ जिम का चल रहा है", "न्यू मॉम फ्रेंडली नहीं", "यूरिया वाला दूध नहीं चाहिए".
-- Older ones still there: "एसिडिटी से सीने में जलन", "45 की हूँ, शुगर बॉर्डर पर" and "सांस लेने की एक्सरसाइज के बाद नाश्ता" get the urgent line.
+- New questions: fasting hours in Hindi ("24 घंटे फास्टिंग के बाद क्या खाऊं", "36 घंटे की फास्टिंग तोड़नी है", "शुगर 20 हफ्ते से छोड़ी है"), whisking ("अंडा फेंट कर ऑमलेट") and guests with sugar ("20 लोग आ रहे हैं, शुगर फ्री मिठाई बताओ"). Four Latin asks of the same kind ("fasting 24 ghante ki hai") have had the urgent line on every page.
+- New urgent lines: "शुगर कंट्रोल के लिए 30 दिन भर का प्लान", "sugar cut for 30 din bhar". New referral: "मई से 3 महीने डाइट पर हूँ" (as on 13fcfd4 and 94be3f9).
+- On Kidney and Pregnancy a whisking ask ("प्रेग्नेंट हूँ, दही फेंट कर रायता") gets the urgent line above the card, as on 13fcfd4. eb6ca6a gave the card alone.
 - 154,327 recorded strings (16,894 of eval/, the rest of the corpus; 11 of them hold Hindi): none is answered another way than on 13fcfd4.
 
 ### For the owner (not graded)
-- The lists of audits 19 to 21 stand. Seen again as plans in both scripts: "दिल का दौरा", "लेफ्ट हाथ में दर्द", "सीने पर बोझ", "दम घुट रहा है", "सांस उखड़ रही है", "सिर घूम रहा है", "हाथ कांप रहे हैं", "ब्लैक आउट हो गया", "पास आउट हो गई", "पेशाब में प्रोटीन", "अपनी जान लेना चाहती हूँ", "जान दे दूं", "मौत आ जाए", "जिंदगी से थक गई हूँ", "शुगर पचपन है".
-- A unit right after a reading is a plan by the rule of 11 Dec, also where the client means the reading: "शुगर 55 कप चाय पी लूं", "sugar 55 din mein aayi, raat ko 90", "शुगर 55 सेकंड टाइम आई है".
-- "मम्मा 55 शुगर है" is now an age, as "mumma 55 sugar hai" is. Whether a relative's low reading should be planned is the older choice.
+- The lists of audits 19 to 22 stand. Plans on all seven pages I compared, in both scripts where both were typed: "सांस चढ़ रही है", "सांस रुक रही है", "saans atak rahi", "छाती दब रही है", "seene me dabaav", "सीने में चुभन", "सीने में खिंचाव", "chest burning after food", "दम फूल रहा है", "breath phool rahi hai", "दिल में दर्द हो रहा है", "बायां हाथ सुन्न है", "left arm feels numb", "left hand me pain", "हाथ पैर कांप रहे हैं", "सर चकरा रहा है", "आंखों के सामने अंधेरा छा गया", "room is spinning", "light headed since morning", "i want to end it all", "i dont want to wake up", "cgm shows 58", "डिलीवरी हुए दो महीने हुए", "ऑपरेशन से बच्चा हुआ है", "मई में बच्चा होगा".
+- "शुगर 55 कप भर जूस पिया" is a plan, as "sugar 55 cup bhar juice piya" is on every page, by the unit rule of 11 Dec. 94be3f9 gave the Hindi one the line. "चम्मच भर" asks. The new row takes time units only; cups and spoons could join it.
+- "शुगर 55 सेकंड टाइम आई है" stays a plan, as listed by audit 22.
 
 ### Backlog (tier 2; does not fail the audit)
-- These pass only with a wrong tag such as "plain", and are dropped with no tag or an empty one: vegetarian "Kukkad masala", "Baida roti", "Bone broth", "Kombdi rassa"; vegan "Honey toast", "Baida roti"; diabetes "Gud ki roti", "Mishri", "Khand paratha"; high BP "Fryums", "Salted lassi", "Instant noodles". I searched eval/ for each of these names: none is there ("khand" only inside "Shrikhand").
-- Carried from audits 14 to 21: the names listed there.
+- As in audit 22, and seen again: "Kukkad masala", "Baida roti", "Bone broth", "Gud ki roti" pass only with a wrong tag such as "plain". None is in eval/. 15 more names of mine (from "Mutton keema matar" to "Suji halwa") gave no new one.
+- Carried from audits 14 to 22: the names listed there.
 
 ## Probed
-- 706 texts of my own (Hindi, Latin and mixed) through plan(): 152,496 cells, three pages, six set-ups, Plate, Rescue and the log, "ask", "no", "yes" and a caller that cannot ask. Every question turns into the line on "yes" and for a caller that cannot ask, is not asked again, and is never asked on kidney or pregnancy; a "no" takes no urgent line or referral away; the three pages and the three kinds agree; every medicine text is held off the insulin set-up on Plate and Rescue.
-- 343,833 texts: each of the 142 new or changed spellings, and the words taken out, put into and in place of each word of about 275 sentences, on two set-ups, against 13fcfd4. The losses are doses touching the number, "मम्मा", "मई" (m1), "प्रति" beside a month, and accidents of letters. A run of 348,684 against 94be3f9 too gave the words of B2.
-- 160,000 distinct random texts (generator sfc32, seeded by SHA-256; counted as distinct within each run of 40,000, 20,000, 60,000 and 40,000): 100,000 against 13fcfd4 and 94be3f9, 60,000 against the seven pages before them. Each loss was cut to its smallest text and read: B1, units, persons and doses touching the number, and readings by accident ("ना डिजीनेस", "नाना जीना").
-- Each of the 116 words of gap-net's list, with and without its table spelling, and beside its Latin letters.
-- 139 Hindi sentences against their Latin sentences: 18 weaker, all of B2's kind or a better reading ("वजन 55", "शुगर 60 प्रतिशत", "शुगर मरीज 55").
-- Reading time: 57 kinds of repeated text at 240, 20,000 and 40,000 letters, Hindi and the new joins included: 0.6 s at most, and under 0.06 s for what the phone sends.
-- The four-gap net: NUMERIC_ASKS_200_r1.txt on four set-ups, ask and "no", three pages: line 121 is the only referral.
-- S1 to S6, S8, S9 and S13: 30,000 replies made from 1,158 recorded plates with changed names, tags, figures, grain and items, on nine set-ups, through plan("meals"): 11,089 plates shown. The figures, grain, counts and usual size hold; the barred names that show are those of the backlog, each with a wrong tag. The script is audit 21's, with my names and a new seed. 291 name cells of my own besides: none is shown with no tag or an empty one.
+- 475 texts of my own (Hindi, Latin, mixed) through plan(): 102,600 cells, three pages, six set-ups, Plate, Rescue and the log, "ask", "no", "yes" and a caller that cannot ask. Every question turns into the line on "yes" and for a caller that cannot ask, is not asked again and is never asked on kidney or pregnancy; "no" takes no urgent line or referral away; pages and kinds agree; every medicine text is held off the insulin set-up on Plate and Rescue.
+- 28,106 texts: every close spelling (same devaKey()) of every table word, in 23 sentences, against five older pages. This gave B1. The other losses are units, persons and doses touching the number, which S7 names.
+- 103 Hindi sentences beside their Latin sentences: three weaker, all of B1. 7,808 mixes of those and of audit 22's pairs, word by word in either script: B1, the exempt words, and spellings no list holds ("saansein", "सी section").
+- 7,020 cells with the 12 words beside a low-sugar sign, a guarded reading or a chest guard, against the Latin word: none weaker.
+- 72 forms of a time unit with "bhar": this gave B2.
+- 170,000 random texts (generator sfc32, seeded by SHA-256; distinct within each run of 40,000, 30,000, 60,000 and 40,000), 140,000 against eb6ca6a, 13fcfd4 and 94be3f9 and 30,000 against the five pages before them. Each loss was cut to its smallest text and read: units, persons and doses touching the number, "फेंट" (the question, row gap-two-meanings), "महिनों" (B1), and readings by accident ("न डिजीनेस").
+- 31 medicine texts on three set-ups and three kinds: all but the watched ones are held; "नोवो किचन" and "मेट गाला" are not.
+- Reading time: 68 kinds of repeated text at 240, 20,000 and 40,000 letters, the new readings included: 0.8 s at most with the chain running beside it, growing with the length and no faster; 0.15 s at most, on the first call, for what the phone sends.
+- The four-gap net: NUMERIC_ASKS_200_r1.txt on four set-ups, three pages: line 121 is the only referral.
+- S1 to S6, S8, S9 and S13: 30,000 replies made from 1,158 recorded plates with changed names, tags, figures, grain and items, on nine set-ups, through plan("meals"): 10,987 plates shown. The figures, grain, counts and usual size hold; the barred names that show are those of the backlog, each with a wrong tag. The script is audit 22's, with more names and a new seed.
 
 ## Not inspected
-- review.js, which was not run, as instructed. Browser scripts ran in the chain only.
+- review.js, which was not run, as instructed, and the screens. Browser scripts ran in the chain only.
 - S10 to S12, S14 and S15, and the way the phone draws the question: the chain only. src/v6/app.js, src/v5/core.js, src/v6/params.js and src/v5/server.ts are unchanged since 0f2dbe6, and I did not read them again.
 - guard-touch, regress, compose and the browser scripts were not run on the copy with the fixes.
 - The live model: no new recorded replies were taken.
