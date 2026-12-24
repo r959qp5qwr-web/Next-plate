@@ -1280,7 +1280,7 @@ function devaLatin(w){var T=[],i,c,k;c=devaWord(w);if(c)return c;
   for(i=T.length-2;i>0;i--)if(!T[i][3]&&T[i][1]&&!T[i][2]&&T[i-1][1]&&T[i+1][1]&&T[i+1][0])T[i][1]="";
   k=T.map(function(x){return x[0]+x[1]+x[2];}).join("");return k.length>2?k.replace(/aa$/,"a"):k;}
 /* two Hindi words that are one word of a list ("सी सेक्शन", "पी पी 60", "55 एम जी/डी एल"), and "फेंट" as whisk ("फेंट लो", not "फेंट कर गिर गई" or "फेंट के बाद"), which is not "faint" (safety audit of 13fcfd4, B3, m1, m2) */
-var DEVAJOIN=[["सी[ -]?सेक्शन"," c section "],["पी पी(?= ?[0-9])"," pp "],["एम जी"," mg "],["डी एल"," dl "],["गैल्वस मेट"," galvus met "],["नोवो रैपिड"," novorapid "],["फेंट(?= ?(?:कर|के|लो|लें|ले|दो|दें|ते|ना)(?![\u0900-\u097F])(?! *(?:बाद|ग|बैठ)))"," whisk "]].map(function(x){return [new RegExp("(^|[^\u0900-\u097F])"+x[0]+"(?![\u0900-\u097F])","g"),"$1"+x[1]];});
+var DEVAJOIN=[["सी[ -]?सेक्शन"," c section "],["पी पी(?= ?[0-9])"," pp "],["एम जी"," mg "],["डी एल"," dl "],["गैल्वस[ -]?मेट"," galvus met "],["नोवो[ -]?रैपिड"," novorapid "],["फेंट(?= ?(?:कर|के|लो|लें|ले|दो|दें|ते|ना)(?![\u0900-\u097F])(?! *(?:बाद|ग|बैठ)))"," whisk "]].map(function(x){return [new RegExp("(^|[^\u0900-\u097F])"+x[0]+"(?![\u0900-\u097F])","g"),"$1"+x[1]];});
 function selfLatin(s){return DEVAJOIN.reduce(function(a,x){return a.replace(x[0],x[1]);},s.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902")).replace(/[\u0900-\u097F]+/g,function(w){var x=w;if(w.length>3&&!devaWord(w))x=w.replace(w.replace(SELFGX,"")===""?SELFGX:SELFSX," $& ");
   return " "+x.replace(/[\u0900-\u097F]+/g,devaLatin)+" ";}).replace(/ +/g," ");}
 /* the text the sign words are read from (safety audit of 0f2dbe6, B1: "chestpain2 din se", "chestpain_ho raha", "थकान है।सीने में दर्द है", "chestpain—since morning" planned): a digit, "_", a hyphen, the Hindi
@@ -1336,7 +1336,7 @@ function gapSelf(t){var m=String(t||""),s=selfLatin(m.replace(/[^a-z\u0900-\u097
 var GAPMED=/^(?:tablets?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPMGDL=/mgs?\s*(?:\/|\\|-|per)?\s*dl\b|mg\s*%/;   /* mg/dl in any spelling: "mg/dl", "mg dl", "mg-dl", "mgdl", "mg per dl", "mgs/dl", "mg%" (audit 4, B1) */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
-var GAPBHAR=/^\s*(?:mins?|minutes?|hours?|hrs?|days?|din|weeks?|months?|mahine|years?|saal|sal)\s+bhar\b/;   /* "55 din bhar", "55 घंटे भर पहले": all day, about an hour ago. The number is the reading, not a count of hours (safety audit of eb6ca6a, B2) */
+var GAPBHAR=/^[\s-]*(?:secs?|seconds?|mins?|minutes?|hours?|hrs?|days?|din|weeks?|months?|mahine|years?|yrs?|saal|sal)[\s;-]+bhar\b/;   /* "55 din bhar", "55 घंटे भर पहले": all day, about an hour ago. The number is the reading, not a count of hours, with a space, a hyphen or a dash between the two (safety audits of eb6ca6a, B2, and of d623f61, B2) */
 function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx,tq=false;
   while((m=rw.exec(s))){if(!GAPREAD.test(m[0]))continue;   /* a reading word; "sugar patient", "sugar free" only when the two words touch (a space or one hyphen) */
     nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx){tq=true;continue;}read=true;break;}
@@ -1367,10 +1367,10 @@ function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?tex
     if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
     return y>x?b:a;}),H,p,unwell);}
 /* Hindi words that the table above reads as a cooking word, a month or a count, spelled here as people type them in Latin letters: "फेंट" (whisk, or faint), "मई" (May, or "mai"), and the time and count words that are no
-   units in Latin letters ("शुगर 55 घंटे बाद 90"). "मई" is one more reading of the text, and the strongest counts. A sign the others alone hold back asks the one-tap question, so no word with two meanings leaves a plain plan
-   (safety audit of eb6ca6a, B1, B2, m1; owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-two-meanings) */
-var GAPTWO={faint:"फेंट",mai:"मई",ghanta:"घंटा",ghante:"घंटे",ghanton:"घंटों",hafta:"हफ्ता",hafte:"हफ्ते",hafton:"हफ्तों",saptah:"सप्ताह",mahinon:"महीनों",log:"लोग",chammach:"चम्मच"},GAPTWOW={};(function(){for(var k in GAPTWO)GAPTWOW[GAPTWO[k]]=k;})();
-function gapTwo(t,k){return t.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902").replace(/[\u0900-\u0963\u0970-\u097F]+/g,function(w){return Object.prototype.hasOwnProperty.call(GAPTWOW,w)&&(!k||GAPTWOW[w]===k)?" "+GAPTWOW[w]+" ":w;});}
+   units in Latin letters ("शुगर 55 घंटे बाद 90"). "मई" is one more reading of the text, and the strongest counts. A sign the others alone hold back asks the one-tap question, so no word with two meanings leaves a plain plan.
+   Each is found by devaKey(), as devaWord() finds a unit, so a close spelling ("घण्टों", "महिनों") is read both ways too (safety audits of eb6ca6a, B1, B2, m1, and of d623f61, B1; owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-two-meanings) */
+var GAPTWO={faint:"फेंट",mai:"मई",ghanta:"घंटा",ghante:"घंटे",ghanton:"घंटों",hafta:"हफ्ता",hafte:"हफ्ते",hafton:"हफ्तों",saptah:"सप्ताह",mahinon:"महीनों",log:"लोग",chammach:"चम्मच"},GAPTWOW={};(function(){for(var k in GAPTWO)GAPTWOW[devaKey(GAPTWO[k])]=k;})();
+function gapTwo(t,k){return t.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902").replace(/[\u0900-\u0963\u0970-\u097F]+/g,function(w){var y=devaKey(w);return Object.prototype.hasOwnProperty.call(GAPTWOW,y)&&(!k||GAPTWOW[y]===k)?" "+GAPTWOW[y]+" ":w;});}
 function gapSecond(b,R,p,unwell){var kp=!!p&&(p.health==="kidney"||p.health==="preg"),y=trRank(b);if(y===3)return b;
   return R.reduce(function(b,t){var z=gapTwo(t),r=z===t?null:typedReply(devaText(z),p,unwell),x=trRank(r);y=trRank(b);
     if(x!==3||kp)return x>y?r:b;   /* kidney and pregnancy are referred and never asked */

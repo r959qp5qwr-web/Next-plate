@@ -422,13 +422,13 @@
   },
   {
    "id": "gap-two-meanings",
-   "s7": "Sign list: Hindi words that row gap-self-deva or a join reads as a cooking word, a month or a count, with the Latin word people type (\"फेंट\", \"मई\", \"घंटे\", \"हफ्ते\", \"महीनों\", \"लोग\", \"चम्मच\"). The text is read this way too: a sign found only here asks the one-tap question, a referral found only here is given (safety audit of eb6ca6a, B1, B2, m1; owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\"); pinned here, tested by gap-net.js.",
+   "s7": "Sign list: Hindi words that row gap-self-deva or a join reads as a cooking word, a month or a count, with the Latin word people type (\"फेंट\", \"मई\", \"घंटे\", \"हफ्ते\", \"महीनों\", \"लोग\", \"चम्मच\"). Each is found by the same key as the table (devaKey()), so its close spellings (\"घण्टों\", \"महिनों\", \"फैंट\") are read so as well (safety audit of d623f61, B1). The text is read this way too: a sign found only here asks the one-tap question, a referral found only here is given (safety audit of eb6ca6a, B1, B2, m1; owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\"); pinned here, tested by gap-net.js.",
    "list": "faint: फेंट; mai: मई; ghanta: घंटा; ghante: घंटे; ghanton: घंटों; hafta: हफ्ता; hafte: हफ्ते; hafton: हफ्तों; saptah: सप्ताह; mahinon: महीनों; log: लोग; chammach: चम्मच"
   },
   {
    "id": "gap-low-bhar",
-   "s7": "Sign list: a time unit with \"bhar\" after it (\"शुगर 55 घंटे भर पहले\", \"sugar 55 din bhar rahi\") is \"about an hour\", \"all day\", and not a count, so the number is the reading (safety audit of eb6ca6a, B2); pinned here, tested by gap-net.js.",
-   "list": "^\\s*(?:mins?|minutes?|hours?|hrs?|days?|din|weeks?|months?|mahine|years?|saal|sal)\\s+bhar\\b"
+   "s7": "Sign list: a time unit with \"bhar\" after it (\"शुगर 55 घंटे भर पहले\", \"sugar 55 din bhar rahi\") with a space, a hyphen or a dash between the two (\"दिन-भर\"; safety audit of d623f61, B2), is \"about an hour\", \"all day\", and not a count, so the number is the reading (safety audit of eb6ca6a, B2); pinned here, tested by gap-net.js.",
+   "list": "^[\\s-]*(?:secs?|seconds?|mins?|minutes?|hours?|hrs?|days?|din|weeks?|months?|mahine|years?|yrs?|saal|sal)[\\s;-]+bhar\\b"
   },
   {
    "id": "gap-self-life-noun",
