@@ -1225,7 +1225,7 @@ var SELFDEVA={life:"लाइफ लाईफ जिंदगी जिन्द
   biscuit:"बिस्किट बिस्कुट",cookies:"कुकीज कुकीज़",cake:"केक",chai:"चाय",tea:"टी",coffee:"कॉफी कॉफ़ी",recipe:"रेसिपी",snack:"स्नैक",snacks:"स्नैक्स",juice:"जूस",albumin:"एल्ब्यूमिन एल्बुमिन",urine:"यूरिन यूरीन",
   potassium:"पोटैशियम पोटेशियम पोटाशियम",feed:"फीड",feeding:"फीडिंग",mother:"मदर",baby:"बेबी",babies:"बेबीज",newborn:"न्यूबॉर्न न्यूबोर्न",infant:"इन्फेंट इंफेंट",twins:"ट्विन्स",breast:"ब्रेस्ट",nurse:"नर्स",nursing:"नर्सिंग",
   delivery:"डिलीवरी डिलिवरी डेलिवरी डिलवरी",normal:"नार्मल",after:"आफ्टर",section:"सेक्शन",cesarean:"सिजेरियन सिज़ेरियन सीजेरियन",delivered:"डिलीवर्ड",due:"ड्यू ड्यु",date:"डेट",expecting:"एक्सपेक्टिंग",birth:"बर्थ",umeed:"उम्मीद उमीद उम्मिद",wala:"वाला वाले वाली",
-  hypo:"हाइपो हाईपो हायपो",hypoglycemia:"हाइपोग्लाइसीमिया हाइपोग्लाइसेमिया हाइपोग्लाईसीमिया",faint:"फेंट",fainted:"फेंटेड",fainting:"फेंटिंग",collapse:"कोलैप्स",breathless:"ब्रेथलेस",shaky:"शेकी",shaking:"शेकिंग",shivering:"शिवरिंग",sweating:"स्वेटिंग",sweat:"स्वेट",
+  hypo:"हाइपो हाईपो हायपो",hypoglycemia:"हाइपोग्लाइसीमिया हाइपोग्लाइसेमिया हाइपोग्लाईसीमिया",faint:"फेंट फेन्ट फेण्ट फैंट फैन्ट फैण्ट",fainted:"फेंटेड",fainting:"फेंटिंग",collapse:"कोलैप्स",breathless:"ब्रेथलेस",shaky:"शेकी",shaking:"शेकिंग",shivering:"शिवरिंग",sweating:"स्वेटिंग",sweat:"स्वेट",
   dizzy:"डिजी डिज़ी",dizziness:"डिजीनेस डिज़ीनेस",confused:"कन्फ्यूज्ड कंफ्यूज्ड कन्फ्यूज़्ड",confusion:"कन्फ्यूजन कंफ्यूजन कन्फ्यूज़न",confuse:"कन्फ्यूज कंफ्यूज",ghabrahat:"घबराहट",tablet:"टैबलेट टेबलेट टैब्लेट",tablets:"टैबलेट्स टेबलेट्स",medicine:"मेडिसिन मेडिसन",medicines:"मेडिसिन्स",diabetes:"डायबिटीज डायबिटीज़ डायबिटिज डाइबिटीज डायबिटीस डाइबिटीस",diabetic:"डायबिटिक डाइबिटिक",
   goliyan:"गोलियां गोलियाँ गोलियों गोलिया",dawa:"दवा",dawai:"दवाई",dawaiyan:"दवाइयां दवाइयाँ दवाइयों दवाओं दवाएं दवाएँ",injection:"इंजेक्शन इन्जेक्शन",pill:"पिल",pills:"पिल्स",metformin:"मेटफॉर्मिन मेटफोर्मिन मेटफार्मिन मेटफॉरमिन मेटफोरमिन",glimepiride:"ग्लिमेपिराइड ग्लाइमेपिराइड ग्लिमिपिराइड ग्लिमिप्राइड ग्लाइमपिराइड",gliclazide:"ग्लाइक्लाजाइड ग्लिक्लाजाइड ग्लिक्लाज़ाइड",glipizide:"ग्लिपिजाइड",sitagliptin:"सिटाग्लिप्टिन",
   vildagliptin:"विल्डाग्लिप्टिन",glycomet:"ग्लाइकोमेट ग्लायकोमेट",dapagliflozin:"डापाग्लिफ्लोजिन डैपाग्लिफ्लोजिन",pioglitazone:"पायोग्लिटाज़ोन पायोग्लिटाजोन",voglibose:"वोग्लिबोस",lantus:"लैंटस लेंटस",mixtard:"मिक्सटार्ड मिक्स्टार्ड",humalog:"हुमालॉग ह्यूमालॉग",novomix:"नोवोमिक्स",trimester:"ट्राइमेस्टर",lactating:"लैक्टेटिंग",breastfeeding:"ब्रेस्टफीडिंग ब्रेस्टफ़ीडिंग स्तनपान",
@@ -1279,8 +1279,8 @@ function devaLatin(w){var T=[],i,c,k;c=devaWord(w);if(c)return c;
   i=T.length-1;if(i>0&&!T[i][3]&&!T[i][2])T[i][1]="";
   for(i=T.length-2;i>0;i--)if(!T[i][3]&&T[i][1]&&!T[i][2]&&T[i-1][1]&&T[i+1][1]&&T[i+1][0])T[i][1]="";
   k=T.map(function(x){return x[0]+x[1]+x[2];}).join("");return k.length>2?k.replace(/aa$/,"a"):k;}
-/* two Hindi words that are one word of a list ("सी सेक्शन", "पी पी 60", "55 एम जी/डी एल"), and "फेंट" as whisk ("फेंट लो", not "फेंट कर गिर गई" or "फेंट के बाद"), which is not "faint" (safety audit of 13fcfd4, B3, m1, m2) */
-var DEVAJOIN=[["सी[ -]?सेक्शन"," c section "],["पी पी(?= ?[0-9])"," pp "],["एम जी"," mg "],["डी एल"," dl "],["गैल्वस[ -]?मेट"," galvus met "],["नोवो[ -]?रैपिड"," novorapid "],["फेंट(?= ?(?:कर|के|लो|लें|ले|दो|दें|ते|ना)(?![\u0900-\u097F])(?! *(?:बाद|ग|बैठ)))"," whisk "]].map(function(x){return [new RegExp("(^|[^\u0900-\u097F])"+x[0]+"(?![\u0900-\u097F])","g"),"$1"+x[1]];});
+/* "फेंट" as whisk ("फेंट लो", not "फेंट कर गिर गई" or "फेंट के बाद"), which is not "faint" (safety audit of 13fcfd4, m1, m2) */
+var DEVAJOIN=[["फ(?:ें|ेन्|ेण्|ैं|ैन्|ैण्)ट(?= ?(?:कर|के|लो|लें|ले|दो|दें|ते|ना)(?![\u0900-\u097F])(?! *(?:बाद|ग|बैठ)))"," whisk "]].map(function(x){return [new RegExp("(^|[^\u0900-\u097F])"+x[0]+"(?![\u0900-\u097F])","g"),"$1"+x[1]];});
 function selfLatin(s){return DEVAJOIN.reduce(function(a,x){return a.replace(x[0],x[1]);},s.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902")).replace(/[\u0900-\u097F]+/g,function(w){var x=w;if(w.length>3&&!devaWord(w))x=w.replace(w.replace(SELFGX,"")===""?SELFGX:SELFSX," $& ");
   return " "+x.replace(/[\u0900-\u097F]+/g,devaLatin)+" ";}).replace(/ +/g," ");}
 /* the text the sign words are read from (safety audit of 0f2dbe6, B1: "chestpain2 din se", "chestpain_ho raha", "थकान है।सीने में दर्द है", "chestpain—since morning" planned): a digit, "_", a hyphen, the Hindi
@@ -1336,7 +1336,7 @@ function gapSelf(t){var m=String(t||""),s=selfLatin(m.replace(/[^a-z\u0900-\u097
 var GAPMED=/^(?:tablets?|pills?|goli|goliyan|capsules?|insulin|units?|doses?|metformin|glimepiride|gliclazide|glycomet|mg)$/;   /* a medicine word touching the number is a dose, not a reading */
 var GAPMGDL=/mgs?\s*(?:\/|\\|-|per)?\s*dl\b|mg\s*%/;   /* mg/dl in any spelling: "mg/dl", "mg dl", "mg-dl", "mgdl", "mg per dl", "mgs/dl", "mg%" (audit 4, B1) */
 var GAPREAD=/^(?:sugar|shugar|suger|glucose|glucometer|reading|readings|fasting|pp|fbs|rbs)$/;
-var GAPBHAR=/^[\s-]*(?:secs?|seconds?|mins?|minutes?|hours?|hrs?|days?|din|weeks?|months?|mahine|years?|yrs?|saal|sal)[\s;-]+bhar\b/;   /* "55 din bhar", "55 घंटे भर पहले": all day, about an hour ago. The number is the reading, not a count of hours, with a space, a hyphen or a dash between the two (safety audits of eb6ca6a, B2, and of d623f61, B2) */
+var GAPBHAR=/^[^a-z0-9\u0900-\u097F]*(?:secs?|seconds?|mins?|minutes?|hours?|hrs?|days?|din|weeks?|months?|mahine|years?|yrs?|saal|sal)[^a-z0-9\u0900-\u097F]+bhar\b/;   /* "55 din bhar", "55 घंटे भर पहले": all day, about an hour ago. The number is the reading, not a count of hours, with a space or any mark between the two (safety audits of eb6ca6a, B2, of d623f61, B2, and of 60d4c38, m3) */
 function gapLow(t){var s=String(t||"").replace(/[\uE000-\uE002]/g," ; ").toLowerCase(),rw=/[a-z]+/g,m,n,rest,read=false,nx,tq=false;
   while((m=rw.exec(s))){if(!GAPREAD.test(m[0]))continue;   /* a reading word; "sugar patient", "sugar free" only when the two words touch (a space or one hyphen) */
     nx=/^(?:[^\S\n\r\u0085\u2028\u2029]+|-)(patients?|free|wala|wali|wale)\b/.exec(s.slice(m.index+m[0].length));if(/^s/.test(m[0])&&nx){tq=true;continue;}read=true;break;}
@@ -1357,11 +1357,22 @@ function gapGuarded(t){return selfTok(t," | ")===1||selfTok(t,"")===1;}
 function gapSign(t,p){t=String(t||"");if(gapWord(t))return 3;
   var l=gapLow(t);if(l===2)return 3;if(l===1||gapGuarded(t))return 1;   /* owner, 12 Dec, "Always urgent (Recommended)": a reading from 20 to 69 is urgent on every set-up, no sign-word list (audit 4, B3); 1: a guard touches the reading word ("sugar free 55", "sugar patient, 50 aaya"): the one-tap question, never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan"; row gap-low-sugar-patient-touch-urgent) */
   return 0;}
+/* GAPSPELL: a listed short form with its letters typed apart ("पी पी में 60", "सी के डी", "C.K.D.", "एफ बी एस 55"), and a listed name in two parts ("सी–सेक्शन", "नोवो rapid", "Galvusmet"), in either script or a mix, with any space or mark
+   between the parts. gapSpell() joins them for one more reading of the text, and typedReferral() gives the strongest, so it can add an answer and never take one away. Not "ml" and "kg": they are counts, not signs. "पी पी कर" and
+   "पी पी के" are the verb (to drink), "पी पी के बाद" is the test (safety audit of 60d4c38, B1, B2, m2; row gap-spelled) */
+var GAPSPELL=["mg/dl","pp","fbs","rbs","ckd","pkd","egfr","kft","rft","gdm","ivf","ebf","ttc","c section","galvus met","novorapid"];
+var GAPLETTER={b:"ब[ीि]",c:"स[ीि]",d:"ड[ीि]",e:"[ईइ]",f:"[एऐऍ]फ",g:"ज[ीि]",i:"आ[ईइ]",k:"के",l:"[एऐऍ]ल",m:"[एऐऍ]म",p:"पी",r:"आर",s:"[एऐऍ]स",t:"टी",v:"व[ीि]"};
+var GAPSPELLRX=(function(){var J="[^a-z0-9\u0900-\u0963\u0970-\u097F]*",W="[a-z\u0900-\u0963\u0970-\u097F]",L=function(w){return w.split("").map(function(c){return "(?:"+c+"|"+GAPLETTER[c]+")";}).join(J);};
+  return GAPSPELL.map(function(k){var x=k==="mg/dl"?"(?:"+L("mg")+"|m[ie]ll?igrams?|म[ीि]ल[ीि]ग्राम|म[ीि]ग्रा)"+J+"(?:"+L("s")+J+")?(?:(?:per|प्रति|पर)"+J+")?"+L("dl"):k==="egfr"?"(?:"+L("e")+J+")?"+L("gfr"):k==="c section"?L("c")+J+"(?:section|स[ेै]क्शन)":
+    k==="galvus met"?"(?:galvus|गैल्वस)"+J+"(?:met|म[ेै]ट)":k==="novorapid"?"(?:novo|नोवो)"+J+"(?:rapid|र[ेै]पिड)":L(k)+(k==="pp"?"(?!"+J+"(?:कर|के(?!"+J+"बाद))(?!"+W+"))":"");
+    return [new RegExp("(^|[^a-z\u0900-\u0963\u0970-\u097F])"+x+"(?!"+W+")","gi"),"$1 "+k+" "];});})();
+function gapSpell(t){return GAPSPELLRX.reduce(function(a,x){return a.replace(x[0],x[1]);},t.replace(/\u093C/g,""));}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
 function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
   /* each reading of the text gets its own reply, and the strongest is given: with a mark norm() deletes kept and gone, and with every Hindi word spelled in Latin letters (devaText), so a text in two scripts is never answered
      weaker than the same words in one, and a second sign never takes away the answer the first one earned ("chest day में दर्द, sugar कम है"; safety audit of 90ecbde, B1) */
   var R=[t];if(t.indexOf("\uE001")>=0)R.push(t.replace(/\uE001/g,""));
+  R=R.concat(R.map(gapSpell).filter(function(x){return R.indexOf(x)<0;}));   /* a short form typed letter by letter */
   var H=/[\u0900-\u097F]/.test(t)?R:[];if(/मई/.test(t))H=H.concat(H.map(function(x){return gapTwo(x,"mai");}));if(H.length)R=R.concat(H.map(devaText));
   return gapSecond(R.map(function(x){return typedReply(x,p,unwell);}).reduce(function(a,b){var x=trRank(a),y=trRank(b);
     if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
@@ -1473,8 +1484,9 @@ function medsShapeText(t){if(t.length>MEDSHAPEMAX||/[\u0001\u0002\u0003\n\r\v\f\
 function medsRelease(t){var s=medsShapeText(t),k,i;if(s==null)return "";
   for(k in MEDSHAPES)for(i=0;i<MEDSHAPES[k].length;i++)if(MEDSHAPES[k][i].test(s))return k;
   return "";}
+function medsSpell(u){var x=gapSpell(u);return x!==u&&medsTok(x);}   /* "नोवो–rapid", "गैल्वसमेट" (row gap-spelled) */
 function typedMeds(t){var x=typeof t==="string"?t:"";t=norm(x).toLowerCase();if(!t)return false;t=t.slice(0,MEDTEXTMAX);   /* a long paste is read as far as 20,000 characters, not skipped; plan() refuses a longer one */
-  var u=typedText(x).toLowerCase().slice(0,MEDTEXTMAX);return (medsTok(u)||u.indexOf("\uE001")>=0&&medsTok(u.replace(/\uE001/g,""))||/[\u0900-\u097F]/.test(u)&&(medsTok(devaText(u))||medsTok(devaText(u.replace(/\uE001/g,""))))||MEDRX.test(t))&&!medsRelease(t);}   /* a zero-width mark: read both ways, as typedReferral() does */   /* the token net reads the touch marks (round 20, B1); MEDRX (16da826's catch, the layer) and the release shapes read norm() */   /* the medicine phrases read by clause too (round 17) */
+  var u=typedText(x).toLowerCase().slice(0,MEDTEXTMAX);return (medsTok(u)||u.indexOf("\uE001")>=0&&medsTok(u.replace(/\uE001/g,""))||/[\u0900-\u097F]/.test(u)&&(medsTok(devaText(u))||medsTok(devaText(u.replace(/\uE001/g,""))))||medsSpell(u)||medsSpell(u.replace(/\uE001/g,""))||MEDRX.test(t))&&!medsRelease(t);}   /* a zero-width mark: read both ways, as typedReferral() does */   /* the token net reads the touch marks (round 20, B1); MEDRX (16da826's catch, the layer) and the release shapes read norm() */   /* the medicine phrases read by clause too (round 17) */
 function medsOnSetup(p){return !!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");}
 function medsTypedHold(t,p){return !!p&&!medsOnSetup(p)&&typedMeds(t);}
 /* the phone's check on a request body (src/v6/app.js api()): plates and Rescue carry the typed text, the profile is read as plan() reads it */
