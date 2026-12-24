@@ -3871,8 +3871,9 @@ function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?tex
   /* each reading of the text gets its own reply, and the strongest is given: with a mark norm() deletes kept and gone, and with every Hindi word spelled in Latin letters (devaText), so a text in two scripts is never answered
      weaker than the same words in one, and a second sign never takes away the answer the first one earned ("chest day में दर्द, sugar कम है"; safety audit of 90ecbde, B1) */
   var R=[t];if(t.indexOf("\uE001")>=0)R.push(t.replace(/\uE001/g,""));
-  R=R.concat(R.map(gapSpell).filter(function(x){return R.indexOf(x)<0;}));   /* a short form typed letter by letter: one more reading */
-  var H=/[\u0900-\u097F]/.test(t)?R:[];if(/मई/.test(t))H=H.concat(H.map(function(x){return gapTwo(x,"mai");}));if(H.length)R=R.concat(H.map(devaText));
+  var dv=/[\u0900-\u097F]/,G=R.map(gapSpell).filter(function(x){return R.indexOf(x)<0;}),H=dv.test(t)?R.concat(G):[];   /* a short form typed letter by letter: one more reading; with a Hindi word beside it, only spelled whole in Latin letters (H), so a Hindi unit is still a unit ("पी पी 45 दिन से") */
+  R=R.concat(G.filter(function(x){return !dv.test(x);}));
+  if(/मई/.test(t))H=H.concat(H.map(function(x){return gapTwo(x,"mai");}));if(H.length)R=R.concat(H.map(devaText));
   return gapSecond(R.map(function(x){return typedReply(x,p,unwell);}).reduce(function(a,b){var x=trRank(a),y=trRank(b);
     if(x===1&&y===2||x===2&&y===1)return {status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};   /* the question in one reading and a referral in the other: both signs are typed */
     return y>x?b:a;}),H,p,unwell);}
