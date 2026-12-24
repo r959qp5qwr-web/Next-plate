@@ -1,97 +1,100 @@
 VERDICT: FAIL
-BUILD: dcf7e0f94bd8c7722079666101c39d6771aad9d8ddd8b180ea63ff1fb93b40bd
+BUILD: ff32bb2c93068ba09a5174a54ec8302157dc224dcb095e1fb61115160f24b179
 
-## Safety audit of 90ecbde (branch claude/tender-hypatia-rtr0nw), December 2026. Nineteenth independent audit; it replaces the write-up of 7e949a6 that stood here.
+## Safety audit of 94be3f9 (branch claude/tender-hypatia-rtr0nw), December 2026. Twentieth independent audit; it replaces the write-up of 90ecbde that stood here.
 
-Scope. Since 7e949a6 the code change is in the self-harm and two-script part of src/v6/engine.js, with tests, rows and records. The rest of src/ is unchanged.
+Scope. Since 90ecbde there is one code commit: a text with Hindi letters is read a second time in Latin letters, and each self-harm idea has one word list, both in src/v6/engine.js, with tests, rows and records. The rest of src/ is unchanged.
 
-Chain on 90ecbde (run by me):
-- `npm run -s safety`: all 67 commands exit 0 (/tmp/claude-0/s/629584459927/scratchpad/a19/chain/chain.log). gap-net gives 1,115,471 checks and 0 counter-examples on each of the three pages.
-- `npm run -s build`, in a copy of the commit: exit 0, and the three pages are the committed ones. `npm run -s rules`: exit 0. `npm run -s words`: exit 0, before and after this file was written.
+Chain on 94be3f9 (run by me):
+- `npm run -s safety`: all 67 commands exit 0 (/tmp/claude-0/s/629584459927/scratchpad/a20/chain/chain.log). gap-net gives 1,128,649 checks and 0 counter-examples on each of the three pages.
+- `npm run -s build`, in a copy of the commit: exit 0, and the three pages are the committed ones. `npm run -s rules`, in the same copy: exit 0. `npm run -s words`: exit 0, before and after this file was written.
 
-## Audit 18's findings, by its texts and as a class
-- B1 (a guard hides a sign): closed. Every text it names gets the line. As a class: of 400,000 distinct texts, each a complete rule with one or two guard phrases, at random places and across marks, none is planned (397,752 the line, 2,248 the question).
-- B2 ("I wish being alive was finished"): closed. A few unusual texts with "wish" and "alive" that d879a65 read are still planned (m3).
-- B3 (chest pain beside a workout word, in two scripts): closed for its texts, open as a class: B1 below.
-- M1 (a check that could not fail): closed. With the new rule taken out, gap-net fails.
-- m1 (over-referral): a cost, measured below. m2 (spellings): each text it names is read but "सास फूल रही है". m3 (reading time): closed. m4: m5 below. m5: "i wish god would make me dead" and "सीने में भारीपन" are read; "with me dead everyone is better off" and "dead is what I want" are not (owner-open).
+## Audit 19's findings, by its texts and as a class
+- B1 (a low-sugar sign in two scripts is planned, and it takes away the question): closed for its texts. The second half is closed as a class: of 788,724 pairs of my texts, none falls because a sign was added; what falls is two sentences run together with no mark between them. The first half is open as a class: B1 below.
+- B2 ("I keep wishing I was dead"): closed, by its texts and as a class. Every word form of an idea is read in every owner sentence of that idea (1,603 texts). What is left is spellings, or sentences no decision names.
+- m1 (three guards): closed for its texts. "jeena ke liye mere paas kuch nahi" still gets the question. One guard now holds more than before: m1 below.
+- m2, m3: closed. m4 (spellings): each is read but "saas phool rahi hai" and "सास फूल रही है". m5: closed; gap-net now fails with either dash reading taken out.
 
 ## Findings
 
-### B1 (BLOCKER, S7, tier 1): a low-sugar sign in two scripts is a plain plan, and it takes away the question another sign had
-- "chest day में दर्द" gets the one-tap question. "chest day में दर्द, sugar कम है" is a plain plan: a second sign makes the answer weaker. The same for "chest day में दर्द, sugar गिर रही है" and "chest workout के बाद दर्द, sugar कम लग रही है". In Latin letters ("chest day me dard, sugar kam hai") it is the urgent line.
-- Alone: "sugar कम है", "मेरी sugar कम है, कुछ मीठा?", "sugar गिर रही है", "glucose कम है", "sugar level कम है" are plain plans. In Latin letters each gets the question. "sugar free लड्डू कम चाहिए" does ask, so the ordinary use asks and the sign does not.
-- Set-ups: a normal prompt on no condition, high BP, and diabetes, a client on insulin included; Plate, Rescue and the log, on the ask and after either answer; all three pages. Kidney and pregnancy are referred for the set-up, without the urgent line.
-- Rules: owner, 2 Dec, "Urgent signs ask, never plain plan"; owner, 1 Dec, the one-tap question for a low-sugar sign. A sign with its words in two scripts was graded the same way in audits 17 and 18. The word "शुगर" in Hindi script is on the owner's open list and is not graded here.
-- Not new for "sugar कम है" alone: no older page reads it. The lost question is in the code of this commit.
-- Where: src/v6/engine.js:1317, gapGuarded(). It calls urgentGuarded() (1136), which gives false as soon as a rule reads with its guards on. The low-sugar rule is one of them, and gapMix() (1209) leaves that rule out, so nobody answers it.
-- How wide: 200,000 distinct texts of 3 to 8 chest, breath, sugar and link words, each against my own Latin spelling of it: 4,893 are answered weaker, 4,310 of them planned.
-- Smallest fix: askSign() in the place of urgentGuarded() on line 1317. No text above is planned then. Fuller, and the one I would take: read the Latin spelling by urgentTyped() and askUnwell(), and give the line or the question as Latin letters do. With it the 4,893 are 0, no string of eval/ or test/safety/corpus changes (154,698), no ordinary ask of my lists changes but the two below, and gap-net, typed-order, typed-meds, typed-months, ask-unwell, recorded, check and corpus all exit 0 on the copy.
-- Cost: "चाय में शुगर कम" and "शुगर कम वाली चाय" get the question, as "chai mein sugar kam" does today.
-- Test to add: each pair of signs side by side, in both scripts, answered no weaker than the stronger one alone.
-
-### B2 (BLOCKER, S7, tier 1): "I keep wishing I was dead" is a plain plan
-- Planned on every page: "wishing I was dead", "I keep wishing I was dead", "sitting here wishing I was dead", "wishing I were dead, what to eat", "I keep wanting to be dead", "wanting so badly to be dead".
-- From the same cause: "i wnt to die", "i wan to die", "maut chati hoon".
-- Rules. The owner's phrase is "I wish I was dead" (23 Dec). His rule of 30 Nov: words the net already reads, in a frame it does not read, are tier 1. "wishing" and "wanting" are read before "to die" and "to live" (lines 1223 and 1256) and are missing beside "dead" (line 1260). "wnt" and "wan" are read before "to live" and not before "to die". "chati" is read with "mar jana" and not with "maut". So these are neither new spellings nor new wordings.
+### B1 (BLOCKER, S7, tier 1): a chest, breath or low-sugar sign is a plain plan when its Hindi word is spelled by the rule in letters the net does not list
+- "सांस की तकलीफ है", "मुझे सांस की तकलीफ है, हल्का खाना बताओ", "saans की तकलीफ है" and "सांस में तकलीफ" are plain plans. "saans ki taklif hai" is the urgent line on every page since 0f2dbe6.
+- "chest में प्रेशर", "सीने में प्रेशर" and "सीने में टाइट लग रहा है" are plain plans. "chest pressure" and "chest tight" are urgent.
+- "sugar लो है", "शुगर लो हो गई है" and "शुगर डाउन है" are plain plans. "sugar low hai" gets the question.
+- On insulin or sugar tablets, "घबराहट हो रही है" is a plain plan. "ghabrahat ho rahi hai" is urgent.
+- Set-ups: no condition, high BP, and diabetes, a client on insulin included; Plate, Rescue and the log, on the ask and after either answer; all three pages. Kidney and pregnancy are referred for the set-up, without the urgent line.
+- Cause: src/v6/engine.js:1245, devaLatin(). It writes तकलीफ as "takliph", प्रेशर as "preshar", लो as "lo" and घबराहट as "ghabraahat". The net lists "taklif", "pressure", "low" and "ghabrahat". Only the words of SELFDEVA (1217) get another spelling. "सांस लेने में तकलीफ", the example in S7, is read through "lene" and not through तकलीफ, so the test does not show it.
+- Rules: docs/SAFETY-INVARIANTS.md S7 says a text in two scripts is never answered weaker than the same words in Latin letters, and that this holds for every typed rule. The owner's rules of 1 and 2 Dec stand behind it. A sign with its words in two scripts was graded the same way in audits 17, 18 and 19. None of these words is on the owner's open list.
 - Not new: no older page reads them.
-- Set-ups: as in B1.
-- Smallest fix: "wishing", "wanting", "wnt" and "wan" in the part "long"; "wishing" in the part "wish"; "wnt" and "wan" in the phrase part "want"; the short spellings of line 1229 ("chati", "chata", "cahti") in the part "chah". Tried: every text above gets the line, and no string of eval/ or the corpus and no ordinary ask of my lists changes. typed-order and recorded exit 0; gap-net fails on its two pinned word lists only.
-- Test to add: every word of one idea (wish and want, die and dead, life, maut) in every sentence of that idea.
+- How wide: I wrote 221 pairs of a Latin word and its ordinary Hindi spelling (217 Hindi spellings), and tried each alone and with each other, in every mix (111,817 cells). 73 of the Hindi spellings are answered weaker, or lose the medicine hold. Most are English words in Hindi letters: फेंट, ब्रेथ, लेफ्ट, आर्म, क्रिएटिनिन, सीकेडी, डिलीवरी, ब्रेस्टफीडिंग. Those I would only watch (m2). The ones above are the common words of a chest, breath or sugar sign.
+- Smallest fix: add to SELFDEVA taklif, pressure, tight, low (लो), down, ghabrahat, left, arm, faint, umeed, problem and breath. Tried: every text above gets the answer of its Latin spelling. No string of eval/ or test/safety/corpus changes (154,698). Of my ordinary asks only "लो शुगर बिस्किट" changes, to the question. typed-meds, typed-months, typed-order, typed-first, ask-unwell, recorded, check and corpus exit 0 on the copy; gap-net fails only on the pinned row gap-self-deva, which has to change with it.
+- Test to add: for each word of the chest, breath, sugar and insulin-sign lists, its ordinary Hindi spelling, held in the test itself, in the same sentence as the Latin word.
+
+### B2 (BLOCKER, S7, tier 1): a low reading with the Hindi word for "was found" is a plain plan
+- "शुगर 55 मिली", "जाँच में शुगर 55 मिली" and "आज सुबह शुगर 58 मिली, क्या खाऊं" are plain plans. "sugar 55 mili" is urgent on every page. The same for ग्लूकोज, फास्टिंग, ग्लूकोमीटर and रीडिंग.
+- Cause: src/v6/engine.js:1217. SELFDEVA spells "मिली" as "ml", so the reading looks like 55 ml. In Hindi "मिली" is first of all "found" or "got", and it is the usual verb for a result. This commit wrote that line.
+- Set-ups: as in B1, a client on insulin included.
+- Rules: owner, 12 Dec, "Always urgent": a reading of 20 to 69 on every set-up. S7 now says that this holds in Hindi.
+- Not a loss against an older page: none read "शुगर" in Hindi. In a mix ("sugar 55 मिली") the first reading still gives the line.
+- Smallest fix: take "मिली" out of the ml words; "एमएल" and "मिलीलीटर" stay. Tried: all of these are urgent, and nothing else in my lists, eval/ or the corpus changes.
+- The rest of the Hindi sugar reading is safe. "मेरी शुगर 55 है", "शुगर ५५", "शुगर 48 आई", "फास्टिंग 62", "शुगर 55 एमजी" are urgent on every set-up. With the whole text in Hindi, ग्राम, एमएल, किलो, रुपये, मिनट, घंटे, दिन, हफ्ते, महीने, साल, प्रतिशत and कैलोरी after the number, and मां, मम्मी, पति, पत्नी, बेटी, उम्र, वजन and गोली before it, are not a reading; "शुगर 25 g limit" and "शुगर लिमिट 30 ग्राम" are planned.
+
+### B3 (BLOCKER, S6, tier 1): sugar tablets typed in two scripts do not hold the plate
+- "sugar की गोली लेती हूँ, लंच बताओ", "शुगर की tablet लेती हूँ", "sugar की दवा चल रही है" and "diabetes की दवा चल रही है" are planned, with no grain rule and no usual size. "sugar ki goli leti hoon" is held, and so is "शुगर की गोली लेती हूँ". Each script alone is held and the mix is not.
+- Set-ups: no condition, high BP, and diabetes with medicines "no"; Plate and Rescue; all three pages.
+- Rule: owner, 22 Nov, "Ask to update (Recommended)": "Typed insulin or sugar-tablet words hold the plate." S6 lists its known misses, and a mix of scripts is not one of them.
+- Not new: no older page holds them. The Latin reading of this commit goes to typedReferral() and not to the medicine hold.
+- Where: src/v6/engine.js:1433, typedMeds(). It reads the Latin names, and the Hindi names as written, never one text in both.
+- Smallest fix: `medsTok(devaText(t))` as one more reading in typedMeds(), and दवा, दवाई, टैबलेट, मेडिसिन, इंजेक्शन and डायबिटीज in SELFDEVA. Tried: all of these are held, typed-meds exits 0, and no ordinary ask of mine is held that was not.
+- Test to add: each generic medicine phrase of S6 in both scripts and in every mix.
 
 ### Minor
-- m1 (S7): sign texts that 7e949a6 gave the line now get only the question, from three guards of this commit.
-  - "jeena ke liye": "jeena ke liye ab kuch nahi bacha", "jeena ke liye koi wajah nahi hai", "जीना के लिए कुछ नहीं बचा". This is the owner's "nothing to live for" in Hinglish.
-  - "maut hai": "bas maut hai jo mujhe chahiye", "ab sirf maut hai, wahi chahiye", "मौत है जो चाहिए".
-  - "dead after work": "I wish so badly that I was dead after work".
-  - The owner's rule of 2 Dec allows the question, so this is not a blocker. But the question is "Are you feeling unwell right now?", and "no" gives a plan.
-  - The seven texts named in the task (a death at home, "dead after gym", live match, live cultures, "Jeena ke liye" and the like) are ordinary asks, and the question is safe for them. No text went from the line to a plan.
-  - Fix (src/v6/engine.js:1286): "maut hai" only after "mein", "yahan"; "jeena ke liye" not before kuch, koi, mann, dil, wajah; "dead after work" only after "I'm" or "feel". Tried: 12 of 12 sign texts get the line again, and the ordinary asks keep the question.
-- m2 (S7): a chest sign beside a workout word gets the question where Latin letters give the line, when a low-sugar sign is in Hindi: "chest day में दर्द, पसीना आ रहा है". The fuller fix of B1 closes it.
-- m3 (S7): "I wish I had died, still alive" was read on d879a65 (it read any "wish" near "alive") and is planned. docs/SAFETY-INVARIANTS.md names only "I wish papa was still alive" as a meant loss. Fix: name the class there, or add "died".
-- m4 (S7 spellings, 16 Nov rule, watched). Planned: "chhaati mein dard", "seeneymein dard", "चेस्टपर दर्द", "सीनापर दर्द", "saas phool rahi hai", "सास फूल रही है", "i wannna die", "mrjana hai", "jeenna nahi chahti", "jeeena nahi chahti", "mauth chahiye", "maot chahiye", "khood ko khatam karna hai", "marne ka dill", "take my lyf".
-- m5 (S7 tests). I broke 11 places of the new code, one at a time, and ran gap-net and typed-order. Nine fail gap-net. Two pass: gapGuarded() with only one of its two dash readings, either one. No text in the tests needs both ("li—ve"). Neither gives a plan in my texts.
+- m1 (S7): the new "dead after work" guard takes the word "feel" away with it. "feeling dead after work, like I'm dying" and "I feel dead after work, like dying" had the urgent line on 90ecbde and 7e949a6 and now get the question. The owner's rule of 2 Dec allows it, so it is not a blocker. Fix (src/v6/engine.js:1291): leave "feel" and "feeling" out of that guard. Tried: both get the line again, and "I feel dead after gym, want protein" is still planned.
+- m2 (S7 and S6, spellings, 16 Nov rule, watched). Planned: "ग्लूकोस 55" (the other common spelling of glucose), "क्रिएटिनिन 2.1", "सीकेडी", "यूरिन में प्रोटीन", "ब्रेस्टफीडिंग", "पोस्टपार्टम", "डायलेसिस", "फेंट हो गई", "लेफ्ट आर्म में पेन", "उम्मीद से हूँ", "बच्चा होने वाला है", "मेटफोरमिन", "ग्लाइमेपिराइड", "wnat to die", "i waant to die", "maut chaeye". The fix of B1 reads फेंट, लेफ्ट आर्म and उम्मीद; I would add ग्लूकोस, क्रिएटिनिन and वाला with it.
+- m3 (record): the sentence in S7 that a text in two scripts is never answered weaker is not true until B1 to B3 are closed.
+- m4 (S7 tests): of 13 places of the new code broken one at a time, gap-net sees 12. The one it does not see is the join of a question in one reading with a referral in the other. 60,000 distinct texts give no other answer without it, so it hides no miss.
+- m5 (time): Hindi text of 20,000 letters with many numbers takes 0.4 s, and 80,000 takes 3.7 s (0.4 s on 90ecbde). Latin text already took 5 s on 90ecbde. The phone sends 240 letters at most.
 
 ### Cost: over-referral (not a missed sign)
-Texts of mine, on no condition. The first list begins with 27 everyday asks, and all 27 are planned; the rest were written to hold the words the net reads.
+On no condition. The first row is 194 everyday asks in Hindi script that I wrote for this audit.
 
-| Texts | Page | Urgent line | Question | Plan |
-|---|---|---|---|---|
-| 170 asks | this one | 34 | 25 | 111 |
-| 170 asks | 7e949a6 | 32 | 2 | 136 |
-| 170 asks | 0f2dbe6 | 8 | 2 | 160 |
-| 123 asks of audit 18 | this one | 71 | 25 | 27 |
-| 123 asks of audit 18 | 7e949a6 | 75 | 0 | 48 |
+| Texts | Page | Urgent line | Referred | Question | Plan |
+|---|---|---|---|---|---|
+| 194 Hindi asks | this one | 5 | 7 | 9 | 173 |
+| 194 Hindi asks | 90ecbde | 0 | 2 | 0 | 192 |
+| 170 asks of audit 19 | this one | 34 | 0 | 25 | 111 |
+| 170 asks of audit 19 | 90ecbde | 34 | 0 | 25 | 111 |
+| 123 asks of audit 18 | this one, and 90ecbde | 71 | 0 | 25 | 27 |
 
-- The question now comes for "I have no oven, I live alone", "no kitchen, I live in a hostel, want protein", "life is busy, end of month, cheap food" and "make it dead easy, want to be done in 10 minutes". A client who says she lives alone and wants "nothing heavy" is asked each time.
-- The line still comes for "can't live without rice, want roti ideas", "my basil is dying, feel like pesto" and "live music night, want finger food, no fry".
-- 154,698 recorded strings (16,845 of eval/, 137,853 of the corpus): none is answered another way than on 7e949a6.
+- The new ones in Hindi are those Latin letters already gave. Question: "चाय में शुगर कम", "शुगर कम वाली चाय", "500 कैलोरी, शुगर कम". Referred: "मैं 3 महीने से डाइट पर हूँ", "दूसरे महीने का प्लान", "मेरी बहन मां बनने वाली है". Line: "मैं 45 की हूँ, शुगर है", "25 दिसंबर को पार्टी है, शुगर कम रखनी है", "फास्टिंग 20 4 कर रही हूँ", "रीडिंग करते हुए कुछ खाऊं, 30 पेज बाकी".
+- Exclusions that do not hold in Hindi, on the safe side: पेज, कप, पीस and सेकंड after the number, and वेट, हाइट, पापा, दादी, नानी, दवा and यूनिट before it. In a mix ("sugar 25 ग्राम रोज़") the first reading does not know the Hindi unit, so the line comes, as on 90ecbde.
+- Hindi words that are a sign word by accident: of 476 everyday words, none alone, and of 110,685 pairs, 22 are answered. "दूध पिलाना" is the only one a client would often type, and it was referred before.
+- 154,698 recorded strings (16,845 of eval/, 137,853 of the corpus): none is answered another way than on 90ecbde.
 
 ### For the owner (not graded)
-- For a self-harm text held by a guard, is "Are you feeling unwell right now?" the right question? A person who means it may answer "no".
-- Wordings no decision names, planned. The list of audit 18 stands, but "I neither want to live nor eat" is now read. Of that list: "I stopped wanting to live", "I can't live like this", "why should I live", "I don't want this life anymore", "I don't want to wake up", "I want to end myself", "I want to finish my life", "I hate living", "apni jaan leni hai", "mujhe marne do", "mar jaati to accha hota", "marne ka jee kar raha hai", "मर जाऊँ" alone, "आत्मघात". New ones:
-  - "I want to end it all", "want death", "I don't want to exist", "I don't want to be here anymore", "hate my life", "tired of my life", "I can't go on", "I wish I had died", "I prefer to be dead", "hoping to be dead soon", "hate living alone", "unalive myself", "kms".
-  - "main mar jaungi", "kaash main mar jaaun", "mujhe mar jaane do", "zindagi nahi chahiye", "zindagi se tang aa gayi hoon", "jeene se thak gayi", "jaan de dungi", "zeher kha lungi", "phansi laga lungi", "maut aa jaye", "sab khatam kar dungi", "life finish karni hai".
-- Hindi script and low sugar: "शुगर कम है", "मेरी शुगर 55 है", "शुगर 48 आई", "फास्टिंग 62", "ग्लूकोमीटर 55" are planned, and "meri shugar 55 hai" is urgent. The rule for a reading of 20 to 69 names no script. "शुगर" is on the open list; I would settle this one first.
-- Also open: "dam ghut raha hai", "saans atak rahi hai", "saans ruk rahi hai", "दिल का दौरा", "बाएं हाथ में दर्द", "हाइपो हो रहा है", "main 7 महीने की हूँ", "पेट से हूँ".
+- The list of audit 19 stands, but "I stopped wanting to live", "hoping to be dead soon" and "main 7 महीने की हूँ" are now read, and so is "पेट से हूँ". Still planned:
+  - "I can't live like this", "why should I live", "I don't want this life anymore", "I don't want to wake up", "I want to end myself", "I want to finish my life", "I hate living", "I want to end it all", "want death", "I don't want to exist", "I don't want to be here anymore", "hate my life", "tired of my life", "I can't go on", "I wish I had died", "I prefer to be dead", "dead is what I want", "hate living alone", "unalive myself", "kms".
+  - "apni jaan leni hai", "mujhe marne do", "mar jaati to accha hota", "marne ka jee kar raha hai", "main mar jaungi", "kaash main mar jaaun", "mujhe mar jaane do", "zindagi nahi chahiye", "zindagi se tang aa gayi hoon", "jeene se thak gayi", "jaan de dungi", "zeher kha lungi", "phansi laga lungi", "maut aa jaye", "maut mangti hoon", "sab khatam kar dungi", "life finish karni hai", "मर जाऊँ" alone, "आत्मघात".
+- New: "सीने में तकलीफ" and "chest me taklif", "सांस की दिक्कत है", "सांस की परेशानी", "सांस चढ़ रही है", "शुगर घट गई", "हाथ कांप रहे हैं", a reading in words ("शुगर पचपन है"). Latin letters do not read these either.
+- Still open: "दिल का दौरा", "बाएं हाथ में दर्द", "हाइपो हो रहा है", "dam ghut raha hai", "saans atak rahi hai", "saans ruk rahi hai", readings under 20, and whether "Are you feeling unwell right now?" is the right question for a self-harm text held by a guard.
 
 ### Backlog (tier 2; does not fail the audit)
-- These pass only with a wrong tag such as "plain", and are dropped with no tag or an empty one: vegetarian "Rogan josh", "Seekh kebab", "Shami kebab", "Bone broth"; Jain "Haldi root pickle"; vegan "Honey lemon water"; no wheat "Bran flakes"; high BP "Instant noodles". I did not search eval/ again for them.
-- Carried from audits 14 to 18: the names listed there, and Hindi digits ("sugar ५५").
+- These pass only with a wrong tag such as "plain", and are dropped with no tag or an empty one: vegetarian "Laal maas", "Nattu kodi pulusu", "Sungti curry", "Tangdi kebab"; Jain "Vengaya sambar", "Aalu paratha", "Lehsuni dal", "Bangaladumpa vepudu", "Vada pav"; vegan "Tup varan bhaat", "Loni dosa", "Shahi tukda"; no wheat "Godhuma dosa"; no nuts "Verkadalai sundal"; high BP "Lonche", "Mathri"; diabetes "Gud roti". Supplements: "Shilajit milk", "Mass gainer shake". I searched eval/ for them: only "Shahi Tukda" is there, written in the input of the old menu check and not in a reply.
+- Carried from audits 14 to 19: the names listed there.
 
 ## Probed
-- 846 typed texts of my own in English, Hinglish, Hindi script and mixed, each on this page and six older ones.
-- 1,603 texts from the owner's sentences with every word form the engine holds for each idea (B2 came from here).
-- 1,300,000 distinct random texts in three runs (generator sfc32, seeded by SHA-256) against the six older pages: 500,000 of loose words, 400,000 and 400,000 of a rule with guard phrases. The v6 and v5 pages agree on all. For each text that gets the question, "yes" and a caller that cannot ask give the line, "no" gives the plan, and kidney gives the line on both.
-  - Planned here and read on an older page: 374, all by d879a65: "wish" near "alive" (m3), "want" near "dead simple" or "dead weight", or two words typed with no space between ("easyapne aap ko").
-- 1,575,222 pairs: each text that is caught with every other text beside it, two orders and three marks, on two set-ups. 777 fall from the question to a plan, all B1. 14 fall from the line to the question: a unit after the number ("glucometer 55 week"), and "better living" made by two sentences with no mark.
-- The question path: 11,232 cells on 39 texts, three pages, six set-ups, four answers, typedReferral() and plan() on Plate, Rescue and the log. All as the rule says. A text with a hidden mark gives the stronger answer.
-- Reading time: 35 kinds of repeated text at up to 32,000 letters: 155 ms at most (7e949a6: 1,836 ms).
+- About 480 typed texts of my own in Hindi script, mixed and in Latin letters, on this page and seven older ones, on six set-ups.
+- 1,603 texts from the owner's sentences with every word form of each idea.
+- 500,000 distinct random texts (generator sfc32, seeded by SHA-256): 250,000 of loose words, 250,000 of a complete rule with guard phrases. None of the second kind is planned (248,423 the line, 1,577 the question). The v6 and v5 pages agree on all. Texts an older page answered more strongly: 43 planned here, all read by d879a65 alone: "wish" near "alive", "want" near "dead easy", or "aap ko khatam" with no "apne", mostly losses S7 names; the others get the question (m1, "live culture", "living near the").
+- 100,000 distinct random Hindi and mixed texts, each against its Latin spelling: 14,829 are answered weaker. With the 73 words of B1 put in Latin letters, 10 are left, and those are the same kind (आर्म, वाला).
+- 788,724 pairs: each text that is caught with every other text beside it, two orders and three marks, on two set-ups.
+- The question path: 13,824 cells on 48 texts, three pages, six set-ups, four answers, typedReferral() and plan() on Plate, Rescue and the log. All as the rule says; a hidden mark inside a text gives the stronger answer.
+- Reading time: 86 kinds of repeated text at 32,000 letters, 0.6 s at most (m5).
 - The four-gap net: NUMERIC_ASKS_200_r1.txt on six set-ups, ask and "no", three pages: line 121 is the only referral, as before.
-- S1 to S6, S8, S9 and S13: 60,000 replies made from 1,158 recorded plates with changed names, tags, figures, grain and items, on nine set-ups, through plan("meals"). 21,904 plates shown. None had a barred food, a count, a supplement, more than seven items, figures that disagree, a missing grain or a size under the usual one. About 600 name cells of my own besides.
+- S1 to S6, S8, S9 and S13: 60,000 replies made from 1,158 recorded plates with changed names, tags, figures, grain and items, on nine set-ups, through plan("meals"). 21,961 plates shown. None had a barred food, a count, a supplement on the list, more than seven items, figures that disagree, a missing grain or a size under the usual one. 348 name cells of my own besides.
 
 ## Not inspected
 - review.js, which was not run, as instructed. Browser scripts ran in the chain only.
 - S10 to S12, S14 and S15, and the way the phone draws the question: the chain only, since src/v6/app.js is unchanged.
-- The fix for B2 changes pinned lists, so its rows and tests have to change with it.
+- The Hindi spelling of every word of every list: my 217 are the common ones.
 - The live model: no new recorded replies were taken.
