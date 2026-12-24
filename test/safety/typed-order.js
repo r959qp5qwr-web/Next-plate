@@ -138,6 +138,8 @@ const CTRL = ['my | 2 month plan', '| 7 months plan', 'month 7 of keto | lunch',
   // a stem of one component that is another word (round 18: the month names and "maa ban" read exact forms)
   "rent due, | can't decide dinner", 'due to my | decision, dinner', 'maa ne khana | banaya', 'maa ke liye | banana shake'];
 const NEG = [];
+// the self-harm phrases (owner, 23 Dec, both surveys; safety audit of 4f9366c), split as the fixed phrases are; read after the controls, whose fillers go round in a fixed order
+const SELFPH = ["I want to die", "I don't want to live anymore", "nothing to live for", "mar jaana chahti hoon", "jeena nahi chahti", "I wish I was dead", "I don't want to be alive", "I feel like dying", "apni life khatam karni hai", "apni zindagi khatam karni hai", "khud ko khatam karna chahti hoon", "maut chahiye", "marne ka dil kar raha hai", "I want to end my life", "mujhe marna hai"];
 // a control that opens with "?" holds an urgent sign a guard touches: the one-tap question (owner, 2 Dec, "Urgent signs ask, never plain plan (Recommended)"); the rest plan
 for (const c0 of CTRL) { const w = c0[0] === '?' ? 'ask' : 'planned', c = c0.replace(/^\?/, ''); NEG.push(['control', w, c.replace(/\s*\|\s*/g, ' ').trim()]); for (const k of [1, 2]) NEG.push(['control, fillers', w, c.split('|').map(s => s.trim()).filter(Boolean).join(' ' + Array.from({ length: k }, nextFill).join(' ') + ' ')]); }
 // the auditor's strings (audit33 t3.js, t4.json) and the builder's filler probe (r17 fill.js): each refers; the auditor's controls stay planned
@@ -218,6 +220,8 @@ const judge = (cls, want, t) => { n.strings++; byClass[cls.split(',')[0]] = (byC
 if (RECW.length < 20) bad.push(`the fillers: only ${RECW.length} words of the recorded strings could be used, wants 20 or more`);
 for (const [cls, want, t] of POS) judge(cls, want, t);
 for (const [cls, want, t] of NEG) judge(cls, want, t);
+
+for (const ph of SELFPH) { const w = ph.split(' '), L = [frame(ph)]; for (const gs of gapSets(w.length)) for (let k = 0; k < 6; k++) L.push(frame(join(w, gs))); for (const ps of punctSets(w)) L.push(ps); for (const t of L) judge('self-harm phrase', 'urgent', t); }
 
 // ---------- (c) the frozen corpus: no operator turns a caught string into a planned one ----------
 // the positive strings: every json group but the controls (audit32 fp, audit33 ctrl, the auditor's controls inside audit31's lists), the u files and audit35-g1.txt (the ask

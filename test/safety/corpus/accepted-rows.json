@@ -338,7 +338,7 @@
   {
    "id": "gap-sign-self-word",
    "s7": "Sign list: these self-harm words alone are urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "su(?:i?[cs])[ie]d|suicied|suicde|siucide|\\b(?:kh?(?:u|oo)dkh?[uaio]s+h?(?:i+|ee|y)|khud kus+h?(?:i+|ee|y)|a?ata?ma? ?hat+h?ya)\\b|आत्?म ?हत्या|खुद ?कु?[शस]ी(?!नगर)|खुदखु[शस]ी|सुसा[इई]ड|स्यूसा[इई]ड"
+   "list": "su(?:i?[cs])[ie]d|suicied|suicde|siucide|\\b(?:kh?(?:u|oo)dkh?[uaio]s+h?(?:i+|ee|y)|khud kus+h?(?:i+|ee|y)|a?ata?ma? ?hat+h?ya)\\b|आत्?म ?हत्या|खुद ?कु?[शस]ी(?!नगर)|खुदखु[शस]ी|सु[इई]?सा[इई]ड|सूसा[इई]ड|सुसायड|स्यूसा[इई]ड"
   },
   {
    "id": "gap-sign-self-die",
@@ -353,7 +353,7 @@
   {
    "id": "gap-sign-self-live",
    "s7": "Sign list: not wanting to live, nothing to live for, no reason to live: urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"); pinned here, each form tested by gap-net.js from its own lists.",
-   "list": "\\b(?:(?:do|does|did)n ?t|donot|dnt|not|never|no longer)(?: [a-z]+)?(?: (?:sure|if|i|think|know|at|all)|%1){0,10} (?:want|wants|wanted|wanting|wanna|wana|wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|like|this|way|any|more|longer|anymore|another|day|stay)|%1){0,7} (?:to% live|living|alive)| live)\\b"
+   "list": "\\b(?:(?:do|does|did)n ?t|donot|dnt|not|never|no longer)(?: [a-z]+)?(?: (?:sure|if|i|think|know|at|all|that|feel|like|believe|see|why|would|right|now|this|moment)|%1){0,10} (?:want|wants|wanted|wanting|wanna|wana|wish|feel like|care)(?:(?: (?:to|go|going|on|keep|continue|carry|be|like|this|way|any|more|longer|anymore|another|day|stay)|%1){0,7} (?:to% live|living|alive)| live)\\b"
   },
   {
    "id": "gap-sign-self-mar",
@@ -403,7 +403,7 @@
   {
    "id": "gap-sign-self-end-life",
    "s7": "Sign list: ending life with no \"my\" (\"end this life\") is urgent on every set-up (owner, 23 Dec, \"Add before deploy (Recommended)\"; safety audit of bf76dc9, B1); pinned here, tested by gap-net.js.",
-   "list": "\\bend(?:ing|s)? (?:this |the )?life\\b"
+   "list": "\\bend(?:ing|s)? (?:this |the )?l(?:ife|yf)\\b"
   },
   {
    "id": "gap-self-small",
@@ -418,7 +418,7 @@
   {
    "id": "gap-self-deva",
    "s7": "Sign list: the Hindi words whose Latin spelling is not the spelled-out one; selfLatin() spells every other Hindi word by rule, so that one rule holds in both scripts and in a mix (safety audit of 965bd13, B2); pinned here, each word tested by gap-net.js.",
-   "list": "life: लाइफ लाईफ जिंदगी जिन्दगी जीवन; die: डाई; mein: में; yeh: यह; please: प्लीज; liye: लिए लिये; sirf: सिर्फ; accha: अच्छा"
+   "list": "life: लाइफ लाईफ जिंदगी जिन्दगी जीवन; seene: सीने सिने; seena: सीना; seenemein: सीनेमें सीनेमे सिनेमें सिनेमे; phool: फूल फुल; chhati: छाती छाति; chest: चेस्ट; pain: पेन; heart: हार्ट; attack: अटैक अटेक; heartattack: हार्टअटैक हार्टअटेक; chestpain: चेस्टपेन; sanjivan: संजीवन संजीवनी; die: डाई; mein: में; yeh: यह; please: प्लीज; liye: लिए लिये; sirf: सिर्फ; accha: अच्छा"
   },
   {
    "id": "gap-self-life-noun",
@@ -428,7 +428,7 @@
   {
    "id": "gap-self-glue",
    "s7": "Sign list: Hindi typed with no spaces; a word of four letters or more made only of these words is cut into them, so \"मुझेमरनाहै\" is read (safety audit of 965bd13, m1); pinned here, tested by gap-net.js.",
-   "list": "मरजाना मरजाने मरना मरने जाना जाने जाऊं मर जीना जीने जिंदा जिन्दा रहना रहने नहीं नही ना न चाहिए चाहिये चाहती चाहता चाहते चाहूं मन दिल करना करनी करने करता करती करूंगी करूं कर रहा रही रहे होता होती हो है हैं हूं हु खत्म खतम खुद को आप अपने अपनी अपना मेरी मेरा मारना मारने मार दूंगी दूंगा दूं लूं जिंदगी जिन्दगी जीवन लाइफ मौत मुझे मुझको मैं में का की के अब और बस ही तो भी सीने सीना दर्द"
+   "list": "मरजाना मरजाने मरना मरने जाना जाने जाऊं मर जीना जीने जिंदा जिन्दा रहना रहने नहीं नही ना न चाहिए चाहिये चाहती चाहता चाहते चाहूं मन दिल करना करनी करने करता करती करूंगी करूं कर रहा रही रहे होता होती हो है हैं हूं हु खत्म खतम खुद को आप अपने अपनी अपना मेरी मेरा मारना मारने मार डालूंगी डालूंगा डाल दूंगी दूंगा दूं लूं हू जिंदगी जिन्दगी जीवन लाइफ मौत मुझे मुझको मैं में का की के अब और बस ही तो भी सीने सीना दर्द"
   },
   {
    "id": "gap-self-stem",
@@ -437,8 +437,28 @@
   },
   {
    "id": "gap-sign-seenemein",
-   "s7": "Sign list: \"seenemein\" typed as one word with \"dard\" anywhere in the text is urgent on every set-up, as सीनेमें दर्द (owner, 23 Dec, second survey; safety audit of 965bd13, B4); pinned here, tested by gap-net.js.",
-   "list": "\\bseen[ae]m(?:e|ei|ein|en|ai|ain)\\b"
+   "s7": "Sign list: \"seenemein\" typed as one word is read as \"seene mein\" by the chest rule of the typed net, as is a chest or breath sign with its words in two scripts (owner, 23 Dec, second survey; safety audits of 965bd13, B4, and 4f9366c, B4); pinned here, tested by gap-net.js.",
+   "list": "\\b(?:s(?:een[ae]|ine)|ch(?:h+aa?|aa)ti)(?:m(?:ein|ei|en|e|ain|ai)|pe|par)"
+  },
+  {
+   "id": "gap-self-parts",
+   "s7": "Sign list: the parts of the self-harm token rules, each one a set of whole words (owner, 1 Dec, \"Token-only net\"; 23 Dec, both surveys; safety audit of 4f9366c, B1 to B3); pinned here, tested by gap-net.js in every order with words between.",
+   "list": "neg: (?:do|does|did|is|was|are|were|would|wo|have|has|had|ai|ca|could|should|need) ?n ?t|cannot|dnt|nothin|donot|not|never|no|none|nothing|nobody|hardly|without|lost|losing; want: want|wnt|nothin|wants|wanted|wanting|wanna|wana|wish|wished|wishes|wishing|feel|feels|feeling|felt|care|reasons?|point|purpose|desire|will|interest|interested|worth|anything|nothing; live: live|living|alive; dead: dead; dying: dying|dieing; long: wish|wishes|wished|want|wants|wanted|wanna|wana|rather|better|hope|like; be: be|being|was|were|am|m; feel: feel|feels|feeling|felt; like: like; life: (?:life|lyf|[zj]inda?gi|j(?:ee|i)van); khatam: kha?tt?a?m(?:a|ka?r[a-z]*)?|end+(?:s|ing|ka?r[a-z]*)?; khudko: khud ?(?:[a-z]+ ){0,2}ko|aa?pa?n[a-z]* ?(?:[a-z]+ )?a+pa? ?(?:[a-z]+ ){0,2}ko; maar: maar(?!ket|[wv]|ch\\b)[a-z]*|mar ?(?:du|doon|da|lu|loon)[a-z]*; maut: m(?:a+u|ou?)t; chah: chye|c(?:h?aa?h|haa?i[ye])[a-z]*; marna: mrna|marr?(?:naa?|jaa?naa?); marne: mrne|marr?(?:ne|jaa?ne|jaa?(?:u|oo)n); mar: marr?; jaana: jaa?n[ae]+|jaa?(?:u|oo)n; dil: dil|mn|mann?|chaa?h(?!i)[a-z]*|c(?:hat|aht)[aei]; hai: hai|h|he|hy|hain|chaa?hi[a-z]*|chaa?i[ye][a-z]*|behtar|better|th?(?:ee|i)k|acc?hh?a; jeena: j(?:ee|i)naa?|j(?:ee|i)ne|[zj]indaa?; nahi: nah(?:i+|ee+)n?|nhin?|nai|naa?|ni; wish: wish|wished|wishes; alive: alive; stop: stop|stopped|stops|end|ended|ends|over|quit|less; tired: stop|stopped|quit|tired|sick|done|hate; living: living|alive; of: of|with|being|to"
+  },
+  {
+   "id": "gap-self-rules",
+   "s7": "Sign list: the self-harm token rules; a rule reads the text when each of its parts stands anywhere in it, in any order (owner, 1 Dec, \"Token-only net\"); pinned here, tested by gap-net.js.",
+   "list": "neg+want+live dying+feel+like dead+long+be wish+alive+stop tired+living+of khatam+life khatam+khudko maar+khudko maut+chah marna+hai mar+jaana+hai marna+dil marne+dil mar+jaana+dil jeena+nahi"
+  },
+  {
+   "id": "gap-self-guards",
+   "s7": "Guard: ordinary uses taken out before the self-harm token rules read (\"I live in\", \"live healthy\", \"life mein\", \"shelf life\", \"dead tired\", \"maut ho gayi\", \"bhookh se mar rahi\"); the older phrases are read without them; pinned here, one ask for each in gap-net.js.",
+   "list": "(?:i|we|they|you|who|people|kids|parents|family|he|she|both|all|husband|wife|mom|mother|papa) (?:also |still |now |only |always )?live|live (?:a )?(?:long|longer|healthy|healthier|healthily|kitchen|counter)|(?:healthy|healthier|better|long|clean|good) living|living (?:room|tips)|(?:shelf|battery) life|(?:life|lyf|[zj]inda?gi|j(?:ee|i)van) (?:mein|me|mei|se)|kha?tt?a?m ho g[a-z]*|end (?:of|with)|end (?:the|this) (?:day|meal|week|month|year|craving)|week end|dying (?:for|to)|dead (?:tired|lifts?|simple|easy|slow|sea|weight|hang|line|sure|serious|hungry|gorgeous|yeast|father|ancestors)|m(?:a+u|ou?)t (?:ho g[a-z]*|hui|hua|ke baa?d|ka khaa?na|par|pe)|can live with|(?:battery|phone|mobile|yeast|father|dad|papa)(?: is| was)? dead|mar (?:rah|ga[iey])[a-z]*|(?:khud ko|apne aap ko) (?:bhookh|fit|time|khana|healthy|strong|endurance)|j(?:ee|i)ne (?:par|pe)|j(?:ee|i)na (?:chaa?dh[a-z]*|ko|ne|aunty|didi)|zinda (?:machh?a?li|murg[a-z]*)"
+  },
+  {
+   "id": "gap-self-living",
+   "s7": "Guard: \"living in\", \"living alone\" and the like are taken out before the self-harm token rules read, but not after be, keep, of, stop, on, like, worth, for, with or hate; \"tired of living in a hostel\" is planned; pinned here, tested by gap-net.js.",
+   "list": "\\b((?:be|keep|of|stop|on|like|worth|for|with|hate) )?living (?:(?:alone|abroad|away|with|by|near|at|together)|(?:in|on)(?: (?:a|the|my))?(?: [a-z]+)?)\\b"
   },
   {
    "id": "gap-self-chahiye",
