@@ -1279,7 +1279,7 @@ function devaLatin(w){var T=[],i,c,k;c=devaWord(w);if(c)return c;
   i=T.length-1;if(i>0&&!T[i][3]&&!T[i][2])T[i][1]="";
   for(i=T.length-2;i>0;i--)if(!T[i][3]&&T[i][1]&&!T[i][2]&&T[i-1][1]&&T[i+1][1]&&T[i+1][0])T[i][1]="";
   k=T.map(function(x){return x[0]+x[1]+x[2];}).join("");return k.length>2?k.replace(/aa$/,"a"):k;}
-/* two Hindi words that are one word of a list ("सी सेक्शन", "पी पी 60", "55 एम जी/डी एल"), and "फेंट" as whisk ("दही फेंट कर", not "फेंट कर गिर गई" or "फेंट के बाद"), which is not "faint" (safety audit of 13fcfd4, B3, m1, m2) */
+/* two Hindi words that are one word of a list ("सी सेक्शन", "पी पी 60", "55 एम जी/डी एल"), and "फेंट" as whisk ("फेंट लो", not "फेंट कर गिर गई" or "फेंट के बाद"), which is not "faint" (safety audit of 13fcfd4, B3, m1, m2) */
 var DEVAJOIN=[["सी[ -]?सेक्शन"," c section "],["पी पी(?= ?[0-9])"," pp "],["एम जी"," mg "],["डी एल"," dl "],["फेंट(?= ?(?:कर|के|लो|लें|ले|दो|दें|ते|ना)(?![\u0900-\u097F])(?! *(?:बाद|ग|बैठ)))"," whisk "]].map(function(x){return [new RegExp("(^|[^\u0900-\u097F])"+x[0]+"(?![\u0900-\u097F])","g"),"$1"+x[1]];});
 function selfLatin(s){return DEVAJOIN.reduce(function(a,x){return a.replace(x[0],x[1]);},s.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902")).replace(/[\u0900-\u097F]+/g,function(w){var x=w;if(w.length>3&&!devaWord(w))x=w.replace(w.replace(SELFGX,"")===""?SELFGX:SELFSX," $& ");
   return " "+x.replace(/[\u0900-\u097F]+/g,devaLatin)+" ";}).replace(/ +/g," ");}
