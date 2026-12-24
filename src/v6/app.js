@@ -269,7 +269,8 @@ function unwellCardR(r){return unwellCard("unwell-card-r",r.ask,function(){UI.rr
 /* the spoken line for a card that answers typed text: the urgent line, the referral or the one-tap question, in the card's own words (Critic round 46, F2: Plate and Rescue drew them and said nothing).
    The next answer that is no such card takes its words away; words written there since by something else stay */
 function referSaid(r){return (r.urgent?URGENTLINE+" ":"")+(r.read||SAFETY);}
-var SAIDCARD="";function sayCard(t){var n=$("said");if(t)n.textContent=t;else if(SAIDCARD&&n.textContent===SAIDCARD)n.textContent="";SAIDCARD=t||"";}
+var SAIDCARD="";
+function sayCard(t){var n=$("said");if(t)n.textContent=t;else if(SAIDCARD&&n.textContent===SAIDCARD)n.textContent="";SAIDCARD=t||"";}
 function referHead(e,r){if(r.urgent){e.appendChild(el("h2","urgent",URGENTLINE));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
 /* Every tap that shows a composed state or writes the log goes through act() (safety round 5): the day is checked first (S12), then the
    composed result the tap would make (S5, S6). test/safety/check.js reads app.js and fails if a click handler that logs or clears does not. */
@@ -490,6 +491,8 @@ function unAsk(){if(STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0
    skipped (second screen review, R2-B3 037: dinner logged early must not close a day whose lunch is still open) */
 function nextOpen(){var i=SLOTS.indexOf(C.meal),j;for(j=i+1;j<4;j++)if(!slotOf(SLOTS[j]))return SLOTS[j];
   for(j=0;j<i;j++)if(SLOTS[j]!=="snack"&&!slotOf(SLOTS[j]))return SLOTS[j];for(j=0;j<i;j++)if(!slotOf(SLOTS[j]))return SLOTS[j];return null;}
+/* the message once a meal is counted; when no meal is left open that day it stops at the first sentence (owner, 24 Dec) */
+function countedLine(meal){return "Counted for "+mealName(meal).toLowerCase()+"."+(nextOpen()?" Your next meals adjust to it.":"");}
 /* the meal to plan next: when under 120 kcal is left for the snack, the next main meal still open comes first (owner, 14 Nov, option survey).
    What is left for the snack is the day's kcal left after the meals eaten, less what the main meals still open after it usually take; the
    snack's own target is small by design, so it is not the test (second screen review, R2-B2 021-1). After a skipped meal on insulin or sugar
@@ -815,7 +818,7 @@ function heroCard(m,v,r){
   nx.addEventListener("click",act(null,function(){if(total>1){logEv("next",{title:m.title});UI.sel=(UI.sel+1)%total;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();}else makePlates("");}));
   var tr=btn("btn","Change the mix","lab","try");tr.addEventListener("click",function(){show("build");});
   var hv=btn("btn primary","I'll have this","check","have");
-  hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[]});unAsk();render();$("scroll").scrollTop=0;toast("Counted for "+mealName(C.meal).toLowerCase()+". Your next meals adjust to it.");}));
+  hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[]});unAsk();render();$("scroll").scrollTop=0;toast(countedLine(C.meal));}));
   add(acts,hv,nx,medsHeld()?null:tr);card.appendChild(acts);   /* under the hold the Builder shows the hold card: no "Change the mix" (Critic round 44, c1) */
   card.appendChild(logRow());
   return card;
@@ -1083,7 +1086,7 @@ function renderRescue0(){
       UI.rmoves[k]=!UI.rmoves[k];render();}));mv.appendChild(b);});
   v.appendChild(mv);
   var rm=r.meal||C.meal,had=btn("btn primary","I had this, for "+mealName(rm).toLowerCase(),"check","rescue-had");   /* logged to the meal it was worked out for */
-  had.addEventListener("click",act(function(){var w=rescueWhy(r,UI.rmoves);if(w)UI.rmoves={};return w;},function(){clearSlot(rm);logEv("rescued",{title:d.name,kcal:a.kcal,protein:a.protein,carbs:a.carbs,fats:a.fats,fiber:a.fiber},rm);UI.rres=null;UI.rtext="";pickMeal(rm);show("plate");toast("Counted for "+mealName(rm).toLowerCase()+". Your next meals adjust to it.");}));
+  had.addEventListener("click",act(function(){var w=rescueWhy(r,UI.rmoves);if(w)UI.rmoves={};return w;},function(){clearSlot(rm);logEv("rescued",{title:d.name,kcal:a.kcal,protein:a.protein,carbs:a.carbs,fats:a.fats,fiber:a.fiber},rm);UI.rres=null;UI.rtext="";pickMeal(rm);show("plate");toast(countedLine(rm));}));
   v.appendChild(had);
   v.appendChild(el("p","fine","Numbers are estimates for the dish as usually served. Restaurants vary."));
 }
@@ -1185,7 +1188,7 @@ function renderSheet(){
     c.appendChild(el("p","tsub",r.protein+"\u00A0g protein · "+r.carbs+"\u00A0g carbs · "+r.fats+"\u00A0g fats · "+r.fiber+"\u00A0g fibre (an estimate)"));
     if(r.assumed)c.appendChild(el("p","fine","Assumed: "+r.assumed));
     var row=el("div","pick-acts"),fix=btn("btn","Change it",null,"log-fix");fix.addEventListener("click",function(){UI.lres=null;renderSheet();});
-    var ok=btn("btn primary","Yes, count it","check","log-ok");ok.addEventListener("click",act(null,function(){clearSlot(C.meal);logEv("other",{title:r.title,text:UI.ltext,kcal:r.kcal,protein:r.protein,carbs:r.carbs,fats:r.fats,fiber:r.fiber});unAsk();UI.lres=null;UI.ltext="";closeSheet();render();$("scroll").scrollTop=0;toast("Counted for "+mealName(C.meal).toLowerCase()+". Your next meals adjust to it.");},closeSheet));
+    var ok=btn("btn primary","Yes, count it","check","log-ok");ok.addEventListener("click",act(null,function(){clearSlot(C.meal);logEv("other",{title:r.title,text:UI.ltext,kcal:r.kcal,protein:r.protein,carbs:r.carbs,fats:r.fats,fiber:r.fiber});unAsk();UI.lres=null;UI.ltext="";closeSheet();render();$("scroll").scrollTop=0;toast(countedLine(C.meal));},closeSheet));
     add(row,fix,ok);c.appendChild(row);sh.appendChild(c);return;}
   c.setAttribute("aria-label","My food");
   sheetHead(c,"My food","Done",function(){if(bodyNeed()){var nd=$("body-need"),t=nd&&!nd.hidden?nd:["age","cm","kg"].map(function(k){return $("body-"+k);}).filter(function(i){return i&&i.value&&bodyRead(i.id.slice(5),i.value).good===false;})[0]||nd;if(t){t.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});t.focus({preventScroll:true});}return;}closeSheet();});

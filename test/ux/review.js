@@ -33,6 +33,7 @@ const NOTSAVED = (p) => p.evaluate(() => { const l = document.getElementById('no
   return { line: l ? l.innerText.trim() : '', inView: !!r && r.top >= sr.top - 0.5 && r.bottom <= Math.min(innerHeight, sr.bottom, ...bars) + 0.5, toast: t && !t.hidden ? document.getElementById('toasttxt').textContent : '', said: document.getElementById('said').textContent }; });
 // Critic round 46, F2: a card that answers typed text is in the spoken line, in its own words, the urgent line first
 const URGLINE = 'If you feel unwell now, contact your doctor or emergency care.', REFLINE = 'Your coach and doctor should plan this with you.', UNWELLLINE = 'Are you feeling unwell right now?';
+const COUNTED = async (p, want) => { const s = await p.evaluate(() => document.getElementById('toasttxt').textContent); if (s !== want) throw new Error('the counted message is "' + s + '", want "' + want + '"'); };   // it stops at the first sentence when no meal is left open (owner, 24 Dec)
 const SAIDIS = async (p, want, what) => { const s = await p.evaluate(() => document.getElementById('said').textContent); if (s !== want) throw new Error(what + ' is not in the spoken line: "' + s + '", want "' + want + '"'); };
 // a finding, not a stop: the state is still measured, so the toast check (toast-covers) runs on the same screen
 const NOTSAVEDOK = (p, r, what) => { if (r.line !== SAVEFAIL || !r.inView || r.toast.indexOf('Not saved') >= 0 || r.said.indexOf(SAVEFAIL) < 0) (p.__late = p.__late || []).push({ rule: 'notice-twice', el: '#not-saved', detail: what + ': the not-saved line is not the one notice in view, or the spoken line does not say it: ' + JSON.stringify(r) }); };
@@ -723,13 +724,13 @@ const STATES = [
     const t = await p.evaluate(() => (document.querySelector('#v-plate .logged .dish') || {}).textContent || '');
     if (!/in place of (?:charred )?paneer tikka/.test(t)) throw new Error('the meal logged after a swap does not name it (' + t + ')'); }],
   ['plate-reopened', seed(), async (p, h) => { await h.plate(p); await p.click('#have'); await h.settle(900); await p.click('#slot-change'); await h.settle(250); }],
-  ['plate-last-meal', seed(), async (p, h) => { await h.plate(p); await p.click('#meal-dinner'); await h.plate(p); await p.click('#have'); await h.settle(900);
+  ['plate-last-meal', seed(), async (p, h) => { await h.plate(p); await p.click('#meal-dinner'); await h.plate(p); await p.click('#have'); await h.settle(900); await COUNTED(p, 'Counted for dinner. Your next meals adjust to it.');
     // second screen review, R2-B3 037: dinner logged while lunch is open offers lunch, and the day is not called over
     const r = await p.evaluate(() => ({ go: ((document.getElementById('slot-next') || {}).textContent || '').trim(), d: (document.getElementById('directive') || {}).textContent || '' }));
     if (r.go !== 'Plan lunch' || /every meal for today/.test(r.d)) throw new Error('after dinner, with lunch open, the card offers "' + r.go + '"' + (/every meal/.test(r.d) ? ' and the day is called over' : '')); }],
   // R2-B3 037: "That is every meal for today" only when all four meals are logged or skipped
   ['plate-day-done', seed({ ev: week.concat([bf, { t: NOW - 1.5 * H, type: 'had', meal: 'lunch', title: 'Rajma, jeera rice and salad', kcal: 520, protein: 22, carbs: 70, fats: 14, fiber: 12 }, { t: NOW - 0.5 * H, type: 'skipped', meal: 'snack' }]) }),
-    async (p, h) => { await p.click('#meal-dinner'); await h.plate(p); await p.click('#have'); await h.settle(900);
+    async (p, h) => { await p.click('#meal-dinner'); await h.plate(p); await p.click('#have'); await h.settle(900); await COUNTED(p, 'Counted for dinner.');
     const r = await p.evaluate(() => ({ go: !!document.getElementById('slot-next'), d: (document.getElementById('directive') || {}).textContent || '' }));
     if (r.go || !/That is every meal for today\./.test(r.d)) throw new Error('with every meal logged or skipped the day is not closed (' + r.d.slice(0, 80) + ')'); }],
   ['plate-bp', seed({ p: Object.assign({}, P, { health: 'bp' }) }), async (p, h) => { await h.plate(p); }],
