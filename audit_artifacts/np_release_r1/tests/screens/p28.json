@@ -1,0 +1,59 @@
+{
+ "nolink": {
+  "text": "NEXT PLATE\n\nSun, 20 Dec\n\nOpen the link your coach sent you on WhatsApp once. After that, this phone remembers it.\n\nLost it? Ask your coach to send it again.",
+  "controls": [],
+  "title": "Next Plate",
+  "desc": "none",
+  "og": [],
+  "manifest": false
+ },
+ "first": {
+  "url": "https://www.nextplate.in/",
+  "said": "Your coach's link is saved on this phone.",
+  "sent": [
+   {
+    "hasKey": true,
+    "k": "/api/meals"
+   },
+   {
+    "hasKey": true,
+    "k": "/api/tune"
+   }
+  ]
+ },
+ "reopen": {
+  "text": "NEXT PLATE Fri, 25 Dec My food: Vegetarian · South Breakfast Lunch Snack Dinner Vegetarian Close to your target: 95 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Gra",
+  "sentAnother": [
+   {
+    "hasKey": true,
+    "k": "/api/tune"
+   },
+   {
+    "hasKey": true,
+    "k": "/api/tune"
+   }
+  ]
+ },
+ "chromeAfterWhatsApp_bare": "NEXT PLATE Fri, 25 Dec Open the link your coach sent you on WhatsApp once. After that, this phone remembers it. Lost it? Ask your coach to send it again.",
+ "chromeAfterWhatsApp_link": "NEXT PLATE Fri, 25 Dec Your next plate, every meal Three short steps, asked once and kept on this phone. Your answers, never your name, go to Google Gemini to plan each plate. The rest it learns from ",
+ "link #k=dummy-code": {
+  "shows": "NEXT PLATE Fri, 25 Dec Open the link your coach sent you on WhatsApp once. After that, this phone remembers it. Lost it? Ask your coach to s",
+  "kept": ""
+ },
+ "link ?K=dummy-code": {
+  "shows": "NEXT PLATE Fri, 25 Dec Open the link your coach sent you on WhatsApp once. After that, this phone remembers it. Lost it? Ask your coach to s",
+  "kept": ""
+ },
+ "link ?k=dummy-code.": {
+  "shows": "NEXT PLATE Fri, 25 Dec Your next plate, every meal Three short steps, asked once and kept on this phone. Your answers, never your name, go t",
+  "kept": "dummy-code."
+ },
+ "link ?k=": {
+  "shows": "NEXT PLATE Fri, 25 Dec Open the link your coach sent you on WhatsApp once. After that, this phone remembers it. Lost it? Ask your coach to s",
+  "kept": ""
+ },
+ "bad code": "Breakfast Lunch Snack Dinner Couldn't reach Next Plate just now. Check your signal. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 / 74 g Energy today 0 / 1280 kcal Fibre ",
+ "bad code2": "Breakfast Lunch Snack Dinner Couldn't reach Next Plate just now. Check your signal. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 / 74 g Energy today 0 / 1280 kcal Fibre ",
+ "limit": "Breakfast Lunch Snack Dinner Couldn't reach Next Plate just now. Check your signal. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 / 74 g Energy today 0 / 1280 kcal Fibre ",
+ "limit2": "Breakfast Lunch Snack Dinner Couldn't reach Next Plate just now. Check your signal. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 / 74 g Energy today 0 / 1280 kcal Fibre "
+}

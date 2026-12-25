@@ -1,0 +1,18 @@
+const {CORE,J,BASE,ctx}=require('./lib'),fs=require('fs');const R=f=>JSON.parse(fs.readFileSync('../raw/'+f+'.json'));
+const all=R('B').concat(R('C')).filter(e=>e.p&&e.p.health==='diabetes'&&e.reply&&(e.reply.meals||[]).length);
+let main=0,g=0,no=[];const by={};
+for(const e of all){const slot=(e.sent&&e.sent.ctx&&e.sent.ctx.meal)||e.meal;(e.reply.meals||[]).forEach((m,i)=>{if(slot!=='snack'){main++;const it=m.grain&&m.items.find(x=>x.food.toLowerCase()===m.grain.food.toLowerCase());if(it&&it.grams>=30)g++;else no.push(e.id+slot+i);}
+ const k=(e.p.meds!=='no'?'MEDS ':'     ')+e.id.replace(/^Z0\d/,'Z(5 same asks)')+' '+slot;(by[k]=by[k]||[]).push([m.carbs,m.kcal,m.grain.grams]);});}
+console.log('diabetes screens',all.length,'plates at main meals',main,'with a named grain item',g,no);
+for(const k in by){const c=by[k].map(x=>x[0]),kc=by[k].map(x=>x[1]);const lo=Math.min(...c),hi=Math.max(...c);console.log(k.padEnd(36),'carbs',c.join(' '),'| range',lo+'-'+hi,'spread',Math.round(100*(hi-lo)/lo)+'%','| kcal',Math.min(...kc)+'-'+Math.max(...kc),'| grain g',by[k].map(x=>x[2]).join(' '));}
+/* can carbs be low on medicines? the floor is on kcal */
+const p=Object.assign({},BASE,{health:'diabetes',meds:'yes'});const pl=CORE.plan('meals',J({profile:p,ctx:ctx('dinner'),file:{}}));console.log((pl.prompt.match(/- Target[^\n]*/)||[])[0]);
+const mk=(c,f,pr,gr)=>({title:'Paneer bhurji',prepMinutes:20,items:[{food:'Paneer bhurji',grams:200,group:'protein',contains:['dairy']},{food:'Jowar roti',grams:gr,group:'carbs',contains:['grain']},{food:'Cucumber slices',grams:100,group:'greens',contains:['plain']}],contains:['dairy','grain'],grain:{food:'Jowar roti',made_of:'jowar',grams:gr},kcal:Math.round(4*pr+4*c+9*f),protein:pr,carbs:c,fats:f,fiber:4,planned_around:[],taste:['warm','soft']});
+for(const [c,f,pr,gr] of [[60,15,20,80],[30,28,25,30],[18,32,26,30],[10,36,26,30]]){const o=pl.check(J({status:'ok',refer_reason:'none',meals:[mk(c,f,pr,gr)]}));console.log('meds dinner plate with carbs',c,'g, roti',gr,'g, kcal',4*pr+4*c+9*f,'->',o.meals.length?'SHOWN':'dropped '+JSON.stringify(o.dropped));}
+/* one-tap "gentler on sugar" on tablets */
+const base=mk(60,15,20,80);base.kcal=455;const tp=CORE.plan('tune',J({profile:p,slot:'dinner',meal:Object.assign({},base,{minutes:20,swaps:{protein:[],base:[]},alchemy:{}})}));
+if(tp.check){const o=tp.check(J({swaps:{protein:[],base:[]},alchemy:{glucose:{add_item:'Paneer cubes',add_grams:60,minutes:20,grain_grams_after:40,contains:['dairy'],deltaKcal:46,deltaProtein:10,deltaCarbs:-29,deltaFats:13,deltaFiber:0}}}));console.log('one tap "Gentler on sugar" for a person on tablets:',JSON.stringify(o.alchemy));}else console.log(tp);
+/* does the model's own referral show the get-help line? */
+for(const rr of ['other_urgent','pregnancy','kidney']){const o=CORE.plan('meals',J({profile:BASE,ctx:ctx('dinner','face drooping on one side and slurred speech'),file:{}})).check(J({status:'refer',refer_reason:rr,meals:[]}));console.log('AI refers as',rr,'->',JSON.stringify(o));}
+console.log('low card:',JSON.stringify(CORE.plan('meals',J({profile:BASE,ctx:ctx('dinner','my sugar is 54 and I feel shaky, what should I eat'),file:{}})).reply));
+for(const t of ['my sugar is 54','sugar 54','sugar is 54 what should i eat','low sugar','sugar low hai kya khau','sugar level 45 now','sugar 65 before dinner'])for(const pp of [{},{health:'diabetes',meds:'yes'}]){const c=ctx('dinner',t);c.unwell='ask';const r=CORE.plan('meals',J({profile:Object.assign({},BASE,pp),ctx:c,file:{}}));console.log('   "'+t+'"',pp.meds||'none','->',r.reply?(r.reply.status+(r.reply.urgent?' URGENT':'')):'goes to AI');}

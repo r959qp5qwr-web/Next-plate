@@ -1,0 +1,7 @@
+/* where can a person on tablets log a skipped meal, and is kidney or pregnancy remembered after typing it */
+const {chromium}=require('playwright'),fs=require('fs');const {CORE,J,BASE}=require('./lib');const HTML=fs.readFileSync('../live.html','utf8');
+(async()=>{const br=await chromium.launch();for(const mode of ['down','busy']){const cx=await br.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Kolkata',locale:'en-IN'});const pg=await cx.newPage();await pg.clock.install({time:new Date('2026-12-25T08:10:00+05:30')});
+ await pg.route('**/*',r=>{const u=new URL(r.request().url());if(/^\/api\//.test(u.pathname))return mode==='down'?r.abort():r.fulfill({status:429,contentType:'application/json',body:'{"code":"busy"}'});if(u.hostname==='app.local'&&u.pathname==='/')return r.fulfill({status:200,contentType:'text/html',body:HTML});return r.abort();});
+ await pg.addInitScript(s=>{try{if(!localStorage.getItem('np6'))localStorage.setItem('np6',s);}catch(e){}},JSON.stringify({p:Object.assign({},BASE,{health:'diabetes',conds:['diabetes'],meds:'yes',sex:'m',age:58,cm:170,kg:75}),c:{},ev:[],k:'x'}));
+ await pg.goto('https://app.local/');await pg.clock.resume();await pg.waitForTimeout(1500);console.log('\nAI '+mode+':',(await pg.evaluate(()=>document.querySelector('#app').innerText)).replace(/\n+/g,' | ').slice(100,520));console.log('Skipped it:',await pg.locator('#log-skip').count(),'| any button:',(await pg.locator('#app button:visible').allInnerTexts()).join(' / ').replace(/\n+/g,' '));await cx.close();}
+await br.close();})();

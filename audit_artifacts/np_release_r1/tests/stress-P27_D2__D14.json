@@ -1,0 +1,80 @@
+{
+ "D14_private": {
+  "errors": [],
+  "says": "NEXT PLATE\n\nSun, 20 Dec\nIssue No. 354\n\nOpen the link your coach sent you on WhatsApp once. After that, this phone remembers it.\n\nLost it? Ask your coach to send it again."
+ },
+ "D14_full": {
+  "errors": [],
+  "day": {
+   "eaten": 520,
+   "target": 1580,
+   "meal": "Snack",
+   "mealKcal": 90
+  },
+  "says": [
+   "Not saved. This phone could not store that change.",
+   "Not saved. This phone could not store that change."
+  ]
+ },
+ "D14_drop": "Breakfast Lunch Snack Dinner Your ask “curd rice” didn't go through. Couldn't reach Next Plate just now. Check your signal. Showing the plates from before. Try again Vegetarian Close to your target: 90 / 100 20 min BREAKFAST LUNCH SNACK DINNER a third of the plate is veg Protein foods 156 g Vegetabl",
+ "D14_css": {
+  "plate": [
+   "askin 17px"
+  ],
+  "log": [
+   "askin 17px",
+   "login 17px"
+  ],
+  "rescue": [
+   "rin 17px"
+  ],
+  "food": [
+   "rin 17px",
+   "body-age 17px",
+   "body-cm 17px",
+   "body-kg 17px"
+  ],
+  "userSelectNone": 0
+ },
+ "D2_first": {
+  "58F knee pain, high BP, veg, South": {
+   "tapsIncludingThreeBoxes": 11,
+   "digitsTyped": 7,
+   "missed": [],
+   "plateShown": true,
+   "day": {
+    "eaten": null,
+    "target": null,
+    "meal": null,
+    "mealKcal": null
+   }
+  },
+  "46M sugar tablets, non-veg, East": {
+   "tapsIncludingThreeBoxes": 12,
+   "digitsTyped": 7,
+   "missed": [],
+   "plateShown": false,
+   "day": {
+    "eaten": null,
+    "target": null,
+    "meal": null,
+    "mealKcal": null
+   }
+  },
+  "34F Jain, no nuts, West": {
+   "tapsIncludingThreeBoxes": 12,
+   "digitsTyped": 7,
+   "missed": [],
+   "plateShown": true,
+   "day": {
+    "eaten": null,
+    "target": null,
+    "meal": null,
+    "mealKcal": null
+   }
+  }
+ },
+ "P27_setup": {
+  "ERR": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#body-age')\u001b[22m\n"
+ }
+}

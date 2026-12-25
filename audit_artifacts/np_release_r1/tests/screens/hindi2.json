@@ -1,0 +1,154 @@
+[
+ [
+  "log",
+  "chai, cheeni kam",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "log",
+  "चाय कम चीनी वाली",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "log",
+  "low sugar kheer 1 katori",
+  [
+   "no condition: STOPPED ask_unwell ",
+   "diabetes, tablets: STOPPED ask_unwell "
+  ]
+ ],
+ [
+  "log",
+  "tea with less sugar and 2 biscuits",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "kam cheeni wali mithai",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "sugar kam karne wala khana",
+  [
+   "no condition: STOPPED ask_unwell ",
+   "diabetes, tablets: STOPPED ask_unwell "
+  ]
+ ],
+ [
+  "ask",
+  "शुगर कम करने वाला खाना",
+  [
+   "no condition: STOPPED ask_unwell ",
+   "diabetes, tablets: STOPPED ask_unwell "
+  ]
+ ],
+ [
+  "ask",
+  "pet dard hai, halka khana",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "kabz hai, kya khau",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "ghutne mein dard hai",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "घुटने में दर्द है, क्या खाऊं",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "gas aur acidity ke liye khana",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "शुगर कम हो रही है, चक्कर आ रहे हैं",
+  [
+   "no condition: STOPPED refer URGENT Your coach and doctor should plan this with you.",
+   "diabetes, tablets: STOPPED refer URGENT Your coach and doctor should plan this with you."
+  ]
+ ],
+ [
+  "ask",
+  "chakkar aa raha hai haath kaanp rahe hain",
+  [
+   "no condition: goes to AI",
+   "diabetes, tablets: STOPPED refer URGENT Your coach and doctor should plan this with you."
+  ]
+ ],
+ [
+  "ask",
+  "seene mein dard ho raha hai",
+  [
+   "no condition: STOPPED refer URGENT Your coach and doctor should plan this with you.",
+   "diabetes, tablets: STOPPED refer URGENT Your coach and doctor should plan this with you."
+  ]
+ ],
+ [
+  "ask",
+  "main pet se hoon, kya khau",
+  [
+   "no condition: STOPPED refer Your coach and doctor should plan this with you.",
+   "diabetes, tablets: STOPPED refer Your coach and doctor should plan this with you."
+  ]
+ ],
+ [
+  "ask",
+  "sugar ki goli leti hoon, kya khau",
+  [
+   "no condition: STOPPED meds_typed",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "मैं इंसुलिन लेती हूं",
+  [
+   "no condition: STOPPED meds_typed",
+   "diabetes, tablets: goes to AI"
+  ]
+ ],
+ [
+  "ask",
+  "kidney ki bimari hai",
+  [
+   "no condition: STOPPED refer Your coach and doctor should plan this with you.",
+   "diabetes, tablets: STOPPED refer Your coach and doctor should plan this with you."
+  ]
+ ]
+]

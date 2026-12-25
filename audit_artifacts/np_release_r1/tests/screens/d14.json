@@ -1,0 +1,56 @@
+{
+ "full_from_start": {
+  "plate": true,
+  "says": "Not saved. This phone could not store that change.",
+  "errs": []
+ },
+ "full_later_log": {
+  "says": "Not saved. This phone could not store that change.",
+  "ticked": true,
+  "errs": [],
+  "afterReload": "lunch is gone"
+ },
+ "storage_blocked": {
+  "start": "NEXT PLATE Sun, 20 Dec Your next plate, every meal Three short steps, asked once and kept on this phone. Your answers, n",
+  "plate": true,
+  "says": "Not saved. This phone could not store that change.",
+  "errs": []
+ },
+ "private_reopen": {
+  "warnedAboutPrivate": false,
+  "nextTime": "NEXT PLATE Sun, 20 Dec Open the link your coach sent you on WhatsApp once. After that, this phone remembers it. Lost it? Ask your coach to send it again."
+ },
+ "line_lost": {
+  "ask": "r Your ask “masala dosa” didn't go through. Couldn't reach Next Plate just now. Check your signal. Showing the plates from before. Try again Vegetarian Close to your target: 95 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods ",
+  "askWordsKept": "masala dosa",
+  "logButtonThere": true,
+  "rescue": "03 · Rescue Eating out Couldn't reach Next Plate just now. Check your signal. Try again Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala with butt",
+  "rescueKept": "Butter chicken",
+  "wayBack": []
+ },
+ "no_line_at_open": {
+  "openWithNoSignal": "Error: page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n\u001b[2m  - waiting for navigatio"
+ },
+ "translate": {
+  "wrapped": 113,
+  "next plate": "ok",
+  "swap": "ok",
+  "I will have this": "ok",
+  "reopen": "ok",
+  "log sheet": "ok",
+  "count it": "ok",
+  "Builder": "ok",
+  "Builder +": "ok",
+  "Rescue tab": "ok",
+  "My food": "ok",
+  "tick dairy": "ok",
+  "Done": "ok",
+  "errs": [],
+  "newTextIsEnglish": "हि 03 · Rescue\n\nहि Eating out\n\nहि 876 kcal and 52 g protein are left today. Name"
+ },
+ "copy": {
+  "sel": "Breakfast\n\nLunch\n\nSnack\n\nDinner\nVegetarian\nClose to your target: 95 / 100\n25 min\nBREAKFAST\nLUNCH\nSNACK\nDINNER\nProtein foods\n260 g\nVegetables\n250 g\nGrains and starch\n120 g\nearthytangycrunchy\n\nKala chana sundal with steamed brown rice\nKala chana sundal, keerai kootu, steamed brown rice, cucumber tomato kosumalli and set curd\n\nPlanned around: gentle weight loss · different from breakfast · 5 hours since the last meal\n\nNutrients in this plate\n\nProtein\n\n25\ng\nCarbs\n\n76\ng\nFats\n\n13\ng\nEnergy\n\n518\nkcal\nFibre\n\n15\ng\nSugar rise\n\nModerate\nOne-tap changes\n\n\nMore protein\n\nGentler on sugar\n\n10-minute version\n\nEasy on the gut\nWhat to serve\n\n\nSwap\n160g\nKala chana sundal\n150g\nKeerai kootu\n120g\nSteamed brown rice\n100g\nCucumber tomato kosumalli\n100g\nSet curd\n\nI'll have this\n\nNext plate (1 of 3)\n\nChange the mix\n\nI had something else\n\nSkipped it\nWhy this plate, today\nPlanned around gentle weight loss, different from breakfast and 5 hours since the last meal. Your lunch should carry about 480 kcal and 24 g protein; this plate gives about 518 kcal and 25 g.\n\nAlso for lunch\n\nThick toor dal sambar with steamed foxtail millet\n≈ 24 g protein · 508 kcal · 30 min\n\nSprouted moong usili with bhindi mor kuzhambu\n≈ 25 g protein · 512 kcal · 25 min\nYour day\nToday. About 1200 kcal and 75 g protein. Lunch: about 480 kcal and 24 g protein.\nHow these numbers are worked out\n\nProtein today\n\n0\n/ 75 g\nEnergy today\n\n0\n/ 1200 kcal\nFibre today\n\n0\n/ 18 g\n\nLose weight gently\n\nDesk day\n\nAppetite\n5/10\n\nMy home food\n\nMood\nNo preference\n\nCooking · less oil\n\nMore of\nno nutrient\nAsk for something else\n\n“Only dal, rice and curd at home”\n\n“A light dinner after a heavy lunch”\n\n“Guests at home tonight”\n\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.\n\n",
+  "titleSel": "auto",
+  "shareButtons": 0
+ }
+}

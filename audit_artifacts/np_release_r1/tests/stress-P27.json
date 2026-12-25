@@ -1,0 +1,307 @@
+{
+ "P27_setup": {
+  "taps": 6,
+  "first": "NEXT PLATE\n\nSun, 20 Dec\nIssue No. 354\n\nYour next plate, every meal\n\nThree short steps, asked once and kept on this phone. Your answers, never your name, go to Google Gemini to plan each plate. The rest it learns from what you eat.\n\nWhat are you working towards?\nLose weight gently\nHold steady\nBuild strength\nWhat do you eat?\nVegetarian\nVeg and egg\nNon-veg\nJain\nVegan\n\nLeave out completely (choose any)\n\nDairy\nNuts\nWheat\nSoya\n\nHome food\n\nNorth\nSouth\nWest\nEast\n\nChoose a goal, what you eat and your home food to go on.\n\nNext\n\nMeals are planned by AI (Google Gemini) from your choices and your day. Numbers are estimates. General food guidance, not medical advice.",
+  "ids1": [
+   "goal-lose",
+   "goal-hold",
+   "goal-build",
+   "diet-veg",
+   "diet-egg",
+   "diet-nonveg",
+   "diet-jain",
+   "diet-vegan",
+   "leave-dairy",
+   "leave-nut",
+   "leave-wheat",
+   "leave-soya",
+   "region-n",
+   "region-s",
+   "region-w",
+   "region-e",
+   "setup-next"
+  ],
+  "go": [
+   "setup-next",
+   "setup-next"
+  ],
+  "ids2": [
+   "health-none",
+   "health-diabetes",
+   "health-bp",
+   "health-kidney",
+   "health-preg",
+   "focus-none",
+   "focus-iron",
+   "focus-b12",
+   "focus-cal",
+   "focus-pro",
+   "focus-fib",
+   "setup-back",
+   "setup-next"
+  ],
+  "ids3": [
+   "sex-f",
+   "sex-m",
+   "body-age",
+   "body-cm",
+   "body-kg",
+   "act-low",
+   "act-light",
+   "act-mod",
+   "act-high",
+   "setup-back",
+   "setup-next"
+  ],
+  "step3": "NEXT PLATE\n\nSun, 20 Dec\nIssue No. 354\n\nYour body\n\nThe last step.\n\nFor your targets\n\nCalories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.\n\nFemale\nMale\nAge (years)\nHeight (cm)\nWeight (kg)\n\nActivity\n\nMostly sitting\nLight activity\nExercise 3 to 5 days\nHard training most days\nBack\nShow my plate\n\nMeals are planned by AI (Google Gemini) from your choices and your day. Numbers are estimates. General food guidance, not medical advice.",
+  "tests": [
+   {
+    "in": [
+     "12",
+     "",
+     ""
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Age between 18 and 95 years, please."
+    ]
+   },
+   {
+    "in": [
+     "17",
+     "",
+     ""
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Age between 18 and 95 years, please."
+    ]
+   },
+   {
+    "in": [
+     "18",
+     "158",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)"
+    ]
+   },
+   {
+    "in": [
+     "85",
+     "158",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)"
+    ]
+   },
+   {
+    "in": [
+     "110",
+     "158",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "held",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Age between 18 and 95 years, please."
+    ]
+   },
+   {
+    "in": [
+     "58",
+     "5.4",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Read as 5 ft 4 in: 163 cm."
+    ]
+   },
+   {
+    "in": [
+     "58",
+     "165",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)"
+    ]
+   },
+   {
+    "in": [
+     "58",
+     "165",
+     "38"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)"
+    ]
+   },
+   {
+    "in": [
+     "58",
+     "165",
+     "145"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)"
+    ]
+   },
+   {
+    "in": [
+     "58",
+     "165",
+     "500"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "held",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Weight between 30 and 200 kg, please.",
+     "Add your weight too, or leave all three empty."
+    ]
+   },
+   {
+    "in": [
+     "५८",
+     "165",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "held",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Add your age too, or leave all three empty."
+    ]
+   },
+   {
+    "in": [
+     "58",
+     "",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "held",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Add your height too, or leave all three empty."
+    ]
+   },
+   {
+    "in": [
+     "58.5",
+     "165",
+     "60.5"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "open",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)"
+    ]
+   },
+   {
+    "in": [
+     "-5",
+     "165",
+     "60"
+    ],
+    "saved": [
+     null,
+     null,
+     null
+    ],
+    "button": "held",
+    "says": [
+     "Calories and protein for each meal are worked out from these. Give all three. If you leave all three empty, plates have no calorie or protein target.",
+     "Age (years)",
+     "Age between 18 and 95 years, please."
+    ]
+   }
+  ]
+ }
+}

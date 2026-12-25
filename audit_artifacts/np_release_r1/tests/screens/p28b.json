@@ -1,0 +1,52 @@
+{
+ "wrong code": {
+  "says": "Breakfast Lunch Snack Dinner This link's code was not accepted. Ask your coach to send the link again. Your day, below, still shows what this meal should hold. Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 /",
+  "offBox": [
+   true,
+   false
+  ],
+  "sent": 1,
+  "rescue": "03 · Rescue Eating out Name the dish you will have for lunch to see how to fit it in. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala with butter naan Chole bhature Veg biryani with raita Masala dosa with "
+ },
+ "day limit": {
+  "says": "Breakfast Lunch Snack Dinner You have used today's new plates. They open again at 5:30 am. Your day, below, still shows what this meal should hold. Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 / 74 g Energy",
+  "offBox": [
+   true,
+   false
+  ],
+  "sent": 1,
+  "rescue": "03 · Rescue Eating out Name the dish you will have for lunch to see how to fit it in. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala with butter naan Chole bhature Veg biryani with raita Masala dosa with "
+ },
+ "network limit": {
+  "says": "Breakfast Lunch Snack Dinner Today's limit of new plates on this network is reached. They open again at 5:30 am. Your day, below, still shows what this meal should hold. Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein",
+  "offBox": [
+   true,
+   false
+  ],
+  "sent": 1
+ },
+ "switched off": {
+  "says": "Breakfast Lunch Snack Dinner Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so. Your day, below, still shows what this meal should hold. Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked ou",
+  "offBox": [
+   true,
+   false
+  ],
+  "sent": 1
+ },
+ "busy": {
+  "says": "Breakfast Lunch Snack Dinner Next Plate is busy just now. Wait a minute, then tap Try again. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 /",
+  "offBox": [
+   false,
+   false
+  ],
+  "sent": 1
+ },
+ "ai down": {
+  "says": "Breakfast Lunch Snack Dinner Next Plate couldn't get an answer just now. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1280 kcal and 74 g protein. Lunch: about 510 kcal and 24 g protein. How these numbers are worked out Protein today 0 / 74 g Energy today 0",
+  "offBox": [
+   false,
+   false
+  ],
+  "sent": 1
+ }
+}

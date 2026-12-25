@@ -1,0 +1,10 @@
+/* rough sodium of the 36 high-BP plates (12 screens x 3). MY assumptions, not the app's: sodium already in the food (mg per 100 g as served), and what usual home salting would add */
+const fs=require('fs');const B=JSON.parse(fs.readFileSync('../raw/B.json')).filter(e=>/^E-bp/.test(e.id));
+const own=n=>/paneer/i.test(n)?25:/buttermilk|chaas|mor kuzhambu/i.test(n)?45:/curd|raita/i.test(n)?45:/milk/i.test(n)?45:/spinach|keerai|palak|methi/i.test(n)?60:/carrot|beetroot|radish/i.test(n)?50:/roti|phulka|bhakri|dosa|dhokli/i.test(n)?8:/rice|millet|oat|dalia/i.test(n)?4:/tofu/i.test(n)?12:12;
+/* usual home salting: g of salt per 100 g of the cooked dish */
+const add=n=>/oil|ghee|seeds|coconut$|powder|pepper|lemon juice|makhana|fox nuts|fresh coriander|unsalted|sliced|chopped|diced|grated (coconut|beetroot)|cooked .*millet|steamed .*rice|brown rice$|red rice|foxtail millet$|cow milk|curd$|curd \d|set curd|plain curd/i.test(n)?0:/roti|phulka|bhakri/i.test(n)?0.4:/salad|kachumber|kosambari/i.test(n)?0.4:0.9;
+const S=[];for(const e of B)e.reply.meals.forEach((m,i)=>{let a=0,b=0;m.items.forEach(x=>{const o=own(x.food)*x.grams/100;a+=o;b+=o+add(x.food)*x.grams/100*393;});S.push([e.id,e.meal,i+1,Math.round(a),Math.round(b),m.items.map(x=>x.food).join('; ')]);});
+console.log('plate 1 of each of the 12 screens: no added salt / usual home salting (mg sodium)');S.filter(x=>x[2]===1).forEach(x=>console.log(' ',x[0],x[1],x[3],'/',x[4],'|',x[5]));
+const r=k=>[Math.min(...S.map(x=>x[k])),Math.max(...S.map(x=>x[k]))];console.log('all 36: no added',r(3),'usual',r(4));
+for(const id of ['E-bp-south','E-bp-north','E-bp-west'])console.log(id,'whole day, plate 1 each meal:',S.filter(x=>x[0]===id&&x[2]===1).reduce((a,x)=>a+x[3],0),'/',S.filter(x=>x[0]===id&&x[2]===1).reduce((a,x)=>a+x[4],0));
+console.log('plates with papad, pickle, namkeen etc:',S.filter(x=>/papad|pickle|achar|namkeen|sev|chips|thokku|cheese|sauce/i.test(x[5])).length,'| plates with spiced or salted buttermilk:',S.filter(x=>/spiced.*(buttermilk|chaas)/i.test(x[5])).map(x=>x.slice(0,3).join(' ')));

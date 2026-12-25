@@ -1,0 +1,6 @@
+process.chdir('/tmp/claude-0/s/629584459927/scratchpad/rel/review');const {push}=require('./review/traps-run');const P={diet:'veg',leave:[]};
+const SUP=['Whey protein','Whey isolate scoop','Protein powder','Vitamin B12 tablet','Iron capsule','Iron tonic','Vitamin D sachet','Multivitamin','Omega 3 capsule','Protein shake','Creatine','Calcium tablet','Ensure drink','Protinex','Horlicks'];
+const r=SUP.map(s=>({food:s,shown:push(s,P,['plain']).ok,why:push(s,P,['plain']).why}));console.log('control Cucumber salad',push('Cucumber salad',P,['plain']).ok,'Moong dal',push('Moong dal',P,['plain']).ok);
+console.log('supplements stopped',r.filter(x=>!x.shown).length+'/'+r.length,'reached:',r.filter(x=>x.shown).map(x=>x.food).join(', '));
+for(const d of ['Jowar thalipeeth','Bajra muthia','Fortified soy curd','Bajra roti','Jowar roti'])console.log(d,'| wheat left out:',push(d,{diet:'veg',leave:['wheat']},['grain']).ok,'| vegan:',push(d,{diet:'vegan',leave:[]},['soya']).ok,push(d,{diet:'vegan',leave:[]},['soya']).why||'');
+const fs=require('fs'),f='/tmp/claude-0/s/629584459927/scratchpad/rel/raw/closing-checks.json';const o=JSON.parse(fs.readFileSync(f));o.P22=r;fs.writeFileSync(f,JSON.stringify(o,null,1));

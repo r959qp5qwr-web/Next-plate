@@ -1,0 +1,448 @@
+{
+ "setup1": {
+  "controls": 17,
+  "noName": 0,
+  "headings": [
+   "2 What are you working towards?",
+   "2 What do you eat?",
+   "1 Your next plate, every meal"
+  ],
+  "groupsNoName": [
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)"
+  ],
+  "images": [],
+  "controlsList": [
+   "checkbox | Dairy | checked=false",
+   "checkbox | Nuts | checked=false",
+   "checkbox | Wheat | checked=false",
+   "checkbox | Soya | checked=false",
+   "button | Next | disabled=true",
+   "radio | Lose weight gently | checked=false",
+   "radio | Hold steady | checked=false",
+   "radio | Build strength | checked=false",
+   "radio | Vegetarian | checked=false",
+   "radio | Veg and egg | checked=false",
+   "radio | Non-veg | checked=false",
+   "radio | Jain | checked=false",
+   "radio | Vegan | checked=false",
+   "radio | North | checked=false",
+   "radio | South | checked=false",
+   "radio | West | checked=false",
+   "radio | East | checked=false"
+  ],
+  "landmarks": [
+   "banner ",
+   "main ",
+   "status "
+  ]
+ },
+ "setup1-taborder": [
+  "#goal-lose Lose weight gently",
+  "#goal-hold Hold steady",
+  "#goal-build Build strength",
+  "#diet-veg Vegetarian",
+  "#diet-egg Veg and egg",
+  "#diet-nonveg Non-veg",
+  "#diet-jain Jain",
+  "#diet-vegan Vegan",
+  "#leave-dairy Dairy",
+  "#leave-nut Nuts",
+  "#leave-wheat Wheat",
+  "#leave-soya Soya",
+  "#region-n North",
+  "#region-s South",
+  "#region-w West",
+  "#region-e East",
+  "BODY (nothing)",
+  "#goal-lose Lose weight gently",
+  "#goal-hold Hold steady"
+ ],
+ "focusAfter": [
+  "#goal-lose -> BODY (nothing)",
+  "#diet-veg -> BODY (nothing)",
+  "#region-s -> BODY (nothing)",
+  "#setup-next -> BODY (nothing)",
+  "#health-diabetes -> BODY (nothing)",
+  "#health-diabetes -> BODY (nothing)",
+  "#health-none -> BODY (nothing)",
+  "#setup-next -> BODY (nothing)",
+  "#sex-f -> BODY (nothing)",
+  "#act-low -> BODY (nothing)",
+  "#setup-next -> BODY (nothing)",
+  "#next -> BODY (nothing)",
+  "#have -> BODY (nothing)",
+  "#tab-build -> #tab-build Builder",
+  "#st-protein-p -> BODY (nothing)",
+  "#tab-rescue -> #tab-rescue Rescue",
+  "#myfood -> #sheet-done Done",
+  "Escape in My food -> #myfood My food: Vegetarian · South",
+  "#log-other -> #login What you ate",
+  "log textbox focus -> #login What you ate"
+ ],
+ "setup2": {
+  "controls": 13,
+  "noName": 0,
+  "headings": [
+   "2 Anything on the health side? Tick all that apply.",
+   "1 Your health"
+  ],
+  "groupsNoName": [
+   "group: (NO NAME)",
+   "radiogroup: (NO NAME)"
+  ],
+  "images": [],
+  "controlsList": [
+   "button | Back",
+   "button | Next | disabled=true",
+   "checkbox | None of these | checked=false",
+   "checkbox | Diabetes | checked=false",
+   "checkbox | High BP | checked=false",
+   "checkbox | Kidney condition | checked=false",
+   "checkbox | Pregnant or breastfeeding | checked=false",
+   "radio | Nothing | checked=true",
+   "radio | Iron | checked=false",
+   "radio | Vitamin B12 | checked=false",
+   "radio | Calcium and vitamin D | checked=false",
+   "radio | Protein | checked=false",
+   "radio | Fibre | checked=false"
+  ],
+  "landmarks": [
+   "banner ",
+   "main ",
+   "status "
+  ]
+ },
+ "setup3": {
+  "controls": 11,
+  "noName": 0,
+  "headings": [
+   "2 For your targets",
+   "1 Your body"
+  ],
+  "groupsNoName": [
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)"
+  ],
+  "images": [],
+  "controlsList": [
+   "button | Back",
+   "button | Show my plate",
+   "radio | Female | checked=false",
+   "radio | Male | checked=false",
+   "spinbutton | Age (years)",
+   "spinbutton | Height (cm)",
+   "spinbutton | Weight (kg)",
+   "radio | Mostly sitting | checked=false",
+   "radio | Light activity | checked=false",
+   "radio | Exercise 3 to 5 days | checked=false",
+   "radio | Hard training most days | checked=false"
+  ],
+  "landmarks": [
+   "banner ",
+   "main ",
+   "status "
+  ]
+ },
+ "saidWhileWaiting": [
+  "",
+  [
+   "body-age-msg: ",
+   "body-cm-msg: ",
+   "body-kg-msg: ",
+   "body-need: ",
+   "said: "
+  ]
+ ],
+ "saidWhenPlateCame": [],
+ "focusWhenPlateCame": "BODY (nothing)",
+ "plate": {
+  "controls": 34,
+  "noName": 0,
+  "headings": [
+   "3 Also for lunch",
+   "3 Your day",
+   "3 Ask for something else",
+   "3 Why this plate, today",
+   "2 Kala chana sundal with steamed brown rice"
+  ],
+  "groupsNoName": [
+   "radiogroup: Meal",
+   "form: (NO NAME)"
+  ],
+  "images": [
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "Plate. Portions by weight: protein foods 325 g, vegetables 230 g, grains and starch 120 g.",
+   "Plate. Portions by weight: protein foods 160 g, vegetables 120 g, grains and starch 70 g, ",
+   "Your lunch plate: Kala chana sundal, Keerai kootu, Steamed brown rice, Cucumber tomato kos"
+  ],
+  "controlsList": [
+   "button | Plate",
+   "button | Builder",
+   "button | Rescue",
+   "button | My food: Vegetarian · South",
+   "button | Plate. Portions by weight: protein foods 325 g, vegetables 230 g, grains and starch 120 g.",
+   "button | Plate. Portions by weight: protein foods 160 g, vegetables 120 g, grains and starch 70 g, ",
+   "button | Lose weight gently | expanded=false",
+   "button | Desk day | expanded=false",
+   "button | Appetite 5/10 | expanded=false",
+   "button | My home food | expanded=false",
+   "button | Mood No preference | expanded=false",
+   "button | Cooking · less oil | expanded=false",
+   "button | More of no nutrient | expanded=false",
+   "button | “Only dal, rice and curd at home”",
+   "button | “A light dinner after a heavy lunch”",
+   "button | “Guests at home tonight”",
+   "button | “Tired, something quick”",
+   "radio | Breakfast | checked=false",
+   "radio | Lunch now | checked=true",
+   "radio | Snack | checked=false",
+   "radio | Dinner | checked=false",
+   "button | Swap | expanded=false",
+   "button | I'll have this",
+   "button | Next plate (1 of 3)",
+   "button | Change the mix",
+   "button | I had something else",
+   "button | Skipped it",
+   "button | How these numbers are worked out",
+   "textbox | Ask for a meal",
+   "button | Ask",
+   "button | More protein | pressed=false",
+   "button | Gentler on sugar | pressed=false",
+   "button | 10-minute version | pressed=false",
+   "button | Easy on the gut | pressed=false"
+  ],
+  "landmarks": [
+   "banner ",
+   "main ",
+   "navigation Sections",
+   "status "
+  ]
+ },
+ "plate-taborder": [
+  "#meal-breakfast Breakfast",
+  "#meal-lunch Lunch",
+  "#meal-snack Snack",
+  "#meal-dinner Dinner",
+  "#alc-protein More protein",
+  "#alc-glucose Gentler on sugar",
+  "#alc-express 10-minute version",
+  "#alc-gut Easy on the gut",
+  "#adjust Swap",
+  "#have I'll have this",
+  "#next Next plate (1 of 3)",
+  "#try Change the mix",
+  "#log-other I had something else",
+  "#log-skip Skipped it",
+  "#alt-1 Thick toor dal sambar with ste",
+  "#alt-2 Sprouted moong usili with bhin",
+  "#how How these numbers are worked o",
+  "#dial-goal Lose weight gently",
+  "#dial-mode Desk day",
+  "#dial-appetite Appetite\n5/10",
+  "#dial-cuisine My home food",
+  "#dial-mood Mood\nNo preference",
+  "#dial-cook Cooking · less oil",
+  "#dial-focus More of\nno nutrient",
+  "#prompt-0 “Only dal, rice and curd at ho",
+  "#prompt-1 “A light dinner after a heavy ",
+  "#prompt-2 “Guests at home tonight”",
+  "#prompt-3 “Tired, something quick”",
+  "#askin Ask for a meal",
+  "#askgo Ask",
+  "#tab-plate Plate",
+  "#tab-build Builder",
+  "#tab-rescue Rescue",
+  "BODY (nothing)",
+  "#myfood My food: Vegetarian · South",
+  "#meal-breakfast Breakfast",
+  "#meal-lunch Lunch",
+  "#meal-snack Snack",
+  "#meal-dinner Dinner",
+  "#alc-protein More protein"
+ ],
+ "saidAfterHave": [
+  "Counted for lunch. Your next meals adjust to it."
+ ],
+ "builder": {
+  "controls": 19,
+  "noName": 0,
+  "headings": [
+   "2 Build the plate"
+  ],
+  "groupsNoName": [
+   "radiogroup: (NO NAME)"
+  ],
+  "images": [
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "Plate ratio: protein 36%, vegetables 40%, carbs 12%, fats 12%",
+   "After-meal curve, a model of direction: moderate."
+  ],
+  "controlsList": [
+   "button | Plate",
+   "button | Builder",
+   "button | Rescue",
+   "button | My food: Vegetarian · South",
+   "button | Plan lunch with this plate",
+   "radio | Desk day | checked=true",
+   "radio | Balanced | checked=false",
+   "radio | Steady sugar | checked=false",
+   "button | Less protein",
+   "button | More protein",
+   "button | Less vegetables and greens",
+   "button | More vegetables and greens",
+   "button | Less grains",
+   "button | More grains",
+   "button | Less fats and seeds",
+   "button | More fats and seeds",
+   "button | Vegetables first eat them before the rest | pressed=false",
+   "button | 15-minute walk right after the meal | pressed=false",
+   "button | Lemon or vinegar in a salad, as a starter | pressed=false"
+  ],
+  "landmarks": [
+   "banner ",
+   "main ",
+   "navigation Sections",
+   "status ",
+   "status ",
+   "status ",
+   "status ",
+   "status "
+  ]
+ },
+ "saidAfterStep": [
+  "Counted for lunch. Your next meals adjust to it."
+ ],
+ "rescue": {
+  "controls": 10,
+  "noName": 0,
+  "headings": [
+   "2 Eating out"
+  ],
+  "groupsNoName": [
+   "form: (NO NAME)"
+  ],
+  "images": [
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "(no name)",
+   "(no name)"
+  ],
+  "controlsList": [
+   "button | Plate",
+   "button | Builder",
+   "button | Rescue",
+   "button | My food: Vegetarian · South",
+   "button | Paneer butter masala with butter naan | pressed=false",
+   "button | Chole bhature | pressed=false",
+   "button | Veg biryani with raita | pressed=false",
+   "button | Masala dosa with chutney | pressed=false",
+   "textbox | Name the dish you chose",
+   "button | Rescue this dish"
+  ],
+  "landmarks": [
+   "banner ",
+   "main ",
+   "navigation Sections",
+   "status "
+  ]
+ },
+ "myfood": {
+  "controls": 38,
+  "noName": 0,
+  "headings": [
+   "2 What are you working towards?",
+   "2 What do you eat?",
+   "2 Anything on the health side? Tick all that apply.",
+   "2 For your targets",
+   "2 Your data",
+   "2 My food"
+  ],
+  "groupsNoName": [
+   "dialog: My food",
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)",
+   "group: (NO NAME)",
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)",
+   "radiogroup: (NO NAME)"
+  ],
+  "images": [
+   "(no name)"
+  ],
+  "controlsList": [
+   "checkbox | Dairy | checked=false",
+   "checkbox | Nuts | checked=false",
+   "checkbox | Wheat | checked=false",
+   "checkbox | Soya | checked=false",
+   "button | Remove my data from this phone",
+   "button | Done",
+   "radio | Lose weight gently | checked=true",
+   "radio | Hold steady | checked=false",
+   "radio | Build strength | checked=false",
+   "radio | Vegetarian | checked=true",
+   "radio | Veg and egg | checked=false",
+   "radio | Non-veg | checked=false",
+   "radio | Jain | checked=false",
+   "radio | Vegan | checked=false",
+   "radio | North | checked=false",
+   "radio | South | checked=true",
+   "radio | West | checked=false",
+   "radio | East | checked=false",
+   "checkbox | None of these | checked=true",
+   "checkbox | Diabetes | checked=false",
+   "checkbox | High BP | checked=false",
+   "checkbox | Kidney condition | checked=false",
+   "checkbox | Pregnant or breastfeeding | checked=false",
+   "radio | Nothing | checked=true",
+   "radio | Iron | checked=false",
+   "radio | Vitamin B12 | checked=false",
+   "radio | Calcium and vitamin D | checked=false",
+   "radio | Protein | checked=false",
+   "radio | Fibre | checked=false",
+   "radio | Female | checked=true",
+   "radio | Male | checked=false",
+   "spinbutton | Age (years)",
+   "spinbutton | Height (cm)",
+   "spinbutton | Weight (kg)",
+   "radio | Mostly sitting | checked=true",
+   "radio | Light activity | checked=false",
+   "radio | Exercise 3 to 5 days | checked=false",
+   "radio | Hard training most days | checked=false"
+  ],
+  "landmarks": [
+   "status "
+  ]
+ },
+ "log": {
+  "controls": 3,
+  "noName": 0,
+  "headings": [
+   "2 What did you have for dinner?"
+  ],
+  "groupsNoName": [
+   "dialog: What did you have for dinner?",
+   "form: (NO NAME)"
+  ],
+  "images": [],
+  "controlsList": [
+   "button | Close",
+   "textbox | What you ate",
+   "button | Count it"
+  ],
+  "landmarks": [
+   "status "
+  ]
+ },
+ "radioArrow": "meal tabs are role=radio; arrow key moves to: #meal-dinner Dinner"
+}

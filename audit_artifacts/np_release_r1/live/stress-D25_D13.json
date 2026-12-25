@@ -1,0 +1,51 @@
+{
+ "D25_copy": "Vegetarian\nClose to your target: 90 / 100\n20 min\nBREAKFAST\nLUNCH\nSNACK\nDINNER\na third of the plate is veg\nProtein foods\n156 g\nVegetables\n120 g\nGrains and starch\n104 g\nMoong dal chilla with bajra rotla\nMoong dal chilla, bajra rotla and cucumber salad\n\nNutrients in this plate\n\nProtein\n\n21\ng\nCarbs\n\n65\ng\nFats\n\n17\ng\nEnergy\n\n520\nkcal\nFibre\n\n10\ng\nSugar rise\n\nModerate\nOne-tap changes\n\nOne-tap changes and swaps didn't load. \nTry again\n\nWhat to serve\n\n156g\nMoong dal chilla\n104g\nBajra rotla\n120g\nCucumber salad\n\nI'll have this\n\nNext plate (1 of 2)\n\nChange the mix\n\nI had something else\n\nSkipped it",
+ "D13_waits": {
+  "1s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "5s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "10s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "15s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "25s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "30s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "50s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "90s": " BREAKFAST LUNCH SNACK DINNER Planning plates for “curd rice” It can take a minute or so. Your day Today. About 1580 kcal and 62 g protein. Lunch: about 630 kcal and 20 g protein. How these numbers are ",
+  "96s": " Your ask “curd rice” didn't go through. Next Plate took too long to answer. Try again. Showing the plates from before. Try again Vegetarian Close to your target: 90 / 100 20 min BREAKFAST LUNCH SNACK D"
+ },
+ "D13_load": {
+  "run1": {
+   "firstPaintMs": 2596,
+   "loadMs": 2951,
+   "bytes": 152234
+  },
+  "run2": {
+   "firstPaintMs": 632,
+   "loadMs": 1424,
+   "bytes": 152224
+  },
+  "run3": {
+   "firstPaintMs": 556,
+   "loadMs": 1437,
+   "bytes": 152229
+  }
+ },
+ "D25_translate": {
+  "wrapped": 100,
+  "steps": {
+   "#try": true,
+   "#have": "ERR locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#",
+   "#meal-dinner": "ERR locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#",
+   "#tab-build": true,
+   "#tab-rescue": true,
+   "#tab-plate": true,
+   "#myfood": true,
+   "#sheet-done": true
+  },
+  "errors": [],
+  "day": {
+   "eaten": null,
+   "target": null,
+   "meal": null,
+   "mealKcal": null
+  }
+ }
+}

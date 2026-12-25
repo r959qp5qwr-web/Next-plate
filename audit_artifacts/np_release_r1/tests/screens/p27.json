@@ -1,0 +1,574 @@
+[
+ {
+  "n": "age 12",
+  "typed": [
+   "12",
+   "150",
+   "40"
+  ],
+  "box": [
+   "12",
+   "150",
+   "40"
+  ],
+  "msg": [
+   "Age between 18 and 95 years, please."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "age 16, height and weight EMPTY",
+  "typed": [
+   "16",
+   "",
+   ""
+  ],
+  "box": [
+   "16",
+   "",
+   ""
+  ],
+  "msg": [
+   "Age between 18 and 95 years, please."
+  ],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 518 kcal and 25 g protein | sent {\"age\":0,\"cm\":0,\"kg\":0,\"goal\":\"lose\"} | not yet sized for you. Add your age, height and weight ",
+  "errs": []
+ },
+ {
+  "n": "age 16, all given",
+  "typed": [
+   "16",
+   "160",
+   "55"
+  ],
+  "box": [
+   "16",
+   "160",
+   "55"
+  ],
+  "msg": [
+   "Age between 18 and 95 years, please."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "age 17",
+  "typed": [
+   "17",
+   "160",
+   "55"
+  ],
+  "box": [
+   "17",
+   "160",
+   "55"
+  ],
+  "msg": [
+   "Age between 18 and 95 years, please."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "age 18",
+  "typed": [
+   "18",
+   "160",
+   "55"
+  ],
+  "box": [
+   "18",
+   "160",
+   "55"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1690 kcal and 55 g protein | sent {\"age\":18,\"cm\":160,\"kg\":55,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "age 85",
+  "typed": [
+   "85",
+   "160",
+   "55"
+  ],
+  "box": [
+   "85",
+   "160",
+   "55"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1250 kcal and 66 g protein | sent {\"age\":85,\"cm\":160,\"kg\":55,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "age 95",
+  "typed": [
+   "95",
+   "160",
+   "55"
+  ],
+  "box": [
+   "95",
+   "160",
+   "55"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1190 kcal and 66 g protein | sent {\"age\":95,\"cm\":160,\"kg\":55,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "age 110",
+  "typed": [
+   "110",
+   "160",
+   "55"
+  ],
+  "box": [
+   "110",
+   "160",
+   "55"
+  ],
+  "msg": [
+   "Age between 18 and 95 years, please."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "age ५८ (Hindi digits)",
+  "typed": [
+   "५८",
+   "158",
+   "66"
+  ],
+  "box": [
+   "",
+   "158",
+   "66"
+  ],
+  "msg": [],
+  "need": "Add your age too, or leave all three empty.",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "age 58.5",
+  "typed": [
+   "58.5",
+   "158",
+   "66"
+  ],
+  "box": [
+   "58.5",
+   "158",
+   "66"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1250 kcal and 75 g protein | sent {\"age\":59,\"cm\":158,\"kg\":66,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "age -5",
+  "typed": [
+   "-5",
+   "158",
+   "66"
+  ],
+  "box": [
+   "-5",
+   "158",
+   "66"
+  ],
+  "msg": [
+   "Age between 18 and 95 years, please."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "height 90",
+  "typed": [
+   "40",
+   "90",
+   "55"
+  ],
+  "box": [
+   "40",
+   "90",
+   "55"
+  ],
+  "msg": [
+   "Type your height in cm, for example 162, or in feet, for example 5.4."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "height 230",
+  "typed": [
+   "40",
+   "230",
+   "90"
+  ],
+  "box": [
+   "40",
+   "230",
+   "90"
+  ],
+  "msg": [
+   "Type your height in cm, for example 162, or in feet, for example 5.4."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "height 5.4 (feet)",
+  "typed": [
+   "40",
+   "5.4",
+   "66"
+  ],
+  "box": [
+   "40",
+   "163",
+   "66"
+  ],
+  "msg": [
+   "Read as 5 ft 4 in: 163 cm."
+  ],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1410 kcal and 79 g protein | sent {\"age\":40,\"cm\":163,\"kg\":66,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "height 5.11",
+  "typed": [
+   "40",
+   "5.11",
+   "66"
+  ],
+  "box": [
+   "40",
+   "180",
+   "66"
+  ],
+  "msg": [
+   "Read as 5 ft 11 in: 180 cm."
+  ],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1850 kcal and 66 g protein | sent {\"age\":40,\"cm\":180,\"kg\":66,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "height 5.12",
+  "typed": [
+   "40",
+   "5.12",
+   "66"
+  ],
+  "box": [
+   "40",
+   "5.12",
+   "66"
+  ],
+  "msg": [
+   "Type your height in cm, for example 162, or in feet, for example 5.4."
+  ],
+  "need": "",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "height 5'4",
+  "typed": [
+   "40",
+   "5'4",
+   "66"
+  ],
+  "box": [
+   "40",
+   "137",
+   "66"
+  ],
+  "msg": [
+   "Read as 54 inches: 137 cm."
+  ],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1200 kcal and 56 g protein | sent {\"age\":40,\"cm\":137,\"kg\":66,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "height 5 4 (space)",
+  "typed": [
+   "40",
+   "5 4",
+   "66"
+  ],
+  "box": [
+   "40",
+   "137",
+   "66"
+  ],
+  "msg": [
+   "Read as 54 inches: 137 cm."
+  ],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1200 kcal and 56 g protein | sent {\"age\":40,\"cm\":137,\"kg\":66,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "height 64 (inches)",
+  "typed": [
+   "40",
+   "64",
+   "66"
+  ],
+  "box": [
+   "40",
+   "163",
+   "66"
+  ],
+  "msg": [
+   "Read as 64 inches: 163 cm."
+  ],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1410 kcal and 79 g protein | sent {\"age\":40,\"cm\":163,\"kg\":66,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "height १५८",
+  "typed": [
+   "40",
+   "१५८",
+   "66"
+  ],
+  "box": [
+   "40",
+   "",
+   "66"
+  ],
+  "msg": [],
+  "need": "Add your height too, or leave all three empty.",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "weight 25",
+  "typed": [
+   "40",
+   "158",
+   "25"
+  ],
+  "box": [
+   "40",
+   "158",
+   "25"
+  ],
+  "msg": [
+   "Weight between 30 and 200 kg, please."
+  ],
+  "need": "Add your weight too, or leave all three empty.",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "weight 32",
+  "typed": [
+   "40",
+   "158",
+   "32"
+  ],
+  "box": [
+   "40",
+   "158",
+   "32"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1230 kcal and 32 g protein | sent {\"age\":40,\"cm\":158,\"kg\":32,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "weight 180",
+  "typed": [
+   "40",
+   "158",
+   "180"
+  ],
+  "box": [
+   "40",
+   "158",
+   "180"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 2650 kcal and 75 g protein | sent {\"age\":40,\"cm\":158,\"kg\":180,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "weight 260",
+  "typed": [
+   "40",
+   "158",
+   "260"
+  ],
+  "box": [
+   "40",
+   "158",
+   "260"
+  ],
+  "msg": [
+   "Weight between 30 and 200 kg, please."
+  ],
+  "need": "Add your weight too, or leave all three empty.",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "weight 55.7",
+  "typed": [
+   "40",
+   "158",
+   "55.7"
+  ],
+  "box": [
+   "40",
+   "158",
+   "55.7"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1540 kcal and 56 g protein | sent {\"age\":40,\"cm\":158,\"kg\":56,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "weight 145 (pounds typed)",
+  "typed": [
+   "40",
+   "158",
+   "145"
+  ],
+  "box": [
+   "40",
+   "158",
+   "145"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 2200 kcal and 75 g protein | sent {\"age\":40,\"cm\":158,\"kg\":145,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "all three EMPTY",
+  "typed": [
+   "",
+   "",
+   ""
+  ],
+  "box": [
+   "",
+   "",
+   ""
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 518 kcal and 25 g protein | sent {\"age\":0,\"cm\":0,\"kg\":0,\"goal\":\"lose\"} | not yet sized for you. Add your age, height and weight ",
+  "errs": []
+ },
+ {
+  "n": "age only 45",
+  "typed": [
+   "45",
+   "",
+   ""
+  ],
+  "box": [
+   "45",
+   "",
+   ""
+  ],
+  "msg": [],
+  "need": "Add your height and weight too, or leave all three empty.",
+  "off": true,
+  "after": "button off",
+  "errs": []
+ },
+ {
+  "n": "BMI 14: 165 cm 38 kg",
+  "typed": [
+   "30",
+   "165",
+   "38"
+  ],
+  "box": [
+   "30",
+   "165",
+   "38"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1430 kcal and 38 g protein | sent {\"age\":30,\"cm\":165,\"kg\":38,\"goal\":\"lose\"} | ",
+  "errs": []
+ },
+ {
+  "n": "BMI 48: 150 cm 108 kg",
+  "typed": [
+   "50",
+   "150",
+   "108"
+  ],
+  "box": [
+   "50",
+   "150",
+   "108"
+  ],
+  "msg": [],
+  "need": "",
+  "off": false,
+  "after": "PLATES SHOWN | About 1590 kcal and 68 g protein | sent {\"age\":50,\"cm\":150,\"kg\":108,\"goal\":\"lose\"} | ",
+  "errs": []
+ }
+]

@@ -1,0 +1,230 @@
+{
+ "plate": [
+  [
+   1,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   5,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   15,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   30,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   50,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   90,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   94,
+   "Breakfast Lunch Snack Dinner BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About 1200 kcal and 75 g protein. Lunch: about",
+   ""
+  ],
+  [
+   96,
+   "Breakfast Lunch Snack Dinner Next Plate took too long to answer. Try again. Your day, below, still shows what this meal should hold. Try again Your day Today. About 1200 kcal and 75 g protein. Lunch: about 480 ",
+   "Try again"
+  ],
+  [
+   "controls to log a meal after the failure",
+   [
+    false,
+    false
+   ]
+  ],
+  [
+   "requests",
+   1
+  ]
+ ],
+ "rescue": [
+  [
+   1,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   5,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   15,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   30,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   50,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   90,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   94,
+   "03 · Rescue Eating out BREAKFAST LUNCH SNACK DINNER Working out butter chicken It can take a minute or so. Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala ",
+   ""
+  ],
+  [
+   96,
+   "03 · Rescue Eating out Next Plate took too long to answer. Try again. Try again Name the dish you chose What you type goes to Google Gemini. Or tap a common dish Paneer butter masala with butter naan Chole bhat",
+   "Try again"
+  ],
+  [
+   "requests",
+   3
+  ]
+ ],
+ "log": [
+  [
+   1,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   5,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   15,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   30,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   50,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   90,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   94,
+   "What did you have for lunch? Close Count it Working out what that adds up to It can take a minute or so. Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you",
+   "I had something else / Skipped it / Close"
+  ],
+  [
+   96,
+   "What did you have for lunch? Close Count it Next Plate took too long to answer. Try again. Try again Say it the way you'd tell a friend. It is counted, not judged, and the rest of your day adjusts. What you typ",
+   "I had something else / Skipped it / Close / Try again"
+  ],
+  [
+   "typed words kept",
+   "2 dosa"
+  ],
+  [
+   "requests",
+   3
+  ]
+ ],
+ "load": [
+  [
+   "spec line 1.6 Mbps/150 ms/CPU 4x",
+   "first paint ms",
+   520,
+   "buttons on screen ms",
+   1395,
+   "all loaded ms",
+   1400,
+   "bytes",
+   199261
+  ],
+  [
+   "spec line 1.6 Mbps/150 ms/CPU 4x",
+   "first paint ms",
+   508,
+   "buttons on screen ms",
+   1387,
+   "all loaded ms",
+   1389,
+   "bytes",
+   199242
+  ],
+  [
+   "spec line 1.6 Mbps/150 ms/CPU 4x",
+   "first paint ms",
+   516,
+   "buttons on screen ms",
+   1380,
+   "all loaded ms",
+   1408,
+   "bytes",
+   199243
+  ],
+  [
+   "weak line 400 kbps/400 ms/CPU 4x",
+   "first paint ms",
+   1124,
+   "buttons on screen ms",
+   4665,
+   "all loaded ms",
+   4696,
+   "bytes",
+   199235
+  ],
+  [
+   "weak line 400 kbps/400 ms/CPU 4x",
+   "first paint ms",
+   1100,
+   "buttons on screen ms",
+   4652,
+   "all loaded ms",
+   4658,
+   "bytes",
+   199246
+  ],
+  [
+   "weak line 400 kbps/400 ms/CPU 4x",
+   "first paint ms",
+   1224,
+   "buttons on screen ms",
+   4811,
+   "all loaded ms",
+   4817,
+   "bytes",
+   199252
+  ],
+  [
+   "2G-like 100 kbps/600 ms/CPU 4x",
+   "first paint ms",
+   2596,
+   "buttons on screen ms",
+   16990,
+   "all loaded ms",
+   16999,
+   "bytes",
+   199256
+  ]
+ ]
+}

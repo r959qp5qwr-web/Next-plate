@@ -1,0 +1,391 @@
+{
+ "late": [
+  [
+   "21 Dec 00:30 open",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 25 / 75 g Energy today 518 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Dinner",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Vegetarian Close to your target: 94 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 210 g Grains and starch 80 g c"
+   }
+  ],
+  [
+   "00:30 own meal counted",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 39 / 75 g Energy today 1168 / 1200",
+    "sofar": "So far 1168 kcal and 39 g protein.",
+    "now": "Dinner ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner ✓✓",
+    "ev": "had:lunch:518, other:dinner:650",
+    "line": "ner ✓ Dinner · your own meal 2 masala dosa with sambar and filter coffee ≈ 650 kcal · 14 g protein Reopen dinner Plan breakfast Your day Today."
+   }
+  ],
+  [
+   "21 Dec 08:00",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Breakfast",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518, other:dinner:650",
+    "line": "r Vegetarian Close to your target: 94 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 100 g Grains and starch 60 g sav"
+   }
+  ]
+ ],
+ "night": [
+  [
+   "23:45 open",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Dinner",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 95 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 210 g Grains and starch 80 g cru"
+   }
+  ],
+  [
+   "23:45 dinner tapped",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 22 / 75 g Energy today 352 / 1200",
+    "sofar": "So far 352 kcal and 22 g protein.",
+    "now": "Dinner ✓",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner ✓✓",
+    "ev": "had:dinner:352",
+    "line": "r ✓ Dinner · from your plates Sprouted green gram kosambari with steamed kodo millet ≈ 352 kcal · 22 g protein Reopen dinner Plan breakfast You"
+   }
+  ],
+  [
+   "21 Dec 00:10",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 22 / 75 g Energy today 352 / 1200",
+    "sofar": "So far 352 kcal and 22 g protein.",
+    "now": "Dinner ✓",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner ✓✓",
+    "ev": "had:dinner:352",
+    "line": "r ✓ Dinner · from your plates Sprouted green gram kosambari with steamed kodo millet ≈ 352 kcal · 22 g protein Reopen dinner Plan breakfast You"
+   }
+  ],
+  [
+   "21 Dec 03:59",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 22 / 75 g Energy today 352 / 1200",
+    "sofar": "So far 352 kcal and 22 g protein.",
+    "now": "Dinner ✓",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner ✓✓",
+    "ev": "had:dinner:352",
+    "line": "r ✓ Dinner · from your plates Sprouted green gram kosambari with steamed kodo millet ≈ 352 kcal · 22 g protein Reopen dinner Plan breakfast You"
+   }
+  ],
+  [
+   "21 Dec 04:05",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Breakfast",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "had:dinner:352",
+    "line": "r Vegetarian Close to your target: 94 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 100 g Grains and starch 60 g sav"
+   }
+  ],
+  [
+   "21 Dec 08:00",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Breakfast",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "had:dinner:352",
+    "line": "r Vegetarian Close to your target: 94 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 100 g Grains and starch 60 g sav"
+   }
+  ]
+ ],
+ "three": [
+  [
+   "lunch tapped 13:10",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 25 / 75 g Energy today 516 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Little is left for a snack today. Reopen lunch"
+   }
+  ],
+  [
+   "15:00",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 25 / 75 g Energy today 518 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Little is left for a snack today. Reopen lunch"
+   }
+  ],
+  [
+   "reopen id",
+   [
+    "slot-change"
+   ]
+  ],
+  [
+   "15:00 reopened",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Lunch",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 95 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch 120 g ea"
+   }
+  ],
+  [
+   "15:00 own meal counted",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 14 / 75 g Energy today 650 / 1200",
+    "sofar": "So far 650 kcal and 14 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "other:lunch:650",
+    "line": "ner Lunch · your own meal 2 masala dosa with sambar and filter coffee ≈ 650 kcal · 14 g protein Little is left for a snack today. Reopen lunch "
+   }
+  ],
+  [
+   "19:00 back on lunch",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 14 / 75 g Energy today 650 / 1200",
+    "sofar": "So far 650 kcal and 14 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "other:lunch:650",
+    "line": "ner Lunch · your own meal 2 masala dosa with sambar and filter coffee ≈ 650 kcal · 14 g protein Little is left for a snack today. Reopen lunch "
+   }
+  ],
+  [
+   "19:00 breakfast tab",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 14 / 75 g Energy today 650 / 1200",
+    "sofar": "So far 650 kcal and 14 g protein.",
+    "now": "Breakfast",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "other:lunch:650",
+    "line": "ner Vegetarian Close to your target: 76 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 100 g Grains and starch 60 g s"
+   }
+  ]
+ ],
+ "tabs": [
+  [
+   "tab 1 tapped lunch",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 25 / 75 g Energy today 511 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Little is left for a snack today. Reopen lunch"
+   }
+  ],
+  [
+   "tab 2 before touch",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 24 / 75 g Energy today 498 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Little is left for a snack today. Reopen lunch"
+   }
+  ],
+  [
+   "tab 2 taps I will have this too",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 25 / 75 g Energy today 518 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Little is left for a snack today. Reopen lunch"
+   }
+  ],
+  [
+   "tab 2 snack",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 29 / 75 g Energy today 580 / 1200",
+    "sofar": "So far 580 kcal and 29 g protein.",
+    "now": "Snack ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack ✓✓ Dinner✓",
+    "ev": "had:lunch:518, had:snack:62",
+    "line": "inner Snack · from your plates Besan chilla with mint coriander chutney ≈ 62 kcal · 4 g protein Reopen snack Plan dinner Your day Today. About "
+   }
+  ],
+  [
+   "tab 1 reloaded",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 29 / 75 g Energy today 580 / 1200",
+    "sofar": "So far 580 kcal and 29 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack ✓✓ Dinner✓",
+    "ev": "had:lunch:518, had:snack:62",
+    "line": "inner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Reopen lunch Plan dinner Your day Today. Abo"
+   }
+  ]
+ ],
+ "dbl": [
+  [
+   "3 fast taps on I will have this",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 25 / 75 g Energy today 518 / 1200",
+    "sofar": "So far 518 kcal and 25 g protein.",
+    "now": "Lunch ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack✓ Dinner✓",
+    "ev": "had:lunch:518",
+    "line": "ner Lunch · from your plates Kala chana sundal with steamed brown rice ≈ 518 kcal · 25 g protein Little is left for a snack today. Reopen lunch"
+   }
+  ],
+  [
+   "3 fast taps on Count it: requests",
+   "log"
+  ],
+  [
+   "2 fast taps on Yes, count it",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 39 / 75 g Energy today 1168 / 1200",
+    "sofar": "So far 1168 kcal and 39 g protein.",
+    "now": "Snack ✓",
+    "tabs": "Breakfast✓ Lunch ✓✓ Snack ✓✓ Dinner✓",
+    "ev": "had:lunch:518, other:snack:650",
+    "line": "inner Snack · your own meal 2 masala dosa with sambar and filter coffee ≈ 650 kcal · 14 g protein Reopen snack Plan dinner Your day Today. Abou"
+   }
+  ],
+  [
+   "3 fast taps on Ask: requests",
+   "meals,tune"
+  ]
+ ],
+ "mid": [
+  [
+   "waiting",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Lunch",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r BREAKFAST LUNCH SNACK DINNER Planning your lunch plates It can take a minute or so. Planned around: gentle weight loss Your day Today. About "
+   }
+  ],
+  [
+   "sent",
+   1
+  ],
+  [
+   "after refresh",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Lunch",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 95 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch 120 g ea"
+   }
+  ],
+  [
+   "sent in all",
+   2
+  ],
+  [
+   "typed ask, then refresh: words on screen",
+   [
+    "",
+    false
+   ]
+  ]
+ ],
+ "overnight": [
+  [
+   "20:10 dinner plate up",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Dinner",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 95 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 210 g Grains and starch 80 g cru"
+   }
+  ],
+  [
+   "next day 08:00, page left open, not touched",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Dinner",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 95 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 210 g Grains and starch 80 g cru"
+   }
+  ],
+  [
+   "then taps I will have this on it",
+   {
+    "date": "Mon, 21 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Breakfast",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 94 / 100 20 min BREAKFAST LUNCH SNACK DINNER Protein foods 160 g Vegetables 100 g Grains and starch 60 g sav"
+   }
+  ]
+ ],
+ "kidneyNoDone": [
+  [
+   "Kidney ticked, page closed without Done, opened again",
+   {
+    "date": "Sun, 20 Dec\n\nMy food: Vegetarian · South",
+    "tally": "Protein today 0 / 75 g Energy today 0 / 1200",
+    "sofar": "",
+    "now": "Lunch",
+    "tabs": "Breakfast✓ Lunch✓ Snack✓ Dinner✓",
+    "ev": "",
+    "line": "r Vegetarian Close to your target: 95 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch 120 g ea"
+   }
+  ],
+  [
+   "kept conds",
+   []
+  ],
+  [
+   "phone Back button with My food open: now at",
+   "about:blank"
+  ]
+ ]
+}

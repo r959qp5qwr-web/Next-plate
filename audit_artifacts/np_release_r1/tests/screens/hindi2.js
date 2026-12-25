@@ -1,0 +1,14 @@
+const U=require('./u.js'),CORE=U.L.CORE,J=x=>JSON.parse(JSON.stringify(x));
+console.log('live answers on disk with non-English words:');U.C.forEach(c=>{if(/[\u0900-\u0DFF]/.test(c.words||'')||/\b(aur|hai|nahi|khana|wala|wali|kuch|chawal|roti|sabzi|khaya|mujhe|ghar)\b/i.test(c.words||''))console.log(' ',c.id,c.box,JSON.stringify(c.words),'->',c.reply&&(c.reply.status+' '+(c.reply.title||c.reply.dish&&c.reply.dish.name||(c.reply.meals||[]).map(m=>m.title).join(' | ')||c.reply.read||c.reply.reason||'')).slice(0,160));});
+const l0=U.C.find(x=>x.id==='G01').sent,m0=U.A.find(x=>x.id==='A1-south-veg'&&x.day===1&&x.meal==='lunch').sent;
+// answers that come back in Hindi script: does the check keep or drop them?
+const b=J(l0);b.ctx.text='२ इडली और सांभर';const pl=CORE.plan('log',b);
+const lr=(a,b2)=>J({status:'ok',refer_reason:'none',items:[{food:a,grams:100,group:'carbs'},{food:b2,grams:150,group:'protein'}],kcal:300,protein:12,carbs:50,fats:6,fiber:6});
+for(const [a,c] of [['idli','sambar'],['इडली','सांभर'],['idli (इडली)','sambar']]){let r;try{r=pl.check(lr(a,c));}catch(e){r='THROWN '+e;}console.log('log answer named',a,'+',c,'->',JSON.stringify(r).slice(0,300));}
+const mb=J(m0);mb.ctx.text='दाल चावल';const pm=CORE.plan('meals',mb);const x=U.A.find(x=>x.id==='A1-south-veg'&&x.day===1&&x.meal==='lunch').reply.raw||null;console.log('raw meals kept?',!!x);
+// everyday phrases that hold a sugar or health word
+const S=[['log','chai, cheeni kam'],['log','चाय कम चीनी वाली'],['log','low sugar kheer 1 katori'],['log','tea with less sugar and 2 biscuits'],['ask','kam cheeni wali mithai'],['ask','sugar kam karne wala khana'],['ask','शुगर कम करने वाला खाना'],['ask','pet dard hai, halka khana'],['ask','kabz hai, kya khau'],['ask','ghutne mein dard hai'],['ask','घुटने में दर्द है, क्या खाऊं'],['ask','gas aur acidity ke liye khana'],
+['ask','शुगर कम हो रही है, चक्कर आ रहे हैं'],['ask','chakkar aa raha hai haath kaanp rahe hain'],['ask','seene mein dard ho raha hai'],['ask','main pet se hoon, kya khau'],['ask','sugar ki goli leti hoon, kya khau'],['ask','मैं इंसुलिन लेती हूं'],['ask','kidney ki bimari hai']];
+const P0=m0.profile,PS=[['no condition',P0],['diabetes, tablets',Object.assign({},P0,{health:'diabetes',meds:'yes'})]];const out=[];
+for(const [box,t] of S){const o=[];for(const [n,p] of PS){const q=box==='ask'?J(m0):J(l0);q.profile=p;q.ctx.text=t;delete q.ctx.photo;q.ctx.unwell='ask';let r;try{r=CORE.plan(box==='ask'?'meals':'log',q);}catch(e){r={error:'THROWN '+e};}o.push(n+': '+(r.error?'STOPPED '+r.error:r.reply?'STOPPED '+r.reply.status+(r.reply.urgent?' URGENT':'')+' '+(r.reply.read||r.reply.reason||'').slice(0,60):'goes to AI'));}out.push([box,t,o]);console.log('['+box+']',t,' => ',o.join('  ||  '));}
+U.save('hindi2',out);console.log('UNWELLQ:',CORE.UNWELLQ,'| SAFETY:',CORE.SAFETY,'| URGENT:',CORE.URGENTLINE);

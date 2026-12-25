@@ -1,0 +1,2 @@
+const fs=require('fs');const [,,f,a,b]=process.argv;const L=fs.readFileSync(f,'utf8').split('\n');
+for(let i=+a;i<=+b;i++){const l=(L[i-1]||'').replace(/\/\*.*?\*\//g,'');const m=(l.match(/"(?:[^"\\]|\\.)*"/g)||[]).map(s=>s.slice(1,-1)).filter(s=>/[A-Za-z]{2,}.* .*/.test(s)||/^[A-Z][a-z]{2,}/.test(s)).filter(s=>!/^[a-z0-9 -]+$/.test(s)||/\b(kcal|your|you|for|the|with|about|from|than|of)\b/.test(s));if(m.length)console.log(i+': '+m.join(' | '));}

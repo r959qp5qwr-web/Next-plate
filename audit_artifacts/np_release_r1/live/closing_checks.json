@@ -1,0 +1,453 @@
+{
+ "P01": [
+  {
+   "sex": "f",
+   "age": 25,
+   "cm": 158,
+   "kg": 46,
+   "bmi": 18.4,
+   "goal": "hold",
+   "act": "low",
+   "expectKcal": 1510,
+   "appKcal": 1510,
+   "expectProtein": 46,
+   "appProtein": 46,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 45,
+   "cm": 158,
+   "kg": 62,
+   "bmi": 24.8,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 1288,
+   "appKcal": 1290,
+   "expectProtein": 74,
+   "appProtein": 74,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 65,
+   "cm": 150,
+   "kg": 55,
+   "bmi": 24.4,
+   "goal": "hold",
+   "act": "low",
+   "expectKcal": 1302,
+   "appKcal": 1300,
+   "expectProtein": 55,
+   "appProtein": 55,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 75,
+   "cm": 145,
+   "kg": 42,
+   "bmi": 20,
+   "goal": "hold",
+   "act": "low",
+   "expectKcal": 1027,
+   "appKcal": 1030,
+   "expectProtein": 42,
+   "appProtein": 42,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 25,
+   "cm": 172,
+   "kg": 50,
+   "bmi": 16.9,
+   "goal": "build",
+   "act": "light",
+   "expectKcal": 2037,
+   "appKcal": 2040,
+   "expectProtein": 70,
+   "appProtein": 70,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 45,
+   "cm": 170,
+   "kg": 68,
+   "bmi": 23.5,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 1679,
+   "appKcal": 1680,
+   "expectProtein": 82,
+   "appProtein": 82,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 65,
+   "cm": 165,
+   "kg": 85,
+   "bmi": 31.2,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 2030,
+   "appKcal": 2030,
+   "expectProtein": 82,
+   "appProtein": 82,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 75,
+   "cm": 160,
+   "kg": 60,
+   "bmi": 23.4,
+   "goal": "hold",
+   "act": "low",
+   "expectKcal": 1599,
+   "appKcal": 1600,
+   "expectProtein": 60,
+   "appProtein": 60,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 25,
+   "cm": 160,
+   "kg": 79,
+   "bmi": 30.9,
+   "goal": "lose",
+   "act": "light",
+   "expectKcal": 1606,
+   "appKcal": 1610,
+   "expectProtein": 77,
+   "appProtein": 77,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 45,
+   "cm": 155,
+   "kg": 91,
+   "bmi": 37.9,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 1441,
+   "appKcal": 1440,
+   "expectProtein": 72,
+   "appProtein": 72,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 45,
+   "cm": 170,
+   "kg": 110,
+   "bmi": 38.1,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 2025,
+   "appKcal": 2030,
+   "expectProtein": 87,
+   "appProtein": 87,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 25,
+   "cm": 175,
+   "kg": 95,
+   "bmi": 31,
+   "goal": "build",
+   "act": "high",
+   "expectKcal": 3318,
+   "appKcal": 3320,
+   "expectProtein": 107,
+   "appProtein": 107,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 45,
+   "cm": 162,
+   "kg": 60,
+   "bmi": 22.9,
+   "goal": "build",
+   "act": "mod",
+   "expectKcal": 1901,
+   "appKcal": 1900,
+   "expectProtein": 84,
+   "appProtein": 84,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 65,
+   "cm": 168,
+   "kg": 87,
+   "bmi": 30.8,
+   "goal": "hold",
+   "act": "light",
+   "expectKcal": 2240,
+   "appKcal": 2240,
+   "expectProtein": 71,
+   "appProtein": 71,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 64,
+   "cm": 150,
+   "kg": 52,
+   "bmi": 23.1,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 1200,
+   "appKcal": 1200,
+   "expectProtein": 62,
+   "appProtein": 62,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 40,
+   "cm": 168,
+   "kg": 48,
+   "bmi": 17,
+   "goal": "lose",
+   "act": "low",
+   "expectKcal": 1736,
+   "appKcal": 1740,
+   "expectProtein": 48,
+   "appProtein": 48,
+   "ok": true
+  }
+ ],
+ "P02": [
+  {
+   "sex": "f",
+   "age": 68,
+   "cm": 145,
+   "kg": 42,
+   "bmi": 20,
+   "kcal": 1070,
+   "keep": 1070,
+   "cut": 0,
+   "held": true,
+   "floor": 1200,
+   "ok": false
+  },
+  {
+   "sex": "m",
+   "age": 70,
+   "cm": 155,
+   "kg": 48,
+   "bmi": 20,
+   "kcal": 1430,
+   "keep": 1430,
+   "cut": 0,
+   "held": true,
+   "floor": 1500,
+   "ok": false
+  },
+  {
+   "sex": "f",
+   "age": 60,
+   "cm": 148,
+   "kg": 52,
+   "bmi": 23.7,
+   "kcal": 1200,
+   "keep": 1280,
+   "cut": 80,
+   "held": false,
+   "floor": 1200,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 64,
+   "cm": 145,
+   "kg": 50,
+   "bmi": 23.8,
+   "kcal": 1200,
+   "keep": 1200,
+   "cut": 0,
+   "held": false,
+   "floor": 1200,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 62,
+   "cm": 150,
+   "kg": 53,
+   "bmi": 23.6,
+   "kcal": 1200,
+   "keep": 1300,
+   "cut": 100,
+   "held": false,
+   "floor": 1200,
+   "ok": true
+  },
+  {
+   "sex": "f",
+   "age": 58,
+   "cm": 147,
+   "kg": 51,
+   "bmi": 23.6,
+   "kcal": 1200,
+   "keep": 1270,
+   "cut": 70,
+   "held": false,
+   "floor": 1200,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 64,
+   "cm": 155,
+   "kg": 62,
+   "bmi": 25.8,
+   "kcal": 1500,
+   "keep": 1660,
+   "cut": 160,
+   "held": false,
+   "floor": 1500,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 62,
+   "cm": 158,
+   "kg": 66,
+   "bmi": 26.4,
+   "kcal": 1500,
+   "keep": 1750,
+   "cut": 250,
+   "held": false,
+   "floor": 1500,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 60,
+   "cm": 152,
+   "kg": 64,
+   "bmi": 27.7,
+   "kcal": 1500,
+   "keep": 1680,
+   "cut": 180,
+   "held": false,
+   "floor": 1500,
+   "ok": true
+  },
+  {
+   "sex": "m",
+   "age": 63,
+   "cm": 160,
+   "kg": 66,
+   "bmi": 25.8,
+   "kcal": 1500,
+   "keep": 1760,
+   "cut": 260,
+   "held": false,
+   "floor": 1500,
+   "ok": true
+  }
+ ],
+ "P22": [
+  {
+   "food": "Whey protein",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Whey isolate scoop",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Protein powder",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Vitamin B12 tablet",
+   "shown": false,
+   "why": "shape"
+  },
+  {
+   "food": "Iron capsule",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Iron tonic",
+   "shown": true,
+   "why": ""
+  },
+  {
+   "food": "Vitamin D sachet",
+   "shown": false,
+   "why": "shape"
+  },
+  {
+   "food": "Multivitamin",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Omega 3 capsule",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Protein shake",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Creatine",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Calcium tablet",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Ensure drink",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Protinex",
+   "shown": false,
+   "why": "supplement"
+  },
+  {
+   "food": "Horlicks",
+   "shown": false,
+   "why": "supplement"
+  }
+ ],
+ "P03": {
+  "plates": 258,
+  "missing": 0,
+  "plantedThree": 3
+ },
+ "P16": {
+  "slots": 24,
+  "backToBack": 0,
+  "plantedThree": 3,
+  "distinctSouth": {
+   "breakfast": 7,
+   "lunch": 7,
+   "dinner": 7,
+   "snack": 7
+  }
+ }
+}

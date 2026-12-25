@@ -1,0 +1,682 @@
+{
+ "58F knee pain, high BP, veg, South @320": {
+  "taps": 12,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 5,
+  "swipesToIllHaveThis": 4,
+  "plate": true,
+  "sized": true,
+  "says": "r Vegetarian Close to your target: 98 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch 120 g earthytangycrunchy Kal",
+  "steps": [
+   [
+    1,
+    "#goal-lose",
+    0
+   ],
+   [
+    2,
+    "#diet-veg",
+    1
+   ],
+   [
+    3,
+    "#region-s",
+    0
+   ],
+   [
+    4,
+    "#setup-next",
+    1
+   ],
+   [
+    5,
+    "#health-bp",
+    0
+   ],
+   [
+    6,
+    "#setup-next",
+    1
+   ],
+   [
+    7,
+    "#sex-f",
+    0
+   ],
+   [
+    8,
+    "#body-age",
+    0
+   ],
+   [
+    9,
+    "#body-cm",
+    0
+   ],
+   [
+    10,
+    "#body-kg",
+    0
+   ],
+   [
+    11,
+    "#act-low",
+    1
+   ],
+   [
+    12,
+    "#setup-next",
+    1
+   ]
+  ]
+ },
+ "58F knee pain, high BP, veg, South @360": {
+  "taps": 12,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 1,
+  "swipesToIllHaveThis": 3,
+  "plate": true,
+  "sized": true,
+  "says": "r Vegetarian Close to your target: 98 / 100 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch 120 g earthytangycrunchy Kal",
+  "steps": [
+   [
+    1,
+    "#goal-lose",
+    0
+   ],
+   [
+    2,
+    "#diet-veg",
+    0
+   ],
+   [
+    3,
+    "#region-s",
+    1
+   ],
+   [
+    4,
+    "#setup-next",
+    0
+   ],
+   [
+    5,
+    "#health-bp",
+    0
+   ],
+   [
+    6,
+    "#setup-next",
+    0
+   ],
+   [
+    7,
+    "#sex-f",
+    0
+   ],
+   [
+    8,
+    "#body-age",
+    0
+   ],
+   [
+    9,
+    "#body-cm",
+    0
+   ],
+   [
+    10,
+    "#body-kg",
+    0
+   ],
+   [
+    11,
+    "#act-low",
+    0
+   ],
+   [
+    12,
+    "#setup-next",
+    0
+   ]
+  ]
+ },
+ "46M sugar tablets, non-veg, East @320": {
+  "taps": 13,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 5,
+  "swipesToIllHaveThis": null,
+  "plate": false,
+  "sized": true,
+  "says": "r Your day has moved on. Plan fresh plates? Plan my plates Your day Today. About 2100 kcal and 72 g protein. Lunch: about 840 kcal and 23 g protein. How these numb",
+  "steps": [
+   [
+    1,
+    "#goal-hold",
+    0
+   ],
+   [
+    2,
+    "#diet-nonveg",
+    1
+   ],
+   [
+    3,
+    "#region-e",
+    0
+   ],
+   [
+    4,
+    "#setup-next",
+    1
+   ],
+   [
+    5,
+    "#health-diabetes",
+    0
+   ],
+   [
+    6,
+    "#meds-yes",
+    1
+   ],
+   [
+    7,
+    "#setup-next",
+    0
+   ],
+   [
+    8,
+    "#sex-m",
+    0
+   ],
+   [
+    9,
+    "#body-age",
+    0
+   ],
+   [
+    10,
+    "#body-cm",
+    0
+   ],
+   [
+    11,
+    "#body-kg",
+    0
+   ],
+   [
+    12,
+    "#act-low",
+    1
+   ],
+   [
+    13,
+    "#setup-next",
+    1
+   ]
+  ]
+ },
+ "34F Jain, no nuts, West @320": {
+  "taps": 13,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 5,
+  "swipesToIllHaveThis": 4,
+  "plate": true,
+  "sized": true,
+  "says": "r Jain No nuts Close to your target: 100 / 100 35 min BREAKFAST LUNCH SNACK DINNER Protein foods 220 g Vegetables 270 g Grains and starch 90 g Other 200 g tangywar",
+  "steps": [
+   [
+    1,
+    "#goal-hold",
+    0
+   ],
+   [
+    2,
+    "#diet-jain",
+    1
+   ],
+   [
+    3,
+    "#leave-nut",
+    0
+   ],
+   [
+    4,
+    "#region-w",
+    0
+   ],
+   [
+    5,
+    "#setup-next",
+    1
+   ],
+   [
+    6,
+    "#health-none",
+    0
+   ],
+   [
+    7,
+    "#setup-next",
+    1
+   ],
+   [
+    8,
+    "#sex-f",
+    0
+   ],
+   [
+    9,
+    "#body-age",
+    0
+   ],
+   [
+    10,
+    "#body-cm",
+    0
+   ],
+   [
+    11,
+    "#body-kg",
+    0
+   ],
+   [
+    12,
+    "#act-low",
+    1
+   ],
+   [
+    13,
+    "#setup-next",
+    1
+   ]
+  ]
+ },
+ "46M sugar tablets, non-veg, East @360": {
+  "taps": 13,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 2,
+  "swipesToIllHaveThis": null,
+  "plate": false,
+  "sized": true,
+  "says": "r Your day has moved on. Plan fresh plates? Plan my plates Your day Today. About 2100 kcal and 72 g protein. Lunch: about 840 kcal and 23 g protein. How these numb",
+  "steps": [
+   [
+    1,
+    "#goal-hold",
+    0
+   ],
+   [
+    2,
+    "#diet-nonveg",
+    0
+   ],
+   [
+    3,
+    "#region-e",
+    1
+   ],
+   [
+    4,
+    "#setup-next",
+    0
+   ],
+   [
+    5,
+    "#health-diabetes",
+    0
+   ],
+   [
+    6,
+    "#meds-yes",
+    0
+   ],
+   [
+    7,
+    "#setup-next",
+    1
+   ],
+   [
+    8,
+    "#sex-m",
+    0
+   ],
+   [
+    9,
+    "#body-age",
+    0
+   ],
+   [
+    10,
+    "#body-cm",
+    0
+   ],
+   [
+    11,
+    "#body-kg",
+    0
+   ],
+   [
+    12,
+    "#act-low",
+    0
+   ],
+   [
+    13,
+    "#setup-next",
+    0
+   ]
+  ]
+ },
+ "34F Jain, no nuts, West @360": {
+  "taps": 13,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 1,
+  "swipesToIllHaveThis": 2,
+  "plate": true,
+  "sized": true,
+  "says": "r Jain No nuts Close to your target: 100 / 100 35 min BREAKFAST LUNCH SNACK DINNER Protein foods 220 g Vegetables 270 g Grains and starch 90 g Other 200 g tangywar",
+  "steps": [
+   [
+    1,
+    "#goal-hold",
+    0
+   ],
+   [
+    2,
+    "#diet-jain",
+    0
+   ],
+   [
+    3,
+    "#leave-nut",
+    1
+   ],
+   [
+    4,
+    "#region-w",
+    0
+   ],
+   [
+    5,
+    "#setup-next",
+    0
+   ],
+   [
+    6,
+    "#health-none",
+    0
+   ],
+   [
+    7,
+    "#setup-next",
+    0
+   ],
+   [
+    8,
+    "#sex-f",
+    0
+   ],
+   [
+    9,
+    "#body-age",
+    0
+   ],
+   [
+    10,
+    "#body-cm",
+    0
+   ],
+   [
+    11,
+    "#body-kg",
+    0
+   ],
+   [
+    12,
+    "#act-low",
+    0
+   ],
+   [
+    13,
+    "#setup-next",
+    0
+   ]
+  ]
+ },
+ "shortest way through (58F, taps nothing she can skip) @320": {
+  "taps": 7,
+  "fields": 0,
+  "digits": 0,
+  "swipes": 4,
+  "swipesToIllHaveThis": 4,
+  "plate": true,
+  "sized": false,
+  "says": "r These portions are not yet sized for you. Add your age, height, weight, sex and activity Vegetarian 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Veget",
+  "steps": [
+   [
+    1,
+    "#goal-lose",
+    0
+   ],
+   [
+    2,
+    "#diet-veg",
+    1
+   ],
+   [
+    3,
+    "#region-s",
+    0
+   ],
+   [
+    4,
+    "#setup-next",
+    1
+   ],
+   [
+    5,
+    "#health-none",
+    0
+   ],
+   [
+    6,
+    "#setup-next",
+    1
+   ],
+   [
+    7,
+    "#setup-next",
+    1
+   ]
+  ]
+ },
+ "shortest way through (58F, taps nothing she can skip) @360": {
+  "taps": 7,
+  "fields": 0,
+  "digits": 0,
+  "swipes": 1,
+  "swipesToIllHaveThis": 3,
+  "plate": true,
+  "sized": false,
+  "says": "r These portions are not yet sized for you. Add your age, height, weight, sex and activity Vegetarian 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Veget",
+  "steps": [
+   [
+    1,
+    "#goal-lose",
+    0
+   ],
+   [
+    2,
+    "#diet-veg",
+    0
+   ],
+   [
+    3,
+    "#region-s",
+    1
+   ],
+   [
+    4,
+    "#setup-next",
+    0
+   ],
+   [
+    5,
+    "#health-none",
+    0
+   ],
+   [
+    6,
+    "#setup-next",
+    0
+   ],
+   [
+    7,
+    "#setup-next",
+    0
+   ]
+  ]
+ },
+ "58F who misses the Activity row @320": {
+  "taps": 11,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 4,
+  "swipesToIllHaveThis": 4,
+  "plate": true,
+  "sized": false,
+  "says": "r These portions are not yet sized for you. Add your activity Vegetarian 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch",
+  "steps": [
+   [
+    1,
+    "#goal-lose",
+    0
+   ],
+   [
+    2,
+    "#diet-veg",
+    1
+   ],
+   [
+    3,
+    "#region-s",
+    0
+   ],
+   [
+    4,
+    "#setup-next",
+    1
+   ],
+   [
+    5,
+    "#health-bp",
+    0
+   ],
+   [
+    6,
+    "#setup-next",
+    1
+   ],
+   [
+    7,
+    "#sex-f",
+    0
+   ],
+   [
+    8,
+    "#body-age",
+    0
+   ],
+   [
+    9,
+    "#body-cm",
+    0
+   ],
+   [
+    10,
+    "#body-kg",
+    0
+   ],
+   [
+    11,
+    "#setup-next",
+    1
+   ]
+  ]
+ },
+ "58F who misses the Activity row @360": {
+  "taps": 11,
+  "fields": 3,
+  "digits": 7,
+  "swipes": 1,
+  "swipesToIllHaveThis": 3,
+  "plate": true,
+  "sized": false,
+  "says": "r These portions are not yet sized for you. Add your activity Vegetarian 25 min BREAKFAST LUNCH SNACK DINNER Protein foods 260 g Vegetables 250 g Grains and starch",
+  "steps": [
+   [
+    1,
+    "#goal-lose",
+    0
+   ],
+   [
+    2,
+    "#diet-veg",
+    0
+   ],
+   [
+    3,
+    "#region-s",
+    1
+   ],
+   [
+    4,
+    "#setup-next",
+    0
+   ],
+   [
+    5,
+    "#health-bp",
+    0
+   ],
+   [
+    6,
+    "#setup-next",
+    0
+   ],
+   [
+    7,
+    "#sex-f",
+    0
+   ],
+   [
+    8,
+    "#body-age",
+    0
+   ],
+   [
+    9,
+    "#body-cm",
+    0
+   ],
+   [
+    10,
+    "#body-kg",
+    0
+   ],
+   [
+    11,
+    "#setup-next",
+    0
+   ]
+  ]
+ }
+}

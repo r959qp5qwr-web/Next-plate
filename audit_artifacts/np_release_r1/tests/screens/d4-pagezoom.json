@@ -1,0 +1,2926 @@
+{
+ "246x437@100": {
+  "setup1": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 396,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 17,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 12,
+    "19": 2,
+    "24": 1,
+    "34": 1,
+    "15.5": 8
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #v-setup .cap<p> \"Leave out completely (choose a\"",
+    "15 #v-setup .cap<p> \"Home food\""
+   ],
+   "texts": 26,
+   "noName": []
+  },
+  "setup2": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 396,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 13,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 1,
+    "16": 10,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 19,
+   "noName": []
+  },
+  "setup2-dia": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 396,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 16,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 15,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Do you take insulin, or sugar \"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 25,
+   "noName": []
+  },
+  "setup3": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 396,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 11,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 4,
+    "16": 7,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 4
+   },
+   "under16": [
+    "15 #v-setup .cap<span> \"Age (years)\"",
+    "15 #v-setup .cap<span> \"Height (cm)\"",
+    "15 #v-setup .cap<span> \"Weight (kg)\"",
+    "15 #v-setup .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 18,
+   "noName": []
+  },
+  "plate": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\"",
+    "clipped by #plate-card .hero<div>: #plate-card .svg<span> \"Vegetables\"",
+    "#plate-card .svg<span> \"crunchy\" 184..257"
+   ],
+   "spill": [
+    "#plate-card .tcard<div> \"Moderate\" by 8",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 8"
+   ],
+   "overlap": [],
+   "controls": 34,
+   "small": [
+    [
+     "#meal-snack",
+     42,
+     44
+    ]
+   ],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 26,
+    "16": 38,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 110,
+   "noName": []
+  },
+  "plate-swap": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\"",
+    "clipped by #plate-card .hero<div>: #plate-card .svg<span> \"Vegetables\"",
+    "#plate-card .svg<span> \"crunchy\" 184..257"
+   ],
+   "spill": [
+    "#plate-card .tcard<div> \"Moderate\" by 8",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 8"
+   ],
+   "overlap": [],
+   "controls": 40,
+   "small": [
+    [
+     "#meal-snack",
+     42,
+     44
+    ]
+   ],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 28,
+    "16": 44,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "15 #plate-card .cap<p> \"Main protein\"",
+    "15 #plate-card .cap<p> \"Grains and starch\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 118,
+   "noName": []
+  },
+  "builder": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\""
+   ],
+   "spill": [],
+   "overlap": [],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 2,
+    "19": 4,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 37,
+   "noName": []
+  },
+  "builder-changed": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\""
+   ],
+   "spill": [],
+   "overlap": [],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 3,
+    "19": 4,
+    "20": 1,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 39,
+   "noName": []
+  },
+  "rescue": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\""
+   ],
+   "spill": [],
+   "overlap": [],
+   "controls": 10,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "15": 6,
+    "16": 5,
+    "17": 2,
+    "24": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 15,
+   "noName": []
+  },
+  "rescue-answer": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\""
+   ],
+   "spill": [],
+   "overlap": [],
+   "controls": 14,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 18,
+    "16": 7,
+    "17": 7,
+    "24": 1,
+    "26": 1,
+    "34": 1,
+    "19.89": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .dish-s<span> \"≈ 550 g\"",
+    "15 #v-rescue .cap<p> \"As served, then with the moves\"",
+    "15 #v-rescue .lab<span> \"Energy\"",
+    "14 #v-rescue .svg<small> \"kcal\"",
+    "15 #v-rescue .lab<span> \"Protein\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Carbs\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Fats\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .tsub<p> \"Sugar rise:\"",
+    "15 #v-rescue .band-m<b> \"Moderate\"",
+    "15 #v-rescue .tsub<p> \"· Close to your target: 21 / 1\"",
+    "14 #move-0 .svg<span> \"Eat about half and leave the r\"",
+    "15 #move-0 .svg<small> \"590 kcal less · 21 g protein l\"",
+    "14 #move-1 .svg<span> \"Vegetables and protein first, \"",
+    "15 #move-1 .svg<small> \"softens the rise\"",
+    "14 #move-2 .svg<span> \"A 15-minute walk after the mea\"",
+    "15 #move-2 .svg<small> \"softens the rise\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 43,
+   "noName": []
+  },
+  "myfood": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": true,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 38,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 7,
+    "16": 22,
+    "19": 5,
+    "24": 1,
+    "15.5": 17
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #sheet .cap<p> \"Leave out completely (choose a\"",
+    "15 #sheet .cap<p> \"Home food\"",
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #sheet .cap<p> \"Want more of a nutrient?\"",
+    "15 #sheet .cap<span> \"Age (years)\"",
+    "15 #sheet .cap<span> \"Height (cm)\"",
+    "15 #sheet .cap<span> \"Weight (kg)\"",
+    "15 #sheet .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 52,
+   "noName": []
+  },
+  "log": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": true,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "16": 3,
+    "24": 1
+   },
+   "under16": [],
+   "texts": 4,
+   "noName": []
+  },
+  "log-answer": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": true,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "14": 3,
+    "15": 1,
+    "16": 3,
+    "17": 4,
+    "24": 1,
+    "26": 5
+   },
+   "under16": [
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "15 #sheet .tsub<p> \"14 g protein · 95 g carbs · 24\""
+   ],
+   "texts": 17,
+   "noName": []
+  },
+  "logged": {
+   "vw": 246,
+   "vh": 437,
+   "scrollH": 331,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "clipped by #myfoodtxt: #myfoodtxt \"My food: Vegetarian · South\""
+   ],
+   "spill": [
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 8"
+   ],
+   "overlap": [],
+   "controls": 24,
+   "small": [
+    [
+     "#meal-snack",
+     37.6,
+     44
+    ]
+   ],
+   "tight": 2,
+   "fs": {
+    "15": 12,
+    "16": 19,
+    "17": 8,
+    "20": 1,
+    "21": 3,
+    "24": 1,
+    "27": 1
+   },
+   "under16": [
+    "15 #v-plate .cap<p> \"Lunch · your own meal\"",
+    "15 #v-plate .tsub<p> \"≈ 650 kcal · 14 g protein\"",
+    "15 #snack-low \"Little is left for a snack tod\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 45,
+   "noName": []
+  },
+  "errs": []
+ },
+ "277x615@100": {
+  "setup1": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 574,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 17,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 12,
+    "19": 2,
+    "24": 1,
+    "34": 1,
+    "15.5": 8
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #v-setup .cap<p> \"Leave out completely (choose a\"",
+    "15 #v-setup .cap<p> \"Home food\""
+   ],
+   "texts": 26,
+   "noName": []
+  },
+  "setup2": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 574,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 13,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 1,
+    "16": 10,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 19,
+   "noName": []
+  },
+  "setup2-dia": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 574,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 16,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 15,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Do you take insulin, or sugar \"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 25,
+   "noName": []
+  },
+  "setup3": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 574,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 11,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 4,
+    "16": 7,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 4
+   },
+   "under16": [
+    "15 #v-setup .cap<span> \"Age (years)\"",
+    "15 #v-setup .cap<span> \"Height (cm)\"",
+    "15 #v-setup .cap<span> \"Weight (kg)\"",
+    "15 #v-setup .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 18,
+   "noName": []
+  },
+  "plate": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 34,
+   "small": [],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 26,
+    "16": 38,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 110,
+   "noName": []
+  },
+  "plate-swap": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 40,
+   "small": [],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 28,
+    "16": 44,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "15 #plate-card .cap<p> \"Main protein\"",
+    "15 #plate-card .cap<p> \"Grains and starch\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 118,
+   "noName": []
+  },
+  "builder": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 6,
+    "19": 4,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 41,
+   "noName": []
+  },
+  "builder-changed": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 7,
+    "19": 4,
+    "20": 1,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 43,
+   "noName": []
+  },
+  "rescue": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 10,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "15": 6,
+    "16": 5,
+    "17": 2,
+    "24": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 15,
+   "noName": []
+  },
+  "rescue-answer": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 14,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 18,
+    "16": 7,
+    "17": 7,
+    "24": 1,
+    "26": 1,
+    "34": 1,
+    "19.89": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .dish-s<span> \"≈ 550 g\"",
+    "15 #v-rescue .cap<p> \"As served, then with the moves\"",
+    "15 #v-rescue .lab<span> \"Energy\"",
+    "14 #v-rescue .svg<small> \"kcal\"",
+    "15 #v-rescue .lab<span> \"Protein\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Carbs\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Fats\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .tsub<p> \"Sugar rise:\"",
+    "15 #v-rescue .band-m<b> \"Moderate\"",
+    "15 #v-rescue .tsub<p> \"· Close to your target: 21 / 1\"",
+    "14 #move-0 .svg<span> \"Eat about half and leave the r\"",
+    "15 #move-0 .svg<small> \"590 kcal less · 21 g protein l\"",
+    "14 #move-1 .svg<span> \"Vegetables and protein first, \"",
+    "15 #move-1 .svg<small> \"softens the rise\"",
+    "14 #move-2 .svg<span> \"A 15-minute walk after the mea\"",
+    "15 #move-2 .svg<small> \"softens the rise\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 43,
+   "noName": []
+  },
+  "myfood": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": true,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 38,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 7,
+    "16": 22,
+    "19": 5,
+    "24": 1,
+    "15.5": 17
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #sheet .cap<p> \"Leave out completely (choose a\"",
+    "15 #sheet .cap<p> \"Home food\"",
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #sheet .cap<p> \"Want more of a nutrient?\"",
+    "15 #sheet .cap<span> \"Age (years)\"",
+    "15 #sheet .cap<span> \"Height (cm)\"",
+    "15 #sheet .cap<span> \"Weight (kg)\"",
+    "15 #sheet .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 52,
+   "noName": []
+  },
+  "log": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": true,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "16": 3,
+    "24": 1
+   },
+   "under16": [],
+   "texts": 4,
+   "noName": []
+  },
+  "log-answer": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": true,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "14": 3,
+    "15": 1,
+    "16": 3,
+    "17": 4,
+    "24": 1,
+    "26": 5
+   },
+   "under16": [
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "15 #sheet .tsub<p> \"14 g protein · 95 g carbs · 24\""
+   ],
+   "texts": 17,
+   "noName": []
+  },
+  "logged": {
+   "vw": 277,
+   "vh": 615,
+   "scrollH": 501,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [
+    "#app .svg<span> \"Next Plate\" x #toasttxt \"Counted for lunch. Your \" 160x14"
+   ],
+   "controls": 24,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "15": 12,
+    "16": 19,
+    "17": 8,
+    "20": 1,
+    "21": 3,
+    "24": 1,
+    "27": 1
+   },
+   "under16": [
+    "15 #v-plate .cap<p> \"Lunch · your own meal\"",
+    "15 #v-plate .tsub<p> \"≈ 650 kcal · 14 g protein\"",
+    "15 #snack-low \"Little is left for a snack tod\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 45,
+   "noName": []
+  },
+  "errs": []
+ },
+ "160x284@100": {
+  "setup1": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 243,
+   "sheet": false,
+   "sideways": [
+    "#scroll 166>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#goal-hold .svg<span> \"Hold steady\" 126..166"
+   ],
+   "spill": [
+    "#goal-lose \"Lose weight gently\" by 11",
+    "#goal-hold \"Hold steady\" by 15",
+    "#goal-build \"Build strength\" by 18",
+    "#diet-veg \"Vegetarian\" by 21",
+    "#region-n \"North\" by 8",
+    "#region-s \"South\" by 6",
+    "#region-w \"West\" by 3"
+   ],
+   "overlap": [
+    "#region-n .svg<span> \"North\" x #region-s .svg<span> \"South\" 6x21"
+   ],
+   "controls": 17,
+   "small": [
+    [
+     "#region-n",
+     26,
+     44
+    ],
+    [
+     "#region-s",
+     26,
+     44
+    ],
+    [
+     "#region-w",
+     26,
+     44
+    ],
+    [
+     "#region-e",
+     26,
+     44
+    ]
+   ],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 12,
+    "19": 2,
+    "24": 1,
+    "34": 1,
+    "15.5": 8
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #v-setup .cap<p> \"Leave out completely (choose a\"",
+    "15 #v-setup .cap<p> \"Home food\""
+   ],
+   "texts": 26,
+   "noName": []
+  },
+  "setup2": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 243,
+   "sheet": false,
+   "sideways": [
+    "#scroll 191>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170"
+   ],
+   "spill": [
+    "#health-diabetes \"Diabetes\" by 8",
+    "#health-kidney \"Kidney condition\" by 15",
+    "#health-preg \"Pregnant or breastfeeding\" by 30"
+   ],
+   "overlap": [],
+   "controls": 13,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 1,
+    "16": 10,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 19,
+   "noName": []
+  },
+  "setup2-dia": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 243,
+   "sheet": false,
+   "sideways": [
+    "#scroll 191>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170"
+   ],
+   "spill": [
+    "#health-diabetes \"Diabetes\" by 8",
+    "#health-kidney \"Kidney condition\" by 15",
+    "#health-preg \"Pregnant or breastfeeding\" by 30"
+   ],
+   "overlap": [],
+   "controls": 16,
+   "small": [
+    [
+     "#meds-no",
+     37.3,
+     44
+    ],
+    [
+     "#meds-yes",
+     37.3,
+     44
+    ],
+    [
+     "#meds-unsure",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 15,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Do you take insulin, or sugar \"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 25,
+   "noName": []
+  },
+  "setup3": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 243,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170"
+   ],
+   "spill": [
+    "#v-setup .svg<label> \"Age (years)\" by 3",
+    "#v-setup .svg<label> \"Height (cm)\" by 6",
+    "#v-setup .svg<label> \"Weight (kg)\" by 8",
+    "#act-mod \"Exercise 3 to 5 days\" by 4",
+    "#act-high \"Hard training most days\" by 5"
+   ],
+   "overlap": [],
+   "controls": 11,
+   "small": [
+    [
+     "#body-age",
+     37.3,
+     48
+    ],
+    [
+     "#body-cm",
+     37.3,
+     48
+    ],
+    [
+     "#body-kg",
+     37.3,
+     48
+    ]
+   ],
+   "tight": 0,
+   "fs": {
+    "15": 4,
+    "16": 7,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 4
+   },
+   "under16": [
+    "15 #v-setup .cap<span> \"Age (years)\"",
+    "15 #v-setup .cap<span> \"Height (cm)\"",
+    "15 #v-setup .cap<span> \"Weight (kg)\"",
+    "15 #v-setup .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 18,
+   "noName": []
+  },
+  "plate": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [
+    "#scroll 223>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-snack .svg<span> \"Snack\" 124..161",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-dinner .svg<span> \"Dinner\" 165..211",
+    "#plate-card .svg<span> \"Close to your target: 99 / 100\" 11..168",
+    "#plate-card .svg<span> \"tangy\" 112..162",
+    "#plate-card .svg<span> \"crunchy\" 184..257",
+    "clipped by #plate-card .hero<div>: #plate-card .long<h2> \"Kala chana sundal with steamed brown rice\"",
+    "clipped by #plate-card .hero<div>: #plate-card .sub<p> \"Kala chana sundal, keerai kootu, steamed brown ric\"",
+    "clipped by #plate-card .hero<div>: #planned \"Planned around:\"",
+    "clipped by #plate-card .hero<div>: #planned \"·\"",
+    "#planned .svg<span> \"different from breakfast\" 32..188",
+    "#planned \"·\" 188..195",
+    "#planned .svg<span> \"5 hours since the last meal\" 32..198",
+    "clipped by #plate-card .hero<div>: #plate-card .svg<small> \"kcal\"",
+    "#plate-card .mono<span> \"Moderate\" 91..178",
+    "#alc-glucose .svg<span> \"Gentler on sugar\" 114..162",
+    "clipped by #plate-card: #plate-card .svg<b> \"Kala chana sundal\"",
+    "clipped by #plate-card: #plate-card .svg<b> \"Keerai kootu\"",
+    "#plate-card .svg<b> \"Steamed brown rice\" 108..168",
+    "#plate-card .svg<b> \"Cucumber tomato kosumalli\" 108..182",
+    "#log-other .svg<span> \"I had something else\" 56..180",
+    "#alt-2 .svg<b> \"Sprouted moong usili with bhindi mor kuzhambu\" 88..163",
+    "#dial-goal .svg<b> \"Lose weight gently\" 52..177",
+    "#dial-mood .svg<b> \"No preference\" 98..192",
+    "#dial-cook .svg<b> \"Cooking · less oil\" 52..165",
+    "#dial-focus .svg<b> \"no nutrient\" 111..189"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68",
+    "#plate-card .tcard<div> \"Protein\" by 12",
+    "#plate-card .tcard<div> \"Carbs\" by 3",
+    "#plate-card .tcard<div> \"Energy\" by 10",
+    "#plate-card .tcard<div> \"kcal\" by 27",
+    "#plate-card .tcard<div> \"Sugar rise\" by 2",
+    "#plate-card .tcard<div> \"Moderate\" by 51",
+    "#alc-protein \"More protein\" by 20",
+    "#alc-glucose \"Gentler on sugar\" by 34",
+    "#alc-express \"10-minute version\" by 7",
+    "#alc-gut \"Easy on the gut\" by 14",
+    "#next \"Next plate (1 of 3)\" by 9",
+    "#try \"Change the mix\" by 15",
+    "#alt-2 \"Sprouted moong usili with bhindi mor kuzhambu\" by 9",
+    "#v-plate .tile2<div> \"Protein today\" by 22",
+    "#v-plate .tile2<div> \"/ 75 g\" by 5",
+    "#v-plate .tile2<div> \"Energy today\" by 19",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 37",
+    "#v-plate .tile2<div> \"Fibre today\" by 7",
+    "#v-plate .tile2<div> \"/ 19 g\" by 5"
+   ],
+   "overlap": [
+    "#v-plate .svg<small> \"/ 1280 kcal\" x #v-plate .svg<small> \"/ 19 g\" 17x19"
+   ],
+   "controls": 34,
+   "small": [
+    [
+     "#meal-lunch",
+     41.6,
+     44
+    ],
+    [
+     "#meal-snack",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 26,
+    "16": 32,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 104,
+   "noName": []
+  },
+  "plate-swap": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [
+    "#scroll 223>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-snack .svg<span> \"Snack\" 124..161",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-dinner .svg<span> \"Dinner\" 165..211",
+    "#plate-card .svg<span> \"Close to your target: 99 / 100\" 11..168",
+    "#plate-card .svg<span> \"tangy\" 112..162",
+    "#plate-card .svg<span> \"crunchy\" 184..257",
+    "clipped by #plate-card .hero<div>: #plate-card .long<h2> \"Kala chana sundal with steamed brown rice\"",
+    "clipped by #plate-card .hero<div>: #plate-card .sub<p> \"Kala chana sundal, keerai kootu, steamed brown ric\"",
+    "clipped by #plate-card .hero<div>: #planned \"Planned around:\"",
+    "clipped by #plate-card .hero<div>: #planned \"·\"",
+    "#planned .svg<span> \"different from breakfast\" 32..188",
+    "#planned \"·\" 188..195",
+    "#planned .svg<span> \"5 hours since the last meal\" 32..198",
+    "clipped by #plate-card .hero<div>: #plate-card .svg<small> \"kcal\"",
+    "#plate-card .mono<span> \"Moderate\" 91..178",
+    "#alc-glucose .svg<span> \"Gentler on sugar\" 114..162",
+    "clipped by #plate-card: #swp-0 .svg<span> \"Kala chana sundal (on your plate)\"",
+    "clipped by #plate-card: #swb-0 .svg<span> \"Steamed brown rice (on your plate)\"",
+    "clipped by #plate-card: #plate-card .svg<b> \"Kala chana sundal\"",
+    "clipped by #plate-card: #plate-card .svg<b> \"Keerai kootu\"",
+    "#plate-card .svg<b> \"Steamed brown rice\" 108..168",
+    "#plate-card .svg<b> \"Cucumber tomato kosumalli\" 108..182",
+    "#log-other .svg<span> \"I had something else\" 56..180",
+    "#alt-2 .svg<b> \"Sprouted moong usili with bhindi mor kuzhambu\" 88..163",
+    "#dial-goal .svg<b> \"Lose weight gently\" 52..177",
+    "#dial-mood .svg<b> \"No preference\" 98..192",
+    "#dial-cook .svg<b> \"Cooking · less oil\" 52..165",
+    "#dial-focus .svg<b> \"no nutrient\" 111..189"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68",
+    "#plate-card .tcard<div> \"Protein\" by 12",
+    "#plate-card .tcard<div> \"Carbs\" by 3",
+    "#plate-card .tcard<div> \"Energy\" by 10",
+    "#plate-card .tcard<div> \"kcal\" by 27",
+    "#plate-card .tcard<div> \"Sugar rise\" by 2",
+    "#plate-card .tcard<div> \"Moderate\" by 51",
+    "#alc-protein \"More protein\" by 20",
+    "#alc-glucose \"Gentler on sugar\" by 34",
+    "#alc-express \"10-minute version\" by 7",
+    "#alc-gut \"Easy on the gut\" by 14",
+    "#next \"Next plate (1 of 3)\" by 9",
+    "#try \"Change the mix\" by 15",
+    "#alt-2 \"Sprouted moong usili with bhindi mor kuzhambu\" by 9",
+    "#v-plate .tile2<div> \"Protein today\" by 22",
+    "#v-plate .tile2<div> \"/ 75 g\" by 5",
+    "#v-plate .tile2<div> \"Energy today\" by 19",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 37",
+    "#v-plate .tile2<div> \"Fibre today\" by 7",
+    "#v-plate .tile2<div> \"/ 19 g\" by 5"
+   ],
+   "overlap": [
+    "#v-plate .svg<small> \"/ 1280 kcal\" x #v-plate .svg<small> \"/ 19 g\" 17x19"
+   ],
+   "controls": 40,
+   "small": [
+    [
+     "#meal-lunch",
+     41.6,
+     44
+    ],
+    [
+     "#meal-snack",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 28,
+    "16": 38,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "15 #plate-card .cap<p> \"Main protein\"",
+    "15 #plate-card .cap<p> \"Grains and starch\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 112,
+   "noName": []
+  },
+  "builder": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [
+    "#scroll 216>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "#v-build .risev<span> \"Moderate\" 86..169"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68"
+   ],
+   "overlap": [
+    "#v-build .cb-lab<span> \"Sharp\" x #v-build .cb-lab<span> \"Moderate\" 33x8",
+    "#v-build .cb-lab<span> \"Moderate\" x #v-build .cb-lab<span> \"Gentle\" 38x10"
+   ],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 2,
+    "19": 4,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 37,
+   "noName": []
+  },
+  "builder-changed": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [
+    "#scroll 216>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "#v-build .risev<span> \"Moderate\" 86..169"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68"
+   ],
+   "overlap": [
+    "#v-build .cb-lab<span> \"Sharp\" x #v-build .cb-lab<span> \"Moderate\" 33x8",
+    "#v-build .cb-lab<span> \"Moderate\" x #v-build .cb-lab<span> \"Gentle\" 38x10"
+   ],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 3,
+    "19": 4,
+    "20": 1,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 39,
+   "noName": []
+  },
+  "rescue": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68"
+   ],
+   "overlap": [],
+   "controls": 10,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "15": 6,
+    "16": 5,
+    "17": 2,
+    "24": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 15,
+   "noName": []
+  },
+  "rescue-answer": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [
+    "#scroll 224>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "#v-rescue .fu<span> \"1180\" 164..196",
+    "#v-rescue .svg<small> \"kcal\" 198..224",
+    "#v-rescue .fu<span> \"42\" 196..212",
+    "#v-rescue .svg<small> \"g\" 214..224",
+    "#v-rescue .fu<span> \"98\" 196..212",
+    "#v-rescue .svg<small> \"g\" 214..224",
+    "#v-rescue .fu<span> \"69\" 196..212",
+    "#v-rescue .svg<small> \"g\" 214..224"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68"
+   ],
+   "overlap": [],
+   "controls": 14,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 18,
+    "16": 7,
+    "17": 7,
+    "24": 1,
+    "26": 1,
+    "34": 1,
+    "19.89": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .dish-s<span> \"≈ 550 g\"",
+    "15 #v-rescue .cap<p> \"As served, then with the moves\"",
+    "15 #v-rescue .lab<span> \"Energy\"",
+    "14 #v-rescue .svg<small> \"kcal\"",
+    "15 #v-rescue .lab<span> \"Protein\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Carbs\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Fats\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .tsub<p> \"Sugar rise:\"",
+    "15 #v-rescue .band-m<b> \"Moderate\"",
+    "15 #v-rescue .tsub<p> \"· Close to your target: 21 / 1\"",
+    "14 #move-0 .svg<span> \"Eat about half and leave the r\"",
+    "15 #move-0 .svg<small> \"590 kcal less · 21 g protein l\"",
+    "14 #move-1 .svg<span> \"Vegetables and protein first, \"",
+    "15 #move-1 .svg<small> \"softens the rise\"",
+    "14 #move-2 .svg<span> \"A 15-minute walk after the mea\"",
+    "15 #move-2 .svg<small> \"softens the rise\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 43,
+   "noName": []
+  },
+  "myfood": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": true,
+   "sideways": [
+    "#scroll 224>160",
+    ".sheet-card 191>160"
+   ],
+   "cut": [
+    "[inside a sideways-scrolling row #sheet .sheet-card<div>] #goal-hold .svg<span> \"Hold steady\" 126..166"
+   ],
+   "spill": [
+    "#goal-lose \"Lose weight gently\" by 11",
+    "#goal-hold \"Hold steady\" by 15",
+    "#goal-build \"Build strength\" by 18",
+    "#diet-veg \"Vegetarian\" by 21",
+    "#region-n \"North\" by 8",
+    "#region-s \"South\" by 6",
+    "#region-w \"West\" by 3",
+    "#health-diabetes \"Diabetes\" by 8",
+    "#health-kidney \"Kidney condition\" by 15",
+    "#health-preg \"Pregnant or breastfeeding\" by 30",
+    "#sheet .svg<label> \"Age (years)\" by 3",
+    "#sheet .svg<label> \"Height (cm)\" by 6",
+    "#sheet .svg<label> \"Weight (kg)\" by 8",
+    "#act-mod \"Exercise 3 to 5 days\" by 4",
+    "#act-high \"Hard training most days\" by 5"
+   ],
+   "overlap": [
+    "#region-n .svg<span> \"North\" x #region-s .svg<span> \"South\" 6x21"
+   ],
+   "controls": 38,
+   "small": [
+    [
+     "#region-n",
+     26,
+     44
+    ],
+    [
+     "#region-s",
+     26,
+     44
+    ],
+    [
+     "#region-w",
+     26,
+     44
+    ],
+    [
+     "#region-e",
+     26,
+     44
+    ],
+    [
+     "#body-age",
+     37.3,
+     48
+    ],
+    [
+     "#body-cm",
+     37.3,
+     48
+    ],
+    [
+     "#body-kg",
+     37.3,
+     48
+    ]
+   ],
+   "tight": 0,
+   "fs": {
+    "15": 7,
+    "16": 22,
+    "19": 5,
+    "24": 1,
+    "15.5": 17
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #sheet .cap<p> \"Leave out completely (choose a\"",
+    "15 #sheet .cap<p> \"Home food\"",
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #sheet .cap<p> \"Want more of a nutrient?\"",
+    "15 #sheet .cap<span> \"Age (years)\"",
+    "15 #sheet .cap<span> \"Height (cm)\"",
+    "15 #sheet .cap<span> \"Weight (kg)\"",
+    "15 #sheet .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 52,
+   "noName": []
+  },
+  "log": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": true,
+   "sideways": [
+    "#scroll 223>160"
+   ],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "16": 3,
+    "24": 1
+   },
+   "under16": [],
+   "texts": 4,
+   "noName": []
+  },
+  "log-answer": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": true,
+   "sideways": [
+    "#scroll 223>160"
+   ],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "14": 3,
+    "15": 1,
+    "16": 3,
+    "17": 4,
+    "24": 1,
+    "26": 5
+   },
+   "under16": [
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "15 #sheet .tsub<p> \"14 g protein · 95 g carbs · 24\""
+   ],
+   "texts": 17,
+   "noName": []
+  },
+  "logged": {
+   "vw": 160,
+   "vh": 284,
+   "scrollH": 178,
+   "sheet": false,
+   "sideways": [
+    "#scroll 223>160"
+   ],
+   "cut": [
+    "#app .svg<span> \"Next Plate\" -7..170",
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-snack .svg<span> \"Snack\" 142..179",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-dinner .svg<span> \"Dinner\" 183..229",
+    "#dial-goal .svg<b> \"Lose weight gently\" 52..177",
+    "#dial-mood .svg<b> \"No preference\" 98..192",
+    "#dial-cook .svg<b> \"Cooking · less oil\" 52..165",
+    "#dial-focus .svg<b> \"no nutrient\" 111..189"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 68",
+    "#v-plate .tile2<div> \"Protein today\" by 22",
+    "#v-plate .tile2<div> \"/ 75 g\" by 5",
+    "#v-plate .tile2<div> \"Energy today\" by 19",
+    "#v-plate .tile2<div> \"618\" by 7",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 37",
+    "#v-plate .tile2<div> \"Fibre today\" by 7",
+    "#v-plate .tile2<div> \"/ 19 g\" by 5"
+   ],
+   "overlap": [
+    "#app .svg<span> \"Next Plate\" x #toasttxt \"Counted for lunch. Your \" 64x21",
+    "#v-plate .svg<small> \"/ 1280 kcal\" x #v-plate .svg<small> \"/ 19 g\" 17x19"
+   ],
+   "controls": 24,
+   "small": [
+    [
+     "#meal-snack",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 2,
+   "fs": {
+    "15": 12,
+    "16": 19,
+    "17": 8,
+    "20": 1,
+    "21": 3,
+    "24": 1,
+    "27": 1
+   },
+   "under16": [
+    "15 #v-plate .cap<p> \"Lunch · your own meal\"",
+    "15 #v-plate .tsub<p> \"≈ 650 kcal · 14 g protein\"",
+    "15 #snack-low \"Little is left for a snack tod\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 45,
+   "noName": []
+  },
+  "errs": []
+ },
+ "180x400@100": {
+  "setup1": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 359,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [
+    "#goal-lose \"Lose weight gently\" by 1",
+    "#goal-hold \"Hold steady\" by 5",
+    "#goal-build \"Build strength\" by 8",
+    "#diet-veg \"Vegetarian\" by 11",
+    "#region-n \"North\" by 5",
+    "#region-s \"South\" by 4"
+   ],
+   "overlap": [],
+   "controls": 17,
+   "small": [
+    [
+     "#region-n",
+     31,
+     44
+    ],
+    [
+     "#region-s",
+     31,
+     44
+    ],
+    [
+     "#region-w",
+     31,
+     44
+    ],
+    [
+     "#region-e",
+     31,
+     44
+    ]
+   ],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 12,
+    "19": 2,
+    "24": 1,
+    "34": 1,
+    "15.5": 8
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #v-setup .cap<p> \"Leave out completely (choose a\"",
+    "15 #v-setup .cap<p> \"Home food\""
+   ],
+   "texts": 26,
+   "noName": []
+  },
+  "setup2": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 359,
+   "sheet": false,
+   "sideways": [
+    "#scroll 201>180"
+   ],
+   "cut": [],
+   "spill": [
+    "#health-kidney \"Kidney condition\" by 5",
+    "#health-preg \"Pregnant or breastfeeding\" by 20"
+   ],
+   "overlap": [],
+   "controls": 13,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 1,
+    "16": 10,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 19,
+   "noName": []
+  },
+  "setup2-dia": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 359,
+   "sheet": false,
+   "sideways": [
+    "#scroll 201>180"
+   ],
+   "cut": [],
+   "spill": [
+    "#health-kidney \"Kidney condition\" by 5",
+    "#health-preg \"Pregnant or breastfeeding\" by 20"
+   ],
+   "overlap": [],
+   "controls": 16,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 2,
+    "16": 15,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 5
+   },
+   "under16": [
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #v-setup .cap<p> \"Do you take insulin, or sugar \"",
+    "15 #v-setup .cap<p> \"Want more of a nutrient?\""
+   ],
+   "texts": 25,
+   "noName": []
+  },
+  "setup3": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 359,
+   "sheet": false,
+   "sideways": [],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 11,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "15": 4,
+    "16": 7,
+    "19": 1,
+    "24": 1,
+    "34": 1,
+    "15.5": 4
+   },
+   "under16": [
+    "15 #v-setup .cap<span> \"Age (years)\"",
+    "15 #v-setup .cap<span> \"Height (cm)\"",
+    "15 #v-setup .cap<span> \"Weight (kg)\"",
+    "15 #v-setup .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 18,
+   "noName": []
+  },
+  "plate": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [
+    "#scroll 223>180"
+   ],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-dinner .svg<span> \"Dinner\" 165..211",
+    "clipped by #plate-card .hero<div>: #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "#plate-card .svg<span> \"crunchy\" 184..257",
+    "#planned .svg<span> \"different from breakfast\" 32..188",
+    "#planned \"·\" 188..195",
+    "#planned .svg<span> \"5 hours since the last meal\" 32..198",
+    "#plate-card .mono<span> \"Moderate\" 101..188",
+    "clipped by #plate-card .hero<div>: #alc-glucose .svg<span> \"Gentler on sugar\"",
+    "clipped by #plate-card: #plate-card .svg<b> \"Steamed brown rice\"",
+    "#plate-card .svg<b> \"Cucumber tomato kosumalli\" 108..182",
+    "clipped by #plate-card: #log-other .svg<span> \"I had something else\"",
+    "#dial-mood .svg<b> \"No preference\" 98..192",
+    "#dial-focus .svg<b> \"no nutrient\" 111..189"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48",
+    "#plate-card .tcard<div> \"Protein\" by 2",
+    "#plate-card .tcard<div> \"kcal\" by 17",
+    "#plate-card .tcard<div> \"Moderate\" by 41",
+    "#alc-protein \"More protein\" by 10",
+    "#alc-glucose \"Gentler on sugar\" by 24",
+    "#alc-express \"10-minute version\" by 22",
+    "#alc-gut \"Easy on the gut\" by 4",
+    "#try \"Change the mix\" by 5",
+    "#v-plate .tile2<div> \"Protein today\" by 15",
+    "#v-plate .tile2<div> \"Energy today\" by 12",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 30",
+    "#v-plate .tile2<div> \"Fibre today\" by 3"
+   ],
+   "overlap": [
+    "#v-plate .svg<small> \"/ 1280 kcal\" x #v-plate .svg<small> \"/ 19 g\" 10x19"
+   ],
+   "controls": 34,
+   "small": [
+    [
+     "#meal-lunch",
+     41.6,
+     44
+    ],
+    [
+     "#meal-snack",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 26,
+    "16": 32,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 104,
+   "noName": []
+  },
+  "plate-swap": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [
+    "#scroll 223>180"
+   ],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-dinner .svg<span> \"Dinner\" 165..211",
+    "clipped by #plate-card .hero<div>: #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "#plate-card .svg<span> \"crunchy\" 184..257",
+    "#planned .svg<span> \"different from breakfast\" 32..188",
+    "#planned \"·\" 188..195",
+    "#planned .svg<span> \"5 hours since the last meal\" 32..198",
+    "#plate-card .mono<span> \"Moderate\" 101..188",
+    "clipped by #plate-card .hero<div>: #alc-glucose .svg<span> \"Gentler on sugar\"",
+    "clipped by #plate-card: #plate-card .svg<b> \"Steamed brown rice\"",
+    "#plate-card .svg<b> \"Cucumber tomato kosumalli\" 108..182",
+    "clipped by #plate-card: #log-other .svg<span> \"I had something else\"",
+    "#dial-mood .svg<b> \"No preference\" 98..192",
+    "#dial-focus .svg<b> \"no nutrient\" 111..189"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48",
+    "#plate-card .tcard<div> \"Protein\" by 2",
+    "#plate-card .tcard<div> \"kcal\" by 17",
+    "#plate-card .tcard<div> \"Moderate\" by 41",
+    "#alc-protein \"More protein\" by 10",
+    "#alc-glucose \"Gentler on sugar\" by 24",
+    "#alc-express \"10-minute version\" by 22",
+    "#alc-gut \"Easy on the gut\" by 4",
+    "#try \"Change the mix\" by 5",
+    "#v-plate .tile2<div> \"Protein today\" by 15",
+    "#v-plate .tile2<div> \"Energy today\" by 12",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 30",
+    "#v-plate .tile2<div> \"Fibre today\" by 3"
+   ],
+   "overlap": [
+    "#v-plate .svg<small> \"/ 1280 kcal\" x #v-plate .svg<small> \"/ 19 g\" 10x19"
+   ],
+   "controls": 40,
+   "small": [
+    [
+     "#meal-lunch",
+     41.6,
+     44
+    ],
+    [
+     "#meal-snack",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 4,
+   "fs": {
+    "14": 5,
+    "15": 28,
+    "16": 38,
+    "17": 17,
+    "18": 1,
+    "20": 1,
+    "21": 3,
+    "22": 6,
+    "24": 1,
+    "26": 5,
+    "29": 1,
+    "16.5": 6
+   },
+   "under16": [
+    "15 #plate-card .svg<span> \"Vegetarian\"",
+    "15 #plate-card .svg<span> \"Close to your target: 99 / 100\"",
+    "15 #plate-card .svg<span> \"25 min\"",
+    "15 #plate-card .svg<span> \"earthy\"",
+    "15 #plate-card .svg<span> \"tangy\"",
+    "15 #plate-card .svg<span> \"crunchy\"",
+    "15 #plate-card .cap<p> \"Nutrients in this plate\"",
+    "15 #plate-card .cap<p> \"Protein\"",
+    "15 #plate-card .cap<p> \"Carbs\"",
+    "15 #plate-card .cap<p> \"Fats\"",
+    "15 #plate-card .cap<p> \"Energy\"",
+    "15 #plate-card .cap<p> \"Fibre\"",
+    "15 #plate-card .cap<p> \"Sugar rise\"",
+    "15 #plate-card .cap<p> \"One-tap changes\"",
+    "15 #plate-card .cap<p> \"What to serve\"",
+    "15 #plate-card .cap<p> \"Main protein\"",
+    "15 #plate-card .cap<p> \"Grains and starch\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "14 #plate-card .svg<small> \"g\"",
+    "15 #alt-1 .svg<small> \"≈ 24 g protein · 508 kcal · 30\"",
+    "15 #alt-2 .svg<small> \"≈ 25 g protein · 512 kcal · 25\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 112,
+   "noName": []
+  },
+  "builder": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [
+    "#scroll 216>180"
+   ],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48"
+   ],
+   "overlap": [
+    "#v-build .cb-lab<span> \"Moderate\" x #v-build .cb-lab<span> \"Gentle\" 38x8"
+   ],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 2,
+    "19": 4,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 37,
+   "noName": []
+  },
+  "builder-changed": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [
+    "#scroll 216>180"
+   ],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48"
+   ],
+   "overlap": [
+    "#v-build .cb-lab<span> \"Moderate\" x #v-build .cb-lab<span> \"Gentle\" 38x8"
+   ],
+   "controls": 19,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 14,
+    "16": 6,
+    "17": 3,
+    "19": 4,
+    "20": 1,
+    "22": 1,
+    "24": 1,
+    "26": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-build .eyebrow<p> \"02 · Builder\"",
+    "15 #v-build .svg<small> \"kcal · 24 g protein\"",
+    "15 #v-build .cap<p> \"After-meal curve, your current\"",
+    "15 #v-build .tsub<p> \"Kala chana sundal with steamed\"",
+    "14 #v-build .cb-lab<span> \"Sharp\"",
+    "14 #v-build .cb-lab<span> \"Moderate\"",
+    "14 #v-build .cb-lab<span> \"Gentle\"",
+    "14 #v-build .svg<span> \"Meal\"",
+    "14 #v-build .svg<span> \"+1 h\"",
+    "14 #v-build .svg<span> \"+2 h\"",
+    "14 #v-build .svg<span> \"+3 h\"",
+    "15 #v-build .svg<span> \"this plate\"",
+    "15 #hab-veg .svg<span> \"Vegetables first\"",
+    "15 #hab-veg .svg<small> \"eat them before the rest\"",
+    "15 #hab-walk .svg<span> \"15-minute walk\"",
+    "15 #hab-walk .svg<small> \"right after the meal\"",
+    "15 #hab-lemon .svg<span> \"Lemon or vinegar\"",
+    "15 #hab-lemon .svg<small> \"in a salad, as a starter\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 39,
+   "noName": []
+  },
+  "rescue": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48"
+   ],
+   "overlap": [],
+   "controls": 10,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "15": 6,
+    "16": 5,
+    "17": 2,
+    "24": 1,
+    "34": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 15,
+   "noName": []
+  },
+  "rescue-answer": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [
+    "#scroll 224>180"
+   ],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "#v-rescue .fu<span> \"1180\" 164..196",
+    "#v-rescue .svg<small> \"kcal\" 198..224",
+    "#v-rescue .fu<span> \"42\" 196..212",
+    "#v-rescue .svg<small> \"g\" 214..224",
+    "#v-rescue .fu<span> \"98\" 196..212",
+    "#v-rescue .svg<small> \"g\" 214..224",
+    "#v-rescue .fu<span> \"69\" 196..212",
+    "#v-rescue .svg<small> \"g\" 214..224"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48"
+   ],
+   "overlap": [],
+   "controls": 14,
+   "small": [],
+   "tight": 2,
+   "fs": {
+    "14": 7,
+    "15": 18,
+    "16": 7,
+    "17": 7,
+    "24": 1,
+    "26": 1,
+    "34": 1,
+    "19.89": 1
+   },
+   "under16": [
+    "15 #v-rescue .eyebrow<p> \"03 · Rescue\"",
+    "15 #v-rescue .dish-s<span> \"≈ 550 g\"",
+    "15 #v-rescue .cap<p> \"As served, then with the moves\"",
+    "15 #v-rescue .lab<span> \"Energy\"",
+    "14 #v-rescue .svg<small> \"kcal\"",
+    "15 #v-rescue .lab<span> \"Protein\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Carbs\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .lab<span> \"Fats\"",
+    "14 #v-rescue .svg<small> \"g\"",
+    "15 #v-rescue .tsub<p> \"Sugar rise:\"",
+    "15 #v-rescue .band-m<b> \"Moderate\"",
+    "15 #v-rescue .tsub<p> \"· Close to your target: 21 / 1\"",
+    "14 #move-0 .svg<span> \"Eat about half and leave the r\"",
+    "15 #move-0 .svg<small> \"590 kcal less · 21 g protein l\"",
+    "14 #move-1 .svg<span> \"Vegetables and protein first, \"",
+    "15 #move-1 .svg<small> \"softens the rise\"",
+    "14 #move-2 .svg<span> \"A 15-minute walk after the mea\"",
+    "15 #move-2 .svg<small> \"softens the rise\"",
+    "15 #v-rescue .cap<label> \"Name the dish you chose\"",
+    "15 #dish-cap \"Or tap a common dish\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 43,
+   "noName": []
+  },
+  "myfood": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": true,
+   "sideways": [
+    "#scroll 224>180",
+    ".sheet-card 201>180"
+   ],
+   "cut": [],
+   "spill": [
+    "#goal-lose \"Lose weight gently\" by 1",
+    "#goal-hold \"Hold steady\" by 5",
+    "#goal-build \"Build strength\" by 8",
+    "#diet-veg \"Vegetarian\" by 11",
+    "#region-n \"North\" by 5",
+    "#region-s \"South\" by 4",
+    "#health-kidney \"Kidney condition\" by 5",
+    "#health-preg \"Pregnant or breastfeeding\" by 20"
+   ],
+   "overlap": [],
+   "controls": 38,
+   "small": [
+    [
+     "#region-n",
+     31,
+     44
+    ],
+    [
+     "#region-s",
+     31,
+     44
+    ],
+    [
+     "#region-w",
+     31,
+     44
+    ],
+    [
+     "#region-e",
+     31,
+     44
+    ]
+   ],
+   "tight": 0,
+   "fs": {
+    "15": 7,
+    "16": 22,
+    "19": 5,
+    "24": 1,
+    "15.5": 17
+   },
+   "under16": [
+    "15.5 #goal-lose .svg<span> \"Lose weight gently\"",
+    "15.5 #goal-hold .svg<span> \"Hold steady\"",
+    "15.5 #goal-build .svg<span> \"Build strength\"",
+    "15.5 #diet-veg .svg<span> \"Vegetarian\"",
+    "15.5 #diet-egg .svg<span> \"Veg and egg\"",
+    "15.5 #diet-nonveg .svg<span> \"Non-veg\"",
+    "15.5 #diet-jain .svg<span> \"Jain\"",
+    "15.5 #diet-vegan .svg<span> \"Vegan\"",
+    "15 #sheet .cap<p> \"Leave out completely (choose a\"",
+    "15 #sheet .cap<p> \"Home food\"",
+    "15.5 #health-none .svg<span> \"None of these\"",
+    "15.5 #health-diabetes .svg<span> \"Diabetes\"",
+    "15.5 #health-bp .svg<span> \"High BP\"",
+    "15.5 #health-kidney .svg<span> \"Kidney condition\"",
+    "15.5 #health-preg .svg<span> \"Pregnant or breastfeeding\"",
+    "15 #sheet .cap<p> \"Want more of a nutrient?\"",
+    "15 #sheet .cap<span> \"Age (years)\"",
+    "15 #sheet .cap<span> \"Height (cm)\"",
+    "15 #sheet .cap<span> \"Weight (kg)\"",
+    "15 #sheet .cap<p> \"Activity\"",
+    "15.5 #act-low .svg<span> \"Mostly sitting\"",
+    "15.5 #act-light .svg<span> \"Light activity\"",
+    "15.5 #act-mod .svg<span> \"Exercise 3 to 5 days\"",
+    "15.5 #act-high .svg<span> \"Hard training most days\""
+   ],
+   "texts": 52,
+   "noName": []
+  },
+  "log": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": true,
+   "sideways": [
+    "#scroll 223>180"
+   ],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "16": 3,
+    "24": 1
+   },
+   "under16": [],
+   "texts": 4,
+   "noName": []
+  },
+  "log-answer": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": true,
+   "sideways": [
+    "#scroll 223>180"
+   ],
+   "cut": [],
+   "spill": [],
+   "overlap": [],
+   "controls": 3,
+   "small": [],
+   "tight": 0,
+   "fs": {
+    "14": 3,
+    "15": 1,
+    "16": 3,
+    "17": 4,
+    "24": 1,
+    "26": 5
+   },
+   "under16": [
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "14 #sheet .svg<small> \"g\"",
+    "15 #sheet .tsub<p> \"14 g protein · 95 g carbs · 24\""
+   ],
+   "texts": 17,
+   "noName": []
+  },
+  "logged": {
+   "vw": 180,
+   "vh": 400,
+   "scrollH": 294,
+   "sheet": false,
+   "sideways": [
+    "#scroll 223>180"
+   ],
+   "cut": [
+    "#myfoodtxt \"My food: Vegetarian · South\" 18..212",
+    "[inside a sideways-scrolling row #v-plate .meals<div>] #meal-dinner .svg<span> \"Dinner\" 183..229",
+    "#dial-mood .svg<b> \"No preference\" 98..192",
+    "#dial-focus .svg<b> \"no nutrient\" 111..189"
+   ],
+   "spill": [
+    "#myfood \"My food: Vegetarian · South\" by 48",
+    "#v-plate .tile2<div> \"Protein today\" by 15",
+    "#v-plate .tile2<div> \"Energy today\" by 12",
+    "#v-plate .tile2<div> \"/ 1280 kcal\" by 30",
+    "#v-plate .tile2<div> \"Fibre today\" by 3"
+   ],
+   "overlap": [
+    "#v-plate .svg<small> \"/ 1280 kcal\" x #v-plate .svg<small> \"/ 19 g\" 10x19"
+   ],
+   "controls": 24,
+   "small": [
+    [
+     "#meal-snack",
+     37.3,
+     44
+    ]
+   ],
+   "tight": 2,
+   "fs": {
+    "15": 12,
+    "16": 19,
+    "17": 8,
+    "20": 1,
+    "21": 3,
+    "24": 1,
+    "27": 1
+   },
+   "under16": [
+    "15 #v-plate .cap<p> \"Lunch · your own meal\"",
+    "15 #v-plate .tsub<p> \"≈ 650 kcal · 14 g protein\"",
+    "15 #snack-low \"Little is left for a snack tod\"",
+    "15 #v-plate .cap<p> \"Protein today\"",
+    "15 #v-plate .svg<small> \"/ 75 g\"",
+    "15 #v-plate .cap<p> \"Energy today\"",
+    "15 #v-plate .svg<small> \"/ 1280 kcal\"",
+    "15 #v-plate .cap<p> \"Fibre today\"",
+    "15 #v-plate .svg<small> \"/ 19 g\"",
+    "15 #tab-plate .svg<span> \"Plate\"",
+    "15 #tab-build .svg<span> \"Builder\"",
+    "15 #tab-rescue .svg<span> \"Rescue\""
+   ],
+   "texts": 45,
+   "noName": []
+  },
+  "errs": []
+ }
+}

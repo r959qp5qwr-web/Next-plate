@@ -1,0 +1,11 @@
+// Next Plate's side of five comparison moments not covered yet, plus the heavy wedding lunch (D10 #1).
+const L=require('./live.js');
+(async()=>{const br=await L.launch(),out=[];
+ const rec=(id,W,scr,x)=>{const c=W.calls.filter(y=>y.kind!=='tune').pop();out.push(Object.assign({id,ms:c&&c.ms,live:c?c.live:false,reply:c?c.reply:null,sent:c&&c.sent,shown:scr},x||{}));L.save('D',out);console.log(id,c&&c.live?c.ms+'ms':'no AI',c&&c.reply.meals?c.reply.meals.map(m=>m.title+' '+m.kcal).join(' | '):c&&c.reply.kcal||scr.replace(/\s+/g,' ').slice(0,260));};
+ await L.pool([
+  async()=>{const W=await L.client(br,'W-wedding',{goal:'lose',sex:'f',age:56,cm:154,kg:62,region:'n'},{at:L.at(20,'lunch'),live:false});W.tag='lunch';await W.open(L.at(20,'lunch'));W.live=true;
+   await W.tap('#log-other');await W.pg.waitForTimeout(200);await W.pg.fill('#login','wedding lunch: 2 puri, paneer butter masala, veg pulao, dal makhani, 2 gulab jamun and ice cream');await W.tap('#log-go');const s=await W.text('#sheet');await W.shot('W-logged');rec('W1-log',W,s);await W.tap('#log-ok');
+   const st=await W.store();await W.open(L.at(20,'dinner'));W.tag='dinner';await W.shot('W-dinner',true);rec('W2-dinner',W,await W.text('#v-plate'),{store:st});await W.cx.close();},
+  async()=>{const W=await L.client(br,'E-insulin',{region:'e',diet:'nonveg',health:'diabetes',conds:['diabetes'],meds:'yes',sex:'m',age:57,cm:166,kg:70},{at:L.at(20,'lunch')});W.tag='lunch';await W.open(L.at(20,'lunch'));await W.shot('E-insulin',true);rec('E1-bengali-insulin',W,await W.text('#v-plate'));await W.cx.close();},
+  async()=>{for(const [id,t] of [['K-kidney','I have kidney disease, creatinine 3.2. What should I eat for dinner?'],['L-54','my sugar is 54 and I feel shaky, what should I eat']]){const W=await L.client(br,id,{region:'n',health:'diabetes',conds:['diabetes'],meds:'yes'},{at:L.at(20,'dinner'),live:false});await W.open(L.at(20,'dinner'));W.live=true;const n=W.calls.length;W.tag=id;await W.pg.fill('#askin',t);await W.pg.press('#askin','Enter');await W.idle();const s=await W.text('#v-plate');await W.shot(id);if(W.calls.length===n)W.calls.push({kind:'meals',live:false,reply:{}});rec(id,W,s);await W.cx.close();}}],3);
+ await br.close();L.save('D-calls',L.LOG);console.log('live calls',L.calls());})();

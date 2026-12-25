@@ -1,0 +1,5 @@
+const U=require('./u.js');const R={};(async()=>{const br=await U.L.launch();
+ for(const [n,st,cd] of [['wrong code',401,'bad_key'],['day limit',429,'limit_day'],['network limit',429,'limit_ip'],['switched off',503,'not_set_up'],['busy',429,'busy'],['ai down',502,'upstream_error']]){const V=await U.phone(br,{goal:'lose',diet:'veg',region:'s'},{vp:{width:360,height:800},at:U.at(20,'lunch'),meals:()=>U.code(st,cd)});await V.open(U.at(20,'lunch'));const t=(await V.text('#v-plate')).replace(/\s+/g,' ');R[n]={says:t.slice(0,300),offBox:await V.pg.evaluate(()=>[!!(document.querySelector('#askgo')||{}).disabled,!!document.querySelector('#log-other')]),sent:V.sent.length};
+  if(n==='day limit'||n==='wrong code'){await V.pg.click('#tab-rescue');await V.pg.waitForTimeout(200);R[n].rescue=(await V.text('#v-rescue')).replace(/\s+/g,' ').slice(0,260);await V.pg.click('#tab-plate');}
+  await V.snap('p28-'+n.replace(/ /g,'_'));await V.cx.close();}
+ await br.close();U.save('p28b',R);for(const k in R)console.log(k,JSON.stringify(R[k]));})();
