@@ -1,0 +1,50 @@
+--- a/src/v6/engine.js
++++ b/src/v6/engine.js
+@@ -131,16 +131,28 @@
+ var ANCHORS=[["rajma, chole or lobia","veg","pulse",/rajma|chole|lobia|chana/],["paneer","veg","dairy",/paneer/],["moong or masoor dal","veg","",/dal|moong|masoor/],["soya chunks or tofu","veg","soya",/soya|tofu/],
+   ["sprouts or kala chana","veg","",/sprout|kala chana/],["besan or moong chilla","veg","",/chilla|besan/],["curd with legumes (kadhi, dahi-based)","veg","dairy",/kadhi|curd|dahi/],
+   ["eggs","egg","",/egg/],["chicken","nonveg","",/chicken/],["fish","nonveg","",/fish|rohu|surmai/]];
++/* the same turns for a South Indian home, by meal: dishes the home already cooks (prototype, scratch only) */
++var SOUTHMAIN=[["toor dal sambar or huli","veg","",/sambar|huli/],["greens cooked with dal (kootu or soppina huli)","veg","",/kootu|greens|soppu|keerai/],["a whole pulse gravy (green gram, cowpea or black chana)","veg","",/green gram|cowpea|alasande|kadale|chana/],["rasam or saaru with a pulse usli","veg","",/rasam|saaru|usli/],
++  ["majjige huli (vegetables in spiced curd)","veg","dairy",/majjige|kuzhambu/],["egg curry","egg","",/egg/],["home chicken curry","nonveg","",/chicken/],["home fish curry","nonveg","",/fish/]];
++var SOUTHTURNS={breakfast:[["idli with sambar","veg","",/idli/],["dosa or ragi dosa","veg","",/dosa/],["upma or avalakki with a pulse usli","veg","",/upma|avalakki|poha/],["adai or pesarattu","veg","",/adai|pesarattu/],["ragi rotti or akki rotti","veg","",/rotti|roti/],["eggs with dosa or rotti","egg","",/egg/]],
++  snack:[["usli or sundal","veg","",/usli|sundal/],["kosambari","veg","",/kosambari/],["buttermilk","veg","dairy",/majjige|buttermilk/],["fruit with roasted chana","veg","",/fruit|guava|chana/],["a boiled egg","egg","",/egg/]],lunch:SOUTHMAIN,dinner:SOUTHMAIN};
++function southHome(p,c){return !c.text&&p.region==="s"&&(c.cuisine==="home"||c.cuisine==="south");}
++/* one line of the prompt: what a weekday plate is in a South Indian home. Diet rules stay above it; with diabetes the grains named are whole grains and millets only */
++function southText(p,meal){var dm=p.health==="diabetes",eg=p.diet==="egg"||p.diet==="nonveg",nv=p.diet==="nonveg";
++  var day=meal==="breakfast"?"Breakfast is tiffin: "+(dm?"ragi dosa, adai, pesarattu, ragi rotti, or idli or dosa with sambar":"idli, dosa, upma, avalakki, akki or ragi rotti, adai or pesarattu")+", with sambar, chutney or a pulse usli"+(eg?", or eggs":"")+". Never rice with a gravy or dal at breakfast.":
++    meal==="snack"?"A snack is usli or sundal, kosambari, buttermilk, fruit or roasted chana"+(eg?", or a boiled egg":"")+".":
++    "Lunch and dinner are one grain ("+(dm?"ragi mudde, red or parboiled rice, jowar rotti or chapati":"plain white rice on most days, or ragi mudde, red rice or chapati")+"), one gravy (sambar or huli, rasam or saaru, kootu, a whole pulse gravy"+(eg?", egg curry":"")+(nv?", home chicken or fish curry":"")+"), one dry vegetable (palya or poriyal), and curd, buttermilk, kosambari or usli.";
++  return "- What this home cooks on a weekday, for all three plates: "+day+" No paneer, tofu, soya chunks, rajma, kadhi, oats, foxtail millet or brown rice unless they ask for it.";}
+ function anchorFor(p,file,c){
+   if(c.text||c.dayNo==null)return "";
+-  var ok=ANCHORS.filter(function(a){
++  var ok=(southHome(p,c)?SOUTHTURNS[c.meal].filter(function(a){return !(p.health==="diabetes"&&/upma/.test(a[0]));}):ANCHORS).filter(function(a){
+     if(a[1]==="egg"&&["egg","nonveg"].indexOf(p.diet)<0)return false;if(a[1]==="nonveg"&&p.diet!=="nonveg")return false;
+     if(a[2]==="dairy"&&(p.diet==="vegan"||(p.leave||[]).indexOf("dairy")>=0))return false;if(a[2]==="soya"&&(p.leave||[]).indexOf("soya")>=0)return false;
+     return !crosses(a[0],p);});
+   var avoid=(file.recent||[]).concat(file.today.meals.map(function(m){return m.title;})).concat(file.patterns.filter(function(x){return x.id==="repeat";}).map(function(x){return x.food;})).join(" ").toLowerCase();
+   var fresh=ok.filter(function(a){return !a[3].test(avoid);});if(fresh.length)ok=fresh;
+   if(!ok.length)return "";
+-  return ok[(c.dayNo*4+SLOTS.indexOf(c.meal))%ok.length][0];
++  return ok[(southHome(p,c)?c.dayNo+2*SLOTS.indexOf(c.meal):c.dayNo*4+SLOTS.indexOf(c.meal))%ok.length][0];   /* one step a day, so every turn of a South list comes round whatever its length */
+ }
+ /* One plain sentence for the top of Today, written by code from the plan and the strongest hook ([S] "Live Dietitian Directive") */
+ function directive(p,pl,hooks,meal,done){
+@@ -231,6 +243,7 @@
+ "- Appetite: "+c.appetite+" of 10.",
+ "- Mood: "+lab("mood",c.mood)+". Food today: "+cuisineText(c.cuisine,p)+".",
+ "- "+lab("prep",c.prep)+", "+lab("oil",c.oil).toLowerCase()+".",
++southHome(p,c)?southText(p,c.meal):null,
+ c.ratio?"- Plate ratio by volume they asked for: protein "+c.ratio.protein+"%, vegetables and greens "+c.ratio.greens+"%, carbohydrate "+c.ratio.carbs+"%, fats "+c.ratio.fats+"%.":null,
+ c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a craving or a named dish, meal 1 is that food made to fit; meal 2 is a lighter cousin.":null,
+ "",
+@@ -243,7 +256,7 @@
+ "- status \"ok\" and 3 meals (no more, no fewer), best first, clearly different from each other (different main ingredient in each).",
+ "- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to 6 items each with food (a plain name), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
+ "- taste: 2 or 3 single words for how this dish tastes or feels to eat (e.g. smoky, tangy, crunchy). Taste words only, never health words.",
+-"- grain: the meal's whole-grain or millet item: food copied letter for letter from items, made_of what that grain is made of (for example \"whole wheat\", \"brown rice\", \"foxtail millet\", \"jowar\"; never a vegetable, pulse, nut or seed), and its grams. A meal with no grain gives food \"\", made_of \"\" and grams 0.",
++"- grain: the meal's "+(southHome(p,c)&&p.health!=="diabetes"?"grain":"whole-grain or millet")+" item: food copied letter for letter from items, made_of what that grain is made of (for example "+(southHome(p,c)?(p.health==="diabetes"?"\"ragi\", \"red rice\", \"whole wheat\", \"jowar\"":"\"rice\", \"ragi\", \"whole wheat\", \"red rice\""):"\"whole wheat\", \"brown rice\", \"foxtail millet\", \"jowar\"")+"; never a vegetable, pulse, nut or seed), and its grams. A meal with no grain gives food \"\", made_of \"\" and grams 0.",
+ "- planned_around: the ids from WHAT TO PLAN AROUND that this meal really acts on (1 to 4 ids; only ids listed there).",
+ referText(),
+ lite?null:TUNETEXT(p)

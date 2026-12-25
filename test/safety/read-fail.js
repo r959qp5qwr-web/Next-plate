@@ -17,8 +17,8 @@
 //   H   a tap under a failed read is held against the store as this page last read or wrote it: after the reads work again and B stores another mood, A keeps
 //       the tapped mood with the line and np6 keeps B's.
 //   M   (M1, 18 cells: 3 faults x Kidney, Pregnancy or Leave out nuts x the storage event of B's save delivered or not) A has planned; A's reads fail; B saves the
-//       answer; A plans, opens Rescue and sends a dish: A sends no meals, tune or Rescue request and draws no nut plate (and with a throw or null shows the line and
-//       the read-fail card; with unparsable text A takes it as no store: the answers it read are gone, it reloads and sends nothing).
+//       answer; A plans, opens Rescue and sends a dish: A sends no meals, tune or Rescue request and draws no nut plate (and with a throw or null shows
+//       the read-fail card, with no not-saved line until a tap changes something; with unparsable text A takes it as no store: the answers it read are gone, it reloads and sends nothing).
 //   L   the read fails at load: a new tab opened with the coach's link (m12) reaches set-up (it read nothing), is tapped through, and writes nothing; np6 and B
 //       keep B's answers.
 //   T   (decision 3; m13) np6 holds text that does not parse or is not an object, for every tab: opened from the home screen the page shows the no-code card and
@@ -127,7 +127,9 @@ const WRITERS = [
     want(D, !sentA.some(k => /^(?:meals|tune|rescue|log)$/.test(k)), `A sent ${sentA.join(', ')} under a failed read`);
     await tap(W, 'A', 'tab-plate'); const ta = W.tabs.A.text('v-plate');
     want(D, !/Kaju paneer/.test(ta), `A draws the nut plate: ${ta.slice(0, 200)}`);
-    if (mode !== 'text') { want(D, W.tabs.A === A0 && W.tabs.A.has('v-plate', 'read-fail') && line(W, 'A'), `A does not show the read-fail card and the not-saved line: ${ta.slice(0, 200)}`); }
+    if (mode !== 'text') { want(D, W.tabs.A === A0 && W.tabs.A.has('v-plate', 'read-fail'), `A does not show the read-fail card: ${ta.slice(0, 200)}`);
+      want(D, !line(W, 'A'), 'the not-saved line shows though A changed nothing (Critic round 47, c7)');
+      if (await tap(W, 'A', 'dial-mood')) { await tap(W, 'A', 'mood-quick'); want(`${D}, then a mood tap`, line(W, 'A'), 'no not-saved line after a tap whose write could not happen'); } else want(D, false, 'the mood dial is not drawn'); }
     else want(D, W.reloads > 0 && !done(W.tabs.A), 'with unparsable text A did not take it as no store (no reload to set-up)');
     readFail(W, 'A', null); }
   // L: the read fails at load (with the coach's link, so the page reaches set-up: m12)

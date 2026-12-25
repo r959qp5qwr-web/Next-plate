@@ -29,6 +29,9 @@
 //       line stays and np6 keeps the old answer (a background write never clears a failure whose content it does not carry).
 //   c4: a held "Skipped it", then a write the page makes by itself stores it: the line goes and the spoken line no longer says "Not saved" (the warning stays).
 //       Also with no redraw after that write: Rescue is open and the first write that lands is the plate's swaps reply, which redraws the Plate tab only.
+//   said (safety audit of dd334c0, m1 and m2): the spoken line of a typed card. "chest pain since lunch" on Plate and on Rescue: the urgent line and the referral are in it, alone when
+//       the write lands, and first with "Not saved" after them when every write fails; "sugar free 55" is asked, and after No on a phone that cannot store the question's words are gone;
+//       plates that come back on Plate, or fail there, while a card or the question stands on Rescue leave its words first; a new ask or dish takes the old card's words away.
 //   Not reached here (one tab): a store another tab wrote since this page read it counts as not stored; test/safety/held.js runs it with two tabs (its cell D1).
 // usage: node test/safety/notice.js [hosted/v6/index.html]   (exit 1 on any counter-example; NT_ALL=1 prints every one)
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -51,7 +54,7 @@ const PROFS = { 'diabetes, medicines yes': { health: 'diabetes', conds: ['diabet
 
 function world(profile) {
   const W = { clock: { t: new Date('2026-11-23T09:00:00').getTime() }, win: null };
-  const answer = (rec) => { const pl = CORE.plan(rec.kind, J(rec.body)); if (pl.error) return { status: 400, body: { code: pl.error } }; if (pl.reply) return { status: 200, body: pl.reply };
+  const answer = (rec) => { const w = W.hold && W.hold(rec); if (w) return { wait: w }; const pl = CORE.plan(rec.kind, J(rec.body)); if (pl.error) return { status: 400, body: { code: pl.error } }; if (pl.reply) return { status: 200, body: pl.reply };
     if (rec.kind === 'meals') return { status: 200, body: pl.check(J(BKF)) }; if (rec.kind === 'rescue') return { status: 200, body: pl.check(J(RESC)) };
     if (rec.kind === 'tune') return { status: 200, body: pl.check({ swaps: { protein: [], base: [] }, alchemy: {} }) }; if (rec.kind === 'log') return { status: 200, body: pl.check(J(LOGR)) };
     return { status: 200, body: { status: 'fail' } }; };
@@ -220,6 +223,24 @@ async function b1(prof, text, cap) {
     if (k !== nSkip + 3 || skips !== 1 || r1.absent.length) bad.push(`${tag}: the swaps write is not the one that stored the skip (writes ${nSkip} then ${k}; skips stored ${skips}; ${r1.absent.join(' ')}): the test needs it to`);
     else if (r1.notice) bad.push(`${tag}: the skip is stored by the swaps write and "Not saved" still shows (line ${r1.line}, spoken "${r1.said.slice(0, 80)}")`);
     else console.log(`${tag}: writes ${nSkip} for the skip, ${k - nSkip} after; the swaps write stored it; line ${r1.line}, spoken "${r1.said.slice(0, 60)}"`); }
+  // said: the spoken line of a card that answers typed text
+  { const URG = 'If you feel unwell now, contact your doctor or emergency care. Your coach and doctor should plan this with you.', QU = 'Are you feeling unwell right now?', PN = 'plain';
+    const said = (W) => W.A.text('said').replace(/\s+/g, ' ').trim(), is = (tag, W, want) => { n.cells++; n.said = (n.said || 0) + 1; if (said(W) !== want) bad.push(`said | ${tag}: the spoken line is "${said(W).slice(0, 200)}", wants "${want}"`); };
+    const start = async () => { const W = world(PROFS[PN]); W.A = W.open(); await W.settle(); X(W.A, 'planFresh'); await W.settle(); return W; };
+    for (const [tab, box] of [['tab-plate', 'askin'], ['tab-rescue', 'rin']]) for (const fail of [false, true]) { const tag = `${box}, ${fail ? 'every write fails' : 'writes land'}`;
+      const W = await start(); await tap(W, tab); if (fail) W.shared.fail = (k) => k === 'np6';
+      if (!await typed(W, box, 'chest pain since lunch')) bad.push(`said | ${tag}: the box is not drawn`);
+      is(`${tag}, urgent`, W, URG + (fail && box === 'askin' ? ' ' + SAVEFAIL : ''));
+      W.shared.fail = null; if (!await typed(W, box, 'dal makhani')) bad.push(`said | ${tag}: the box is not drawn after the card`); is(`${tag}, then an ordinary ${box === 'askin' ? 'ask' : 'dish'}`, W, '');
+      if (fail) W.shared.fail = (k) => k === 'np6';
+      await typed(W, box, 'sugar free 55'); if (said(W).indexOf(QU) !== 0) bad.push(`said | ${tag}: "sugar free 55" does not speak the question first: "${said(W).slice(0, 120)}"`);
+      await tap(W, box === 'askin' ? 'unwell-card-no' : 'unwell-card-r-no'); if (/feeling unwell/.test(said(W))) bad.push(`said | ${tag}: the question is answered and its words are still spoken: "${said(W).slice(0, 120)}"`); n.cells += 2; n.said += 2; }
+    // a request on Plate is out while the card comes on Rescue: its answer, or its failure, leaves the card's words
+    for (const [name, text, want] of [['urgent', 'chest pain since lunch', URG], ['question', 'sugar free 55', QU]]) for (const how of ['plates', 'an error']) { const W = await start(); let go = null;
+      W.hold = (rec) => rec.kind === 'meals' ? new Promise(r => { go = () => r(how === 'plates' ? null : { status: 500, body: { code: 'upstream_error' } }); }) : null;
+      await tap(W, 'tab-plate'); await typed(W, 'askin', 'light khichdi'); const out = !!go; await tap(W, 'tab-rescue'); await typed(W, 'rin', text); is(`${name} on Rescue, a plate request out`, W, want);
+      W.hold = null; if (go) go(); await W.settle(); await W.settle(); if (!out) bad.push(`said | ${name}, ${how}: no plate request was out: the test needs one`);
+      const s = said(W); n.cells++; n.said++; if (how === 'plates' ? s !== want : s.indexOf(want + ' ') !== 0) bad.push(`said | ${name} on Rescue, then ${how} on Plate: "${s.slice(0, 200)}", wants the card's words first`); } }
   bad.slice(0, process.env.NT_ALL ? 1e9 : 60).forEach(x => console.log(x)); if (!process.env.NT_ALL && bad.length > 60) console.log(`... and ${bad.length - 60} more`);
-  console.log(`notice: ${n.cells} cells (${n.skipped} writer and profile pairs not drawn), ${n.notice} with the notice, ${n.follow || 0} take-ins after a failing tap (${n.tapped || 0} with a tapped value np6 lacked), the cap reached in ${n.capReached} pairs (${n.capNot} with no smaller later write), ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
+  console.log(`notice: ${n.cells} cells (${n.skipped} writer and profile pairs not drawn), ${n.notice} with the notice, ${n.said || 0} readings of the spoken line of a typed card, ${n.follow || 0} take-ins after a failing tap (${n.tapped || 0} with a tapped value np6 lacked), the cap reached in ${n.capReached} pairs (${n.capNot} with no smaller later write), ${bad.length} counter-examples; ${Math.round((Date.now() - t0) / 1000)} s (${path.relative(ROOT, pageFile)})`);
   process.exit(bad.length ? 1 : 0); })().catch(e => { console.log('notice: ' + e.stack); process.exit(1); });

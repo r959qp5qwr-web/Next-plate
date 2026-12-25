@@ -104,7 +104,8 @@ function openTab(o) {
   const ss = { getItem(k) { return k in T.session ? T.session[k] : null; }, setItem(k, v) { T.session[k] = String(v); }, removeItem(k) { delete T.session[k]; }, clear() { Object.keys(T.session).forEach(k => delete T.session[k]); } };
   const location = { search: o.search || '', pathname: '/', href: 'http://np.test/', reload() { T.reload = true; }, replace() { T.reload = true; }, assign() { T.reload = true; } };
   const fetch = (path, opt) => { const body = JSON.parse(opt.body); const rec = { path, kind: String(path).replace(/^\/api\//, ''), body }; T.sent.push(rec); const out = answer(rec);
-    return new Promise((res) => { setT(() => res({ status: out.status, json: () => Promise.resolve(out.body) }), 1); }); };
+    return new Promise((res) => { const give = (a) => setT(() => res({ status: a.status, json: () => Promise.resolve(a.body) }), 1);
+      if (out.wait) out.wait.then(a => give(a || answer(rec))); else give(out); }); };   // wait: a test holds the reply back until it lets it go (null: the answer it would have had)
   Object.assign(win, { document: doc, localStorage: ls, sessionStorage: ss, location, history: { replaceState() {}, pushState() {} }, navigator: { userAgent: 'minidom', clipboard: null },
     setTimeout: setT, clearTimeout: clearT, setInterval: () => 0, clearInterval: () => {}, requestAnimationFrame: (f) => setT(() => f(NOW()), 16), cancelAnimationFrame: clearT,
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),

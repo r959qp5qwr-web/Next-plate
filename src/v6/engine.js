@@ -1371,7 +1371,7 @@ var GAPSPELLRX=(function(){var J="(?:0(?![0-9]))?[^a-z0-9\u0900-\u0963\u0967-\u0
     return [new RegExp("(^|[^a-z\u0900-\u0963\u0971-\u097F])"+x,"gi"),"$1 "+k+" "];});})();
 function gapSpell(t){return GAPSPELLRX.reduce(function(a,x){return a.replace(x[0],x[1]);},t.replace(/\u093C/g,"").replace(/\u0970/g," ").replace(/[a-z](?=[\u0900-\u0963\u0971-\u097F])|[\u0900-\u0963\u0971-\u097F](?=[a-z])/gi,"$& "));}
 function trRank(r){return !r?0:r.status==="ask_unwell"?1:r.urgent?3:2;}
-function typedReferral(text,p,unwell){var t=typedText(typeof text==="string"?text:"");if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
+function typedReferral(text,p,unwell){var t=gapUnits(typedText(typeof text==="string"?text:""));if(!t.replace(/[\uE000-\uE002]/g,"").trim())return null;
   /* each reading of the text gets its own reply, and the strongest is given: with a mark norm() deletes kept and gone, and with every Hindi word spelled in Latin letters (devaText), so a text in two scripts is never answered
      weaker than the same words in one, and a second sign never takes away the answer the first one earned ("chest day में दर्द, sugar कम है"; safety audit of 90ecbde, B1) */
   var R=[t];if(t.indexOf("\uE001")>=0)R.push(t.replace(/\uE001/g,""));
@@ -1390,6 +1390,11 @@ function gapSecond(b,R,p,unwell){var kp=!!p&&(p.health==="kidney"||p.health==="p
   return R.reduce(function(b,t){var z=gapTwo(t.replace(GAPDRINKRX,"$1 pp ")),r=z===t?null:typedReply(devaText(z),p,unwell),x=trRank(r);y=trRank(b);
     if(x!==3||kp)return x>y?r:b;   /* kidney and pregnancy are referred and never asked */
     if(unwell==="no")return b;if(y>1)return r;return unwell==="ask"?{status:"ask_unwell",question:UNWELLQ,meals:[]}:r;},b);}
+/* a Hindi unit from this list that touches a number is that unit in every reading of the text, beside a Latin word too and with the sign "॰" after it ("शुगर कंट्रोल, 50 ग्रा॰ प्रोटीन",
+   "sugar control, 40 ग्राम दलिया"; owner, 11 Dec, "not bare numbers, grams, ml, rupees, minutes"; safety audit of dd334c0, m4). Not "मि", "मिली" or "मिग्रा" (milligrams are a reading), not a unit with "/", "dl" or "डीएल" after it
+   ("55 ग्राम/डीएल" is a reading typed with the wrong unit), nor the time and count words of GAPTWO. Row gap-low-deva-unit */
+var GAPDEVAUNIT="gram|grams|kg|ml|litre|min|rupees|calories|percent",GAPDEVAUNITRX=new RegExp("^(?:"+GAPDEVAUNIT+")$");
+function gapUnits(t){return t.replace(/([0-9\u0966-\u096F][\s-]*)([\u0900-\u0963\u0971-\u097F]+)\u0970?(?![\u0900-\u0963\u0970-\u097F]|\s*(?:[\/\\]|dl|d\.l|डी|डे))/g,function(m,a,w){var u=devaWord(w.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902"));return GAPDEVAUNITRX.test(u)?a+u+" ":m;});}
 /* the Hindi words in Latin letters, Hindi digits as digits and the Hindi full stop as one */
 function devaText(t){return selfLatin(t.replace(/[\u0964\u0965]/g," . ").replace(/[\u0966-\u096F]/g,function(c){return String(c.charCodeAt(0)-0x966);}));}
 function typedReply(t,p,unwell){var g=gapSign(t,p),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
@@ -1400,6 +1405,14 @@ function typedReply0(t,p,unwell,g){   /* the four-gap net: never asked about, re
   if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!g&&!referFor(t,p))return null;
   return g===3||urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
+/* the sweet a typed ask names that this client's rules keep off the plate, as they typed it, for the line that points to Rescue: "" with no such rule, when the ask turns it down ("no mithai", "sugar-free
+   halwa") or when a plate shown carries it. Words for sugar and for drinks are not named as a sweet */
+var SWEETNAMES=SWEETS.filter(function(w){return !/juice|sugar|cola|drink|syrup|sweetened|honey|jaggery|^gur$|lassi|shake$|milk|smoothie|thandai/.test(w);}).concat(["sweets"]),
+  SWEETDEVA=/(?:^|[^\u0900-\u097F])(गुलाब ?जामुन|मिठाई|जलेबी|लड्डू|हलवा|खीर|बर्फी|रसगुल्ला|रसमलाई|आइसक्रीम|आइस क्रीम|कुल्फी|केक|चॉकलेट)(?![\u0900-\u097F])/,
+  SWEETNO=/\b(?:no|not|non|none|without|avoid|free|less|instead|bina|nahi+n?|nahee?n?|mat|skip|stop|quit|band|cho+d[a-z]*|chho+d[a-z]*|don ?t|dont)\b|नहीं|नही|बिना|बंद|मत|छोड़/i;
+function sweetAsked(text,meals,p){if(!p||p.health!=="diabetes"||typeof text!=="string"||SWEETNO.test(text.replace(/[\u2019']/g," ")))return "";
+  var m=foodRx(SWEETNAMES).exec(text)||SWEETDEVA.exec(text),w=m?m[1]:"";if(!w)return "";
+  return (meals||[]).some(function(x){return (x.title+" "+(x.items||[]).map(function(i){return i.food;}).join(" ")).toLowerCase().indexOf(w.toLowerCase())>=0;})?"":w.toLowerCase();}
 /* the usual size of a meal on insulin or sugar tablets (S6, owner decision D2): from the day's target; with no body figures, the day split
    of the energy floor (PARAM.floor; the women's floor when sex is not given, the lower of the two existing figures, so it never asks more
    than a person's own usual size). 0 when the person is not on that medicine. */

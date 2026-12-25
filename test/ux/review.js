@@ -1058,7 +1058,7 @@ function toastCover() {
 // an init script: each time the toast shows (its hidden mark goes, or its text changes), it is measured once its entry has settled; what it covered is kept for the audit
 function toastWatch(cover) { window.__toastCover = cover; window.__toastHits = [];
   const go = () => { const t = document.getElementById('toast'), tx = document.getElementById('toasttxt'); if (!t) return;
-    const look = () => setTimeout(() => { try { cover().forEach(h => window.__toastHits.push(h)); } catch (e) {} }, 350);
+    const look = () => setTimeout(() => requestAnimationFrame(() => { try { cover().forEach(h => window.__toastHits.push(h)); } catch (e) {} }), 350);   // read in a frame, after the page has moved the message for that frame (Critic round 47, c2)
     new MutationObserver(() => { if (!t.hidden) look(); }).observe(t, { attributes: true, attributeFilter: ['hidden', 'style'] });
     if (tx) new MutationObserver(() => { if (!t.hidden) look(); }).observe(tx, { childList: true, characterData: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }

@@ -269,6 +269,11 @@
    "urgent": true
   },
   {
+   "id": "gap-low-deva-unit",
+   "s7": "Guard: a Hindi unit from this list that touches a number is that unit in every reading of the text, beside a Latin word too and with the sign \"॰\" after it (\"शुगर कंट्रोल, 50 ग्रा॰ प्रोटीन\", \"sugar control, 40 ग्राम दलिया\"), so it is the count of rows gap-low-count-touch and gap-low-count-touch-urgent, as the same words are in Latin letters (owner, 11 Dec, Decision 1: \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"; safety audit of dd334c0, m4). Milligrams (\"मि\", \"मिली\", \"मिग्रा\") are a reading; so is a unit with \"/\", \"dl\" or \"डीएल\" after it; \"मिनट भर\" is row gap-low-bhar; the words of row gap-two-meanings stay as they are. Pinned here, tested by gap-net.js.",
+   "list": "gram|grams|kg|ml|litre|min|rupees|calories|percent"
+  },
+  {
    "id": "gap-low-person-touch-urgent",
    "s7": "Guard: a person or age word right before the number is an age or a weight, not a sugar reading (owner, 11 Dec, Decision 1, the v6 four-gap net: a sugar reading under 70 is read from a number with reading context, \"not bare numbers, grams, ml, rupees, minutes, ages, percentages, or sugar 30 g limit\"); beside an urgent sign typed elsewhere, the touch leaves the question, never a plain plan (owner, 2 Dec, \"Urgent signs ask, never plain plan (Recommended)\").",
    "pairs": [

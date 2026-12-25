@@ -205,7 +205,9 @@
 /* Critic round 6: on short screens (320 x 568, and phones whose browser bars leave 600 px or less) the plate, its grams and the dish name
    share the first view. The plate sits beside its grams; the vine and sprig ornaments step aside; the chips sit closer and still wrap
    when they do not fit (a food left out makes the first chip longer). */
+#app .readline .links{display:flex;flex-wrap:wrap;gap:0 24px}
 @media (max-height:600px){
+#app #meds-hold .safe-ic{display:none}                                                                /* the button that opens My food stands clear of the ask box (Critic round 47, c8) */
   #app .plate:not(.wait) .hero .band,#app .plate:not(.wait) .hero .hero-sprig{display:none}
   #app .plate:not(.wait) .hero-top{gap:0 2px;flex-wrap:wrap}
   #app .plate:not(.wait) .hero-top .hchip{padding:0 2px}
@@ -255,10 +257,11 @@
 #app .slide .cap{margin:0}
 #app .slide .slide-v{margin:0}
 #app .drawer .choice{padding-top:8px;padding-bottom:8px;line-height:21px;text-align:left}
-#app .card.logged .dish{margin-bottom:0}
+#app .card.logged .dish{margin-top:0;margin-bottom:0}
 #app .toast{pointer-events:none;font-style:normal}
 #app .toast.toast-top{top:12px;bottom:auto}
 #app .unwell h2:focus,#app .unwell h2:focus-visible{outline:none}                                     /* the question takes focus to be read out; it is not a field (Critic round 46, c4). Yes and No keep their ring */
+#app #log-note:focus,#app #log-note:focus-visible{outline:none}                                       /* the note takes focus to be read out; its torn edge cut the ring (Critic round 47, c6). Its button keeps its own */
 #app .tip .linkbtn{text-decoration:underline;text-underline-offset:3px}
 #app .prompt:disabled,#app .send:disabled,#app .sit:disabled,#app .btn:disabled,#app .linkbtn:disabled{opacity:.5;cursor:default}
 #app .asklock{margin:0 0 10px}
