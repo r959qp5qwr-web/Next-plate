@@ -10,6 +10,15 @@ const head = v4.slice(0, close).join('\n'), icons = v4.slice(close, appAt).join(
 // picked up under the Raw Linen layer (illegible dark-on-dark text). They are removed here, and the page declares a light-only scheme.
 const headLight = head.replace(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)\{[^}]*\}\}/g, '').replace(/:root\[data-theme="dark"\]\{[^}]*\}/g, '');
 if (/prefers-color-scheme:dark/.test(headLight)) throw new Error('a dark-mode rule is still in the base sheet');
+// The three type files are served from this site (hosted/v6/fonts, SIL Open Font License), not from Google: no phone's address goes to a font host
+// (release audit; owner, 25 Dec). Same files Google serves for the Latin range, so the look does not change. Two families the final look never uses are gone.
+const FONTS = [['EB Garamond', 'normal', '400 800', 'eb-garamond'], ['EB Garamond', 'italic', '400 600', 'eb-garamond-italic'], ['Caveat', 'normal', '500 700', 'caveat']];
+const FACES = '<style>' + FONTS.map(f => `@font-face{font-family:"${f[0]}";font-style:${f[1]};font-weight:${f[2]};font-display:swap;src:url(fonts/${f[3]}.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`).join('') + '</style>';
+const LINKS = /<link rel="preconnect" href="https:\/\/fonts[^>]*>\n?|<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>\n?/g;
+if ((headLight.match(LINKS) || []).length !== 3) throw new Error('the font links moved in src/v4/shell.html');
+FONTS.forEach(f => { if (!fs.existsSync('hosted/v6/fonts/' + f[3] + '.woff2')) throw new Error('missing font file ' + f[3]); });
+const headOwn = FACES + '\n' + headLight.replace(LINKS, '');
+if (/fonts\.g(?:oogleapis|static)/.test(headOwn)) throw new Error('a Google font link is still in the page');
 const core = [rd('src/v5/core.js'), rd('src/v6/params.js'), rd('src/v6/engine.js')].join('\n');
 // drawing helpers are taken from the v5 app as they are: everything before its state block, and the helper block after it
 const a5 = rd('src/v5/app.js'), s0 = a5.indexOf('/* ---------- state ---------- */'), s1 = a5.indexOf('/* ---------- motion helpers (from v4) ---------- */'), s2 = a5.indexOf('/* ---------- the meal after the person');
@@ -25,7 +34,7 @@ if (!MAST || !FOOD || !markup.includes('<main class="scroll" id="scroll">')) thr
 const body = markup.replace(MAST[0], '').replace(FOOD[0], '')
   .replace('<main class="scroll" id="scroll">', () => '<main class="scroll" id="scroll">\n    <div class="dateline" id="dateline">' + MAST[0].replace(TAG, '') + FOOD[0] + '\n    </div>')
   .replace('/*CORE*/', () => core).replace('/*APP*/', () => js);
-const shell = headLight + '\n' + rd('src/v5/extra.css') + '\n' + rd('src/v6/extra.css') + '\n' + rd('src/v6/legible.css') + '\n' + icons + '\n' + body;
+const shell = headOwn + '\n' + rd('src/v5/extra.css') + '\n' + rd('src/v6/extra.css') + '\n' + rd('src/v6/legible.css') + '\n' + icons + '\n' + body;
 const top = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F2ECE1"><meta name="color-scheme" content="only light"><style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>';
 const page = top + shell + '</body></html>';
 fs.mkdirSync('hosted/v6', { recursive: true });

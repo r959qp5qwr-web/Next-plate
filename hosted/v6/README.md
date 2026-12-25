@@ -3,14 +3,13 @@
 Architecture: `docs/ARCHITECTURE-v6.md`. Parameters and their sources: `docs/RESEARCH-parameters.md`, `src/v6/params.js`.
 
 ## What is live right now
-The Railway function (source: `hosted/v5/server.ts`) serves **the v5 screens with the v6 engine underneath**
-(`hosted/v5/index.min.html` at `PAGE_REF`). The engine is shared code (`np-core`), so it was checked against live Gemini
-without changing what a client sees. The v6 screens are built (`hosted/v6/index.min.html`) and wait for the owner's "Deploy."
+The Railway function runs the code of `src/v5/server.ts` and serves `hosted/v6/index.min.html` (the v6 screens and the v6 engine) from the commit in `PAGE_REF`.
+The "Live now" row of `handoff-next-plate.md` names that commit.
 
 ## To put the v6 screens live (only on the owner's word "Deploy.")
 1. Railway, service next-plate, Variables: set `PAGE_PATH=hosted/v6/index.min.html` and `PAGE_REF=<commit>`. No code change.
 2. Check `GET /health`, then `node eval/v6/run.js https://<app> <code> live`.
-Rollback: set `PAGE_REF` back to the commit that was live before (for the deploy after 14 Nov, `9998595`), keeping `PAGE_PATH`.
+Rollback: set `PAGE_REF` back to `6febc1a` (the page that was live before 25 Dec), keep `PAGE_PATH`, then check byte for byte with `test/deploy/verify-live.sh`.
 That commit carries its own pages, so the old screens and the old core return together. Do not roll back by removing `PAGE_PATH`
 at a newer `PAGE_REF`: from 14 Nov the v5 page there carries the new core under the old v5 screens, and its day-type pill and Builder
 do not work (Critic round 36).

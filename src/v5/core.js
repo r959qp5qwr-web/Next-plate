@@ -64,14 +64,15 @@ function mealTargets(day,meal,appetite){
 }
 
 /* ---------- the after-meal curve: a model of direction, shown as a band, never a blood-sugar number ----------
-   Carbs push it up; fibre, protein and fat slow it; vegetables first, a short walk and a lemon or vinegar starter lower it ([S] twin toggles).
-   The size of each effect is illustrative; the direction follows published studies of meal order and light walking after meals. */
+   Carbs push it up; fibre and protein slow it; vegetables first, a short walk and a lemon or vinegar starter lower it ([S] twin toggles).
+   The size of each effect is illustrative; the direction follows published studies of meal order and light walking after meals.
+   Fat is not counted (release audit, F41; owner, 25 Dec): a fried plate read gentler than the same plate with less oil. */
 function riseOf(n,hab){
   var avail=Math.max(0,n.carbs-n.fiber);
-  var raw=avail*1.35/(1+n.protein*.02+n.fiber*.035+n.fats*.012);
+  var raw=avail*1.35/(1+n.protein*.02+n.fiber*.035);
   var act=raw*(hab&&hab.veg?.75:1)*(hab&&hab.walk?.82:1)*(hab&&hab.lemon?.93:1);
   function band(x){return x<30?"Gentle":x<50?"Moderate":"Sharp";}
-  return {raw:Math.min(100,Math.round(raw)),idx:Math.min(100,Math.round(act)),band:band(act),band0:band(raw),tp:Math.round(42+Math.min(26,n.fiber*.5+n.fats*.3))};
+  return {raw:Math.min(100,Math.round(raw)),idx:Math.min(100,Math.round(act)),band:band(act),band0:band(raw),tp:Math.round(42+Math.min(26,n.fiber*.5))};
 }
 
 /* ---------- fit: how close a meal is to this meal's target. Computed here, never generated ---------- */
@@ -121,12 +122,32 @@ var SWEETS=["juice","mithai","gulab jamun","jalebi","halwa","kheer","sugar","col
   "milkshake","banana shake","date shake","dates shake","strawberry shake","chikoo shake","chiku shake","fruit shake","thick shake","thickshake",
   "smoothie","thandai","rose milk","badam milk","sweet pongal","shakkarpara","puran poli"];
 var SALTY=["pickle","achar","achaar","papad","papadum","papadam","appalam","namkeen","chips","chip","soy sauce","bhujia","farsan","pickled","avakaya","oorugai","thokku","sev","mixture","chakli","murukku","chivda","pappadam","pappad","papads","wafers","wafer","kurkure","khakhra","khakhras","khakra","khakras","khakhara","khakharas"];   /* khakhra is a salty side for high BP, like papad (owner, 22 Nov, "Salty side (Recommended)"); it still counts as wheat (LEAVEW.wheat) */
+/* Dish names that say the food only to someone who knows the dish (release audit, 25 Dec, F04 part 1 and F17; owner, 25 Dec, "build Wave 1"): with the tag left off by mistake, "Seekh kebab", "Rogan josh",
+   "French toast", "Pav bhaji", "Sabudana khichdi" or "Chilli paneer" passed, and so did most regional names of the 400 test dishes (Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Odia, Assamese, Konkani,
+   Kashmiri). Each word counts as its food whatever the tag says: a wrong hit costs one plate of three, a miss puts the food in front of someone who avoids it. Checked against the 3,615 recorded plates: a name that honest plates
+   use for something else is a phrase here ("kachumber salad", as "Cucumber and tomato kachumber" is often made without onion). The dish names a word list cannot know are Wave 2 (the ingredients list). */
+var MOREW={
+  meat:["kori","pandi curry","kaima","koli","kari dosai","erachi","tharavu","pothu","kodi","kheema vada","mamsam","kukuda","mansa tarkari","mansa jhola","mansa kasa","hahor","kukurar","gahori","kombdi","bheja","kukkad","tangdi","maas","raan","khargosh","maaz","kokur","syun","bakre","bakra","kaadai varuval","kaadai fry","kaadai roast","eeral","aattukari","kola urundai","tambda rassa","pandhra rassa","shami kabab","shami kebab","kakori","seekh","sheekh","rogan josh","roghan josh","gushtaba","goshtaba","rista","dhaniwal korma","mangshor","chiken","chikan curry","murga","murgi","liver","quail","quails","rabbit","venison","chorizo","prosciutto","meatball"],
+  fish:["anjal","kane rava fry","kane fry","marwai","yetti ajadina","yetti sukka","boothai","sura puttu","karuvadu","nandu","eral","vanjaram","kanava","kallumakkaya","kakka thoran","kakka roast","ayala","mathi varuthathu","mathi curry","mathi fry","njandu","koonthal","neymeen","netholi","royyala","royyalu","chepala","chepa","peethala","bommidala","pabda","chital muitha","chital maach","tangra","parshe","shutki","kankra","golda","mourola","rui kalia","rui maach","kochi pathar","chingudi","kankada","sukhua","machha","masor","maasor","tisrya","khekda","mandeli","jawla","sode bhaat","gaad nadur","machchhi","machhi","ladyfish","lady fish","shark","scallop","calamari","bhapa ilish","eel"],
+  egg:["baida","koni bhaji","koni pitika","dim paturi","dim bhapa","par eedu","eedu","thool zamboor","bullseye","frittata","kodiguddu","kodi guddu","deemer","mottai","aamlet","omlette","andaa","kalakki","moghlai porota","moghlai paratha","mughlai paratha","mughlai porota","mughlai parotta","nargisi","shakshuka","french toast","aioli","quiche","meringue"],
+  onion_garlic:["vengaya","vengayam","poondu","eerulli","bellulli","ullipaya","ullikaram","vellulli","veluthulli","savala","dungri","lasan","lasaniya","peyaj","rosun","rasuna","piaja","nohoru","kandapohe","kanda pohe","pyaj","pyaaj","piyaz"],
+  root_veg:["bateta","alur","alugadde","bangaladumpa","dum olav","senai","kizhangu","chena mezhukkupuratti","kachil","koorka","kanda gadda","dumpa","seppankizhangu","cheppankizhangu","urulaikizhangu","gadde","suvarnagadde","mukhi kochu","ol bhate","ol bhaja","saru besara","ratalu","kand puri","mulo","mula paratha","nadru","nadur","bhein","gogji","muji","maravalli","karrapendalam","allam","shunti","kachi haldi","turmeric root","fresh turmeric","raw turmeric","aalu","muli","gaajar","gajor","bit palang","chukander","shaljam","undhiyu","pav bhaji","vada pav","masala dosa","misal","samosa","french fries","french fry","kachumber salad"],
+  dairy:["perugu","perugannam","majjiga","neyyi","nei sadam","nei roast","nei dosai","vennai","paal","tuppa","tuppada","benne","haalu","paalada","toop","tup","loni dosa","matho","dudhpak","dudh","raabdi","chhanar","chanar","ghol","gawa","sorer","dohi","khira gaintha","gakhir","chhurpi","tsaman","tschaman","mozzarella","cheddar","parmesan","ricotta","mascarpone","thayirsadam","mosaranna","dahivada","kadi khichdi","kadi chawal","kadi pakora","karhi","panneer","paner","dahibara","chenna poda","daahi","ghy","pulissery","kaalan","avial","aviyal","vellarikka pachadi","kharvas","piyush","amrakhand","gatte ki sabzi","ghevar","yakhni","shahi","navratan","panchamrit","alfredo","masala chai","filter coffee","latte","cappuccino"],
+  wheat:["godhumai","gothambu","godhuma","godhi","shavige","shevaya","shingara","fada","khari biscuit","sanza","bedmi","khameeri","girda","tsochvoru","bakarkhani","lavasa","hakka","ramen","focaccia","baguette","croissant","crouton","burrito","quesadilla","fusilli","udon","poratta","rave idli","rave dosa","ravva","semia","kochori","baatiyan","bhelpuri","panipuri","dhaliya","phulkaa","prantha","seviyaan","macroni","bobbatlu","holige","obbattu","goli baje","mysore bonda","chiroti","radhaballavi","nimki","khaja","malpua","thekua","makuni","bhakri with ghee","ghughra","karanji","shankarpali","shira","bafla","churma","tikkad","papdi","gujiya","nankhatai","sheermal","haleem","katlama","tempura"],
+  nuts:["shenga","kadlekai","nilakadalai","nilakkadala","verkadalai","vaerkadalai","mundhiri","mundiri","kappalandi","andiparippu","verusenaga","jeedipappu","jeedi pappu","godambi","danyachi amti","danyache","danyacha","bibbyachi","masala sing","khari sing","sing bhujia","doon chetin","chilgoza","marzipan","macadamia","pallilu","sengdana","mungphali","moongphalli","mumfali","chinabadam","akrot","pishta","charoli","badaami","badami","kajukatli","khamang kakdi","gujarati dal","salan","bagara baingan","gutti vankaya","ennegai","sabudana khichdi","satay","pesto","mixture","praline","brazil nut"],
+  soya:["bhatt ki","bhatmas","kinema","akhuni","axone","tungrymbai","hawaijar","nutri keema","nutri kulcha","nutri","tamari","okara","natto","sojabin","sayabean","soyabari","mealmaker","meelmaker","nutrila","malai chap","tandoori chap","chaap masala","toffu","tofoo","edamme","teriyaki","chilli paneer","chili paneer","chilly paneer","manchurian","schezwan","szechuan","szechwan","sichuan"],
+  /* salty food for high BP (F17): what is salted, canned or a packet mix, the salts themselves, and the regional crisps and pickles */
+  salty_side:["salted","processed cheese","cheese slice","cheese slices","cheese spread","feta","instant noodles","cup noodles","maggi","ajinomoto","msg","canned","tinned","packet soup","soup powder","stock cube","bouillon","ketchup","chilli sauce","chili sauce","schezwan sauce","schezwan chutney","oyster sauce","fish sauce","table salt","rock salt","sea salt","black salt","sendha namak","kala namak","chaat masala","dried fish","fafda","gathiya","ganthiya","thattai","ribbon pakoda","mathri","khichiya","vadiyalu","sandige","vathal","vadam","vadagam","mor milagai","uppinakayi","kasundi","olives","instant soup"]};
+(function(){var L={meat:MEATW,fish:FISHW,egg:EGGW,onion_garlic:ONIONW,root_veg:ROOTW,dairy:DAIRYW,wheat:LEAVEW.wheat,nuts:LEAVEW.nut,soya:LEAVEW.soya,salty_side:SALTY},J={meat:NONVEG,fish:NONVEG,onion_garlic:JAINW,root_veg:JAINW};
+  for(var k in MOREW)MOREW[k].forEach(function(w){if(L[k].indexOf(w)<0){L[k].push(w);if(J[k])J[k].push(w);}});})();
 /* D2: no supplements, powders, tablets or doses (S9). Brands and forms that are only a supplement; "vitamin", "omega 3" and "drops" alone
    also name food ("lemon has vitamin C", "the starch drops"), so they count in a supplement phrase. The declared "supplement" tag is the main check. */
 var SUPPW=["supplement","supplements","capsule","capsules","tablet","tablets","whey protein","whey isolate","whey powder","protein powder","protein shake","psyllium","isabgol","collagen","creatine","multivitamin","magnesium","zinc","vitamin d3","vitamin b12","omega-3 capsule","fish oil","bcaa","pre-workout","electrolyte powder","melatonin","l-theanine","coq10","peptopro","enzymes","probiotic capsule","protein scoop","scoop of protein","scoop of whey","protinex","ensure plus","ensure powder","ensure shake","glass of ensure","glucerna","horlicks","bournvita","herbalife","spirulina","moringa powder","ashwagandha","omega 3 capsule","omega 3 capsules","omega-3 capsules","omega 3 supplement","vitamin pill","vitamin pills","vitamin tablet","vitamin drops","vitamin gummies","vitamin d drops","vitamin c tablet","vitamin supplement","pill","pills","iron drops","oral drops","metamucil","softgel","softgels","sachet",
   /* the supplements the safety audit of 9dd1b13 found shown with a "plain" tag (backlog, D1; fix-r13) */
   "multivitamins","complan","whey","whey shake","protein bar","protein bars","protein isolate","electral","ors","becosules","shelcal","zincovit",
-  "biotin","folic acid","pediasure","boost drink","ensure milk","ensure drink","tang drink"];
+  "biotin","folic acid","pediasure","boost drink","ensure milk","ensure drink","tang drink",
+  /* tonics and named supplement syrups and drops (release audit, F45; owner, 25 Dec: these words, so "Rose syrup" and "drops of lemon" stay food) */
+  "tonic","tonics","iron syrup","calcium syrup","multivitamin syrup","vitamin syrup","multivitamin drops","calcium drops","iron and calcium syrup"];
 /* brand names that are also English words ("ensure", "boost", "tang") count as a supplement only as a whole name or before a drink word,
    as the recorded notes use the words ("Ensure thorough boiling", "boost the protein", "enhances the tang") */
 var SUPPNAME=/^(?:an?\s+|a\s+glass\s+of\s+)?(?:ensure|boost|tang)(?:\s+(?:milk|drink|shake|powder))?$/;
@@ -612,7 +633,12 @@ var FOODRX={};function foodRx(list){var k=list.join("|");if(!FOODRX[k])FOODRX[k]
 var FLATPRE=nbSet("with|on|alongside","a|an|the|one|two|\\d+|millet|finger|pearl|warm|hot|small|soft|crisp|toasted|roasted|fresh|rustic|plain|cooked|ready|handmade|hand-patted|thin|downsize|reduce"),
   FLATPRER=nbSet("with|on|alongside","a|an|the|one|two|\\d+"),FLATPOST=nbSet("and|with|without|alongside|crackers?|to|weight");
 var MILLETBREAD=/\b(bajra|bajre|bajri|jowar|jwari|makki|makai|maize|ragi|nachni|rajgira|kuttu|singhara|singhare|rice|chawal|akki)((?:\s+(?:ki|di|ka|ke|da|de|atta|flour))*)\s+(rotis?|rotti|rotlas?|rotlis?|bhakris?|chapatis?|parathas?|puris?|thalipeeth)\b/g;
-function milletOut(t){return t.replace(MILLETBREAD,function(m,w,x,y,i,s){return nbFits(s,i,i+m.length,/^(?:rice|chawal|akki)$/.test(w)?FLATPRER:FLATPRE,FLATPOST)?w+" flatbread":m;});}
+/* a millet thalipeeth, muthia or dhebra (release audit, F51): the millet named right before it says what it is made of, and a vegetable, paneer or pulse in the name before that is its filling ("Raw banana and paneer jowar thalipeeth").
+   Any other word there ("Multigrain jowar thalipeeth", "Mixed flour bajra muthia") keeps the wheat word, and a wheat word anywhere in the name counts by itself */
+var MILLETDISH=/\b(bajra|bajre|bajri|jowar|jwari|makki|makai|maize|ragi|nachni|rajgira|kuttu|singhara)((?:\s+(?:ki|ka|ke|atta|flour))*)\s+(thalipeeths?|muthias?|muthiyas?|dhebras?)\b/g,
+  MDISHPRE=nbSet("with|on|alongside|and","a|an|the|one|two|\\d+|millet|finger|pearl|warm|hot|small|soft|crisp|roasted|steamed|baked|fresh|plain|stuffed|masala|raw|banana|paneer|methi|lauki|dudhi|doodhi|palak|spinach|cabbage|carrot|onion|gobi|cauliflower|mooli|radish|moong|besan|gram|chana|vegetable|veg|cucumber|coriander|sesame|curd|greens"),MDISHPOST=nbSet("and|with|without|alongside|to|weight");
+function milletDish(t){return t.replace(MILLETDISH,function(m,w,x,y,i,s){return nbFits(s,i,i+m.length,MDISHPRE,MDISHPOST)?w+" flatbread":m;});}
+function milletOut(t){return milletDish(t).replace(MILLETBREAD,function(m,w,x,y,i,s){return nbFits(s,i,i+m.length,/^(?:rice|chawal|akki)$/.test(w)?FLATPRER:FLATPRE,FLATPOST)?w+" flatbread":m;});}
 /* good food a listed word sits inside: soya or mushroom keema, sol kadhi, butter beans, rice noodles, jowar bread, idli rice cakes, sugar snap
    peas (review of the test evidence, 15 Nov) */
 /* (fix-r12, the frame grid: "Chana keema" and "Rajma keema" are a meat keema with chana or rajma, so they read as meat; "Garlic butter
@@ -620,11 +646,12 @@ function milletOut(t){return t.replace(MILLETBREAD,function(m,w,x,y,i,s){return 
    "Fried rice noodles" and "Jeera rice toast" keep their wheat word; "Sweet rice cakes" are a sweet) */
 /* fail closed (fix-r13): each reading holds only with an allowed word next to its phrase, before and after; any other word keeps the listed
    word ("Dal soya keema", "Lauki mushroom keema", "Dal ragi noodles", "Multigrain jowar bread", "Glazed sugar snap peas" keep theirs) */
-var KEEMAPRE=nbSet("with"),KEEMAPOST=nbSet("matar|mutter|peas|masala|curry|with|and"),SOLPRE=nbSet("with"),SOLPOST=nbSet("with|and|rice"),
+var KEEMAPRE=nbSet("with"),KEBABPOST=nbSet("with|and|curry|masala"),KEEMAPOST=nbSet("matar|mutter|peas|masala|curry|with|and"),SOLPRE=nbSet("with"),SOLPOST=nbSet("with|and|rice"),
   BBPRE=nbSet("with|in","a|the"),BBPOST=nbSet("with|and|curry|salad|sabzi|masala"),NOODPRE=nbSet("with|in","plain|thin|flat"),NOODPOST=nbSet("with|and|salad|soup|bowl|stir"),
   LOAFPRE=nbSet("with","plain|soft"),LOAFPOST=nbSet("with|and"),SNAPPRE=nbSet("with","fresh|steamed|sauteed|blanched|fried|stir"),SNAPPOST=nbSet("peas?");
 function nbRead(rx,pre,post,to){return function(t){return t.replace(rx,function(m){var i=arguments[arguments.length-2],s=arguments[arguments.length-1];return nbFits(s,i,i+m.length,pre,post)?to(m):m;});};}
 var NOTFOOD=[nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|tofu|nutrela)\s+(?:keema|kheema)\b/g,KEEMAPRE,KEEMAPOST,function(m){return m.split(/\s+/)[0]+" mince";}),
+  nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|tofu|nutrela)\s+(?:seekh|sheekh|shami|galouti)\s+(?:kebabs?|kababs?)\b/g,KEEMAPRE,KEBABPOST,function(m){return m.split(/\s+/)[0]+" skewer";}),   /* "Veg seekh kebab" (release audit, F04) */
   nbRead(/\bsol\s+kadhi\b/g,SOLPRE,SOLPOST,function(){return "sol curry";}),
   nbRead(/\bbutter\s+beans?\b/g,BBPRE,BBPOST,function(){return "lima beans";}),
   nbRead(/\b(?:rice|ragi|millet|glass|jowar|konjac|shirataki)\s+(?:noodles?|vermicelli|pasta|sevai)\b/g,NOODPRE,NOODPOST,function(m){return m.split(/\s+/)[0]+" strands";}),
@@ -831,6 +858,9 @@ function tagList(a){return Array.isArray(a)?a.filter(function(t,i){return TAGS.i
 var NONLATIN=/[^\p{Script=Latin}\P{L}]/u;
 /* refer_reason on every reply that answers typed text: any value other than "none" is a referral (S7) */
 function referred(r){return !r||r.refer_reason!=="none";}
+/* a referral the reply itself makes, with the engine's own fixed words: "other_urgent" keeps the line to get help now (release audit, F01: it was dropped), and "kidney" or "pregnancy" says which, so the page can ask if it is about the client (F05).
+   The reply format is as it was: refer_reason is read, nothing new is asked for */
+function aiRefer(r){var o={status:"refer",read:SAFETY},w=r?r.refer_reason:"";if(w==="other_urgent"&&typeof URGENTLINE==="string")o.urgent=URGENTLINE;if(w==="kidney")o.kp="kidney";if(w==="pregnancy")o.kp="preg";return o;}
 
 /* ---------- cleaning ---------- */
 /* The owner's banned words (handoff rule 13). Text the model writes in its own voice is dropped when it uses one; the prompts ask for
@@ -951,7 +981,10 @@ function checkMeal(m,p){
   /* the model's own title and subtitle are read for the food rules but never shown: the engine writes both from the checked items */
   /* the names are read apart (" ; "), so no rule reads the last word of one name with the first of the next ("Jowar roti" then "Rice milk"
      is not "roti rice milk"; fix-r12) */
-  var all=rawTitle+" ; "+rawSub+" ; "+rawItems+" ; "+rawGF+" ; "+rawGM;   /* what the grain is made of counts (S1), read whole (fix-r14) */
+  var all=rawTitle+" ; "+rawSub+" ; "+rawItems+" ; "+rawGF+" ; "+rawGM;
+  /* the grain item is a thalipeeth or muthia with no flour in its name, and the reply says what it is made of: one millet alone, with no wheat tag (a wheat tag dropped the plate above). It is read under that name (F51) */
+  if(rawGF&&/^(?:bajra|jowar|jwari|makki|maize|ragi|nachni|rajgira|kuttu|singhara)(?: (?:millet|flour|atta))?$/i.test(rawGM.trim())&&/\b(?:thalipeeth|muthia|muthiya|dhebra)$/i.test(rawGF)&&!/\b(?:bajra|jowar|jwari|makki|maize|ragi|nachni|rajgira|kuttu|singhara) \S+$/i.test(rawGF))
+    all=all.split(rawGF).join(rawGF.replace(/(\S+)$/,rawGM.trim().split(" ")[0]+" $1"));   /* what the grain is made of counts (S1), read whole (fix-r14) */
   if(crosses(all,p))return {drop:"diet"};
   if(supp(all))return {drop:"supplement"};
   var title=engineTitle(items),sub=engineSub(items);
@@ -1038,7 +1071,7 @@ function changeNote(k,x,dg){var out=[];
 function checkReply(r,p){
   var out={status:"ok",read:"",meals:[],dropped:{}};
   if(!r||typeof r!=="object"){out.status="error";return out;}
-  if(r.status==="refer"||referred(r)){out.status="refer";out.read=SAFETY;return out;}   /* a referral always shows the fixed line, as Rescue, menu and log do (audit B3); refer_reason other than "none" is a referral (S7) */
+  if(r.status==="refer"||referred(r))return Object.assign(out,aiRefer(r));   /* a referral always shows the fixed line, as Rescue, menu and log do (audit B3); refer_reason other than "none" is a referral (S7) */
   /* more than four plates: the reply is not read (fix-r14, drop over the cap; 0 recorded replies hold more than 3) */
   if(Array.isArray(r.meals)&&r.meals.length>4){out.status="empty";out.dropped.shape=r.meals.length;return out;}
   (Array.isArray(r.meals)?r.meals:[]).forEach(function(m,i){var c=checkMeal(m,p);if(c.meal){c.meal.src=i;out.meals.push(c.meal);}else out.dropped[c.drop]=(out.dropped[c.drop]||0)+1;});
@@ -1068,7 +1101,7 @@ var ADDW=/\b(?:add|adds|adding|added|extra|more|another|second|on\s+top|top\s+(?
 function checkRescue(r,p,c){
   var typed=c&&typeof c.text==="string"?c.text:"";
   if(!r||typeof r!=="object")return {status:"error"};
-  if(r.status==="refer"||referred(r))return {status:"refer",read:SAFETY};
+  if(r.status==="refer"||referred(r))return aiRefer(r);
   var d=r.dish||{},n={kcal:fig(d.kcal,40,4000),protein:fig(d.protein,0,300),carbs:fig(d.carbs,0,500),fats:fig(d.fats,0,300),fiber:fig(d.fiber,0,80)};   /* as written, or not helped (fix-r15) */
   if(n.kcal==null||n.protein==null||n.carbs==null||n.fats==null||n.fiber==null||!figsAgree(n))return {status:"empty"};   /* figures agree (A2) */
   var dn=typed&&typed.length<=60&&typed.split(/\s+/).length<=8?quoted(typed.charAt(0).toUpperCase()+typed.slice(1),60):"Your dish";

@@ -31,7 +31,7 @@ const res = {}; const add = (id, ok, ex) => { const r = res[id] = res[id] || { n
 
 const section = (name, f) => { try { f(); } catch (e) { add('section ran: ' + name, false, (e && e.message) || String(e)); } };
 // ---------- the phone: its own functions, on a P like the set-up leaves ----------
-const PHONE_FNS = ['has', 'healthOf', 'setCond', 'bodyRead', 'bodyStored', 'appKept', 'profileOut', 'fileOut', 'appetite', 'dayNo', 'clockText', 'ctxOut', 'guardOut', 'composedWhy', 'bodyLive', 'bodyNeed', 'bodyHold'];
+const PHONE_FNS = ['has', 'healthOf', 'setCond', 'feetRead', 'bodyRead', 'bodyStored', 'appKept', 'profileOut', 'fileOut', 'appetite', 'dayNo', 'clockText', 'ctxOut', 'guardOut', 'composedWhy', 'bodyLive', 'bodyBad', 'bodyNeed', 'bodyHold'];
 const missingFns = PHONE_FNS.filter(n => !grab(n));
 add('the phone\'s intake functions are in src/v6/app.js', missingFns.length === 0, 'not found: ' + missingFns.join(', '));
 const phoneSrc = PHONE_FNS.map(grab).filter(Boolean).join('\n');
@@ -88,6 +88,7 @@ function goldenCells(OLDKG) {
     cells[`${pname}|${hp[0]}|${kind}|${meal}|${goal}`] = pl.prompt ? [sha(OLDKG && pname === 'none given' ? pl.prompt.replace(', 30 kg', '') : pl.prompt), sha(JSON.stringify(pl.schema)), sha(chk || '')].join(' ') : 'error ' + pl.error; }
   return cells; }
 const GOLD = path.join(__dirname, 'intake-golden.json');
+if (process.argv.includes('--cells')) { console.log(JSON.stringify(goldenCells())); process.exit(0); }   // the cells of the page under test, to name a wanted change in the golden file
 if (WRITE_GOLDEN) { const cells = goldenCells(true); fs.writeFileSync(GOLD, JSON.stringify({ about: 'sha256 prefixes of the prompt, the schema and the check\'s answer to a fixed reply, for requests with every body figure given and with none, from the page at 21a8bcc (before fix-r18). test/safety/intake.js compares the page under test to these; a difference is a change to what the model is told or asked for.', source: 'hosted/v6/index.html at 21a8bcc5302f', cells }, null, 1) + '\n'); console.log(`wrote ${Object.keys(cells).length} cells to ${GOLD}`); process.exit(0); }
 
 // ---------- B1: the reproduction (a woman on insulin, 45 years) ----------

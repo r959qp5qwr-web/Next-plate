@@ -134,6 +134,7 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     var keys=Object.keys(STORE.res);if(keys.length>12)keys.sort(function(a,b){return STORE.res[a].at-STORE.res[b].at;}).slice(0,keys.length-12).forEach(function(k){delete STORE.res[k];});
     var sp=cur&&cur.raw&&cur.raw.p&&typeof cur.raw.p==="object"?cur.raw.p:null,p=o.whole?P:sp?JSON.parse(JSON.stringify(sp)):undefined;
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
+    if(p&&p!==P&&o.set)o.set(p);   /* a My food tick, laid over the stored answers as they are now (foodTick; release audit, F06) */
     var self=!!(o.bg||o.self),own=self&&p===P?JSON.parse(JSON.stringify(P)):null;if(own)p=own;
     var s={e:STAMP.e,r:STAMP.r+1},d=self?heldKeep(dayOut(),cur.raw,own):dayOut(),w={p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s};   /* a write the page makes by itself never writes a held choice (heldKeep) */
     localStorage.setItem("np6",JSON.stringify(w));SEEN=JSON.parse(JSON.stringify(w));
@@ -163,7 +164,8 @@ function heldNow(){return !!(typeof UI==="object"&&UI&&UI.unsaved)||evUnsaved()|
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
 /* the code from the coach's link is kept on the phone at once, so a reload or a closed tab during set-up keeps it (Critic round 34) */
-try{var qk=new URLSearchParams(location.search).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
+/* the code also comes after a # (nextplate.in/#k=...): that part of a link stays through a plain web forward and is never sent to the server (release audit, F59) */
+try{var qk=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.replace(/^#/,"")).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
 /* after "Remove my data" the page reloads on set-up; it says once that the data went (screen review B3) */
 try{if(sessionStorage.getItem("np-removed")){REMOVED=true;sessionStorage.removeItem("np-removed");}}catch(e){}
 function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);EVPEND.push(bg?{e:e,bg:true}:{e:e});},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
@@ -192,8 +194,13 @@ function bodyLive(){var bad=[];if(typeof document==="undefined"||typeof $!=="fun
   ["age","cm","kg"].forEach(function(k){var i=host.querySelector("#body-"+k);if(!i||i.offsetParent===null)return;
     var r=bodyRead(k,i.value);P[k]=r.v;var m=host.querySelector("#body-"+k+"-msg");if(i.value&&!r.good&&m&&m.textContent&&/\berr\b/.test(m.className))bad.push(k);});
   return bad;}
+/* a figure typed in a body field on screen that cannot be taken (an age under 18, a height out of range) holds the step on its own, also when the other two are empty (release audit, F07: age 16 alone opened plates for an adult) */
+function bodyBad(){var host=typeof document==="undefined"||typeof $!=="function"?null:UI.sheet==="food"?$("sheet"):!P.done?$("v-setup"):null;if(!host)return [];
+  return ["age","cm","kg"].filter(function(k){var i=host.querySelector("#body-"+k);return !!i&&i.offsetParent!==null&&!!String(i.value).trim()&&!bodyRead(k,i.value).good;});}
 function bodyNeed(){var bad=bodyLive(),m=[[!P.age,"age","body-age","age"],[!P.cm,"height","body-cm","cm"],[!P.kg,"weight","body-kg","kg"]].filter(function(x){return x[0];});
-  if(m.length===0||m.length===3)return null;
+  if(m.length===3){var tb=bodyBad();if(!tb.length)return null;var t0=m.filter(function(x){return x[3]===tb[0];})[0];
+    return {line:tb.every(function(k){return bad.indexOf(k)>=0;})?"":"Check your "+t0[1]+", or leave all three empty.",at:t0[2],names:t0[1]};}
+  if(m.length===0)return null;
   var w=m.filter(function(x){return bad.indexOf(x[3])<0;}).map(function(x){return x[1];}),all=m.map(function(x){return x[1];});
   return {line:w.length?"Add your "+(w.length>1?w[0]+" and "+w[1]:w[0])+" too, or leave all three empty.":"",at:m[0][2],names:all.length>1?all[0]+" and "+all[1]:all[0]};}
 function blocked(){return P.done&&(has("kidney")||has("preg"));}
@@ -240,7 +247,7 @@ function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(functi
 function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var at=swapAt(m,"base"),gi=at>=0?vw.items[at]:null;
   var pp=hookProf(C.meal);
   var cited=(m.planned||[]).map(function(id){return {id:id,tag:r.hooks&&r.hooks[id]};}).filter(function(h){return !!h.tag;});
-  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase());}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
+  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
 function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";
   var gone=!!g&&!v.items.some(function(it){return sameName(it.food,g)||it.tag==="swapped"&&m.swaps.base.some(function(s){return s.food===it.food;});});
   return composedWhy(v.n,m,{meal:meal,grainGone:gone,plate:true});}
@@ -299,11 +306,11 @@ function ctxOut(text,unwell){var c={lite:true,dayNo:dayNo(),meal:C.meal,time:clo
 var ERRS={not_set_up:"Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so.",   /* owner, 14 Nov, option survey (R2-B5 068) */
   bad_request:"Next Plate couldn't read that. Close it and open your link from WhatsApp again.",
   bad_key:"Open the link your coach sent you on WhatsApp once. After that, this phone remembers it.",
-  busy:"Next Plate is busy just now. Wait a minute, then tap Try again.",moved:"Your answers changed in another tab. Try again.",read_fail:"This phone could not read your saved answers just now, so nothing was sent. Try again in a moment.",timeout:"Next Plate took too long to answer. Try again.",upstream_error:"Next Plate couldn't get an answer just now.",unparsed:"Next Plate's answer came back incomplete."};
+  busy:"Next Plate is busy just now. Wait a minute, then tap Try again.",moved:"Your answers changed in another tab. Try again.",read_fail:"This phone could not read your saved answers just now, so nothing was sent. Try again in a moment.",timeout:"Next Plate took too long to answer. Try again.",upstream_error:"Next Plate couldn't get an answer just now.",unparsed:"Next Plate's answer came back incomplete.",kp_held:"Answer the question on the Plate tab first."};
 /* Try again is offered unless trying again cannot help: a limit, the link, the set-up, photos off, a bad request. "photos_off" stays: the
    server still answers it to a request whose image is an empty string, which plan() lets through. "bad_image" went (fix-r12; Critic round
    42, watch item 4): the server reads it only for a non-empty image, and plan() refuses every such request first (owner, 17 Nov) */
-var NORETRY=["limit_day","limit_ip","bad_key","not_set_up","photos_off","bad_request","body_partial","meds_typed"];
+var NORETRY=["limit_day","limit_ip","bad_key","not_set_up","photos_off","bad_request","body_partial","meds_typed","kp_held"];
 function RETRY(code){return NORETRY.indexOf(code)<0;}
 /* a limit, the link or meal planning switched off stops every request until it changes: Plate, Rescue and the log sheet all turn
    their send controls off and keep what was typed (second screen review, R2-B6 083, R2-B7 104 and 106, R2-B4 057, R2-B5 068) */
@@ -364,6 +371,28 @@ function medsHoldOff(){if(UI.ecode==="meds_typed"){UI.err="";UI.ecode="";}if(UI.
 function medsCard(withLog){var c=el("div","empty-card err"),i=el("span","safe-ic");c.id="meds-hold";i.appendChild(ic("info"));add(c,i,el("h2",null,MEDSTYPED),el("p","meds-other",MEDSOTHER));medsBtn(c);
   if(withLog&&!slotOf(C.meal)){c.appendChild(el("p","fine","You can still log this meal."));c.appendChild(logRow());}   /* "Keep log (Recommended)", owner 23 Nov */
   return c;}
+/* The question after a typed kidney condition, pregnancy or breastfeeding (release audit, F05; owner, 25 Dec: Wave 1). The referral was shown once and the next tap planned plates again ("I am on dialysis" is not a tick in My food).
+   Now the typed text is kept on the phone (np6kp: what it is about, the client's own words, the time) and Plate, Builder and Rescue show the referral with one question, "Is this about you?". Yes ticks it in My food, so the
+   referral stays as it does for a tick; No takes the question away and the plates are back. Until then no plate, dish or swap is asked for or drawn, also after a reload, in another tab and after 4 am. A meal can still be
+   logged. The fact is read live; the copy in memory is read only when the phone could not store it. "Remove my data" deletes it. */
+var KPKEY="np6kp",KPMEM=null,KPERR=false,KPQ="Is this about you?",KPNAME={kidney:"a kidney condition",preg:"pregnancy or breastfeeding",both:"a kidney condition, pregnancy or breastfeeding"};
+function kpFact(){try{var r=localStorage.getItem(KPKEY);if(r===null)return KPERR?KPMEM:null;var o=null;try{o=JSON.parse(r);}catch(e){}return o&&typeof o==="object"&&KPNAME[o.kind]?o:{kind:"both"};}catch(e){return KPMEM;}}
+function kpHeld(){return !!P.done&&!blocked()&&!!kpFact();}
+function kpHoldOn(kind,text,urgent){var was=kpFact();KPMEM={kind:was&&was.kind!==kind?"both":kind,ask:String(text||"").slice(0,240),at:Date.now(),urgent:!!urgent};KPERR=false;try{localStorage.setItem(KPKEY,JSON.stringify(KPMEM));}catch(e){KPERR=true;}}
+function kpOff(){KPMEM=null;KPERR=false;try{localStorage.removeItem(KPKEY);}catch(e){}}
+/* the answer: "kidney" or "preg" ticks it in My food and saves; "" says it is about someone else */
+function kpAnswer(v){var ref=function(r){return !!r&&r.status==="refer";};
+  if(v){if(!has(v))P.conds.push(v);P.health=healthOf(P.conds)||"none";
+    var ok=commit(function(){STORE.res={};STORE.shown={};UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});if(ok===false){if(STOREGONE)return;UI.unsaved=true;}else{UI.unsaved=false;kpOff();}}   /* a tick the phone could not store keeps the question for the next open */
+  else{kpOff();if(ref(UI.rres))UI.rres=null;commit(function(){Object.keys(STORE.shown).forEach(function(m){if(ref(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});Object.keys(STORE.res).forEach(function(k){if(ref(STORE.res[k]))delete STORE.res[k];});},{self:true});}
+  render();try{$("scroll").scrollTop=0;}catch(e){}}
+function kpCard(id,withLog){var f=kpFact()||{kind:"both"},e=el("div","empty-card kp"),si=el("span","safe-ic"),u=!!f.urgent&&dayOf(f.at||0)===dayOf(Date.now())||blockedUrgent();e.id=id;si.appendChild(ic("shield"));add(e,si);
+  if(f.ask)e.appendChild(el("p","asked","\u201C"+f.ask+"\u201D"));referHead(e,{urgent:u,read:SAFETY});
+  var h=el("h3","kp-q",KPQ);h.id=id+"-q";e.appendChild(h);var g=el("div","kp-acts");g.setAttribute("role","group");g.setAttribute("aria-labelledby",h.id);
+  function b(v,t){var x=btn("btn",t,null,id+"-"+(v||"no"));x.addEventListener("click",act(null,function(){kpAnswer(v);}));g.appendChild(x);}
+  if(f.kind!=="preg")b("kidney","Yes, I have a kidney condition");if(f.kind!=="kidney")b("preg","Yes, I'm pregnant or breastfeeding");b("","No, it's not about me");e.appendChild(g);
+  if(withLog&&!slotOf(C.meal)){e.appendChild(el("p","fine","You can still log this meal."));e.appendChild(logRow());}
+  return e;}
 function medsNote(){var n=el("div","note err");n.id="meds-hold-note";n.appendChild(ic("info"));var tx=el("div");add(tx,el("p",null,MEDSTYPED),el("p","meds-other",MEDSOTHER));medsBtn(tx);n.appendChild(tx);return n;}
 function errText(code,where){
   if(code==="limit_day"||code==="limit_ip"){var tail=where==="plate"?"":where==="log"?" Until then, the day keeps what you logged before.":" Until then, your plates on the Plate tab are still there.";
@@ -381,6 +410,8 @@ function bodyHold(path,body){var p=body&&body.profile;if(!p)return false;var n=(
   if(/\/log$/.test(path)){body.profile=Object.assign({},p,{age:0,cm:0,kg:0});return false;}
   if(P.done&&!UI.sheet&&!UI.bodyOpened){UI.bodyOpened=true;var nd=bodyNeed();openSheet("food",nd?nd.at:"body-age");}
   return true;}
+/* a random number this phone makes for itself, so the server can count the day's asks per phone and not per Wi-Fi (release audit, F53). It says nothing about the person, is kept by the server for the day only, and never goes to Google */
+function phoneNo(){try{var v=localStorage.getItem("np6id")||"";if(!/^[a-z0-9]{12,40}$/.test(v)){var a=new Uint32Array(5);crypto.getRandomValues(a);v="";for(var i=0;i<5;i++)v+=a[i].toString(36);v=v.slice(0,40);localStorage.setItem("np6id",v);}return v;}catch(e){return "";}}
 function api(path,body,cb,typed){
   /* the store is read before anything is sent (owner, 24 Nov, "Done saves that screen"): the caller built the body after its own check, in the same run; if another tab
      wrote in between, this request is not sent (the caller asks again when its answers changed), and after a removal in another tab nothing is sent at all. While My food
@@ -402,11 +433,14 @@ function api(path,body,cb,typed){
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
   var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
   if(tx&&typed)urgStore(tx,tr,trp,body.ctx.unwell);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
+  /* a typed kidney condition, pregnancy or breastfeeding is kept until the client says whether it is about them (release audit, F05); it needs no store and sends nothing */
+  if(tr&&tx&&typeof kpKind==="function"&&!(rp&&(rp.health==="kidney"||rp.health==="preg"))){var kk=kpKind(tx);if(kk)kpHoldOn(kk,tx,!!tr.urgent);}
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
   if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
   if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
+  if(typeof kpHeld==="function"&&kpHeld()&&/\/(?:meals|rescue|tune)$/.test(String(path||""))){cb(0,{code:"kp_held"});return;}   /* no plate, dish or swap while that question is open; a meal can still be logged */
   if(medsTypedBody(path,body)){medsHoldOn();cb(0,{code:"meds_typed"});return;}   /* typed insulin or sugar tablets with a set-up that does not say so: plates and Rescue are held and the client is asked to add it in My food (fix-r21; owner 22 Nov); after the referral above, before the body hold */
   /* the stored hold (round 7, owner 23 Nov "Until updated (Recommended)"): while it is up, plates and Rescue send nothing and answer meds_typed, unless the set-up now says
      insulin, sugar tablets or not sure, or the client typed this ask or dish (typed comes from the ask box or the dish box only; a chip, an example ask, a Try again or a plan
@@ -418,22 +452,24 @@ function api(path,body,cb,typed){
     once=true;}
   if(/\/tune$/.test(String(path||""))&&medsHeld(body&&body.profile)){cb(0,{code:"meds_typed"});return;}   /* no swaps or one-tap changes under the hold, the one-ask plate's included (owner, 24 Nov, "Hide them (Recommended)") */
   if(bodyHold(path,body)){cb(0,{code:"body_partial"});return;}   /* no request with a partial body leaves the phone (fix-r20), and a referral above still comes first (S7) */
-  body.key=KEYCODE;
+  body.key=KEYCODE;body.phone=phoneNo();
   var done=false,late=false,ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){late=true;if(ctl)ctl.abort();},95000);
   fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
     .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};},function(){return {s:r.status,j:{}};});})
-    .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(READFAIL){cb(0,{code:"read_fail"});return;}if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:READFAIL?"read_fail":late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
+    .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(READFAIL){cb(0,{code:"read_fail"});return;}if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(tx&&x.j&&x.j.status==="refer"&&x.j.kp&&typeof kpHoldOn==="function")kpHoldOn(x.j.kp,tx,!!x.j.urgent);   /* the reply itself says the text is about a kidney condition or a pregnancy (F05) */if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:READFAIL?"read_fail":late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
 }
 /* what a plate request was made for: the answers in My food and the settings on the Plate. A reply made for answers or settings that have
    changed since it was sent is not shown; the plates are asked for again (second screen review, R2-B1 011) */
 function askedFor(){return JSON.stringify([profileOut(),C.mode,C.mood,C.cuisine,C.prep,C.oil,C.ratio,APP,dayOf(Date.now()),EV.filter(function(e){return isMealEv(e)||e.type==="skipped";}).length]);}   /* and the day and the food log: a reply made before a meal was logged, or before the day changed, is not shown (S11, S12) */
 function makePlates(text,again,typed,unwell){
   if(UI.busy)return;refresh();UI.empty=false;UI.unwell=null;var meal=C.meal,key=text?"ask|"+meal+"|"+text.toLowerCase():ctxKey(),sent=askedFor(),rs=rules();
-  var hn=UI.mholdN;
+  var hn=UI.mholdN,lg0=!!slotOf(meal);
   sayCard("plate","");UI.busy=text?"ask":"plates";UI.err="";UI.ecode="";UI.eretry=true;UI.lastAsk=text||"";render();if(text&&!again)logEv("asked",{text:text.slice(0,120)});
   api("/api/meals",{profile:profileOut(),ctx:ctxOut(text,unwell),file:fileOut()},function(s,j){
     UI.busy="";if(j.code==="sheet"){sheetWait(function(){makePlates(text||"",true,typed==="answer"?typed:false,unwell);});render();return;}   /* My food is open: asked for when it closes ("Send nothing") */
     if((UI.mholdN!==hn||medsHeld()&&!j.once&&j.status==="ok")&&j.code!=="meds_typed"){render();return;}   /* and a hold stored by another tab while this was out (read at the reply, not this page's count) */   /* a hold came up on another tab while this was out: what it brings is not shown */
+    if(j.code==="kp_held"){UI.err="";render();return;}   /* the question is on every tab */
+    if(s===200&&j.status==="ok"&&!lg0&&slotOf(meal)){UI.lastAsk="";UI.lock="";render();return;}   /* the meal was logged from the waiting screen (F09): its plates are not put over the log */
     if(askedFor()!==sent){refresh();if(C.meal===meal&&!blocked()&&!slotOf(meal))makePlates(text||"",true,typed==="answer"?typed:false,unwell);else render();return;}
     if(s===200&&j.status==="ask_unwell"&&text){UI.unwell={text:text,meal:meal,typed:typed===true&&!again||typed==="answer"};UI.lastAsk="";UI.lock="";}   /* the one-tap question: drawn for this meal until it is answered (round 18) */
     else if(s===200&&(j.status==="ok"||j.status==="refer")){
@@ -442,14 +478,14 @@ function makePlates(text,again,typed,unwell){
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
-    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j):UI.unwell?UNWELLQ:"");
+    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):UI.unwell?UNWELLQ:"");
   },typed===true&&!again||typed==="answer");   /* typed: from the ask box only (round 7); a re-ask the page makes itself is not; the answer to the one-tap question goes as the ask it answers went */
 }
 
 /* The swaps and one-tap changes for one plate arrive a few seconds after the plates themselves, so the plates never wait for them. */
 var TUNING={};
 function tune(key,i){
-  if(medsHeld()||storeCheck()===false)return;   /* under the hold nothing is sent for the swaps (owner, 24 Nov, "Hide them (Recommended)") */
+  if(medsHeld()||kpHeld()||storeCheck()===false)return;   /* under the hold nothing is sent for the swaps (owner, 24 Nov, "Hide them (Recommended)") */
   var r=STORE.res[key],m=r&&r.meals&&r.meals[i];if(!m||m.tuned||TUNING[key+"#"+i])return;TUNING[key+"#"+i]=1;
   var sent=ansSig()+"|"+DAY;
   api("/api/tune",{profile:profileOut(),slot:r.meal,meal:{title:m.title,subtitle:m.subtitle,cuisine:m.cuisine,prepMinutes:m.minutes,minutes:m.minutes,items:m.items,grain:m.grain,contains:m.contains,kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber,why:[]}},function(s,j){
@@ -574,11 +610,16 @@ function healthQs(host,after){
 }
 /* What a body field holds once the person has typed in it: a whole number inside the bounds the engine reads (BODYB in np-core), or 0, not given.
    Height also reads feet (5.4 = 5 ft 4 in) and inches. "said" is the line shown when the text was read another way (screen review B1). */
+/* feet and inches as people type them: 5.4, 5'4, 5'4", 5 4, 5-4, 5,4, 5 ft 4 in (release audit, F30: 5'4 was read as 54 inches, 137 cm, and the day fell by 210 kcal). null when the text is no such height */
+function feetRead(t){var m=/^([4-7])\s*(?:(?:'|ft\.?|feet|foot|[-,.\s])\s*(?:(\d{1,2})\s*(?:\x22|''|in\.?|inch|inches|ft\.?|feet)?)?)?$/.exec(String(t).trim().toLowerCase().replace(/[\u2018\u2019\u2032`]/g,"'").replace(/[\u201c\u201d\u2033]/g,"\u0022"));
+  return m?{ft:+m[1],inch:m[2]?parseInt(m[2],10):0}:null;}
 function bodyRead(k,text){
-  var raw=+text,v=Math.round(raw),said="",b=BODYB[k];
-  if(k==="cm"&&raw>=4&&raw<8){var ft=Math.floor(raw),inch=parseInt(String(text).split(".")[1]||"0",10);v=inch<12?Math.round(ft*30.48+inch*2.54):0;if(v)said="Read as "+ft+"\u00A0ft "+inch+"\u00A0in: "+v+"\u00A0cm.";}
+  text=String(text==null?"":text).trim();if(k==="cm")text=text.replace(/\s*(?:cms?|centimet(?:er|re)s?)\.?$/i,"");
+  var inUnit=k==="cm"&&/^\d+(?:\.\d+)?\s*(?:\x22|''|in\.?|inch|inches)$/i.test(text),raw=inUnit?parseFloat(text):text?+text:0,v=Math.round(raw),said="",b=BODYB[k],fi=k==="cm"?feetRead(text):null;
+  if(fi){var ft=fi.ft,inch=fi.inch;v=inch<12?Math.round(ft*30.48+inch*2.54):0;if(v)said="Read as "+ft+"\u00A0ft "+inch+"\u00A0in: "+v+"\u00A0cm.";}
+  else if(k==="cm"&&raw>=48&&raw<60&&!inUnit)v=0;   /* 54 could be 5 ft 4 or 54 inches: it is asked for again, never guessed */
   else if(k==="cm"&&raw>=48&&raw<=84){v=Math.round(raw*2.54);said="Read as "+Math.round(raw)+"\u00A0inches: "+v+"\u00A0cm.";}
-  var good=v>=b[0]&&v<=b[1];
+  var good=isFinite(v)&&v>=b[0]&&v<=b[1];
   return {v:good?v:0,good:good,said:good?said:""};
 }
 var bodyGate=function(){};
@@ -587,14 +628,14 @@ function bodyQs(host,after){
   choiceRow(a,"sex",function(v){return P.sex===v;},function(v){P.sex=v;after();},2);
   var f=el("div","fields"),msgs=[];
   [["age","Age (years)","years"],["cm","Height (cm)","cm or ft"],["kg","Weight (kg)","kg"]].forEach(function(x){
-    var l=el("label");l.appendChild(el("span","cap",x[1]));var i=el("input");i.type="number";i.inputMode="numeric";i.min=String(BODYB[x[0]][0]);i.max=String(BODYB[x[0]][1]);i.id="body-"+x[0];i.placeholder=x[2];if(P[x[0]])i.value=String(P[x[0]]);
-    if(x[0]==="cm")i.inputMode="decimal";
+    var l=el("label");l.appendChild(el("span","cap",x[1]));var i=el("input");i.type=x[0]==="cm"?"text":"number";i.inputMode="numeric";if(x[0]!=="cm"){i.min=String(BODYB[x[0]][0]);i.max=String(BODYB[x[0]][1]);}else{i.maxLength=16;i.autocomplete="off";}i.id="body-"+x[0];i.placeholder=x[2];if(P[x[0]])i.value=String(P[x[0]]);
+    if(x[0]==="cm")i.inputMode="decimal";   /* a text field, so 5'4 reaches bodyRead(): a number field hands over nothing for it */
     i.addEventListener("input",function(){gate();});   /* the line and the button follow the typing (Critic r21 F4) */
     /* height also reads feet (5.4 = 5 ft 4 in) and inches; a value out of range stays, with a line saying what to type (screen review B1) */
     i.addEventListener("change",function(){var r=bodyRead(x[0],i.value),b=BODYB[x[0]];
       P[x[0]]=r.v;if(r.good&&r.said)i.value=String(r.v);gate();
-      msg.textContent=!i.value?"":!r.good?(x[0]==="cm"?"Type your height in cm, for example 162, or in feet, for example 5.4.":x[1].replace(/ \(.*/,"")+" between "+b[0]+" and "+b[1]+" "+x[2]+", please."):r.said;
-      msg.className=r.good?"fine":"fine err";after(true);});
+      msg.textContent=!i.value?"":!r.good?(x[0]==="cm"?"Type your height in cm, for example 162, or in feet, for example 5.4.":x[0]==="age"&&+i.value>0&&+i.value<b[0]?"For adults, 18 and over.":x[1].replace(/ \(.*/,"")+" between "+b[0]+" and "+b[1]+" "+x[2]+", please."):r.said;
+      msg.className=r.good?"fine":"fine err";gate();after(true);});   /* read again now that the figure's own line is on screen: one reason is said, not two */
     var msg=el("p","fine");msg.setAttribute("aria-live","polite");msg.id="body-"+x[0]+"-msg";i.setAttribute("aria-describedby",msg.id);l.appendChild(i);f.appendChild(l);msgs.push(msg);});
   /* a field's own message spans the whole row under the three boxes, never one box's width (Critic r21 F5, second part); legible.css gives it the row */
   msgs.forEach(function(m){f.appendChild(m);});
@@ -744,7 +785,7 @@ function loggedCard(s){
   else{c.appendChild(el("h3","dish",s.title));var p=el("p","tsub");p.appendChild(document.createTextNode("≈\u00A0"+Math.round(s.kcal)+"\u00A0kcal · "+Math.round(s.protein)+"\u00A0g protein"));c.appendChild(p);}
   var row=el("div","pick-acts"),ch=btn("btn","Reopen "+nm.toLowerCase(),null,"slot-change");ch.addEventListener("click",act(null,function(){clearSlot(s.meal);STORE.shown[s.meal]=STORE.shown[s.meal]||null;render();toast(nm+" reopened.");}));row.appendChild(ch);
   /* on a partial body nothing can be planned (no request leaves the phone), so "Plan snack" is not offered: the body card under this one carries the next step, and the meal chips above reach another meal's log (Critic r21 follow-up) */
-  var held=P.done&&!!bodyNeed(),nf=held?{meal:"",low:false}:nextOffer(),nx=nf.meal;if(nf.low){var lw=el("p","tsub","Little is left for a snack today.");lw.id="snack-low";c.appendChild(lw);}
+  var held=P.done&&(!!bodyNeed()||kpHeld()),nf=held?{meal:"",low:false}:nextOffer(),nx=nf.meal;if(nf.low){var lw=el("p","tsub","Little is left for a snack today.");lw.id="snack-low";c.appendChild(lw);}
   if(nx){var go=btn(medsHeld()?"btn":"btn primary","Plan "+mealName(nx).toLowerCase(),"chev","slot-next");   /* under the hold "Add it in My food" is the one primary button (Critic round 44, c2) */go.addEventListener("click",function(){pickMeal(nx);render();$("scroll").scrollTop=0;});row.appendChild(go);}
   c.appendChild(row);return c;
 }
@@ -811,7 +852,7 @@ function heroCard(m,v,r){
   v.items.forEach(function(it){var li=el("li"),qy=el("span","qty g"+(it.tag?" chg":""));qy.style.setProperty("--dot",RINGC[{greens:"veg",protein:"pro",carbs:"grain"}[it.group]||"side"]);
     if(it.grams){qy.appendChild(document.createTextNode(String(it.grams)));qy.appendChild(el("small",null,"g"));}else qy.textContent="—";
     var f=el("span","food");f.appendChild(el("b",null,it.food));if(it.tag)f.appendChild(el("span","tag",it.tag));add(li,qy,f);ul.appendChild(li);});
-  sv.appendChild(ul);if(has("bp")){var bpi=el("p","fine bpcook","Cook with no added salt.");bpi.id="bp-cook";sv.appendChild(bpi);}card.appendChild(sv);   /* the salt step where the cook reads (R2-B2 026-1) */
+  sv.appendChild(ul);var ck=el("p","fine bpcook","Weights are for cooked food.");ck.id="cooked";sv.appendChild(ck);if(has("bp")){var bpi=el("p","fine bpcook","Cook with no added salt.");bpi.id="bp-cook";sv.appendChild(bpi);}card.appendChild(sv);   /* the salt step where the cook reads (R2-B2 026-1) */
   var whys=m.why.filter(function(w){return !speaksOf(w.pair+" "+w.effect);});
   if(whys.length){var pr=el("div","pairs"),ph=el("p","ph");ph.id="pairs";add(ph,el("b",null,"Pair it"),el("small",null,"to take up more from this plate"));pr.appendChild(ph);
     var pu=el("ul");whys.forEach(function(w){var li=el("li"),when=/\b(later|after|before|hours?|apart|gap|wait)\b/i.test(w.pair),pl=el("span","plus"+(when?" when":""),when?"":"+"),tx=el("span");if(when)pl.appendChild(ic("clock"));pl.setAttribute("aria-hidden","true");add(tx,el("b","pf",w.pair),el("span","pe",w.effect));add(li,pl,tx);pu.appendChild(li);});
@@ -853,10 +894,14 @@ function composer(host){
   f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(!t||UI.busy)return;i.blur();var ty=typeof UI.askTypedV==="string"&&i.value===UI.askTypedV;boxAsk("");makePlates(t,false,ty);});
   add(f,i,go);c.appendChild(f);host.appendChild(c);
 }
+/* an ask that names its own calories is answered at the client's size, and the page says so (release audit, F65: "600 calorie full day plan" got the usual plates and no word why) */
+function kcalLine(ask){var q=typeof kcalAsked==="function"?kcalAsked(ask):null;if(!q||!PL||medsHeld())return "";var n=q.day?PL.day.kcal:PL.target.kcal;if(!n||Math.abs(q.kcal-n)/n<=0.15)return "";
+  return "Plates stay at your usual size, about "+n+"\u00A0kcal for "+(q.day?"the day":mealName(C.meal).toLowerCase())+".";}
 function renderPlate(){
   var v=$("v-plate");v.textContent="";
   if(blocked()){v.appendChild(blockedCard());return;}
   if(P.done&&bodyNeed()){choices(v);var bs=slotOf(C.meal);if(bs)v.appendChild(loggedCard(bs));v.appendChild(bodyCard(true));return;}
+  if(kpHeld()&&!UI.busy&&!(UI.unwell&&UI.unwell.meal===C.meal)){choices(v);var ks=slotOf(C.meal),kc=kpCard("refer-card",true);if(ks&&!kc.querySelector(".urgent")){v.appendChild(loggedCard(ks));v.appendChild(kc);}else{v.appendChild(kc);if(ks)v.appendChild(loggedCard(ks));}if(medsHeld())v.appendChild(medsCard(false));return;}   /* the medicine hold keeps its own card below (safety audit of 3ee7b41, B1) */   /* the referral with its question, where the plates would be (F05); the one-tap question on low sugar still leads */
   choices(v);
   var rf=READFAIL&&curRes();   /* a referral or the one-tap question answers typed text whatever the store's state (round 19, M2): it is drawn under a failed read too */
   if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
@@ -868,10 +913,10 @@ function renderPlate(){
   if(oneAsk)v.appendChild(medsCard(false));
   if(medsHeld()&&!UI.busy&&!oneAsk){if(r&&r.status==="refer")v.appendChild(referCard(r));v.appendChild(medsCard(true));if(s&&s.kind==="skipped")v.appendChild(loggedCard(s));}   /* a skipped meal's card, with the low-sugar warning, stays under the hold card (safety audit of a109dd1, O2) */   /* a referral this meal's ask brought is drawn ahead of the hold card (S7; safety audit of 3ee7b41, B1): the hold stays stored */   /* "Hide them (Recommended)", owner 23 Nov */
   else if(s&&!asked){v.appendChild(loggedCard(s));}
-  else if(UI.busy){v.appendChild(waitCard(UI.busy==="ask"?"Planning plates for \u201C"+UI.lastAsk+"\u201D":"Planning your "+mealName(C.meal).toLowerCase()+" plates"));}
+  else if(UI.busy){var wc0=waitCard(UI.busy==="ask"?"Planning plates for \u201C"+UI.lastAsk+"\u201D":"Planning your "+mealName(C.meal).toLowerCase()+" plates");if(!s)wc0.appendChild(logRow());v.appendChild(wc0);}   /* "Skipped it" and "I had something else" on the waiting and the failed screen too (release audit, F09): the low-sugar warning after a skipped meal is reached from every meal screen */
   else if(!r){
     var last=lastForMeal(),auto=!STORE.shown.hasOwnProperty(C.meal)&&!UI.err;
-    if(auto){STORE.shown[C.meal]=null;setTimeout(function(){makePlates("");},0);v.appendChild(waitCard("Planning your "+mealName(C.meal).toLowerCase()+" plates"));}
+    if(auto){STORE.shown[C.meal]=null;setTimeout(function(){makePlates("");},0);var wc1=waitCard("Planning your "+mealName(C.meal).toLowerCase()+" plates");if(!s)wc1.appendChild(logRow());v.appendChild(wc1);}
     else{
       var c=el("div","empty-card"+(UI.err?" err":"")),i=el("span","safe-ic");i.appendChild(ic(UI.err?"info":"refresh"));   /* "err": an error note, with the clay rule (owner, 14 Nov, option survey) */
       /* the heading says why the plate went: a choice the person changed, or the day moving on (R2-B2 028-1, R2-B3 034-1, 035-1) */
@@ -881,6 +926,7 @@ function renderPlate(){
       if(!UI.err||UI.eretry!==false){var b=btn("btn primary",UI.err?"Try again":"Plan my plates",UI.err?"refresh":"spark","remake");b.addEventListener("click",function(){makePlates(UI.lastAsk||"");});c.appendChild(b);}
       if(last&&UI.err)c.appendChild(el("p",null,"Your plates from before are kept."));   /* R2-B5 065-2 */
       if(last){var lb=btn("linkbtn","Show my last plates",null,"lastplates");lb.addEventListener("click",function(){var k=Object.keys(STORE.res).filter(function(k){return STORE.res[k]===last;})[0];STORE.shown[C.meal]=k;UI.err="";UI.sel=0;render();});c.appendChild(lb);}
+      if(!s)c.appendChild(logRow());
       v.appendChild(c);}
   }else if(r.status==="refer"){
     v.appendChild(referCard(r));
@@ -888,7 +934,7 @@ function renderPlate(){
     if(UI.err){var en=el("div","note err");en.appendChild(ic("info"));var et=el("div");et.appendChild(el("p",null,UI.empty&&UI.errAsk?"Nothing for \u201C"+UI.errAsk+"\u201D fit your food rules. Change a choice under Your day, or tap Try again. Showing the plates from before.":(UI.errAsk?"Your ask \u201C"+UI.errAsk+"\u201D didn't go through. ":"")+UI.err+" Showing the plates from before."));   /* R2-B5 069 */
       if(UI.eretry!==false){var ar=btn("btn primary","Try again","refresh","ask-retry");ar.addEventListener("click",function(){var x=UI.lastAsk||"";UI.err="";makePlates(x);});et.appendChild(ar);}
       en.appendChild(et);v.appendChild(en);}
-    if(asked){var rl=el("div","readline");rl.appendChild(el("p","asked","“"+r.ask+"”"));if(r.read)rl.appendChild(el("p","ans-read",r.read));
+    if(asked){var rl=el("div","readline");rl.appendChild(el("p","asked","“"+r.ask+"”"));if(r.read)rl.appendChild(el("p","ans-read",r.read));var kl=kcalLine(r.ask);if(kl){var kp0=el("p","fine",kl);kp0.id="kcal-line";rl.appendChild(kp0);}
       var rk=el("div","links"),sw=medsHeld()?"":sweetAsked(r.ask,r.meals,profileOut());   /* a sweet they named that their food rules keep off the plates: said, with the tool that counts it, not passed over (comparison of 25 Dec, question 13) */
       if(sw){var sp=el("p","fine","With diabetes, sweets stay off these plates. If you have "+sw+", name it in Rescue to see what it adds\u00A0up\u00A0to.");sp.id="sweet-line";rl.appendChild(sp);
         var sb=btn("linkbtn","Open Rescue",null,"sweet-rescue");sb.addEventListener("click",function(){show("rescue");});rk.appendChild(sb);}
@@ -896,10 +942,10 @@ function renderPlate(){
     var m=curMeal();if(plateWhy(m)){UI.alc={};UI.swp=0;UI.swb=0;}var vw=viewOf(m);   /* a tap state that no longer holds is cleared at render */
     var made=curKey()+"@"+r.at+"#"+UI.sel;if(REMADE[C.meal]===1)REMADE[C.meal]=made;if(REMADE[C.meal]&&REMADE[C.meal]!==made)delete REMADE[C.meal];   /* the note is for the plates made again only; it goes once they change (R2-B1 013-1) */
     if(REMADE[C.meal]&&!asked){var rn=el("div","note");rn.id="remade";rn.setAttribute("role","note");rn.appendChild(ic("info"));rn.appendChild(el("p",null,REMADEWHY[C.meal]==="answers"?"Your answers changed since this plate was made, so this plate is new.":"Plates were updated after an app change, so this plate is new."));v.appendChild(rn);}
-    if(!PL){var bn=el("div","note");bn.id="not-sized";bn.setAttribute("role","note");bn.appendChild(ic("info"));var bt=el("div");bt.appendChild(el("p",null,"These portions are not yet sized for you."));
+    if(!PL){var bn=el("div","note");bn.id="not-sized";bn.setAttribute("role","note");bn.appendChild(ic("info"));var bt=el("div");bt.appendChild(el("p",null,"These portions are not yet sized for you."+(onMeds()?" On insulin or sugar tablets, your smallest meal is worked out from your age, height and weight. Until you add them, a general size is used.":"")));   /* the smallest plate is then a general size (release audit, F39) */
       var ba=btn("linkbtn","Add your "+bodyMissing().text,null,"add-body-top");ba.addEventListener("click",function(){openSheet("food",bodyMissing().at);});bt.appendChild(ba);bn.appendChild(bt);v.appendChild(bn);}
     v.appendChild(heroCard(m,vw,r));
-    var nw=P.leave.indexOf("wheat")>=0;if(has("diabetes")||has("bp")||nw){var nt=el("div","note");nt.setAttribute("role","note");nt.appendChild(ic("info"));nt.appendChild(el("p",null,((has("diabetes")?"With diabetes the grain stays on the plate, next to protein and vegetables. ":"")+(has("bp")?"With high BP these plates leave out pickle, papad and added salt. ":"")+(nw?"Hing is often mixed with wheat flour. Check the pack for one without wheat. ":"")+(has("diabetes")||has("bp")?"Your doctor's advice comes first.":"")).trim()));   /* hing: FSSAI lets compounded asafoetida hold edible cereal flour, named on the label (comparison of 25 Dec, question 05) */v.appendChild(nt);}
+    var nw=P.leave.indexOf("wheat")>=0,nn=P.leave.indexOf("nut")>=0;if(has("diabetes")||has("bp")||nw||nn){var nt=el("div","note");nt.setAttribute("role","note");nt.appendChild(ic("info"));nt.appendChild(el("p",null,((has("diabetes")?"With diabetes the grain stays on the plate, next to protein and vegetables. ":"")+(has("bp")?"With high BP these plates leave out pickle, papad and added salt. ":"")+(nw?"Hing is often mixed with wheat flour. Check the pack for one without wheat. ":"")+(nn?"Some recipes add peanuts or cashews. Make yours without them. ":"")+(has("diabetes")||has("bp")?"Your doctor's advice comes first.":"")).trim()));   /* hing: FSSAI lets compounded asafoetida hold edible cereal flour, named on the label (comparison of 25 Dec, question 05) */v.appendChild(nt);}
     var why=whyLine(m,vw,r);
     if(why){var wc=el("article","card why"),wi=el("span","why-ic");wi.appendChild(ic("shield"));var wt=el("div");wt.appendChild(el("h3",null,"Why this plate, today"));
       var wl=el("p","lead",why);wl.id="why-line";wt.appendChild(wl);add(wc,wi,wt);v.appendChild(wc);}
@@ -953,9 +999,10 @@ function holdSlot(){var s=$("ratio-slot"),mk=$("make-ratio");if(!s||!mk)return;
   UI.slotB=Math.round(mk.getBoundingClientRect().height)-16;s.style.bottom=UI.slotB+"px";}
 function renderBuild(){
   var v=$("v-build");v.textContent="";
-  panelHead(v,"02 · Builder",blocked()||medsHeld()?"":"Build the plate");
-  if(blocked()||medsHeld()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();}   /* no "Build the plate" over a card with nothing to build (Critic round 44, c6) */
+  panelHead(v,"02 · Builder",blocked()||kpHeld()||medsHeld()?"":"Build the plate");
+  if(blocked()||kpHeld()||medsHeld()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();}   /* no "Build the plate" over a card with nothing to build (Critic round 44, c6) */
   if(blocked()){v.appendChild(blockedCard());return;}
+  if(kpHeld()){v.appendChild(kpCard("refer-card-b"));if(medsHeld())v.appendChild(medsCard(false));return;}
   if(P.done&&bodyNeed()){v.appendChild(bodyCard());return;}
   if(medsHeld()){v.appendChild(medsCard());return;}   /* one hold for every tab (owner, 23 Nov: "All tabs (Recommended)") */
   if(!UI.ratio){UI.ratio=C.ratio||MODEPLATE[C.mode];
@@ -1025,23 +1072,25 @@ function rescue(text,typed,unwell){
   api("/api/rescue",body,function(s,j){UI.rbusy=false;setTimeout(revealOut,0);if(j.code==="sheet"){sheetWait(function(){rescue(text,typed==="answer"?typed:false,unwell);});render();return;}   /* My food is open: asked for when it closes */
     if((UI.mholdN!==hn||medsHeld()&&!j.once&&j.status==="ok")&&j.code!=="meds_typed"){render();return;}   /* and a hold stored by another tab while this was out (read at the reply, not this page's count) */   /* a hold came up on another tab while this was out: the dish is not shown */
     if(askedFor()!==sent){if(!blocked())rescue(text,typed==="answer"?typed:false,unwell);else render();return;}
-    if(s===200&&j.status==="ok"){j.meal=rmeal;if(Array.isArray(j.hacks))j.hacks=j.hacks.filter(function(h,k){var o={};o[k]=true;return !rescueWhy(j,o);});   /* a move that fails the composed check on its own is not offered: under the hold that is the medicines floor too ("Block them") */
+    if(j.code==="kp_held"){UI.rerr="";render();return;}
+    if(s===200&&j.status==="ok"){j.meal=rmeal;j.ask=text||"";if(Array.isArray(j.hacks))j.hacks=j.hacks.filter(function(h,k){var o={};o[k]=true;return !rescueWhy(j,o);});   /* a move that fails the composed check on its own is not offered: under the hold that is the medicines floor too ("Block them") */
       UI.rres=j;UI.rmoves={};   /* every move starts off: the client ticks what they will do (owner decision, 14 Nov) */}
     else if(s===200&&j.status==="refer"){UI.rres={status:"refer",read:j.read,ask:text||"",urgent:!!j.urgent};}
     else if(s===200&&j.status==="ask_unwell"&&text){UI.rres={status:"ask_unwell",ask:text,typed:typed===true||typed==="answer"};}   /* the one-tap question (round 18) */
     else if(s===200&&j.reason==="diet"){UI.rerr="Rescue helps with a meal, not a supplement or a powder. Name the dish you are having.";boxDish("");UI.rretry=false;}
     else if(s===200){UI.rerr="Next Plate couldn't work out that dish. Try again, or name it another way, with how much you will eat.";boxDish(text||"");UI.rretry=!!text;}   /* the model's reply, which another try can fix (R2-B6 085-1) */
     else{UI.rerr=errText(j.code,"rescue");UI.rcode=j.code;boxDish(text||"");UI.rretry=RETRY(j.code);lockOn(j.code);}   /* "Hide them" and "All tabs", owner 23 Nov */
-    render();if(UI.rerr)sayErr("rescue",UI.rerr);else sayCard("rescue",s===200&&j.status==="refer"?referSaid(j):s===200&&j.status==="ask_unwell"?UNWELLQ:"");},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
+    render();if(UI.rerr)sayErr("rescue",UI.rerr);else sayCard("rescue",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):s===200&&j.status==="ask_unwell"?UNWELLQ:"");},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
 }
 /* once there is an answer, a wait or an error, it leads and the entry tools follow it (screen review B4-B6) */
-function renderRescue(){renderRescue0();var v=$("v-rescue");if(blocked()||!(UI.rres||UI.rerr||UI.rbusy||medsHeld()))return;
+function renderRescue(){renderRescue0();var v=$("v-rescue");if(blocked()||kpHeld()&&!UI.rbusy||!(UI.rres||UI.rerr||UI.rbusy||medsHeld()))return;
   var ent=v.querySelector(".entries"),ch=v.querySelector(".sitbox");
   if(ent){if(UI.rres&&(!medsHeld()||UI.rres.once===true)){var hd=el("h3","again-h","Another dish");hd.id="rescue-again";v.appendChild(hd);}v.appendChild(ent);}if(ch)v.appendChild(ch);}
 function renderRescue0(){
   var v=$("v-rescue");v.textContent="";
   panelHead(v,"03 · Rescue","Eating out");   /* title wording (owner, 14 Nov, option survey) */
   if(blocked()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();v.appendChild(blockedCard());return;}   /* as Builder: the card's one button clears the tab bar (R2-B8 120-1) */
+  if(kpHeld()&&!UI.rbusy&&!(UI.rres&&UI.rres.status==="ask_unwell")){var kh=v.querySelector(".panel-h h2");if(kh)kh.remove();v.appendChild(kpCard("refer-card-r"));if(medsHeld())v.appendChild(medsCard(false));return;}
   if(P.done&&bodyNeed()){v.appendChild(bodyCard());return;}
   var mn=mealName(C.meal).toLowerCase(),ent=el("div","entries"),busy=UI.rbusy,wait=busy||!!UI.lock;   /* at a limit or without the link nothing is sent */
   /* what Rescue gives, first and at body size (screen review B4, B5) */
@@ -1073,7 +1122,10 @@ function renderRescue0(){
   var r0=riseOf(d,null),r1=riseOf(a,hab),tg=PL?PL.target:null,f0=fitOf(d,tg),f1=fitOf(a,tg);
   var inst=el("article","inst"),ih=el("div","inst-h"),hl=el("div");
   hl.appendChild(el("span","dish",d.name));hl.appendChild(el("span","dish-s",[d.portion,d.warning].filter(Boolean).join(" · ")));ih.appendChild(hl);inst.appendChild(ih);
-  if(PL){var vd=el("p","verdict","About "+d.kcal+"\u00A0kcal. About "+PL.left.kcal+"\u00A0kcal "+(PL.left.kcal===1?"is":"are")+" left for today.");vd.id="rescue-verdict";inst.appendChild(vd);}   /* whether it fits the day, at body size (R2-B6 081-3) */
+  if(PL){var vd=el("p","verdict","About "+d.kcal+"\u00A0kcal. About "+PL.left.kcal+"\u00A0kcal "+(PL.left.kcal===1?"is":"are")+" left for today.");vd.id="rescue-verdict";inst.appendChild(vd);}
+  /* what the dish usually has that this client leaves out, one line each (release audit, F03). The dish stays as typed (owner, 15 Nov) and can be logged */
+  var br=typeof dishBreaks==="function"?dishBreaks(d.name+(r.ask?", "+r.ask:""),d.contains,profileOut()):[];
+  if(br.length){var bw=el("div","note err");bw.id="dish-breaks";bw.setAttribute("role","note");bw.appendChild(ic("info"));var bx=el("div");br.forEach(function(t){bx.appendChild(el("p",null,t));});bw.appendChild(bx);inst.appendChild(bw);}   /* whether it fits the day, at body size (R2-B6 081-3) */
   if(d.breakdown)inst.appendChild(el("p","tsub",d.breakdown));
   inst.appendChild(el("p","cap cmp-cap","As served, then with the moves you tick"));
   var cmp=el("div","cmp"),mx=Math.max(d.kcal,a.kcal,1),NB={Energy:"ink",Protein:"pro",Carbs:"grain",Fats:"side"};
@@ -1125,7 +1177,7 @@ var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.co
 /* what the food rules are made of: a change here makes every kept plate unsafe to show; any other answer keeps them for "Show my last plates" (R2-B4 053-1) */
 function rules(){return JSON.stringify([P.diet,P.leave.slice().sort(),P.conds.slice().sort(),P.meds,P.age,P.cm,P.kg,P.sex,P.act]);}   /* the body figures set the usual size (audit B9) */
 /* "at": the question the sheet opens on, when a card sends the person to one answer (screen review B2, B6) */
-function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.activeElement;   /* the sheet opens on the store as it is now */UI.sheet=kind;if(kind==="food"){ANS0=answers();SAFE0=rules();BODY0=[P.age,P.cm,P.kg];}$("sheet").hidden=false;behind(true);renderSheet();setTimeout(function(){var d=at&&$(at);if(d){var qs=d.closest(".qs")||d;qs.scrollIntoView({block:"start",behavior:"auto"});d.focus({preventScroll:true});return;}d=$("sheet-done");if(d)d.focus({preventScroll:true});},30);}
+function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.activeElement;   /* the sheet opens on the store as it is now */UI.sheet=kind;sheetEntry();if(kind==="food"){ANS0=answers();SAFE0=rules();BODY0=[P.age,P.cm,P.kg];TICK0=tickNow();}$("sheet").hidden=false;behind(true);renderSheet();setTimeout(function(){var d=at&&$(at);if(d){var qs=d.closest(".qs")||d;qs.scrollIntoView({block:"start",behavior:"auto"});d.focus({preventScroll:true});return;}d=$("sheet-done");if(d)d.focus({preventScroll:true});},30);}
 /* My food closes any way but Done (Escape, a tap outside) without saving a partial body: the three body figures go back as they were stored when the sheet opened (no clamp, no zero),
    every other answer the person changed is kept (Critic r21 F3). A phone that held a partial body before the sheet opened keeps it and reaches the body card.
    Done saves that screen (owner, 24 Nov, "Done saves that screen (Recommended)"): Done, or a close, after an answer changed in this sheet since it opened reads the store again
@@ -1135,19 +1187,33 @@ function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.ac
    A save the phone could not store closes the sheet too; its answers are used for this page's life and a line says so until a save succeeds (owner, 25 Nov, "Use it for now (Recommended)"). While My food is open this tab sends nothing ("Send nothing (Recommended)");
    what waited is asked for here, with the saved set-up. */
 var BODY0=[0,0,0];
+/* A tick in My food is stored at once (release audit, F06: Kidney ticked, then the phone's Back or a refresh, and the tick was gone with no word). Only what this tap changed is laid over the answers as np6 holds them now, so
+   another tab's tick stays; Done, or any close, still saves the whole sheet as before. Goal, home food, nutrient and body figures wait for the close. A write that fails here says nothing: Done writes again and says so. */
+var TICK0=null;function tickNow(){return {diet:P.diet,meds:P.meds,conds:P.conds.slice(),leave:P.leave.slice()};}
+function foodTick(){if(UI.sheet!=="food"||!TICK0)return;var a=TICK0,b=tickNow();if(JSON.stringify(a)===JSON.stringify(b))return;TICK0=b;
+  function lay(was,is,st){st=Array.isArray(st)?st.filter(function(x){return was.indexOf(x)<0||is.indexOf(x)>=0;}):[];is.forEach(function(x){if(was.indexOf(x)<0&&st.indexOf(x)<0)st.push(x);});return st;}
+  commit(null,{bg:true,set:function(p){if(a.diet!==b.diet)p.diet=b.diet;p.leave=lay(a.leave,b.leave,p.leave);var c0=Array.isArray(p.conds)?p.conds:[];p.conds=lay(a.conds,b.conds,c0);
+    if(canon(c0)!==canon(p.conds)||a.conds.length!==b.conds.length)p.health=healthOf(p.conds)||"none";if(a.meds!==b.meds)p.meds=b.meds;if(p.conds.indexOf("diabetes")<0)p.meds="";}});}
+/* the phone's Back closes an open sheet, not the app (F06): an open sheet has a history entry of its own. Closed any other way, that entry is taken back (BACKING until the browser says so) */
+var SHEETHIST=false,BACKING=false;
+function sheetEntry(){if(SHEETHIST||BACKING)return;try{history.pushState({npSheet:1},"");SHEETHIST=true;}catch(e){}}
+function sheetEntryOff(){if(!SHEETHIST)return;SHEETHIST=false;try{BACKING=true;history.back();}catch(e){BACKING=false;}}
+if(window.addEventListener)window.addEventListener("popstate",function(){if(BACKING){BACKING=false;if(UI.sheet)sheetEntry();return;}if(!SHEETHIST)return;SHEETHIST=false;if(UI.sheet)closeSheet();});
+if(window.addEventListener)window.addEventListener("hashchange",function(){if(/[#&]k=/.test(location.hash))location.reload();});   /* a coach's link opened in a tab that already shows the app */
 function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY0[0];P.cm=BODY0[1];P.kg=BODY0[2];}
   var fd=food&&answers()!==ANS0;UI.sheet="";UI.wipe=false;
   if(fd){var sf=rules()!==SAFE0,ok=commit(function(){if(sf)STORE.res={};STORE.shown={};pruneStale();UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});   /* an answer made under the old rules is not shown again (M9) */
-    if(ok===false){if(STOREGONE)return;UI.unsaved=true;}   /* not stored (owner, 25 Nov, "Use it for now (Recommended)"): the sheet closes and its answers are used for this page's life; the line stays until a save succeeds */
+    if(ok===false){if(STOREGONE)return;var rw=storeRead();UI.unsaved=!(rw&&rw.raw&&canon(rw.raw.p)===canon(P));}   /* a tick is stored as it is made (foodTick): when np6 already holds these answers, nothing is left unsaved. Otherwise not stored (owner, 25 Nov, "Use it for now (Recommended)"): the sheet closes and its answers are used for this page's life; the line stays until a save succeeds */
     else UI.unsaved=false;   /* stored: the answers in use are the store's */
     if(medsFact()&&medsSetupOK())medsHoldOff();}
   else if(food){var cur=storeRead();if(cur&&storeTake(cur,!!UI.unsaved,true)===false)return;}   /* nothing changed here: nothing is written; the store is taken in as it is (answers in use that could not be stored stay) */
+  sheetEntryOff();if(food&&blocked()&&!UI.unsaved&&kpFact())kpOff();   /* ticked in My food: the question is answered */
   $("sheet").hidden=true;behind(false);if(SHEETFROM&&SHEETFROM.focus)try{SHEETFROM.focus({preventScroll:true});}catch(e){}SHEETFROM=null;
-  if(fd||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
+  if(fd||kpHeld()||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)closeSheet();});
 /* another tab changed the store or the medicine hold: read it now and redraw. This only makes it sooner: every write, every request and every redraw reads the store first */
-function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
+function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY||e.key===KPKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell,tap){
@@ -1198,10 +1264,10 @@ function renderSheet(){
     add(row,fix,ok);c.appendChild(row);sh.appendChild(c);return;}
   c.setAttribute("aria-label","My food");
   sheetHead(c,"My food","Done",function(){if(bodyNeed()){var nd=$("body-need"),t=nd&&!nd.hidden?nd:["age","cm","kg"].map(function(k){return $("body-"+k);}).filter(function(i){return i&&i.value&&bodyRead(i.id.slice(5),i.value).good===false;})[0]||nd;if(t){t.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});t.focus({preventScroll:true});}return;}closeSheet();});
-  function again(soft){if(!soft)renderSheet();}
+  function again(soft){foodTick();if(!soft)renderSheet();}
   goalQs(c,again);foodQs(c,again);healthQs(c,again);bodyQs(c,again);
   var dq=el("div","qs data");dq.appendChild(el("h2",null,"Your data"));
-  dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent."));
+  dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent. A random number made on this phone goes with each request, only to count the plates it asks for in a day."));
   dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, your meals from the last few days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
   if(!UI.wipe){var wb=btn("btn danger-link","Remove my data from this phone",null,"wipe");wb.addEventListener("click",function(){UI.wipe=true;renderSheet();var x=$("wipe-keep");if(x)x.focus({preventScroll:true});});dq.appendChild(wb);}
@@ -1209,7 +1275,7 @@ function renderSheet(){
     var kr=el("div","pick-acts"),kp=btn("btn","Keep my data",null,"wipe-keep"),rm=btn("btn danger","Remove my data",null,"wipe-yes");
     kp.addEventListener("click",function(){UI.wipe=false;renderSheet();});
     rm.addEventListener("click",function(){try{var es={e:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:0};   /* a new epoch: every other tab of the page reloads and writes nothing back */
-      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
+      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);localStorage.removeItem(KPKEY);localStorage.removeItem("np6id");sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
     add(kr,kp,rm);cf.appendChild(kr);dq.appendChild(cf);}
   c.appendChild(dq);sh.appendChild(c);bodyGate();if(UI.wipe)setTimeout(function(){var q=$("wipe-q");if(q)q.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});},40);
 }
@@ -1218,7 +1284,7 @@ $("myfood").addEventListener("click",function(){openSheet("food");});
 ["plate","build","rescue"].forEach(function(v){$("tab-"+v).addEventListener("click",function(){show(v);});});
 window.__np6={ev:function(){return EV;},file:function(){return FILE;},plan:function(){return PL;},hooks:function(){return HOOKS;},
   /* read by the safety tests (test/safety/two-tabs.js) under names the minifier keeps, so the same cells run on the served page; each reads, or does what a tap does */
-  t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},ok:function(){return medsSetupOK();},
+  t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},kp:function(){return kpHeld();},ok:function(){return medsSetupOK();},
     prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},heldKeys:function(){return Object.keys(HELD).join();},urgent:function(){return blockedUrgent();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
     snack:function(){/* reads the snack offer at lunch with 40 kcal left, then puts snackRoom back */var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
 render();

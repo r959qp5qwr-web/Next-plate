@@ -209,5 +209,7 @@
   "contains": "| \"Don't use Sunita. Don't personalize.\" Research what makes",
   "why": "the owner's own words, quoted in the correction log"
  },
-  {"file": "test/safety/corpus/audit34-asks2.txt", "contains": "i'm on a 6 month weight loss", "why": "a frozen corpus line (test/safety/corpus/README.md: fixed, checksummed; no builder edits it): an ask the auditor wrote to measure over-referral, quoted as typed. The exemption is a test-tooling entry (fix-r21 round 18), not a corpus edit"}
+  {"file": "test/safety/corpus/audit34-asks2.txt", "contains": "i'm on a 6 month weight loss", "why": "a frozen corpus line (test/safety/corpus/README.md: fixed, checksummed; no builder edits it): an ask the auditor wrote to measure over-referral, quoted as typed. The exemption is a test-tooling entry (fix-r21 round 18), not a corpus edit"},
+  {"file": "src/v5/server.ts", "contains": "x-real-ip", "why": "the name of a web header the host's proxy writes (X-Real-IP); a header name is fixed by the host and cannot be reworded"},
+  {"file": "test/v5/server-limits.ts", "contains": "x-real-ip", "why": "the same header name, sent by the test of src/v5/server.ts"}
 ]

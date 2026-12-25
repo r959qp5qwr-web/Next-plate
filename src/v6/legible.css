@@ -333,3 +333,8 @@
 #app .meal{flex-direction:row;gap:0}   /* the skipped mark stays beside its meal (Critic round 36) */
 #app .dateline>*{text-align:center}                                         /* the date line sits under the centred name at 340-379 px (Critic round 36) */
 #app #sheet .sheet-h{background:inherit}                                     /* the sticky sheet header takes the sheet's own paper (Critic round 36) */
+/* the question after a typed kidney condition or pregnancy (release audit, F05): one answer per row, each at thumb height */
+#app .kp .kp-q{margin:14px 0 0;font:600 19px/25px var(--text);color:var(--ink)}
+#app .kp .kp-acts{display:grid;gap:8px;width:100%;margin:8px 0 4px}#app .kp .kp-acts .btn{min-height:48px;width:100%;white-space:normal}
+#app .plate.wait .logrow{padding-top:6px}
+#app #dish-breaks{margin:10px 0 4px}

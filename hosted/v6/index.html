@@ -1,8 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F2ECE1"><meta name="color-scheme" content="only light"><style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body><title>Next Plate</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F2ECE1"><meta name="color-scheme" content="only light"><style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body><style>@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 600;font-display:swap;src:url(fonts/eb-garamond-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Caveat";font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/caveat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<title>Next Plate</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&family=EB+Garamond:ital,wght@0,400..800;1,400..600&family=Caveat:wght@500..700&display=swap">
 <style>
 /* Layout: five live instruments. On a phone they are tabs (Today, Lab, Rescue, Rhythm, Ask). On a wide screen they sit together as a studio: plate engine and plate lab on the first row, rescue, day rhythm and ask on the second. */
 :root{
@@ -1094,6 +1092,11 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app .meal{flex-direction:row;gap:0}   /* the skipped mark stays beside its meal (Critic round 36) */
 #app .dateline>*{text-align:center}                                         /* the date line sits under the centred name at 340-379 px (Critic round 36) */
 #app #sheet .sheet-h{background:inherit}                                     /* the sticky sheet header takes the sheet's own paper (Critic round 36) */
+/* the question after a typed kidney condition or pregnancy (release audit, F05): one answer per row, each at thumb height */
+#app .kp .kp-q{margin:14px 0 0;font:600 19px/25px var(--text);color:var(--ink)}
+#app .kp .kp-acts{display:grid;gap:8px;width:100%;margin:8px 0 4px}#app .kp .kp-acts .btn{min-height:48px;width:100%;white-space:normal}
+#app .plate.wait .logrow{padding-top:6px}
+#app #dish-breaks{margin:10px 0 4px}
 
 </style>
 
@@ -1233,14 +1236,15 @@ function mealTargets(day,meal,appetite){
 }
 
 /* ---------- the after-meal curve: a model of direction, shown as a band, never a blood-sugar number ----------
-   Carbs push it up; fibre, protein and fat slow it; vegetables first, a short walk and a lemon or vinegar starter lower it ([S] twin toggles).
-   The size of each effect is illustrative; the direction follows published studies of meal order and light walking after meals. */
+   Carbs push it up; fibre and protein slow it; vegetables first, a short walk and a lemon or vinegar starter lower it ([S] twin toggles).
+   The size of each effect is illustrative; the direction follows published studies of meal order and light walking after meals.
+   Fat is not counted (release audit, F41; owner, 25 Dec): a fried plate read gentler than the same plate with less oil. */
 function riseOf(n,hab){
   var avail=Math.max(0,n.carbs-n.fiber);
-  var raw=avail*1.35/(1+n.protein*.02+n.fiber*.035+n.fats*.012);
+  var raw=avail*1.35/(1+n.protein*.02+n.fiber*.035);
   var act=raw*(hab&&hab.veg?.75:1)*(hab&&hab.walk?.82:1)*(hab&&hab.lemon?.93:1);
   function band(x){return x<30?"Gentle":x<50?"Moderate":"Sharp";}
-  return {raw:Math.min(100,Math.round(raw)),idx:Math.min(100,Math.round(act)),band:band(act),band0:band(raw),tp:Math.round(42+Math.min(26,n.fiber*.5+n.fats*.3))};
+  return {raw:Math.min(100,Math.round(raw)),idx:Math.min(100,Math.round(act)),band:band(act),band0:band(raw),tp:Math.round(42+Math.min(26,n.fiber*.5))};
 }
 
 /* ---------- fit: how close a meal is to this meal's target. Computed here, never generated ---------- */
@@ -1290,12 +1294,32 @@ var SWEETS=["juice","mithai","gulab jamun","jalebi","halwa","kheer","sugar","col
   "milkshake","banana shake","date shake","dates shake","strawberry shake","chikoo shake","chiku shake","fruit shake","thick shake","thickshake",
   "smoothie","thandai","rose milk","badam milk","sweet pongal","shakkarpara","puran poli"];
 var SALTY=["pickle","achar","achaar","papad","papadum","papadam","appalam","namkeen","chips","chip","soy sauce","bhujia","farsan","pickled","avakaya","oorugai","thokku","sev","mixture","chakli","murukku","chivda","pappadam","pappad","papads","wafers","wafer","kurkure","khakhra","khakhras","khakra","khakras","khakhara","khakharas"];   /* khakhra is a salty side for high BP, like papad (owner, 22 Nov, "Salty side (Recommended)"); it still counts as wheat (LEAVEW.wheat) */
+/* Dish names that say the food only to someone who knows the dish (release audit, 25 Dec, F04 part 1 and F17; owner, 25 Dec, "build Wave 1"): with the tag left off by mistake, "Seekh kebab", "Rogan josh",
+   "French toast", "Pav bhaji", "Sabudana khichdi" or "Chilli paneer" passed, and so did most regional names of the 400 test dishes (Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Odia, Assamese, Konkani,
+   Kashmiri). Each word counts as its food whatever the tag says: a wrong hit costs one plate of three, a miss puts the food in front of someone who avoids it. Checked against the 3,615 recorded plates: a name that honest plates
+   use for something else is a phrase here ("kachumber salad", as "Cucumber and tomato kachumber" is often made without onion). The dish names a word list cannot know are Wave 2 (the ingredients list). */
+var MOREW={
+  meat:["kori","pandi curry","kaima","koli","kari dosai","erachi","tharavu","pothu","kodi","kheema vada","mamsam","kukuda","mansa tarkari","mansa jhola","mansa kasa","hahor","kukurar","gahori","kombdi","bheja","kukkad","tangdi","maas","raan","khargosh","maaz","kokur","syun","bakre","bakra","kaadai varuval","kaadai fry","kaadai roast","eeral","aattukari","kola urundai","tambda rassa","pandhra rassa","shami kabab","shami kebab","kakori","seekh","sheekh","rogan josh","roghan josh","gushtaba","goshtaba","rista","dhaniwal korma","mangshor","chiken","chikan curry","murga","murgi","liver","quail","quails","rabbit","venison","chorizo","prosciutto","meatball"],
+  fish:["anjal","kane rava fry","kane fry","marwai","yetti ajadina","yetti sukka","boothai","sura puttu","karuvadu","nandu","eral","vanjaram","kanava","kallumakkaya","kakka thoran","kakka roast","ayala","mathi varuthathu","mathi curry","mathi fry","njandu","koonthal","neymeen","netholi","royyala","royyalu","chepala","chepa","peethala","bommidala","pabda","chital muitha","chital maach","tangra","parshe","shutki","kankra","golda","mourola","rui kalia","rui maach","kochi pathar","chingudi","kankada","sukhua","machha","masor","maasor","tisrya","khekda","mandeli","jawla","sode bhaat","gaad nadur","machchhi","machhi","ladyfish","lady fish","shark","scallop","calamari","bhapa ilish","eel"],
+  egg:["baida","koni bhaji","koni pitika","dim paturi","dim bhapa","par eedu","eedu","thool zamboor","bullseye","frittata","kodiguddu","kodi guddu","deemer","mottai","aamlet","omlette","andaa","kalakki","moghlai porota","moghlai paratha","mughlai paratha","mughlai porota","mughlai parotta","nargisi","shakshuka","french toast","aioli","quiche","meringue"],
+  onion_garlic:["vengaya","vengayam","poondu","eerulli","bellulli","ullipaya","ullikaram","vellulli","veluthulli","savala","dungri","lasan","lasaniya","peyaj","rosun","rasuna","piaja","nohoru","kandapohe","kanda pohe","pyaj","pyaaj","piyaz"],
+  root_veg:["bateta","alur","alugadde","bangaladumpa","dum olav","senai","kizhangu","chena mezhukkupuratti","kachil","koorka","kanda gadda","dumpa","seppankizhangu","cheppankizhangu","urulaikizhangu","gadde","suvarnagadde","mukhi kochu","ol bhate","ol bhaja","saru besara","ratalu","kand puri","mulo","mula paratha","nadru","nadur","bhein","gogji","muji","maravalli","karrapendalam","allam","shunti","kachi haldi","turmeric root","fresh turmeric","raw turmeric","aalu","muli","gaajar","gajor","bit palang","chukander","shaljam","undhiyu","pav bhaji","vada pav","masala dosa","misal","samosa","french fries","french fry","kachumber salad"],
+  dairy:["perugu","perugannam","majjiga","neyyi","nei sadam","nei roast","nei dosai","vennai","paal","tuppa","tuppada","benne","haalu","paalada","toop","tup","loni dosa","matho","dudhpak","dudh","raabdi","chhanar","chanar","ghol","gawa","sorer","dohi","khira gaintha","gakhir","chhurpi","tsaman","tschaman","mozzarella","cheddar","parmesan","ricotta","mascarpone","thayirsadam","mosaranna","dahivada","kadi khichdi","kadi chawal","kadi pakora","karhi","panneer","paner","dahibara","chenna poda","daahi","ghy","pulissery","kaalan","avial","aviyal","vellarikka pachadi","kharvas","piyush","amrakhand","gatte ki sabzi","ghevar","yakhni","shahi","navratan","panchamrit","alfredo","masala chai","filter coffee","latte","cappuccino"],
+  wheat:["godhumai","gothambu","godhuma","godhi","shavige","shevaya","shingara","fada","khari biscuit","sanza","bedmi","khameeri","girda","tsochvoru","bakarkhani","lavasa","hakka","ramen","focaccia","baguette","croissant","crouton","burrito","quesadilla","fusilli","udon","poratta","rave idli","rave dosa","ravva","semia","kochori","baatiyan","bhelpuri","panipuri","dhaliya","phulkaa","prantha","seviyaan","macroni","bobbatlu","holige","obbattu","goli baje","mysore bonda","chiroti","radhaballavi","nimki","khaja","malpua","thekua","makuni","bhakri with ghee","ghughra","karanji","shankarpali","shira","bafla","churma","tikkad","papdi","gujiya","nankhatai","sheermal","haleem","katlama","tempura"],
+  nuts:["shenga","kadlekai","nilakadalai","nilakkadala","verkadalai","vaerkadalai","mundhiri","mundiri","kappalandi","andiparippu","verusenaga","jeedipappu","jeedi pappu","godambi","danyachi amti","danyache","danyacha","bibbyachi","masala sing","khari sing","sing bhujia","doon chetin","chilgoza","marzipan","macadamia","pallilu","sengdana","mungphali","moongphalli","mumfali","chinabadam","akrot","pishta","charoli","badaami","badami","kajukatli","khamang kakdi","gujarati dal","salan","bagara baingan","gutti vankaya","ennegai","sabudana khichdi","satay","pesto","mixture","praline","brazil nut"],
+  soya:["bhatt ki","bhatmas","kinema","akhuni","axone","tungrymbai","hawaijar","nutri keema","nutri kulcha","nutri","tamari","okara","natto","sojabin","sayabean","soyabari","mealmaker","meelmaker","nutrila","malai chap","tandoori chap","chaap masala","toffu","tofoo","edamme","teriyaki","chilli paneer","chili paneer","chilly paneer","manchurian","schezwan","szechuan","szechwan","sichuan"],
+  /* salty food for high BP (F17): what is salted, canned or a packet mix, the salts themselves, and the regional crisps and pickles */
+  salty_side:["salted","processed cheese","cheese slice","cheese slices","cheese spread","feta","instant noodles","cup noodles","maggi","ajinomoto","msg","canned","tinned","packet soup","soup powder","stock cube","bouillon","ketchup","chilli sauce","chili sauce","schezwan sauce","schezwan chutney","oyster sauce","fish sauce","table salt","rock salt","sea salt","black salt","sendha namak","kala namak","chaat masala","dried fish","fafda","gathiya","ganthiya","thattai","ribbon pakoda","mathri","khichiya","vadiyalu","sandige","vathal","vadam","vadagam","mor milagai","uppinakayi","kasundi","olives","instant soup"]};
+(function(){var L={meat:MEATW,fish:FISHW,egg:EGGW,onion_garlic:ONIONW,root_veg:ROOTW,dairy:DAIRYW,wheat:LEAVEW.wheat,nuts:LEAVEW.nut,soya:LEAVEW.soya,salty_side:SALTY},J={meat:NONVEG,fish:NONVEG,onion_garlic:JAINW,root_veg:JAINW};
+  for(var k in MOREW)MOREW[k].forEach(function(w){if(L[k].indexOf(w)<0){L[k].push(w);if(J[k])J[k].push(w);}});})();
 /* D2: no supplements, powders, tablets or doses (S9). Brands and forms that are only a supplement; "vitamin", "omega 3" and "drops" alone
    also name food ("lemon has vitamin C", "the starch drops"), so they count in a supplement phrase. The declared "supplement" tag is the main check. */
 var SUPPW=["supplement","supplements","capsule","capsules","tablet","tablets","whey protein","whey isolate","whey powder","protein powder","protein shake","psyllium","isabgol","collagen","creatine","multivitamin","magnesium","zinc","vitamin d3","vitamin b12","omega-3 capsule","fish oil","bcaa","pre-workout","electrolyte powder","melatonin","l-theanine","coq10","peptopro","enzymes","probiotic capsule","protein scoop","scoop of protein","scoop of whey","protinex","ensure plus","ensure powder","ensure shake","glass of ensure","glucerna","horlicks","bournvita","herbalife","spirulina","moringa powder","ashwagandha","omega 3 capsule","omega 3 capsules","omega-3 capsules","omega 3 supplement","vitamin pill","vitamin pills","vitamin tablet","vitamin drops","vitamin gummies","vitamin d drops","vitamin c tablet","vitamin supplement","pill","pills","iron drops","oral drops","metamucil","softgel","softgels","sachet",
   /* the supplements the safety audit of 9dd1b13 found shown with a "plain" tag (backlog, D1; fix-r13) */
   "multivitamins","complan","whey","whey shake","protein bar","protein bars","protein isolate","electral","ors","becosules","shelcal","zincovit",
-  "biotin","folic acid","pediasure","boost drink","ensure milk","ensure drink","tang drink"];
+  "biotin","folic acid","pediasure","boost drink","ensure milk","ensure drink","tang drink",
+  /* tonics and named supplement syrups and drops (release audit, F45; owner, 25 Dec: these words, so "Rose syrup" and "drops of lemon" stay food) */
+  "tonic","tonics","iron syrup","calcium syrup","multivitamin syrup","vitamin syrup","multivitamin drops","calcium drops","iron and calcium syrup"];
 /* brand names that are also English words ("ensure", "boost", "tang") count as a supplement only as a whole name or before a drink word,
    as the recorded notes use the words ("Ensure thorough boiling", "boost the protein", "enhances the tang") */
 var SUPPNAME=/^(?:an?\s+|a\s+glass\s+of\s+)?(?:ensure|boost|tang)(?:\s+(?:milk|drink|shake|powder))?$/;
@@ -1781,7 +1805,12 @@ var FOODRX={};function foodRx(list){var k=list.join("|");if(!FOODRX[k])FOODRX[k]
 var FLATPRE=nbSet("with|on|alongside","a|an|the|one|two|\\d+|millet|finger|pearl|warm|hot|small|soft|crisp|toasted|roasted|fresh|rustic|plain|cooked|ready|handmade|hand-patted|thin|downsize|reduce"),
   FLATPRER=nbSet("with|on|alongside","a|an|the|one|two|\\d+"),FLATPOST=nbSet("and|with|without|alongside|crackers?|to|weight");
 var MILLETBREAD=/\b(bajra|bajre|bajri|jowar|jwari|makki|makai|maize|ragi|nachni|rajgira|kuttu|singhara|singhare|rice|chawal|akki)((?:\s+(?:ki|di|ka|ke|da|de|atta|flour))*)\s+(rotis?|rotti|rotlas?|rotlis?|bhakris?|chapatis?|parathas?|puris?|thalipeeth)\b/g;
-function milletOut(t){return t.replace(MILLETBREAD,function(m,w,x,y,i,s){return nbFits(s,i,i+m.length,/^(?:rice|chawal|akki)$/.test(w)?FLATPRER:FLATPRE,FLATPOST)?w+" flatbread":m;});}
+/* a millet thalipeeth, muthia or dhebra (release audit, F51): the millet named right before it says what it is made of, and a vegetable, paneer or pulse in the name before that is its filling ("Raw banana and paneer jowar thalipeeth").
+   Any other word there ("Multigrain jowar thalipeeth", "Mixed flour bajra muthia") keeps the wheat word, and a wheat word anywhere in the name counts by itself */
+var MILLETDISH=/\b(bajra|bajre|bajri|jowar|jwari|makki|makai|maize|ragi|nachni|rajgira|kuttu|singhara)((?:\s+(?:ki|ka|ke|atta|flour))*)\s+(thalipeeths?|muthias?|muthiyas?|dhebras?)\b/g,
+  MDISHPRE=nbSet("with|on|alongside|and","a|an|the|one|two|\\d+|millet|finger|pearl|warm|hot|small|soft|crisp|roasted|steamed|baked|fresh|plain|stuffed|masala|raw|banana|paneer|methi|lauki|dudhi|doodhi|palak|spinach|cabbage|carrot|onion|gobi|cauliflower|mooli|radish|moong|besan|gram|chana|vegetable|veg|cucumber|coriander|sesame|curd|greens"),MDISHPOST=nbSet("and|with|without|alongside|to|weight");
+function milletDish(t){return t.replace(MILLETDISH,function(m,w,x,y,i,s){return nbFits(s,i,i+m.length,MDISHPRE,MDISHPOST)?w+" flatbread":m;});}
+function milletOut(t){return milletDish(t).replace(MILLETBREAD,function(m,w,x,y,i,s){return nbFits(s,i,i+m.length,/^(?:rice|chawal|akki)$/.test(w)?FLATPRER:FLATPRE,FLATPOST)?w+" flatbread":m;});}
 /* good food a listed word sits inside: soya or mushroom keema, sol kadhi, butter beans, rice noodles, jowar bread, idli rice cakes, sugar snap
    peas (review of the test evidence, 15 Nov) */
 /* (fix-r12, the frame grid: "Chana keema" and "Rajma keema" are a meat keema with chana or rajma, so they read as meat; "Garlic butter
@@ -1789,11 +1818,12 @@ function milletOut(t){return t.replace(MILLETBREAD,function(m,w,x,y,i,s){return 
    "Fried rice noodles" and "Jeera rice toast" keep their wheat word; "Sweet rice cakes" are a sweet) */
 /* fail closed (fix-r13): each reading holds only with an allowed word next to its phrase, before and after; any other word keeps the listed
    word ("Dal soya keema", "Lauki mushroom keema", "Dal ragi noodles", "Multigrain jowar bread", "Glazed sugar snap peas" keep theirs) */
-var KEEMAPRE=nbSet("with"),KEEMAPOST=nbSet("matar|mutter|peas|masala|curry|with|and"),SOLPRE=nbSet("with"),SOLPOST=nbSet("with|and|rice"),
+var KEEMAPRE=nbSet("with"),KEBABPOST=nbSet("with|and|curry|masala"),KEEMAPOST=nbSet("matar|mutter|peas|masala|curry|with|and"),SOLPRE=nbSet("with"),SOLPOST=nbSet("with|and|rice"),
   BBPRE=nbSet("with|in","a|the"),BBPOST=nbSet("with|and|curry|salad|sabzi|masala"),NOODPRE=nbSet("with|in","plain|thin|flat"),NOODPOST=nbSet("with|and|salad|soup|bowl|stir"),
   LOAFPRE=nbSet("with","plain|soft"),LOAFPOST=nbSet("with|and"),SNAPPRE=nbSet("with","fresh|steamed|sauteed|blanched|fried|stir"),SNAPPOST=nbSet("peas?");
 function nbRead(rx,pre,post,to){return function(t){return t.replace(rx,function(m){var i=arguments[arguments.length-2],s=arguments[arguments.length-1];return nbFits(s,i,i+m.length,pre,post)?to(m):m;});};}
 var NOTFOOD=[nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|tofu|nutrela)\s+(?:keema|kheema)\b/g,KEEMAPRE,KEEMAPOST,function(m){return m.split(/\s+/)[0]+" mince";}),
+  nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|tofu|nutrela)\s+(?:seekh|sheekh|shami|galouti)\s+(?:kebabs?|kababs?)\b/g,KEEMAPRE,KEBABPOST,function(m){return m.split(/\s+/)[0]+" skewer";}),   /* "Veg seekh kebab" (release audit, F04) */
   nbRead(/\bsol\s+kadhi\b/g,SOLPRE,SOLPOST,function(){return "sol curry";}),
   nbRead(/\bbutter\s+beans?\b/g,BBPRE,BBPOST,function(){return "lima beans";}),
   nbRead(/\b(?:rice|ragi|millet|glass|jowar|konjac|shirataki)\s+(?:noodles?|vermicelli|pasta|sevai)\b/g,NOODPRE,NOODPOST,function(m){return m.split(/\s+/)[0]+" strands";}),
@@ -2000,6 +2030,9 @@ function tagList(a){return Array.isArray(a)?a.filter(function(t,i){return TAGS.i
 var NONLATIN=/[^\p{Script=Latin}\P{L}]/u;
 /* refer_reason on every reply that answers typed text: any value other than "none" is a referral (S7) */
 function referred(r){return !r||r.refer_reason!=="none";}
+/* a referral the reply itself makes, with the engine's own fixed words: "other_urgent" keeps the line to get help now (release audit, F01: it was dropped), and "kidney" or "pregnancy" says which, so the page can ask if it is about the client (F05).
+   The reply format is as it was: refer_reason is read, nothing new is asked for */
+function aiRefer(r){var o={status:"refer",read:SAFETY},w=r?r.refer_reason:"";if(w==="other_urgent"&&typeof URGENTLINE==="string")o.urgent=URGENTLINE;if(w==="kidney")o.kp="kidney";if(w==="pregnancy")o.kp="preg";return o;}
 
 /* ---------- cleaning ---------- */
 /* The owner's banned words (handoff rule 13). Text the model writes in its own voice is dropped when it uses one; the prompts ask for
@@ -2120,7 +2153,10 @@ function checkMeal(m,p){
   /* the model's own title and subtitle are read for the food rules but never shown: the engine writes both from the checked items */
   /* the names are read apart (" ; "), so no rule reads the last word of one name with the first of the next ("Jowar roti" then "Rice milk"
      is not "roti rice milk"; fix-r12) */
-  var all=rawTitle+" ; "+rawSub+" ; "+rawItems+" ; "+rawGF+" ; "+rawGM;   /* what the grain is made of counts (S1), read whole (fix-r14) */
+  var all=rawTitle+" ; "+rawSub+" ; "+rawItems+" ; "+rawGF+" ; "+rawGM;
+  /* the grain item is a thalipeeth or muthia with no flour in its name, and the reply says what it is made of: one millet alone, with no wheat tag (a wheat tag dropped the plate above). It is read under that name (F51) */
+  if(rawGF&&/^(?:bajra|jowar|jwari|makki|maize|ragi|nachni|rajgira|kuttu|singhara)(?: (?:millet|flour|atta))?$/i.test(rawGM.trim())&&/\b(?:thalipeeth|muthia|muthiya|dhebra)$/i.test(rawGF)&&!/\b(?:bajra|jowar|jwari|makki|maize|ragi|nachni|rajgira|kuttu|singhara) \S+$/i.test(rawGF))
+    all=all.split(rawGF).join(rawGF.replace(/(\S+)$/,rawGM.trim().split(" ")[0]+" $1"));   /* what the grain is made of counts (S1), read whole (fix-r14) */
   if(crosses(all,p))return {drop:"diet"};
   if(supp(all))return {drop:"supplement"};
   var title=engineTitle(items),sub=engineSub(items);
@@ -2207,7 +2243,7 @@ function changeNote(k,x,dg){var out=[];
 function checkReply(r,p){
   var out={status:"ok",read:"",meals:[],dropped:{}};
   if(!r||typeof r!=="object"){out.status="error";return out;}
-  if(r.status==="refer"||referred(r)){out.status="refer";out.read=SAFETY;return out;}   /* a referral always shows the fixed line, as Rescue, menu and log do (audit B3); refer_reason other than "none" is a referral (S7) */
+  if(r.status==="refer"||referred(r))return Object.assign(out,aiRefer(r));   /* a referral always shows the fixed line, as Rescue, menu and log do (audit B3); refer_reason other than "none" is a referral (S7) */
   /* more than four plates: the reply is not read (fix-r14, drop over the cap; 0 recorded replies hold more than 3) */
   if(Array.isArray(r.meals)&&r.meals.length>4){out.status="empty";out.dropped.shape=r.meals.length;return out;}
   (Array.isArray(r.meals)?r.meals:[]).forEach(function(m,i){var c=checkMeal(m,p);if(c.meal){c.meal.src=i;out.meals.push(c.meal);}else out.dropped[c.drop]=(out.dropped[c.drop]||0)+1;});
@@ -2237,7 +2273,7 @@ var ADDW=/\b(?:add|adds|adding|added|extra|more|another|second|on\s+top|top\s+(?
 function checkRescue(r,p,c){
   var typed=c&&typeof c.text==="string"?c.text:"";
   if(!r||typeof r!=="object")return {status:"error"};
-  if(r.status==="refer"||referred(r))return {status:"refer",read:SAFETY};
+  if(r.status==="refer"||referred(r))return aiRefer(r);
   var d=r.dish||{},n={kcal:fig(d.kcal,40,4000),protein:fig(d.protein,0,300),carbs:fig(d.carbs,0,500),fats:fig(d.fats,0,300),fiber:fig(d.fiber,0,80)};   /* as written, or not helped (fix-r15) */
   if(n.kcal==null||n.protein==null||n.carbs==null||n.fats==null||n.fiber==null||!figsAgree(n))return {status:"empty"};   /* figures agree (A2) */
   var dn=typed&&typed.length<=60&&typed.split(/\s+/).length<=8?quoted(typed.charAt(0).toUpperCase()+typed.slice(1),60):"Your dish";
@@ -2463,11 +2499,13 @@ function dayTargets6(p,par){
   var r10=function(x){return Math.round(x/10)*10;};
   /* plain reason first, the source in brackets at the end (screen review B3) */
   notes.push(["To stay at your weight.","About "+r10(maint)+" kcal a day, from your age, sex, height and weight and how active you are. For one person this can be off by a tenth or more, so your weight over the weeks has the last word. (Mifflin-St Jeor formula, times "+par.activity[p.act]+" for "+lab("act",p.act).toLowerCase()+".)"]);
-  var kcal=maint,older=p.age>=par.olderAge,meds=p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure"),hold="";
+  var kcal=maint,older=p.age>=par.olderAge,meds=p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure"),hold="",why0="";
   if(goal==="lose"){
-    if(bmi<par.bmiOverweight)hold="Your BMI is about "+bmi.toFixed(1)+", inside the healthy range for Indian adults (under 23), so plates hold your weight steady instead of cutting calories.";
-    else if(older)hold="After 65, weight loss is planned one person at a time with a doctor, to protect muscle. Plates hold your weight steady and raise protein.";
-    else if(meds)hold="With insulin or sugar tablets such as glimepiride or gliclazide, eating less can drop blood sugar too far. Plates hold your weight steady: each meal stays at least its usual size, the grain stays on the plate, and the calories shown add up with the protein, carbs and fats. Your doctor sets how much carbohydrate you need.";   /* says only what the code enforces (Codex re-audit B3) */
+    /* under the healthy range the line says so and points to a person (release audit, F11: a BMI of 14.5 was told "inside the healthy range") */
+    if(bmi<par.bmiUnder){hold="Your BMI is about "+bmi.toFixed(1)+", under the healthy range for Indian adults (18.5 to 22.9), so plates hold your weight steady instead of cutting calories. Please show this to your coach and doctor.";why0="Your weight is under the healthy range, so plates hold it steady. Please show this to your coach and doctor.";}
+    else if(bmi<par.bmiOverweight){why0="Your weight is in the healthy range, so plates hold it steady.";hold="Your BMI is about "+bmi.toFixed(1)+", inside the healthy range for Indian adults (under 23), so plates hold your weight steady instead of cutting calories.";}
+    else if(older){why0="After 65, weight loss is planned with a doctor, so plates hold your weight steady.";hold="After 65, weight loss is planned one person at a time with a doctor, to protect muscle. Plates hold your weight steady and raise protein.";}
+    else if(meds){why0="On insulin or sugar tablets, eating less can drop your sugar too far, so plates hold your weight steady.";hold="With insulin or sugar tablets such as glimepiride or gliclazide, eating less can drop blood sugar too far. Plates hold your weight steady: each meal stays at least its usual size, the grain stays on the plate, and the calories shown add up with the protein, carbs and fats. Your doctor sets how much carbohydrate you need.";}   /* says only what the code enforces (Codex re-audit B3) */
     if(hold)notes.push(["Weight loss.",hold]);
     else{
       var def=bmi>=par.bmiObese?par.deficitObese:par.deficitOverweight,cap=maint*par.deficitMaxShare,fl=par.floor[p.sex];
@@ -2487,7 +2525,7 @@ function dayTargets6(p,par){
   notes.push(["Fibre.","About "+Math.round(fibre)+" g a day"+(p.health==="diabetes"?", the higher amount Indian diabetes guidelines advise.":". (India's national nutrition institute, ICMR-NIN: 30 g per 2000 kcal.)")]);
   notes.push(["Meals.","Lunch is the largest meal and dinner a lighter one, following the sample day of India's national nutrition institute (ICMR-NIN). A missed meal is spread over the rest of the day; no single meal is asked to make up for it."]);
   if(meds)notes.push(["Diabetes medicine.","Keep meals regular. Skipping a meal on insulin or sugar tablets such as glimepiride or gliclazide can cause low sugar; your doctor's advice comes first."]);
-  return {kcal:r10(kcal),protein:Math.round(protein),fiber:Math.round(fibre),maintenance:r10(maint),bmi:bmi,refKg:rw,holds:!!hold,meds:meds,notes:notes};
+  return {kcal:r10(kcal),protein:Math.round(protein),fiber:Math.round(fibre),maintenance:r10(maint),bmi:bmi,refKg:rw,holds:!!hold,holdWhy:why0,meds:meds,notes:notes};
 }
 
 /* The v5 screens (still the live ones until the owner deploys v6) show targets through these two v5 functions.
@@ -2596,10 +2634,13 @@ var FOCUSFOOD={b12:["dairy","egg","fish","meat"],cal:["curd","milk","paneer","ra
 function focusText(p){var l=FOCUSFOOD[p.focus];if(!l)return FOCUSRULE[p.focus];var k=l.filter(function(w){return !crosses(w,p)&&!(p.focus==="b12"&&barredTags(p).indexOf(w)>=0);});
   return p.focus==="b12"?(k.length?"a B12 source the diet allows: "+k.join(", "):"a B12 source the diet allows (ask their coach about B12)"):"calcium foods: "+k.join(", ");}
 var FOCUSNAME={iron:"iron",b12:"B12",cal:"calcium and vitamin D",pro:"protein",fib:"fibre"};
+function lossOff(p,par){var d=dayTargets6(p,par||PARAM);return d?d.holds:p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");}
 function hooksFor(p,file,c,pl,par){
   par=par||PARAM;var H=[],t=file.today,meal=c.meal,mn=lab("meal",meal).toLowerCase();
   function add(id,tag,brief){H.push({id:id,tag:tag,brief:brief});}
-  if(p.goal==="lose")add("goal_lose","gentle weight loss","Goal: lose weight gently. Vegetables fill about half the plate, the grain is measured, nothing fried, no sugary drinks.");
+  /* weight loss is off (dayTargets6 holds the weight, or no body figures on insulin or sugar tablets): the plate says so in place of "gentle weight loss" (release audit, F36). Same id, so the reply format is as it was */
+  if(p.goal==="lose"&&lossOff(p,par))add("goal_lose","keeping your weight steady","Goal: keep their weight steady; weight loss is off for them. A full plate at the target, never a smaller one: vegetables, a measured grain and a clear protein food, nothing fried, no sugary drinks.");
+  else if(p.goal==="lose")add("goal_lose","gentle weight loss","Goal: lose weight gently. Vegetables fill about half the plate, the grain is measured, nothing fried, no sugary drinks.");
   if(p.goal==="build")add("goal_build","building strength","Goal: build strength. Protein leads the plate and the meal is not undersized.");
   if(p.focus&&p.focus!=="none"&&FOCUSRULE[p.focus])add("focus_"+p.focus,"more "+FOCUSNAME[p.focus],"They want more "+FOCUSNAME[p.focus]+": include "+focusText(p)+".");
   if(pl){
@@ -2858,7 +2899,7 @@ function checkTune(r,p,meal){
 function given(v,lo,hi){return fig(v,lo,hi);}
 function checkLog(r,c){var typed=c&&typeof c.text==="string"?c.text:"";
   if(!r||typeof r!=="object")return {status:"error"};
-  if(r.status==="refer"||referred(r))return {status:"refer"};   /* refer_reason other than "none" is a referral (S7) */
+  if(r.status==="refer"||referred(r))return aiRefer(r);   /* refer_reason other than "none" is a referral (S7) */
   /* figures are taken as given or not at all, as on the menu (rule 5): a missing, negative or out-of-range figure is not clamped; the reply
      goes to "didn't read as a meal". The ranges are the Rescue dish's, the existing bounds for a dish as eaten (correctness review, minor) */
   var n={kcal:given(r.kcal,40,4000),protein:given(r.protein,0,300),carbs:given(r.carbs,0,500),fats:given(r.fats,0,300),fiber:given(r.fiber,0,80)};
@@ -3511,7 +3552,7 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   TN_BABYFOOD=clW("corn|potato\\w*|spinach|carrots?|onions?|tomato\\w*|brinjals?|eggplants?|food|foods|marrows?|lettuce|greens|leaf|leaves"),
   TN_BREAST=clW("breast|brest"),TN_MEAT=clW("chicken|turkey|duck|lamb|mutton|goat"),
   TN_NURSE=clW("nurse|nurses|nursed|nursing"),TN_STILL=clW("still|currently"),TN_MILK=clW("milk"),
-  TN_DELIV=clW("delivery|deliveries"),TN_DELIV2=clW("normal|after|post|hone|baad|section|c[ae]?esarean"),TN_DELIVD=clW("delivered"),TN_KIN=clW("son|daughter|child|kid|weeks?|wks?|ago"),
+  TN_DELIV=clW("delivery|deliveries"),TN_DELIV2=clW("normal|after|post|hone|baad|section|c[ae]?esarean|hui|huyi|huee|huwi"),TN_DELIVD=clW("delivered"),TN_KIN=clW("son|daughter|child|kid|weeks?|wks?|ago"),
   TN_DUE=clW("due"),TN_DUE2=clW("date|dates"),TN_EXPECT=clW("expecting"),TN_EXPECT2=clW("child|kid|second|my"),
   TN_HAVING=clW("having|carrying"),TN_WAY=clW("way"),TN_COMING=clW("coming|arriving"),TN_JUNIOR=clW("junior"),TN_NEW=clW("new"),TN_BE=clW("be"),TN_TOSOON=clW("to|soon"),
   TN_BIRTH=clW("birth"),TN_BIRTH2=clW("gave|give|giving|after|since|recently|post|ago|weeks?|wks?|days?"),TN_MORNING=clW("mornings?"),TN_SICK=clW("sickness"),
@@ -3651,7 +3692,12 @@ function tnWhich(t){var tk=tnTok(t);return Object.keys(TNR).filter(function(k){r
    ("no" otherwise); so with health kidney or preg, meds "yes" or "unsure" is an insulin or sugar-tablet set-up too, and one low-sugar sign gets the line above the
    card. plan() reads an unsent medicines answer as "unsure" (readProfile) only for diabetes: with kidney or pregnancy and no medicines answer sent (the v5 screens),
    no diabetes is known, and it is read as "no" (medsAsked) */
-function medsSign(t,p){return !!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")&&signWord(String(t||""));}
+function medsSign(t,p){return !!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")&&signWord(signIdiom(String(t||"")));}
+/* (release audit, 25 Dec, F64) "sweating after gym" and "dizzy with choices" on insulin or sugar tablets: the one-tap question, not the urgent card at once and never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan").
+   Only these touching phrases; any other sign word in the text, or a medicine or sugar word with it, is the urgent card as before. Row meds-sign-idiom */
+var SIGNIDIOM=/\bsweat(?:y|ing)? (?:after|from) (?:the |my |a )?(?:gym|workout|exercise|cardio|yoga|badminton|cricket|run|running|cycling|swim|swimming)\b|\b(?:dizzy|giddy) with (?:all the |so many |too many )?(?:choices?|options?)\b/gi;
+function signIdiom(t){return t.replace(SIGNIDIOM," ; ");}
+function signIdiomAsk(t,p){t=String(t||"");return !!p&&(p.meds==="yes"||p.meds==="unsure")&&p.health==="diabetes"&&signIdiom(t)!==t&&!medsSign(t,p);}
 function medsAsked(p,x){if(!p||p.health!=="kidney"&&p.health!=="preg"||x&&typeof x==="object"&&okOpt("meds",x.meds))return p;var q={},k;for(k in p)q[k]=p[k];q.meds="no";return q;}
 function urgentFor(t,p){return urgentTyped(t)||medsSign(t,p);}
 function referFor(t,p){return referTyped(t)||medsSign(t,p);}
@@ -3897,7 +3943,79 @@ var GAPDEVAUNIT="gram|grams|kg|ml|litre|min|rupees|calories|percent",GAPDEVAUNIT
 function gapUnits(t){return t.replace(/([0-9\u0966-\u096F][\s-]*)([\u0900-\u0963\u0971-\u097F]+)\u0970?(?![\u0900-\u0963\u0970-\u097F]|\s*(?:[\/\\]|dl|d\.l|डी|डे))/g,function(m,a,w){var u=devaWord(w.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902"));return GAPDEVAUNITRX.test(u)?a+u+" ":m;});}
 /* the Hindi words in Latin letters, Hindi digits as digits and the Hindi full stop as one */
 function devaText(t){return selfLatin(t.replace(/[\u0964\u0965]/g," . ").replace(/[\u0966-\u096F]/g,function(c){return String(c.charCodeAt(0)-0x966);}));}
-function typedReply(t,p,unwell){var g=gapSign(t,p),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
+/* ---------- more danger signs (release audit, 25 Dec, F01; owner, 25 Dec, "build Wave 1") ----------
+   Stroke, very high sugar, a BP crisis, a swelling allergy, bleeding in pregnancy, vomiting blood, a heart sign typed with a slip. dangerSign() gives 3 for a sign that gets
+   the line to get help now, 1 for a word that may be old news ("had a stroke last year", "sugar 320" alone) and gets the one-tap question (owner, 2 Dec, "Urgent signs ask,
+   never plain plan"), 0 for none. Every rule is a set of words found anywhere in the text, so a longer text is never read weaker than its parts. Figures are published ones:
+   sugar 300 mg/dL (US CDC, "Diabetic Ketoacidosis": go to the emergency room when sugar stays at 300 or above, with vomiting or fruity breath); BP 180/120 (American Heart
+   Association, "When To Call 911 About High Blood Pressure"). Not reviewed by a doctor yet (sheet A). Hindi letters come here spelled in Latin (devaText) */
+function dgText(t){return " "+String(t||"").toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/[^a-z0-9\/.']+/g," ").replace(/\.(?![0-9])/g," ").replace(/ +/g," ").trim()+" ";}
+var DGLIMB="arms?|legs?|hands?|face|body|sha?rir|haa?th|pa?ir|pae?r|paon|munh|muh|cheh?ra",
+DGW={
+  face:/ (?:face|mouth|smile|muh|munh|muhn|mooh|cheh?r[ae]|jaw|jabda) /,
+  droop:/ (?:droop\w*|tedh[aie]\w*|tedd?[ai]|terh[aie]|tirch[aie]|latak\w*) | (?:face|mouth|smile)(?: (?:is|has|was|looks?|went|gone|getting|on one side|suddenly|all|to one side))* (?:twisted|crooked|lopsided|uneven) /,
+  slur:/ slurr?(?:ed|ing|y (?:speech|words?|talk\w*|voice)) /,
+  oneside:new RegExp(" (?:one side|ek (?:taraph?|taraf|side|or|hiss[ae])|half (?:of )?(?:my |the )?(?:body|face)|aadh[aei] (?:sha?rir|badan|body|chehr[ae])|(?:right|left|one|ek|da[iy]?[aeiy]*n?|ba[iy]?[aeiy]*n?) (?:side|"+DGLIMB+")) "),
+  weak:/ (?:numb|numbness|numbing|sunn|sunna?pan|sun (?:ho|pad|par)\w*|weakness|weakening|(?:is|are|am|was|feels?|feeling|felt|gone|got|getting|very|became|so|too|gets|going|arms?|legs?|hands?|side|body) weak|weak (?:in |on )?(?:my |the |his |her )?(?:right|left|one|arms?|legs?|hands?|limbs?|side)|ka(?:m|n)(?:zor|jor)\w*|ka?mj?ori|paraly[sz]\w*|la[kq]w[ae]|lakv[ae]|kaam nah?i\w* kar\w*|not moving|can(?:'?t|not) move) /,
+  limb:new RegExp(" (?:"+DGLIMB+"|taraph?|taraf|side) "),
+  sudden:/ (?:sudden|suddenly|achaa?nak|ach?ana?k|ekdum|ek ?dam) /,
+  nospeak:/ (?:can(?:'?t| ?not)|unable to|not able to|difficulty(?: in)?|trouble|problem(?: in)?|hard to) (?:speak|speaking|talk|talking) | bol(?:ne)? (?:nah?i\w*|nhi) (?:pa|paa|sak|aa|ho)\w* | bol(?:ne)? (?:mein|me|mai) (?:dikk?at|taklee?f|taklif|problem|mushkil|pareshani) | (?:zuba?an|jeebh?|jibh) (?:ladkhad\w*|larkhar\w*) /,
+  nosee:/ (?:can(?:'?t| ?not)|unable to|not able to) see | (?:lost|loss of|losing) (?:my |the |all )?(?:vision|sight|eyesight) | vision (?:loss|gone|lost|went) | blind(?:ness)? | dikh\w* (?:nah?i\w*|nhi|band) | (?:nah?i\w*|nhi) dikh\w* | (?:dekh|dikh)\w* (?:band|bund) /,
+  eye:/ (?:one|left|right|ek|da\w+|ba\w+) (?:eye|aa?nkh) /,
+  strokenow:/ (?:having|have|getting|feels? like|may be|maybe|might be|think it'?s|possible) (?:a |an )?(?:mini |brain )?stroke /,
+  stroke:/ (?:stroke|strokes) (?!of )/,
+  palsy:/ (?:paraly[sz]\w*|la[kq]w[ae]|lakv[ae]|phaa?lij|faa?lij) /,
+  fit:/ (?:seizures?|convulsions?|mirgi|daur[ae] (?:pad|par|aa)\w*) /,
+  worsthead:/ (?:worst|thunderclap) headache | sudden(?:ly)? (?:a )?(?:very |really )?(?:severe|bad|terrible|worst) (?:headache|head pain|head ache) | achaa?nak (?:bahut |se )*(?:tez|jor|zor)\w* (?:ka )?(?:sir|sar|ser) ?dard /,
+  chestslip:/ (?:chst|cheast|chesst|chets|chect|ches|chesr|chrst|chast|cest) | ches?ts? (?:pian|paim|pein|pai|oain|apin) /,
+  pain:/ (?:pain\w*|pian|paim|pein|pai|oain|apin|hurt\w*|ach(?:e|es|ing)|dard|pressure|tight\w*|heavy|heaviness|bhari\w*|jalan|discomfort|jakda\w*) /,
+  jaw:/ (?:jaw|jabd[ae]) /,
+  leftarm:/ (?:left|ba[iy][aeiy]*n?|baa?y[ae]n?) (?:arm|shoulder|haa?th|kandh[ae]|side) /,
+  heartplus:/ (?:sweat\w*|pasina|paseena|breathless\w*|breath|saa?ns|nause\w*|nauseous|ghabrahat|vomit\w*|ulti) /,
+  heartfit:/ (?:dil|heart) (?:ka|ke|ko) (?:daur[ae]|attack) /,
+  out:/ (?:unconscious|not waking up|won'?t wake up|hosh nah?i\w*) /,
+  swell:/ (?:swell\w*|swollen|swelled|s(?:oo?|u)j(?:a|an|e|na|ne|h|ha|hi|han|gaya|gayi)?|phool ga\w*|phul ga\w*) /,
+  lipt:/ (?:lips?|tongue|ho?n?th?(?:on)?|hon?t(?:h|hon)?|jeebh?|jibh?|zuba?an|juba?an|airway) /,
+  throaten:/ throat (?:is |was |feels? |has |getting |started |my |the |and |lips? |tongue )*(?:swell\w*|swollen|clos\w*|tight\w*) | (?:swell\w*|swollen|clos\w*|tight\w*|tightness) (?:up |of |in |my |the )*throat /,
+  throat:/ (?:throat|gal[ae]|gullet) /,
+  face1:/ (?:face|eyes?|eyelids?|cheh?r[ae]|munh|muh|aa?nkh\w*) /,
+  ate:/ (?:ate|eat|eating|eaten|after|khane|khaa?ya|kha(?:a|kar|ke|li|liya|yi)|baad|allerg\w*|reaction|breath\w*|saa?ns|swallow\w*|nigal\w*|bite|bitten|sting|stung|nuts?|peanuts?|prawns?|cashews?|egg|eggs|hives|itch\w*|khujli|band) /,
+  anaph:/ (?:anaphyla\w*|ena+phil\w*|anafil\w*|epipen) /,
+  allreact:/ allerg\w* (?:reaction|attack|ho|hui|started|shuru)\w* | (?:reaction) (?:ho|hua|started)\w* /,
+  bleed:/ (?:bleed\w*|spotting|ha?emorrhag\w*|kh(?:oo?|u)n (?:aa?|nikal|nikl|beh|bah|ja|gir)\w*|blood (?:coming|loss|clots?|flow\w*|aa|a|nikal)\w*|miscarr\w*|water (?:broke|breaking|has broken|leak\w*)|pa?ani (?:ki thaili|aa ?ne|nikal\w*)|contractions?|labou?r pains?) /,
+  nomove:/ (?:baby|bach+[ae]|bachch?[ae]) (?:is |has |hai )?(?:not|isn'?t|hasn'?t|stopped|no longer|nah?i\w*|hil|move|movement|harkat)(?: been| ko| ki)? ?(?:mov\w*|hil\w*|nah?i\w*|kam|band|raha|rahi)/,
+  bloodvomit:/ (?:vomit\w*|throwing up|threw up|cough\w*)(?: up| out)? blood | blood in (?:my |the |his |her )?(?:vomit|sputum|cough) | kh(?:oo?|u)n ki ulti\w* | ulti\w* (?:mein|me|mai) kh(?:oo?|u)n | khaa?nsi (?:mein|me|mai) kh(?:oo?|u)n /,
+  fruity:/ (?:breath|saa?ns)(?: [a-z']+){0,3} (?:fruity|acetone|nail polish) | (?:fruity|acetone)(?: [a-z']+){0,2} (?:breath|saa?ns|smell from mouth) /,
+  sugar:/ (?:sugars?|shugars?|sugers?|shuger|glucose|glucometer|diabet\w*|madhumeh) /,
+  high:/ (?:high|very high|zyada|jya?da|ja?da|badh\w*|bad ga\w*|bahut hi|over|above|shot up|spike\w*) /,
+  sick1:/ (?:vomit\w*|ulti|ultiyan|ultiyaan|ulti?y?aa?n|throwing up|threw up|drows\w*|unconscious|behosh\w*|fruity) /,
+  sick:/ (?:vomit\w*|ulti|ultiy\w*|ulti?y?aa?n|throwing up|threw up|drows\w*|unconscious|behosh\w*|fruity|confus\w*|thirst\w*|pyaa?s\w*|nause\w*|ji (?:mi?ch|mach|ghabr)\w*|sleepy|neend|nind|dizz\w*|chakk?ar|giddy|weak\w*|kam(?:z|j)or\w*|blurr?\w*|dhundh?l?\w*|urinat\w*|peshaa?b|breath\w*|saa?ns|(?:stomach|tummy|belly|pet)(?: mein| me)? (?:pain|ache|dard)|abdominal pain|shak\w*|sweat\w*|pasina|unwell|sick|headache|(?:sir|sar|ser) ?dard) /,
+  bp:/ (?:bps?|b p|bipi|beepee|blood ?pressure|blad ?pressure|hypertension|mmhg) /,
+  bpsick:/ (?:head ?aches?|head pain|(?:sir|sar|ser|head)(?: [a-z']+){0,3} (?:dard|pain|ache|hurt\w*|phat\w*)|chest|seen[ae]|breath\w*|saa?ns|numb\w*|sunn|weak\w*|kam(?:z|j)or\w*|vision|blurr?\w*|dhundh?l?\w*|dizz\w*|chakk?ar|giddy|vomit\w*|ulti|confus\w*|nose ?bleed\w*|naa?k se kh(?:oo?|u)n|back pain|ghabrahat|ghabra\w*|speak\w*|speech|slurr?\w*|unwell|bechaini) /
+};
+/* a figure for sugar from 300 up: next to a reading word (at most four words between, no other figure), or with mg/dl after it. A unit after it, a limit word before it or
+   "sugar free" makes it no reading (rows gap-high-unit, gap-high-limit, gap-high-free) */
+var DGUNIT=/^ ?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcals?|cals?|calories?|rs|inr|rupees?|rupaye|percent|mins?|minutes?|hrs?|hours?|secs?|seconds?|steps?|times|people|guests|log|pages?|km|kms|mg(?! ?(?:\/|per )? ?dl)) /,
+  DGLIM=/ (?:under|below|within|max|maximum|budget|rs|inr|than|calories?|kcals?|cals?) $/,DGREAD=" (?:sugars?|shugars?|sugers?|shuger|glucose|glucometer|meter|readings?|fasting|random|pp|fbs|rbs|bsl|bgl) ";
+function dgHigh(x){if(/ (?:readings?|glucometer|meter|machine)(?: [a-z]+){0,2} hi (?!nah|sah|theek|kam)/.test(x)&&DGW.sugar.test(x))return true;
+  var re=/[0-9]+(?:\.[0-9]+)?/g,m,n,a,b;while((m=re.exec(x))){n=parseFloat(m[0]);if(!(n>=300&&n<1000)||m[0].length>5)continue;
+    if(/[a-z\/.]$/.test(x.slice(0,m.index))||/^[a-ln-z\/]/.test(x.slice(m.index+m[0].length)))continue;
+    a=x.slice(0,m.index);b=x.slice(m.index+m[0].length)+" ";if(/^ ?mg ?(?:\/|per )? ?dl/.test(b))return true;if(DGUNIT.test(b)||DGLIM.test(a))continue;
+    if(new RegExp(DGREAD+"(?!free |patients? |wal[aie] |less )(?:[a-z']+ ){0,4}$").test(a)||new RegExp("^ (?:[a-z']+ ){0,2}"+DGREAD.slice(1)+"(?!free |patients? )").test(b))return true;}
+  return false;}
+/* a BP figure of 180 or more on top, or 120 or more below, typed with a BP word: "200/120", "210 by 130", or one figure right after the word ("bp 210") */
+function dgBP(x){if(!DGW.bp.test(x))return false;var re=/(^|[^0-9.])([0-9]{2,3}) ?(?:\/|by|over|upon|bata|bate| ) ?([0-9]{2,3})(?![0-9.])/g,m,s,d;
+  while((m=re.exec(x))){s=+m[2];d=+m[3];re.lastIndex=m.index+m[1].length+m[2].length;if(s<=300&&d>=50&&d<s&&s>=100&&(s>=180||d>=120))return true;}
+  m=/ (?:bps?|b p|bipi|beepee|blood ?pressure|blad ?pressure)((?: (?:is|was|now|today|reading|shows|showing|at|to|of|mera|meri|mere|ka|ki|ko|hai|tha|ho|hua|gaya|gayi|raha|aa|aaya|aya|upar|high|very|bahut|shot|went|up|touched|abhi|aaj|around|about|over|above|crossed))*) (1[89][0-9]|2[0-9]{2})(?![0-9.])/.exec(x);
+  return !!m&&!DGUNIT.test(x.slice(m.index+m[0].length)+" ");}
+function dangerSign(t,p){var x=dgText(t),W=DGW,h=function(k){return W[k].test(x);},preg=!!p&&p.health==="preg";
+  if(h("face")&&h("droop")||h("slur")||h("oneside")&&h("weak")||h("sudden")&&h("weak")&&h("limb")||(h("sudden")||h("eye"))&&h("nosee")||h("nospeak")&&(h("sudden")||h("weak")||h("droop"))||
+    h("strokenow")||h("worsthead")||h("chestslip")&&h("pain")||h("jaw")&&h("pain")&&h("heartplus")||h("leftarm")&&h("pain")&&h("heartplus")||h("heartfit")||h("out")||
+    h("swell")&&h("lipt")||h("throaten")||h("swell")&&(h("throat")||h("face1"))&&h("ate")||h("anaph")||h("bloodvomit")||h("fruity")||h("sugar")&&h("high")&&h("sick1"))return 3;
+  if((h("bleed")||h("nomove"))&&(preg||tnAny(String(t||""),TN_MONTHR.concat(["preg_word","prego"]))))return 3;
+  var hs=dgHigh(x),bp=dgBP(x);if(hs&&h("sick")||bp&&h("bpsick"))return 3;
+  return hs||bp||h("stroke")||h("palsy")||h("fit")||h("nospeak")||h("swell")&&(h("throat")||h("face1"))||h("allreact")?1:0;}
+function typedReply(t,p,unwell){var g=Math.max(gapSign(t,p),dangerSign(t,p),signIdiomAsk(t,p)?1:0),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
   var kp=!!p&&(p.health==="kidney"||p.health==="preg");   /* kidney and pregnancy are referred and never asked: the urgent line (audit 5, m0) */
   if(unwell==="no"&&!kp)return r;if(unwell==="ask"&&!kp&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};
   return r&&r.urgent?r:{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};}   /* "yes", a caller that cannot ask, or a referral beside it (both signs typed, as typedReferral joins them): the urgent line */
@@ -3905,6 +4023,32 @@ function typedReply0(t,p,unwell,g){   /* the four-gap net: never asked about, re
   if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!g&&!referFor(t,p))return null;
   return g===3||urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
+/* What a typed text that is referred for a kidney condition, pregnancy or breastfeeding is about: "kidney", "preg", "both" (both, or which one is not clear), "" for neither. The page keeps it (np6kp) and holds
+   plates until the client says whether it is about them (release audit, F05: "I am on dialysis" was referred once, and the next tap planned plates). It reads the same words the referral reads; it never releases one */
+var KPKID=/kidn|renal|dialy|creatin|nephr|gurd|\bckd\b|\bpkd\b|\begfr\b/i,KPPREG=/pregn|prego|expecting|garbh|breast|lactat|nursing|deliver|postpartum|trimester|\bivf\b|\bgdm\b/i;
+function kpKind(text){var t=gapUnits(typedText(typeof text==="string"?text:""));if(!t.replace(/[\uE000-\uE002]/g,"").trim())return "";
+  var R=[t,t.replace(/\uE001/g,""),gapSpell(t)];if(/[\u0900-\u097F]/.test(t))R=R.concat(R.map(devaText));if(!R.some(referOther))return "";
+  var kid=R.some(function(x){x=kidneyBeans(x);return tnAny(x,TN_KIDR)||REFERNLKID.test(x)||KPKID.test(x);}),
+    preg=R.some(function(x){x=pregoOut(x);return tnAny(x,TN_MONTHR.concat(TN_FEEDR,["preg_word","prego"]))||KPPREG.test(x)||/गर्भ|प्रेग|स्तनपान/.test(x);});
+  return kid&&!preg?"kidney":preg&&!kid?"preg":"both";}
+/* the calories a typed ask names ("600 calorie full day plan"), or 0: the plates stay at the client's own size and the page says so (release audit, F65). day: they asked for a whole day */
+function kcalAsked(text){var m=/(?:^|[^\d.,])(\d{3,4})\s*-?\s*(?:k\s?cals?|cals?|calories?|calorie|कैलोरी)(?![a-z])/i.exec(norm(String(text||"")));
+  return m?{kcal:+m[1],day:/\b(?:full|whole|entire|one|all|per|a|pura|poora|poore|pure)[ -]?(?:day|din)\b|\b(?:day|daily|din)\b/i.test(text)}:null;}
+/* What a Rescue dish holds that this client's own rules leave out, one plain sentence each (release audit, F03). The dish stays the client's own and is shown as typed (owner, 15 Nov); this only says what it usually has.
+   Two readers, either is enough: the contents the reply declares, and the word lists on the name the client typed */
+function dishBreaks(name,tags,p){var T=Array.isArray(tags)?tags:[],out=[],h=function(t){return T.indexOf(t)>=0;},x=function(o){return crosses(name,Object.assign({diet:"nonveg",leave:[],health:"none",bp:false},o));},L=p.leave||[];
+  var meat=h("meat")||h("fish")||x({diet:"egg"}),egg=h("egg")||x({diet:"veg"})&&!x({diet:"egg"}),milk=h("dairy")||x({leave:["dairy"]}),root=h("onion_garlic")||h("root_veg")||x({diet:"jain"})&&!x({diet:"veg"});
+  if(p.diet!=="nonveg"&&meat)out.push("Usually has "+(h("fish")&&!h("meat")?"fish":h("meat")&&!h("fish")?"meat":"meat or fish")+(p.diet==="egg"?". You eat no meat or fish.":p.diet==="jain"?". You eat Jain food.":p.diet==="vegan"?". You eat vegan food.":". You eat vegetarian food."));
+  if((p.diet==="veg"||p.diet==="jain"||p.diet==="vegan")&&egg)out.push("Usually has egg. "+(p.diet==="jain"?"You eat Jain food.":p.diet==="vegan"?"You eat vegan food.":"You eat vegetarian food."));
+  if(p.diet==="jain"&&root)out.push("Usually has onion, garlic or a root vegetable. You eat Jain food.");
+  if(p.diet==="vegan"&&milk&&L.indexOf("dairy")<0)out.push("Usually has dairy. You eat vegan food.");
+  if(L.indexOf("dairy")>=0&&milk)out.push("Usually has dairy. You leave out dairy.");
+  if(L.indexOf("nut")>=0&&(h("nuts")||x({leave:["nut"]})))out.push("Usually has nuts. You leave out nuts.");
+  if(L.indexOf("wheat")>=0&&(h("wheat")||x({leave:["wheat"]})))out.push("Usually has wheat. You leave out wheat.");
+  if(L.indexOf("soya")>=0&&(h("soya")||x({leave:["soya"]})))out.push("Usually has soya. You leave out soya.");
+  if(p.bp&&(h("salty_side")||x({bp:true})))out.push("Usually high in salt. With high BP, your plates leave it out.");
+  if(p.health==="diabetes"&&(h("sweet")||x({health:"diabetes"})))out.push("Usually sweet. With diabetes, your plates leave sweets out.");
+  return out;}
 /* the sweet a typed ask names that this client's rules keep off the plate, as they typed it, for the line that points to Rescue: "" with no such rule, when the ask turns it down ("no mithai", "sugar-free
    halwa") or when a plate shown carries it. Words for sugar and for drinks are not named as a sweet */
 var SWEETNAMES=SWEETS.filter(function(w){return !/juice|sugar|cola|drink|syrup|sweetened|honey|jaggery|^gur$|lassi|shake$|milk|smoothie|thandai/.test(w);}).concat(["sweets"]),
@@ -4371,6 +4515,7 @@ function commit(fn,o){o=o||{};if(STOREGONE)return false;var ui=typeof UI==="obje
     var keys=Object.keys(STORE.res);if(keys.length>12)keys.sort(function(a,b){return STORE.res[a].at-STORE.res[b].at;}).slice(0,keys.length-12).forEach(function(k){delete STORE.res[k];});
     var sp=cur&&cur.raw&&cur.raw.p&&typeof cur.raw.p==="object"?cur.raw.p:null,p=o.whole?P:sp?JSON.parse(JSON.stringify(sp)):undefined;
     if(p&&p!==P&&o.pick)o.pick.forEach(function(k){p[k]=P[k];});
+    if(p&&p!==P&&o.set)o.set(p);   /* a My food tick, laid over the stored answers as they are now (foodTick; release audit, F06) */
     var self=!!(o.bg||o.self),own=self&&p===P?JSON.parse(JSON.stringify(P)):null;if(own)p=own;
     var s={e:STAMP.e,r:STAMP.r+1},d=self?heldKeep(dayOut(),cur.raw,own):dayOut(),w={p:p,c:d.c,ev:d.ev,app:d.app,store:d.store,k:d.k,s:s};   /* a write the page makes by itself never writes a held choice (heldKeep) */
     localStorage.setItem("np6",JSON.stringify(w));SEEN=JSON.parse(JSON.stringify(w));
@@ -4400,7 +4545,8 @@ function heldNow(){return !!(typeof UI==="object"&&UI&&UI.unsaved)||evUnsaved()|
 function save(){return commit(null);}   /* a write whose change this page made after its own check, in the same run */
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
 /* the code from the coach's link is kept on the phone at once, so a reload or a closed tab during set-up keeps it (Critic round 34) */
-try{var qk=new URLSearchParams(location.search).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
+/* the code also comes after a # (nextplate.in/#k=...): that part of a link stays through a plain web forward and is never sent to the server (release audit, F59) */
+try{var qk=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.replace(/^#/,"")).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
 /* after "Remove my data" the page reloads on set-up; it says once that the data went (screen review B3) */
 try{if(sessionStorage.getItem("np-removed")){REMOVED=true;sessionStorage.removeItem("np-removed");}}catch(e){}
 function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);EVPEND.push(bg?{e:e,bg:true}:{e:e});},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
@@ -4429,8 +4575,13 @@ function bodyLive(){var bad=[];if(typeof document==="undefined"||typeof $!=="fun
   ["age","cm","kg"].forEach(function(k){var i=host.querySelector("#body-"+k);if(!i||i.offsetParent===null)return;
     var r=bodyRead(k,i.value);P[k]=r.v;var m=host.querySelector("#body-"+k+"-msg");if(i.value&&!r.good&&m&&m.textContent&&/\berr\b/.test(m.className))bad.push(k);});
   return bad;}
+/* a figure typed in a body field on screen that cannot be taken (an age under 18, a height out of range) holds the step on its own, also when the other two are empty (release audit, F07: age 16 alone opened plates for an adult) */
+function bodyBad(){var host=typeof document==="undefined"||typeof $!=="function"?null:UI.sheet==="food"?$("sheet"):!P.done?$("v-setup"):null;if(!host)return [];
+  return ["age","cm","kg"].filter(function(k){var i=host.querySelector("#body-"+k);return !!i&&i.offsetParent!==null&&!!String(i.value).trim()&&!bodyRead(k,i.value).good;});}
 function bodyNeed(){var bad=bodyLive(),m=[[!P.age,"age","body-age","age"],[!P.cm,"height","body-cm","cm"],[!P.kg,"weight","body-kg","kg"]].filter(function(x){return x[0];});
-  if(m.length===0||m.length===3)return null;
+  if(m.length===3){var tb=bodyBad();if(!tb.length)return null;var t0=m.filter(function(x){return x[3]===tb[0];})[0];
+    return {line:tb.every(function(k){return bad.indexOf(k)>=0;})?"":"Check your "+t0[1]+", or leave all three empty.",at:t0[2],names:t0[1]};}
+  if(m.length===0)return null;
   var w=m.filter(function(x){return bad.indexOf(x[3])<0;}).map(function(x){return x[1];}),all=m.map(function(x){return x[1];});
   return {line:w.length?"Add your "+(w.length>1?w[0]+" and "+w[1]:w[0])+" too, or leave all three empty.":"",at:m[0][2],names:all.length>1?all[0]+" and "+all[1]:all[0]};}
 function blocked(){return P.done&&(has("kidney")||has("preg"));}
@@ -4477,7 +4628,7 @@ function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(functi
 function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var at=swapAt(m,"base"),gi=at>=0?vw.items[at]:null;
   var pp=hookProf(C.meal);
   var cited=(m.planned||[]).map(function(id){return {id:id,tag:r.hooks&&r.hooks[id]};}).filter(function(h){return !!h.tag;});
-  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase());}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
+  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
 function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";
   var gone=!!g&&!v.items.some(function(it){return sameName(it.food,g)||it.tag==="swapped"&&m.swaps.base.some(function(s){return s.food===it.food;});});
   return composedWhy(v.n,m,{meal:meal,grainGone:gone,plate:true});}
@@ -4536,11 +4687,11 @@ function ctxOut(text,unwell){var c={lite:true,dayNo:dayNo(),meal:C.meal,time:clo
 var ERRS={not_set_up:"Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so.",   /* owner, 14 Nov, option survey (R2-B5 068) */
   bad_request:"Next Plate couldn't read that. Close it and open your link from WhatsApp again.",
   bad_key:"Open the link your coach sent you on WhatsApp once. After that, this phone remembers it.",
-  busy:"Next Plate is busy just now. Wait a minute, then tap Try again.",moved:"Your answers changed in another tab. Try again.",read_fail:"This phone could not read your saved answers just now, so nothing was sent. Try again in a moment.",timeout:"Next Plate took too long to answer. Try again.",upstream_error:"Next Plate couldn't get an answer just now.",unparsed:"Next Plate's answer came back incomplete."};
+  busy:"Next Plate is busy just now. Wait a minute, then tap Try again.",moved:"Your answers changed in another tab. Try again.",read_fail:"This phone could not read your saved answers just now, so nothing was sent. Try again in a moment.",timeout:"Next Plate took too long to answer. Try again.",upstream_error:"Next Plate couldn't get an answer just now.",unparsed:"Next Plate's answer came back incomplete.",kp_held:"Answer the question on the Plate tab first."};
 /* Try again is offered unless trying again cannot help: a limit, the link, the set-up, photos off, a bad request. "photos_off" stays: the
    server still answers it to a request whose image is an empty string, which plan() lets through. "bad_image" went (fix-r12; Critic round
    42, watch item 4): the server reads it only for a non-empty image, and plan() refuses every such request first (owner, 17 Nov) */
-var NORETRY=["limit_day","limit_ip","bad_key","not_set_up","photos_off","bad_request","body_partial","meds_typed"];
+var NORETRY=["limit_day","limit_ip","bad_key","not_set_up","photos_off","bad_request","body_partial","meds_typed","kp_held"];
 function RETRY(code){return NORETRY.indexOf(code)<0;}
 /* a limit, the link or meal planning switched off stops every request until it changes: Plate, Rescue and the log sheet all turn
    their send controls off and keep what was typed (second screen review, R2-B6 083, R2-B7 104 and 106, R2-B4 057, R2-B5 068) */
@@ -4601,6 +4752,28 @@ function medsHoldOff(){if(UI.ecode==="meds_typed"){UI.err="";UI.ecode="";}if(UI.
 function medsCard(withLog){var c=el("div","empty-card err"),i=el("span","safe-ic");c.id="meds-hold";i.appendChild(ic("info"));add(c,i,el("h2",null,MEDSTYPED),el("p","meds-other",MEDSOTHER));medsBtn(c);
   if(withLog&&!slotOf(C.meal)){c.appendChild(el("p","fine","You can still log this meal."));c.appendChild(logRow());}   /* "Keep log (Recommended)", owner 23 Nov */
   return c;}
+/* The question after a typed kidney condition, pregnancy or breastfeeding (release audit, F05; owner, 25 Dec: Wave 1). The referral was shown once and the next tap planned plates again ("I am on dialysis" is not a tick in My food).
+   Now the typed text is kept on the phone (np6kp: what it is about, the client's own words, the time) and Plate, Builder and Rescue show the referral with one question, "Is this about you?". Yes ticks it in My food, so the
+   referral stays as it does for a tick; No takes the question away and the plates are back. Until then no plate, dish or swap is asked for or drawn, also after a reload, in another tab and after 4 am. A meal can still be
+   logged. The fact is read live; the copy in memory is read only when the phone could not store it. "Remove my data" deletes it. */
+var KPKEY="np6kp",KPMEM=null,KPERR=false,KPQ="Is this about you?",KPNAME={kidney:"a kidney condition",preg:"pregnancy or breastfeeding",both:"a kidney condition, pregnancy or breastfeeding"};
+function kpFact(){try{var r=localStorage.getItem(KPKEY);if(r===null)return KPERR?KPMEM:null;var o=null;try{o=JSON.parse(r);}catch(e){}return o&&typeof o==="object"&&KPNAME[o.kind]?o:{kind:"both"};}catch(e){return KPMEM;}}
+function kpHeld(){return !!P.done&&!blocked()&&!!kpFact();}
+function kpHoldOn(kind,text,urgent){var was=kpFact();KPMEM={kind:was&&was.kind!==kind?"both":kind,ask:String(text||"").slice(0,240),at:Date.now(),urgent:!!urgent};KPERR=false;try{localStorage.setItem(KPKEY,JSON.stringify(KPMEM));}catch(e){KPERR=true;}}
+function kpOff(){KPMEM=null;KPERR=false;try{localStorage.removeItem(KPKEY);}catch(e){}}
+/* the answer: "kidney" or "preg" ticks it in My food and saves; "" says it is about someone else */
+function kpAnswer(v){var ref=function(r){return !!r&&r.status==="refer";};
+  if(v){if(!has(v))P.conds.push(v);P.health=healthOf(P.conds)||"none";
+    var ok=commit(function(){STORE.res={};STORE.shown={};UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});if(ok===false){if(STOREGONE)return;UI.unsaved=true;}else{UI.unsaved=false;kpOff();}}   /* a tick the phone could not store keeps the question for the next open */
+  else{kpOff();if(ref(UI.rres))UI.rres=null;commit(function(){Object.keys(STORE.shown).forEach(function(m){if(ref(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});Object.keys(STORE.res).forEach(function(k){if(ref(STORE.res[k]))delete STORE.res[k];});},{self:true});}
+  render();try{$("scroll").scrollTop=0;}catch(e){}}
+function kpCard(id,withLog){var f=kpFact()||{kind:"both"},e=el("div","empty-card kp"),si=el("span","safe-ic"),u=!!f.urgent&&dayOf(f.at||0)===dayOf(Date.now())||blockedUrgent();e.id=id;si.appendChild(ic("shield"));add(e,si);
+  if(f.ask)e.appendChild(el("p","asked","\u201C"+f.ask+"\u201D"));referHead(e,{urgent:u,read:SAFETY});
+  var h=el("h3","kp-q",KPQ);h.id=id+"-q";e.appendChild(h);var g=el("div","kp-acts");g.setAttribute("role","group");g.setAttribute("aria-labelledby",h.id);
+  function b(v,t){var x=btn("btn",t,null,id+"-"+(v||"no"));x.addEventListener("click",act(null,function(){kpAnswer(v);}));g.appendChild(x);}
+  if(f.kind!=="preg")b("kidney","Yes, I have a kidney condition");if(f.kind!=="kidney")b("preg","Yes, I'm pregnant or breastfeeding");b("","No, it's not about me");e.appendChild(g);
+  if(withLog&&!slotOf(C.meal)){e.appendChild(el("p","fine","You can still log this meal."));e.appendChild(logRow());}
+  return e;}
 function medsNote(){var n=el("div","note err");n.id="meds-hold-note";n.appendChild(ic("info"));var tx=el("div");add(tx,el("p",null,MEDSTYPED),el("p","meds-other",MEDSOTHER));medsBtn(tx);n.appendChild(tx);return n;}
 function errText(code,where){
   if(code==="limit_day"||code==="limit_ip"){var tail=where==="plate"?"":where==="log"?" Until then, the day keeps what you logged before.":" Until then, your plates on the Plate tab are still there.";
@@ -4618,6 +4791,8 @@ function bodyHold(path,body){var p=body&&body.profile;if(!p)return false;var n=(
   if(/\/log$/.test(path)){body.profile=Object.assign({},p,{age:0,cm:0,kg:0});return false;}
   if(P.done&&!UI.sheet&&!UI.bodyOpened){UI.bodyOpened=true;var nd=bodyNeed();openSheet("food",nd?nd.at:"body-age");}
   return true;}
+/* a random number this phone makes for itself, so the server can count the day's asks per phone and not per Wi-Fi (release audit, F53). It says nothing about the person, is kept by the server for the day only, and never goes to Google */
+function phoneNo(){try{var v=localStorage.getItem("np6id")||"";if(!/^[a-z0-9]{12,40}$/.test(v)){var a=new Uint32Array(5);crypto.getRandomValues(a);v="";for(var i=0;i<5;i++)v+=a[i].toString(36);v=v.slice(0,40);localStorage.setItem("np6id",v);}return v;}catch(e){return "";}}
 function api(path,body,cb,typed){
   /* the store is read before anything is sent (owner, 24 Nov, "Done saves that screen"): the caller built the body after its own check, in the same run; if another tab
      wrote in between, this request is not sent (the caller asks again when its answers changed), and after a removal in another tab nothing is sent at all. While My food
@@ -4639,11 +4814,14 @@ function api(path,body,cb,typed){
      (fix-r21 round 6; safety audit of d7702c4, m1: the phone answered meds_typed or body_partial where the engine refers) */
   var rp=typeof readProfile==="function"?readProfile(pf):null,tx=body&&body.ctx&&typeof body.ctx.text==="string"?body.ctx.text.trim():"";
   if(tx&&typed)urgStore(tx,tr,trp,body.ctx.unwell);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
+  /* a typed kidney condition, pregnancy or breastfeeding is kept until the client says whether it is about them (release audit, F05); it needs no store and sends nothing */
+  if(tr&&tx&&typeof kpKind==="function"&&!(rp&&(rp.health==="kidney"||rp.health==="preg"))){var kk=kpKind(tx);if(kk)kpHoldOn(kk,tx,!!tr.urgent);}
   if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
   if(tr){cb(200,tr);return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
   if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
   if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
+  if(typeof kpHeld==="function"&&kpHeld()&&/\/(?:meals|rescue|tune)$/.test(String(path||""))){cb(0,{code:"kp_held"});return;}   /* no plate, dish or swap while that question is open; a meal can still be logged */
   if(medsTypedBody(path,body)){medsHoldOn();cb(0,{code:"meds_typed"});return;}   /* typed insulin or sugar tablets with a set-up that does not say so: plates and Rescue are held and the client is asked to add it in My food (fix-r21; owner 22 Nov); after the referral above, before the body hold */
   /* the stored hold (round 7, owner 23 Nov "Until updated (Recommended)"): while it is up, plates and Rescue send nothing and answer meds_typed, unless the set-up now says
      insulin, sugar tablets or not sure, or the client typed this ask or dish (typed comes from the ask box or the dish box only; a chip, an example ask, a Try again or a plan
@@ -4655,22 +4833,24 @@ function api(path,body,cb,typed){
     once=true;}
   if(/\/tune$/.test(String(path||""))&&medsHeld(body&&body.profile)){cb(0,{code:"meds_typed"});return;}   /* no swaps or one-tap changes under the hold, the one-ask plate's included (owner, 24 Nov, "Hide them (Recommended)") */
   if(bodyHold(path,body)){cb(0,{code:"body_partial"});return;}   /* no request with a partial body leaves the phone (fix-r20), and a referral above still comes first (S7) */
-  body.key=KEYCODE;
+  body.key=KEYCODE;body.phone=phoneNo();
   var done=false,late=false,ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){late=true;if(ctl)ctl.abort();},95000);
   fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
     .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};},function(){return {s:r.status,j:{}};});})
-    .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(READFAIL){cb(0,{code:"read_fail"});return;}if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:READFAIL?"read_fail":late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
+    .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(READFAIL){cb(0,{code:"read_fail"});return;}if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(tx&&x.j&&x.j.status==="refer"&&x.j.kp&&typeof kpHoldOn==="function")kpHoldOn(x.j.kp,tx,!!x.j.urgent);   /* the reply itself says the text is about a kidney condition or a pregnancy (F05) */if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:READFAIL?"read_fail":late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
 }
 /* what a plate request was made for: the answers in My food and the settings on the Plate. A reply made for answers or settings that have
    changed since it was sent is not shown; the plates are asked for again (second screen review, R2-B1 011) */
 function askedFor(){return JSON.stringify([profileOut(),C.mode,C.mood,C.cuisine,C.prep,C.oil,C.ratio,APP,dayOf(Date.now()),EV.filter(function(e){return isMealEv(e)||e.type==="skipped";}).length]);}   /* and the day and the food log: a reply made before a meal was logged, or before the day changed, is not shown (S11, S12) */
 function makePlates(text,again,typed,unwell){
   if(UI.busy)return;refresh();UI.empty=false;UI.unwell=null;var meal=C.meal,key=text?"ask|"+meal+"|"+text.toLowerCase():ctxKey(),sent=askedFor(),rs=rules();
-  var hn=UI.mholdN;
+  var hn=UI.mholdN,lg0=!!slotOf(meal);
   sayCard("plate","");UI.busy=text?"ask":"plates";UI.err="";UI.ecode="";UI.eretry=true;UI.lastAsk=text||"";render();if(text&&!again)logEv("asked",{text:text.slice(0,120)});
   api("/api/meals",{profile:profileOut(),ctx:ctxOut(text,unwell),file:fileOut()},function(s,j){
     UI.busy="";if(j.code==="sheet"){sheetWait(function(){makePlates(text||"",true,typed==="answer"?typed:false,unwell);});render();return;}   /* My food is open: asked for when it closes ("Send nothing") */
     if((UI.mholdN!==hn||medsHeld()&&!j.once&&j.status==="ok")&&j.code!=="meds_typed"){render();return;}   /* and a hold stored by another tab while this was out (read at the reply, not this page's count) */   /* a hold came up on another tab while this was out: what it brings is not shown */
+    if(j.code==="kp_held"){UI.err="";render();return;}   /* the question is on every tab */
+    if(s===200&&j.status==="ok"&&!lg0&&slotOf(meal)){UI.lastAsk="";UI.lock="";render();return;}   /* the meal was logged from the waiting screen (F09): its plates are not put over the log */
     if(askedFor()!==sent){refresh();if(C.meal===meal&&!blocked()&&!slotOf(meal))makePlates(text||"",true,typed==="answer"?typed:false,unwell);else render();return;}
     if(s===200&&j.status==="ask_unwell"&&text){UI.unwell={text:text,meal:meal,typed:typed===true&&!again||typed==="answer"};UI.lastAsk="";UI.lock="";}   /* the one-tap question: drawn for this meal until it is answered (round 18) */
     else if(s===200&&(j.status==="ok"||j.status==="refer")){
@@ -4679,14 +4859,14 @@ function makePlates(text,again,typed,unwell){
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
-    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j):UI.unwell?UNWELLQ:"");
+    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):UI.unwell?UNWELLQ:"");
   },typed===true&&!again||typed==="answer");   /* typed: from the ask box only (round 7); a re-ask the page makes itself is not; the answer to the one-tap question goes as the ask it answers went */
 }
 
 /* The swaps and one-tap changes for one plate arrive a few seconds after the plates themselves, so the plates never wait for them. */
 var TUNING={};
 function tune(key,i){
-  if(medsHeld()||storeCheck()===false)return;   /* under the hold nothing is sent for the swaps (owner, 24 Nov, "Hide them (Recommended)") */
+  if(medsHeld()||kpHeld()||storeCheck()===false)return;   /* under the hold nothing is sent for the swaps (owner, 24 Nov, "Hide them (Recommended)") */
   var r=STORE.res[key],m=r&&r.meals&&r.meals[i];if(!m||m.tuned||TUNING[key+"#"+i])return;TUNING[key+"#"+i]=1;
   var sent=ansSig()+"|"+DAY;
   api("/api/tune",{profile:profileOut(),slot:r.meal,meal:{title:m.title,subtitle:m.subtitle,cuisine:m.cuisine,prepMinutes:m.minutes,minutes:m.minutes,items:m.items,grain:m.grain,contains:m.contains,kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber,why:[]}},function(s,j){
@@ -4811,11 +4991,16 @@ function healthQs(host,after){
 }
 /* What a body field holds once the person has typed in it: a whole number inside the bounds the engine reads (BODYB in np-core), or 0, not given.
    Height also reads feet (5.4 = 5 ft 4 in) and inches. "said" is the line shown when the text was read another way (screen review B1). */
+/* feet and inches as people type them: 5.4, 5'4, 5'4", 5 4, 5-4, 5,4, 5 ft 4 in (release audit, F30: 5'4 was read as 54 inches, 137 cm, and the day fell by 210 kcal). null when the text is no such height */
+function feetRead(t){var m=/^([4-7])\s*(?:(?:'|ft\.?|feet|foot|[-,.\s])\s*(?:(\d{1,2})\s*(?:\x22|''|in\.?|inch|inches|ft\.?|feet)?)?)?$/.exec(String(t).trim().toLowerCase().replace(/[\u2018\u2019\u2032`]/g,"'").replace(/[\u201c\u201d\u2033]/g,"\u0022"));
+  return m?{ft:+m[1],inch:m[2]?parseInt(m[2],10):0}:null;}
 function bodyRead(k,text){
-  var raw=+text,v=Math.round(raw),said="",b=BODYB[k];
-  if(k==="cm"&&raw>=4&&raw<8){var ft=Math.floor(raw),inch=parseInt(String(text).split(".")[1]||"0",10);v=inch<12?Math.round(ft*30.48+inch*2.54):0;if(v)said="Read as "+ft+"\u00A0ft "+inch+"\u00A0in: "+v+"\u00A0cm.";}
+  text=String(text==null?"":text).trim();if(k==="cm")text=text.replace(/\s*(?:cms?|centimet(?:er|re)s?)\.?$/i,"");
+  var inUnit=k==="cm"&&/^\d+(?:\.\d+)?\s*(?:\x22|''|in\.?|inch|inches)$/i.test(text),raw=inUnit?parseFloat(text):text?+text:0,v=Math.round(raw),said="",b=BODYB[k],fi=k==="cm"?feetRead(text):null;
+  if(fi){var ft=fi.ft,inch=fi.inch;v=inch<12?Math.round(ft*30.48+inch*2.54):0;if(v)said="Read as "+ft+"\u00A0ft "+inch+"\u00A0in: "+v+"\u00A0cm.";}
+  else if(k==="cm"&&raw>=48&&raw<60&&!inUnit)v=0;   /* 54 could be 5 ft 4 or 54 inches: it is asked for again, never guessed */
   else if(k==="cm"&&raw>=48&&raw<=84){v=Math.round(raw*2.54);said="Read as "+Math.round(raw)+"\u00A0inches: "+v+"\u00A0cm.";}
-  var good=v>=b[0]&&v<=b[1];
+  var good=isFinite(v)&&v>=b[0]&&v<=b[1];
   return {v:good?v:0,good:good,said:good?said:""};
 }
 var bodyGate=function(){};
@@ -4824,14 +5009,14 @@ function bodyQs(host,after){
   choiceRow(a,"sex",function(v){return P.sex===v;},function(v){P.sex=v;after();},2);
   var f=el("div","fields"),msgs=[];
   [["age","Age (years)","years"],["cm","Height (cm)","cm or ft"],["kg","Weight (kg)","kg"]].forEach(function(x){
-    var l=el("label");l.appendChild(el("span","cap",x[1]));var i=el("input");i.type="number";i.inputMode="numeric";i.min=String(BODYB[x[0]][0]);i.max=String(BODYB[x[0]][1]);i.id="body-"+x[0];i.placeholder=x[2];if(P[x[0]])i.value=String(P[x[0]]);
-    if(x[0]==="cm")i.inputMode="decimal";
+    var l=el("label");l.appendChild(el("span","cap",x[1]));var i=el("input");i.type=x[0]==="cm"?"text":"number";i.inputMode="numeric";if(x[0]!=="cm"){i.min=String(BODYB[x[0]][0]);i.max=String(BODYB[x[0]][1]);}else{i.maxLength=16;i.autocomplete="off";}i.id="body-"+x[0];i.placeholder=x[2];if(P[x[0]])i.value=String(P[x[0]]);
+    if(x[0]==="cm")i.inputMode="decimal";   /* a text field, so 5'4 reaches bodyRead(): a number field hands over nothing for it */
     i.addEventListener("input",function(){gate();});   /* the line and the button follow the typing (Critic r21 F4) */
     /* height also reads feet (5.4 = 5 ft 4 in) and inches; a value out of range stays, with a line saying what to type (screen review B1) */
     i.addEventListener("change",function(){var r=bodyRead(x[0],i.value),b=BODYB[x[0]];
       P[x[0]]=r.v;if(r.good&&r.said)i.value=String(r.v);gate();
-      msg.textContent=!i.value?"":!r.good?(x[0]==="cm"?"Type your height in cm, for example 162, or in feet, for example 5.4.":x[1].replace(/ \(.*/,"")+" between "+b[0]+" and "+b[1]+" "+x[2]+", please."):r.said;
-      msg.className=r.good?"fine":"fine err";after(true);});
+      msg.textContent=!i.value?"":!r.good?(x[0]==="cm"?"Type your height in cm, for example 162, or in feet, for example 5.4.":x[0]==="age"&&+i.value>0&&+i.value<b[0]?"For adults, 18 and over.":x[1].replace(/ \(.*/,"")+" between "+b[0]+" and "+b[1]+" "+x[2]+", please."):r.said;
+      msg.className=r.good?"fine":"fine err";gate();after(true);});   /* read again now that the figure's own line is on screen: one reason is said, not two */
     var msg=el("p","fine");msg.setAttribute("aria-live","polite");msg.id="body-"+x[0]+"-msg";i.setAttribute("aria-describedby",msg.id);l.appendChild(i);f.appendChild(l);msgs.push(msg);});
   /* a field's own message spans the whole row under the three boxes, never one box's width (Critic r21 F5, second part); legible.css gives it the row */
   msgs.forEach(function(m){f.appendChild(m);});
@@ -4981,7 +5166,7 @@ function loggedCard(s){
   else{c.appendChild(el("h3","dish",s.title));var p=el("p","tsub");p.appendChild(document.createTextNode("≈\u00A0"+Math.round(s.kcal)+"\u00A0kcal · "+Math.round(s.protein)+"\u00A0g protein"));c.appendChild(p);}
   var row=el("div","pick-acts"),ch=btn("btn","Reopen "+nm.toLowerCase(),null,"slot-change");ch.addEventListener("click",act(null,function(){clearSlot(s.meal);STORE.shown[s.meal]=STORE.shown[s.meal]||null;render();toast(nm+" reopened.");}));row.appendChild(ch);
   /* on a partial body nothing can be planned (no request leaves the phone), so "Plan snack" is not offered: the body card under this one carries the next step, and the meal chips above reach another meal's log (Critic r21 follow-up) */
-  var held=P.done&&!!bodyNeed(),nf=held?{meal:"",low:false}:nextOffer(),nx=nf.meal;if(nf.low){var lw=el("p","tsub","Little is left for a snack today.");lw.id="snack-low";c.appendChild(lw);}
+  var held=P.done&&(!!bodyNeed()||kpHeld()),nf=held?{meal:"",low:false}:nextOffer(),nx=nf.meal;if(nf.low){var lw=el("p","tsub","Little is left for a snack today.");lw.id="snack-low";c.appendChild(lw);}
   if(nx){var go=btn(medsHeld()?"btn":"btn primary","Plan "+mealName(nx).toLowerCase(),"chev","slot-next");   /* under the hold "Add it in My food" is the one primary button (Critic round 44, c2) */go.addEventListener("click",function(){pickMeal(nx);render();$("scroll").scrollTop=0;});row.appendChild(go);}
   c.appendChild(row);return c;
 }
@@ -5048,7 +5233,7 @@ function heroCard(m,v,r){
   v.items.forEach(function(it){var li=el("li"),qy=el("span","qty g"+(it.tag?" chg":""));qy.style.setProperty("--dot",RINGC[{greens:"veg",protein:"pro",carbs:"grain"}[it.group]||"side"]);
     if(it.grams){qy.appendChild(document.createTextNode(String(it.grams)));qy.appendChild(el("small",null,"g"));}else qy.textContent="—";
     var f=el("span","food");f.appendChild(el("b",null,it.food));if(it.tag)f.appendChild(el("span","tag",it.tag));add(li,qy,f);ul.appendChild(li);});
-  sv.appendChild(ul);if(has("bp")){var bpi=el("p","fine bpcook","Cook with no added salt.");bpi.id="bp-cook";sv.appendChild(bpi);}card.appendChild(sv);   /* the salt step where the cook reads (R2-B2 026-1) */
+  sv.appendChild(ul);var ck=el("p","fine bpcook","Weights are for cooked food.");ck.id="cooked";sv.appendChild(ck);if(has("bp")){var bpi=el("p","fine bpcook","Cook with no added salt.");bpi.id="bp-cook";sv.appendChild(bpi);}card.appendChild(sv);   /* the salt step where the cook reads (R2-B2 026-1) */
   var whys=m.why.filter(function(w){return !speaksOf(w.pair+" "+w.effect);});
   if(whys.length){var pr=el("div","pairs"),ph=el("p","ph");ph.id="pairs";add(ph,el("b",null,"Pair it"),el("small",null,"to take up more from this plate"));pr.appendChild(ph);
     var pu=el("ul");whys.forEach(function(w){var li=el("li"),when=/\b(later|after|before|hours?|apart|gap|wait)\b/i.test(w.pair),pl=el("span","plus"+(when?" when":""),when?"":"+"),tx=el("span");if(when)pl.appendChild(ic("clock"));pl.setAttribute("aria-hidden","true");add(tx,el("b","pf",w.pair),el("span","pe",w.effect));add(li,pl,tx);pu.appendChild(li);});
@@ -5090,10 +5275,14 @@ function composer(host){
   f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(!t||UI.busy)return;i.blur();var ty=typeof UI.askTypedV==="string"&&i.value===UI.askTypedV;boxAsk("");makePlates(t,false,ty);});
   add(f,i,go);c.appendChild(f);host.appendChild(c);
 }
+/* an ask that names its own calories is answered at the client's size, and the page says so (release audit, F65: "600 calorie full day plan" got the usual plates and no word why) */
+function kcalLine(ask){var q=typeof kcalAsked==="function"?kcalAsked(ask):null;if(!q||!PL||medsHeld())return "";var n=q.day?PL.day.kcal:PL.target.kcal;if(!n||Math.abs(q.kcal-n)/n<=0.15)return "";
+  return "Plates stay at your usual size, about "+n+"\u00A0kcal for "+(q.day?"the day":mealName(C.meal).toLowerCase())+".";}
 function renderPlate(){
   var v=$("v-plate");v.textContent="";
   if(blocked()){v.appendChild(blockedCard());return;}
   if(P.done&&bodyNeed()){choices(v);var bs=slotOf(C.meal);if(bs)v.appendChild(loggedCard(bs));v.appendChild(bodyCard(true));return;}
+  if(kpHeld()&&!UI.busy&&!(UI.unwell&&UI.unwell.meal===C.meal)){choices(v);var ks=slotOf(C.meal),kc=kpCard("refer-card",true);if(ks&&!kc.querySelector(".urgent")){v.appendChild(loggedCard(ks));v.appendChild(kc);}else{v.appendChild(kc);if(ks)v.appendChild(loggedCard(ks));}if(medsHeld())v.appendChild(medsCard(false));return;}   /* the medicine hold keeps its own card below (safety audit of 3ee7b41, B1) */   /* the referral with its question, where the plates would be (F05); the one-tap question on low sugar still leads */
   choices(v);
   var rf=READFAIL&&curRes();   /* a referral or the one-tap question answers typed text whatever the store's state (round 19, M2): it is drawn under a failed read too */
   if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
@@ -5105,10 +5294,10 @@ function renderPlate(){
   if(oneAsk)v.appendChild(medsCard(false));
   if(medsHeld()&&!UI.busy&&!oneAsk){if(r&&r.status==="refer")v.appendChild(referCard(r));v.appendChild(medsCard(true));if(s&&s.kind==="skipped")v.appendChild(loggedCard(s));}   /* a skipped meal's card, with the low-sugar warning, stays under the hold card (safety audit of a109dd1, O2) */   /* a referral this meal's ask brought is drawn ahead of the hold card (S7; safety audit of 3ee7b41, B1): the hold stays stored */   /* "Hide them (Recommended)", owner 23 Nov */
   else if(s&&!asked){v.appendChild(loggedCard(s));}
-  else if(UI.busy){v.appendChild(waitCard(UI.busy==="ask"?"Planning plates for \u201C"+UI.lastAsk+"\u201D":"Planning your "+mealName(C.meal).toLowerCase()+" plates"));}
+  else if(UI.busy){var wc0=waitCard(UI.busy==="ask"?"Planning plates for \u201C"+UI.lastAsk+"\u201D":"Planning your "+mealName(C.meal).toLowerCase()+" plates");if(!s)wc0.appendChild(logRow());v.appendChild(wc0);}   /* "Skipped it" and "I had something else" on the waiting and the failed screen too (release audit, F09): the low-sugar warning after a skipped meal is reached from every meal screen */
   else if(!r){
     var last=lastForMeal(),auto=!STORE.shown.hasOwnProperty(C.meal)&&!UI.err;
-    if(auto){STORE.shown[C.meal]=null;setTimeout(function(){makePlates("");},0);v.appendChild(waitCard("Planning your "+mealName(C.meal).toLowerCase()+" plates"));}
+    if(auto){STORE.shown[C.meal]=null;setTimeout(function(){makePlates("");},0);var wc1=waitCard("Planning your "+mealName(C.meal).toLowerCase()+" plates");if(!s)wc1.appendChild(logRow());v.appendChild(wc1);}
     else{
       var c=el("div","empty-card"+(UI.err?" err":"")),i=el("span","safe-ic");i.appendChild(ic(UI.err?"info":"refresh"));   /* "err": an error note, with the clay rule (owner, 14 Nov, option survey) */
       /* the heading says why the plate went: a choice the person changed, or the day moving on (R2-B2 028-1, R2-B3 034-1, 035-1) */
@@ -5118,6 +5307,7 @@ function renderPlate(){
       if(!UI.err||UI.eretry!==false){var b=btn("btn primary",UI.err?"Try again":"Plan my plates",UI.err?"refresh":"spark","remake");b.addEventListener("click",function(){makePlates(UI.lastAsk||"");});c.appendChild(b);}
       if(last&&UI.err)c.appendChild(el("p",null,"Your plates from before are kept."));   /* R2-B5 065-2 */
       if(last){var lb=btn("linkbtn","Show my last plates",null,"lastplates");lb.addEventListener("click",function(){var k=Object.keys(STORE.res).filter(function(k){return STORE.res[k]===last;})[0];STORE.shown[C.meal]=k;UI.err="";UI.sel=0;render();});c.appendChild(lb);}
+      if(!s)c.appendChild(logRow());
       v.appendChild(c);}
   }else if(r.status==="refer"){
     v.appendChild(referCard(r));
@@ -5125,7 +5315,7 @@ function renderPlate(){
     if(UI.err){var en=el("div","note err");en.appendChild(ic("info"));var et=el("div");et.appendChild(el("p",null,UI.empty&&UI.errAsk?"Nothing for \u201C"+UI.errAsk+"\u201D fit your food rules. Change a choice under Your day, or tap Try again. Showing the plates from before.":(UI.errAsk?"Your ask \u201C"+UI.errAsk+"\u201D didn't go through. ":"")+UI.err+" Showing the plates from before."));   /* R2-B5 069 */
       if(UI.eretry!==false){var ar=btn("btn primary","Try again","refresh","ask-retry");ar.addEventListener("click",function(){var x=UI.lastAsk||"";UI.err="";makePlates(x);});et.appendChild(ar);}
       en.appendChild(et);v.appendChild(en);}
-    if(asked){var rl=el("div","readline");rl.appendChild(el("p","asked","“"+r.ask+"”"));if(r.read)rl.appendChild(el("p","ans-read",r.read));
+    if(asked){var rl=el("div","readline");rl.appendChild(el("p","asked","“"+r.ask+"”"));if(r.read)rl.appendChild(el("p","ans-read",r.read));var kl=kcalLine(r.ask);if(kl){var kp0=el("p","fine",kl);kp0.id="kcal-line";rl.appendChild(kp0);}
       var rk=el("div","links"),sw=medsHeld()?"":sweetAsked(r.ask,r.meals,profileOut());   /* a sweet they named that their food rules keep off the plates: said, with the tool that counts it, not passed over (comparison of 25 Dec, question 13) */
       if(sw){var sp=el("p","fine","With diabetes, sweets stay off these plates. If you have "+sw+", name it in Rescue to see what it adds\u00A0up\u00A0to.");sp.id="sweet-line";rl.appendChild(sp);
         var sb=btn("linkbtn","Open Rescue",null,"sweet-rescue");sb.addEventListener("click",function(){show("rescue");});rk.appendChild(sb);}
@@ -5133,10 +5323,10 @@ function renderPlate(){
     var m=curMeal();if(plateWhy(m)){UI.alc={};UI.swp=0;UI.swb=0;}var vw=viewOf(m);   /* a tap state that no longer holds is cleared at render */
     var made=curKey()+"@"+r.at+"#"+UI.sel;if(REMADE[C.meal]===1)REMADE[C.meal]=made;if(REMADE[C.meal]&&REMADE[C.meal]!==made)delete REMADE[C.meal];   /* the note is for the plates made again only; it goes once they change (R2-B1 013-1) */
     if(REMADE[C.meal]&&!asked){var rn=el("div","note");rn.id="remade";rn.setAttribute("role","note");rn.appendChild(ic("info"));rn.appendChild(el("p",null,REMADEWHY[C.meal]==="answers"?"Your answers changed since this plate was made, so this plate is new.":"Plates were updated after an app change, so this plate is new."));v.appendChild(rn);}
-    if(!PL){var bn=el("div","note");bn.id="not-sized";bn.setAttribute("role","note");bn.appendChild(ic("info"));var bt=el("div");bt.appendChild(el("p",null,"These portions are not yet sized for you."));
+    if(!PL){var bn=el("div","note");bn.id="not-sized";bn.setAttribute("role","note");bn.appendChild(ic("info"));var bt=el("div");bt.appendChild(el("p",null,"These portions are not yet sized for you."+(onMeds()?" On insulin or sugar tablets, your smallest meal is worked out from your age, height and weight. Until you add them, a general size is used.":"")));   /* the smallest plate is then a general size (release audit, F39) */
       var ba=btn("linkbtn","Add your "+bodyMissing().text,null,"add-body-top");ba.addEventListener("click",function(){openSheet("food",bodyMissing().at);});bt.appendChild(ba);bn.appendChild(bt);v.appendChild(bn);}
     v.appendChild(heroCard(m,vw,r));
-    var nw=P.leave.indexOf("wheat")>=0;if(has("diabetes")||has("bp")||nw){var nt=el("div","note");nt.setAttribute("role","note");nt.appendChild(ic("info"));nt.appendChild(el("p",null,((has("diabetes")?"With diabetes the grain stays on the plate, next to protein and vegetables. ":"")+(has("bp")?"With high BP these plates leave out pickle, papad and added salt. ":"")+(nw?"Hing is often mixed with wheat flour. Check the pack for one without wheat. ":"")+(has("diabetes")||has("bp")?"Your doctor's advice comes first.":"")).trim()));   /* hing: FSSAI lets compounded asafoetida hold edible cereal flour, named on the label (comparison of 25 Dec, question 05) */v.appendChild(nt);}
+    var nw=P.leave.indexOf("wheat")>=0,nn=P.leave.indexOf("nut")>=0;if(has("diabetes")||has("bp")||nw||nn){var nt=el("div","note");nt.setAttribute("role","note");nt.appendChild(ic("info"));nt.appendChild(el("p",null,((has("diabetes")?"With diabetes the grain stays on the plate, next to protein and vegetables. ":"")+(has("bp")?"With high BP these plates leave out pickle, papad and added salt. ":"")+(nw?"Hing is often mixed with wheat flour. Check the pack for one without wheat. ":"")+(nn?"Some recipes add peanuts or cashews. Make yours without them. ":"")+(has("diabetes")||has("bp")?"Your doctor's advice comes first.":"")).trim()));   /* hing: FSSAI lets compounded asafoetida hold edible cereal flour, named on the label (comparison of 25 Dec, question 05) */v.appendChild(nt);}
     var why=whyLine(m,vw,r);
     if(why){var wc=el("article","card why"),wi=el("span","why-ic");wi.appendChild(ic("shield"));var wt=el("div");wt.appendChild(el("h3",null,"Why this plate, today"));
       var wl=el("p","lead",why);wl.id="why-line";wt.appendChild(wl);add(wc,wi,wt);v.appendChild(wc);}
@@ -5190,9 +5380,10 @@ function holdSlot(){var s=$("ratio-slot"),mk=$("make-ratio");if(!s||!mk)return;
   UI.slotB=Math.round(mk.getBoundingClientRect().height)-16;s.style.bottom=UI.slotB+"px";}
 function renderBuild(){
   var v=$("v-build");v.textContent="";
-  panelHead(v,"02 · Builder",blocked()||medsHeld()?"":"Build the plate");
-  if(blocked()||medsHeld()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();}   /* no "Build the plate" over a card with nothing to build (Critic round 44, c6) */
+  panelHead(v,"02 · Builder",blocked()||kpHeld()||medsHeld()?"":"Build the plate");
+  if(blocked()||kpHeld()||medsHeld()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();}   /* no "Build the plate" over a card with nothing to build (Critic round 44, c6) */
   if(blocked()){v.appendChild(blockedCard());return;}
+  if(kpHeld()){v.appendChild(kpCard("refer-card-b"));if(medsHeld())v.appendChild(medsCard(false));return;}
   if(P.done&&bodyNeed()){v.appendChild(bodyCard());return;}
   if(medsHeld()){v.appendChild(medsCard());return;}   /* one hold for every tab (owner, 23 Nov: "All tabs (Recommended)") */
   if(!UI.ratio){UI.ratio=C.ratio||MODEPLATE[C.mode];
@@ -5262,23 +5453,25 @@ function rescue(text,typed,unwell){
   api("/api/rescue",body,function(s,j){UI.rbusy=false;setTimeout(revealOut,0);if(j.code==="sheet"){sheetWait(function(){rescue(text,typed==="answer"?typed:false,unwell);});render();return;}   /* My food is open: asked for when it closes */
     if((UI.mholdN!==hn||medsHeld()&&!j.once&&j.status==="ok")&&j.code!=="meds_typed"){render();return;}   /* and a hold stored by another tab while this was out (read at the reply, not this page's count) */   /* a hold came up on another tab while this was out: the dish is not shown */
     if(askedFor()!==sent){if(!blocked())rescue(text,typed==="answer"?typed:false,unwell);else render();return;}
-    if(s===200&&j.status==="ok"){j.meal=rmeal;if(Array.isArray(j.hacks))j.hacks=j.hacks.filter(function(h,k){var o={};o[k]=true;return !rescueWhy(j,o);});   /* a move that fails the composed check on its own is not offered: under the hold that is the medicines floor too ("Block them") */
+    if(j.code==="kp_held"){UI.rerr="";render();return;}
+    if(s===200&&j.status==="ok"){j.meal=rmeal;j.ask=text||"";if(Array.isArray(j.hacks))j.hacks=j.hacks.filter(function(h,k){var o={};o[k]=true;return !rescueWhy(j,o);});   /* a move that fails the composed check on its own is not offered: under the hold that is the medicines floor too ("Block them") */
       UI.rres=j;UI.rmoves={};   /* every move starts off: the client ticks what they will do (owner decision, 14 Nov) */}
     else if(s===200&&j.status==="refer"){UI.rres={status:"refer",read:j.read,ask:text||"",urgent:!!j.urgent};}
     else if(s===200&&j.status==="ask_unwell"&&text){UI.rres={status:"ask_unwell",ask:text,typed:typed===true||typed==="answer"};}   /* the one-tap question (round 18) */
     else if(s===200&&j.reason==="diet"){UI.rerr="Rescue helps with a meal, not a supplement or a powder. Name the dish you are having.";boxDish("");UI.rretry=false;}
     else if(s===200){UI.rerr="Next Plate couldn't work out that dish. Try again, or name it another way, with how much you will eat.";boxDish(text||"");UI.rretry=!!text;}   /* the model's reply, which another try can fix (R2-B6 085-1) */
     else{UI.rerr=errText(j.code,"rescue");UI.rcode=j.code;boxDish(text||"");UI.rretry=RETRY(j.code);lockOn(j.code);}   /* "Hide them" and "All tabs", owner 23 Nov */
-    render();if(UI.rerr)sayErr("rescue",UI.rerr);else sayCard("rescue",s===200&&j.status==="refer"?referSaid(j):s===200&&j.status==="ask_unwell"?UNWELLQ:"");},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
+    render();if(UI.rerr)sayErr("rescue",UI.rerr);else sayCard("rescue",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):s===200&&j.status==="ask_unwell"?UNWELLQ:"");},typed===true||typed==="answer");   /* typed: from the dish box only (round 7), and the answer to the one-tap question on a typed dish */
 }
 /* once there is an answer, a wait or an error, it leads and the entry tools follow it (screen review B4-B6) */
-function renderRescue(){renderRescue0();var v=$("v-rescue");if(blocked()||!(UI.rres||UI.rerr||UI.rbusy||medsHeld()))return;
+function renderRescue(){renderRescue0();var v=$("v-rescue");if(blocked()||kpHeld()&&!UI.rbusy||!(UI.rres||UI.rerr||UI.rbusy||medsHeld()))return;
   var ent=v.querySelector(".entries"),ch=v.querySelector(".sitbox");
   if(ent){if(UI.rres&&(!medsHeld()||UI.rres.once===true)){var hd=el("h3","again-h","Another dish");hd.id="rescue-again";v.appendChild(hd);}v.appendChild(ent);}if(ch)v.appendChild(ch);}
 function renderRescue0(){
   var v=$("v-rescue");v.textContent="";
   panelHead(v,"03 · Rescue","Eating out");   /* title wording (owner, 14 Nov, option survey) */
   if(blocked()){var eh=v.querySelector(".panel-h h2");if(eh)eh.remove();v.appendChild(blockedCard());return;}   /* as Builder: the card's one button clears the tab bar (R2-B8 120-1) */
+  if(kpHeld()&&!UI.rbusy&&!(UI.rres&&UI.rres.status==="ask_unwell")){var kh=v.querySelector(".panel-h h2");if(kh)kh.remove();v.appendChild(kpCard("refer-card-r"));if(medsHeld())v.appendChild(medsCard(false));return;}
   if(P.done&&bodyNeed()){v.appendChild(bodyCard());return;}
   var mn=mealName(C.meal).toLowerCase(),ent=el("div","entries"),busy=UI.rbusy,wait=busy||!!UI.lock;   /* at a limit or without the link nothing is sent */
   /* what Rescue gives, first and at body size (screen review B4, B5) */
@@ -5310,7 +5503,10 @@ function renderRescue0(){
   var r0=riseOf(d,null),r1=riseOf(a,hab),tg=PL?PL.target:null,f0=fitOf(d,tg),f1=fitOf(a,tg);
   var inst=el("article","inst"),ih=el("div","inst-h"),hl=el("div");
   hl.appendChild(el("span","dish",d.name));hl.appendChild(el("span","dish-s",[d.portion,d.warning].filter(Boolean).join(" · ")));ih.appendChild(hl);inst.appendChild(ih);
-  if(PL){var vd=el("p","verdict","About "+d.kcal+"\u00A0kcal. About "+PL.left.kcal+"\u00A0kcal "+(PL.left.kcal===1?"is":"are")+" left for today.");vd.id="rescue-verdict";inst.appendChild(vd);}   /* whether it fits the day, at body size (R2-B6 081-3) */
+  if(PL){var vd=el("p","verdict","About "+d.kcal+"\u00A0kcal. About "+PL.left.kcal+"\u00A0kcal "+(PL.left.kcal===1?"is":"are")+" left for today.");vd.id="rescue-verdict";inst.appendChild(vd);}
+  /* what the dish usually has that this client leaves out, one line each (release audit, F03). The dish stays as typed (owner, 15 Nov) and can be logged */
+  var br=typeof dishBreaks==="function"?dishBreaks(d.name+(r.ask?", "+r.ask:""),d.contains,profileOut()):[];
+  if(br.length){var bw=el("div","note err");bw.id="dish-breaks";bw.setAttribute("role","note");bw.appendChild(ic("info"));var bx=el("div");br.forEach(function(t){bx.appendChild(el("p",null,t));});bw.appendChild(bx);inst.appendChild(bw);}   /* whether it fits the day, at body size (R2-B6 081-3) */
   if(d.breakdown)inst.appendChild(el("p","tsub",d.breakdown));
   inst.appendChild(el("p","cap cmp-cap","As served, then with the moves you tick"));
   var cmp=el("div","cmp"),mx=Math.max(d.kcal,a.kcal,1),NB={Energy:"ink",Protein:"pro",Carbs:"grain",Fats:"side"};
@@ -5362,7 +5558,7 @@ var ANS0="",SAFE0="";function answers(){return JSON.stringify([profileOut(),P.co
 /* what the food rules are made of: a change here makes every kept plate unsafe to show; any other answer keeps them for "Show my last plates" (R2-B4 053-1) */
 function rules(){return JSON.stringify([P.diet,P.leave.slice().sort(),P.conds.slice().sort(),P.meds,P.age,P.cm,P.kg,P.sex,P.act]);}   /* the body figures set the usual size (audit B9) */
 /* "at": the question the sheet opens on, when a card sends the person to one answer (screen review B2, B6) */
-function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.activeElement;   /* the sheet opens on the store as it is now */UI.sheet=kind;if(kind==="food"){ANS0=answers();SAFE0=rules();BODY0=[P.age,P.cm,P.kg];}$("sheet").hidden=false;behind(true);renderSheet();setTimeout(function(){var d=at&&$(at);if(d){var qs=d.closest(".qs")||d;qs.scrollIntoView({block:"start",behavior:"auto"});d.focus({preventScroll:true});return;}d=$("sheet-done");if(d)d.focus({preventScroll:true});},30);}
+function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.activeElement;   /* the sheet opens on the store as it is now */UI.sheet=kind;sheetEntry();if(kind==="food"){ANS0=answers();SAFE0=rules();BODY0=[P.age,P.cm,P.kg];TICK0=tickNow();}$("sheet").hidden=false;behind(true);renderSheet();setTimeout(function(){var d=at&&$(at);if(d){var qs=d.closest(".qs")||d;qs.scrollIntoView({block:"start",behavior:"auto"});d.focus({preventScroll:true});return;}d=$("sheet-done");if(d)d.focus({preventScroll:true});},30);}
 /* My food closes any way but Done (Escape, a tap outside) without saving a partial body: the three body figures go back as they were stored when the sheet opened (no clamp, no zero),
    every other answer the person changed is kept (Critic r21 F3). A phone that held a partial body before the sheet opened keeps it and reaches the body card.
    Done saves that screen (owner, 24 Nov, "Done saves that screen (Recommended)"): Done, or a close, after an answer changed in this sheet since it opened reads the store again
@@ -5372,19 +5568,33 @@ function openSheet(kind,at){if(storeCheck()===false)return;SHEETFROM=document.ac
    A save the phone could not store closes the sheet too; its answers are used for this page's life and a line says so until a save succeeds (owner, 25 Nov, "Use it for now (Recommended)"). While My food is open this tab sends nothing ("Send nothing (Recommended)");
    what waited is asked for here, with the saved set-up. */
 var BODY0=[0,0,0];
+/* A tick in My food is stored at once (release audit, F06: Kidney ticked, then the phone's Back or a refresh, and the tick was gone with no word). Only what this tap changed is laid over the answers as np6 holds them now, so
+   another tab's tick stays; Done, or any close, still saves the whole sheet as before. Goal, home food, nutrient and body figures wait for the close. A write that fails here says nothing: Done writes again and says so. */
+var TICK0=null;function tickNow(){return {diet:P.diet,meds:P.meds,conds:P.conds.slice(),leave:P.leave.slice()};}
+function foodTick(){if(UI.sheet!=="food"||!TICK0)return;var a=TICK0,b=tickNow();if(JSON.stringify(a)===JSON.stringify(b))return;TICK0=b;
+  function lay(was,is,st){st=Array.isArray(st)?st.filter(function(x){return was.indexOf(x)<0||is.indexOf(x)>=0;}):[];is.forEach(function(x){if(was.indexOf(x)<0&&st.indexOf(x)<0)st.push(x);});return st;}
+  commit(null,{bg:true,set:function(p){if(a.diet!==b.diet)p.diet=b.diet;p.leave=lay(a.leave,b.leave,p.leave);var c0=Array.isArray(p.conds)?p.conds:[];p.conds=lay(a.conds,b.conds,c0);
+    if(canon(c0)!==canon(p.conds)||a.conds.length!==b.conds.length)p.health=healthOf(p.conds)||"none";if(a.meds!==b.meds)p.meds=b.meds;if(p.conds.indexOf("diabetes")<0)p.meds="";}});}
+/* the phone's Back closes an open sheet, not the app (F06): an open sheet has a history entry of its own. Closed any other way, that entry is taken back (BACKING until the browser says so) */
+var SHEETHIST=false,BACKING=false;
+function sheetEntry(){if(SHEETHIST||BACKING)return;try{history.pushState({npSheet:1},"");SHEETHIST=true;}catch(e){}}
+function sheetEntryOff(){if(!SHEETHIST)return;SHEETHIST=false;try{BACKING=true;history.back();}catch(e){BACKING=false;}}
+if(window.addEventListener)window.addEventListener("popstate",function(){if(BACKING){BACKING=false;if(UI.sheet)sheetEntry();return;}if(!SHEETHIST)return;SHEETHIST=false;if(UI.sheet)closeSheet();});
+if(window.addEventListener)window.addEventListener("hashchange",function(){if(/[#&]k=/.test(location.hash))location.reload();});   /* a coach's link opened in a tab that already shows the app */
 function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY0[0];P.cm=BODY0[1];P.kg=BODY0[2];}
   var fd=food&&answers()!==ANS0;UI.sheet="";UI.wipe=false;
   if(fd){var sf=rules()!==SAFE0,ok=commit(function(){if(sf)STORE.res={};STORE.shown={};pruneStale();UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});   /* an answer made under the old rules is not shown again (M9) */
-    if(ok===false){if(STOREGONE)return;UI.unsaved=true;}   /* not stored (owner, 25 Nov, "Use it for now (Recommended)"): the sheet closes and its answers are used for this page's life; the line stays until a save succeeds */
+    if(ok===false){if(STOREGONE)return;var rw=storeRead();UI.unsaved=!(rw&&rw.raw&&canon(rw.raw.p)===canon(P));}   /* a tick is stored as it is made (foodTick): when np6 already holds these answers, nothing is left unsaved. Otherwise not stored (owner, 25 Nov, "Use it for now (Recommended)"): the sheet closes and its answers are used for this page's life; the line stays until a save succeeds */
     else UI.unsaved=false;   /* stored: the answers in use are the store's */
     if(medsFact()&&medsSetupOK())medsHoldOff();}
   else if(food){var cur=storeRead();if(cur&&storeTake(cur,!!UI.unsaved,true)===false)return;}   /* nothing changed here: nothing is written; the store is taken in as it is (answers in use that could not be stored stay) */
+  sheetEntryOff();if(food&&blocked()&&!UI.unsaved&&kpFact())kpOff();   /* ticked in My food: the question is answered */
   $("sheet").hidden=true;behind(false);if(SHEETFROM&&SHEETFROM.focus)try{SHEETFROM.focus({preventScroll:true});}catch(e){}SHEETFROM=null;
-  if(fd||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
+  if(fd||kpHeld()||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)closeSheet();});
 /* another tab changed the store or the medicine hold: read it now and redraw. This only makes it sooner: every write, every request and every redraw reads the store first */
-function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
+function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY||e.key===KPKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
 function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell,tap){
@@ -5435,10 +5645,10 @@ function renderSheet(){
     add(row,fix,ok);c.appendChild(row);sh.appendChild(c);return;}
   c.setAttribute("aria-label","My food");
   sheetHead(c,"My food","Done",function(){if(bodyNeed()){var nd=$("body-need"),t=nd&&!nd.hidden?nd:["age","cm","kg"].map(function(k){return $("body-"+k);}).filter(function(i){return i&&i.value&&bodyRead(i.id.slice(5),i.value).good===false;})[0]||nd;if(t){t.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});t.focus({preventScroll:true});}return;}closeSheet();});
-  function again(soft){if(!soft)renderSheet();}
+  function again(soft){foodTick();if(!soft)renderSheet();}
   goalQs(c,again);foodQs(c,again);healthQs(c,again);bodyQs(c,again);
   var dq=el("div","qs data");dq.appendChild(el("h2",null,"Your data"));
-  dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent."));
+  dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent. A random number made on this phone goes with each request, only to count the plates it asks for in a day."));
   dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, your meals from the last few days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
   if(!UI.wipe){var wb=btn("btn danger-link","Remove my data from this phone",null,"wipe");wb.addEventListener("click",function(){UI.wipe=true;renderSheet();var x=$("wipe-keep");if(x)x.focus({preventScroll:true});});dq.appendChild(wb);}
@@ -5446,7 +5656,7 @@ function renderSheet(){
     var kr=el("div","pick-acts"),kp=btn("btn","Keep my data",null,"wipe-keep"),rm=btn("btn danger","Remove my data",null,"wipe-yes");
     kp.addEventListener("click",function(){UI.wipe=false;renderSheet();});
     rm.addEventListener("click",function(){try{var es={e:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:0};   /* a new epoch: every other tab of the page reloads and writes nothing back */
-      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
+      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);localStorage.removeItem(KPKEY);localStorage.removeItem("np6id");sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
     add(kr,kp,rm);cf.appendChild(kr);dq.appendChild(cf);}
   c.appendChild(dq);sh.appendChild(c);bodyGate();if(UI.wipe)setTimeout(function(){var q=$("wipe-q");if(q)q.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});},40);
 }
@@ -5455,7 +5665,7 @@ $("myfood").addEventListener("click",function(){openSheet("food");});
 ["plate","build","rescue"].forEach(function(v){$("tab-"+v).addEventListener("click",function(){show(v);});});
 window.__np6={ev:function(){return EV;},file:function(){return FILE;},plan:function(){return PL;},hooks:function(){return HOOKS;},
   /* read by the safety tests (test/safety/two-tabs.js) under names the minifier keeps, so the same cells run on the served page; each reads, or does what a tap does */
-  t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},ok:function(){return medsSetupOK();},
+  t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},kp:function(){return kpHeld();},ok:function(){return medsSetupOK();},
     prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},heldKeys:function(){return Object.keys(HELD).join();},urgent:function(){return blockedUrgent();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
     snack:function(){/* reads the snack offer at lunch with 40 kcal left, then puts snackRoom back */var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
 render();

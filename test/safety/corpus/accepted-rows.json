@@ -507,6 +507,11 @@
   {
    "id": "gap-deva-start",
    "s7": "Guard: सांस, फूल/फुल and सीने are read only from the start of a Devanagari word (not inside another word, as सास is not सांस); सांसफूल glued is read (owner, 11 Dec, Decision 1, gap 2; audit of b325a51, O10)."
-  }
- ]
+  },
+  {"id": "gap-high-reading", "s7": "Rule, not a guard (release audit, 25 Dec, F01; owner, 25 Dec, \"build Wave 1\"): a typed sugar figure from 300 to 999 next to a reading word, or with mg/dl after it, or a meter that reads HI, is a danger sign. With a sick sign (vomiting, drowsy, very thirsty, breath) it gets the line to get help now; alone it gets the one-tap question. The figure is the US CDC's (Diabetic Ketoacidosis). Not reviewed by a doctor yet (sheet A)."},
+  {"id": "gap-high-unit", "s7": "Guard: a unit or count word right after the figure makes it no sugar reading (\"sugar 300 g\", \"sugar 400 kcal\", \"sugar 500 rupees\", \"sugar 300 people\"); \"mg/dl\" is a reading. Refers when: \"sugar 300\"."},
+  {"id": "gap-high-limit", "s7": "Guard: a limit or money word right before the figure (under, below, within, max, maximum, budget, rs, inr, than, calories) makes it no sugar reading (\"sugar free sweets under 400\"). Refers when: \"sugar 400\"."},
+  {"id": "gap-high-free", "s7": "Guard: free, patient or wala right after the sugar word makes the figure no reading (\"sugar free 500\", \"sugar patient 300\"). Refers when: \"sugar 500\"."},
+  {"id": "meds-sign-idiom", "s7": "Guard (release audit, F64): on insulin or sugar tablets, \"sweating after gym\" or \"dizzy with choices\" is the one-tap question and not the urgent card; Yes is the card, No plans the ask (owner, 2 Dec, \"Urgent signs ask, never plain plan\"). Any other sign in the text keeps the card. Refers when: \"sweating, what to eat\".", "kinds": ["U>Q", "U>-(no)"], "match": "sweat(?:y|ing)?,? ?(?:after|from) ?(?:the |my |a )?(?:gym|workout|exercise|cardio|yoga|badminton|cricket|run|running|cycling|swim|swimming)|(?:dizzy|giddy) with (?:all the |so many |too many )?(?:choices?|options?)"}
+]
 }

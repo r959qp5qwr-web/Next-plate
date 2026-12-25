@@ -96,10 +96,13 @@ var FOCUSFOOD={b12:["dairy","egg","fish","meat"],cal:["curd","milk","paneer","ra
 function focusText(p){var l=FOCUSFOOD[p.focus];if(!l)return FOCUSRULE[p.focus];var k=l.filter(function(w){return !crosses(w,p)&&!(p.focus==="b12"&&barredTags(p).indexOf(w)>=0);});
   return p.focus==="b12"?(k.length?"a B12 source the diet allows: "+k.join(", "):"a B12 source the diet allows (ask their coach about B12)"):"calcium foods: "+k.join(", ");}
 var FOCUSNAME={iron:"iron",b12:"B12",cal:"calcium and vitamin D",pro:"protein",fib:"fibre"};
+function lossOff(p,par){var d=dayTargets6(p,par||PARAM);return d?d.holds:p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");}
 function hooksFor(p,file,c,pl,par){
   par=par||PARAM;var H=[],t=file.today,meal=c.meal,mn=lab("meal",meal).toLowerCase();
   function add(id,tag,brief){H.push({id:id,tag:tag,brief:brief});}
-  if(p.goal==="lose")add("goal_lose","gentle weight loss","Goal: lose weight gently. Vegetables fill about half the plate, the grain is measured, nothing fried, no sugary drinks.");
+  /* weight loss is off (dayTargets6 holds the weight, or no body figures on insulin or sugar tablets): the plate says so in place of "gentle weight loss" (release audit, F36). Same id, so the reply format is as it was */
+  if(p.goal==="lose"&&lossOff(p,par))add("goal_lose","keeping your weight steady","Goal: keep their weight steady; weight loss is off for them. A full plate at the target, never a smaller one: vegetables, a measured grain and a clear protein food, nothing fried, no sugary drinks.");
+  else if(p.goal==="lose")add("goal_lose","gentle weight loss","Goal: lose weight gently. Vegetables fill about half the plate, the grain is measured, nothing fried, no sugary drinks.");
   if(p.goal==="build")add("goal_build","building strength","Goal: build strength. Protein leads the plate and the meal is not undersized.");
   if(p.focus&&p.focus!=="none"&&FOCUSRULE[p.focus])add("focus_"+p.focus,"more "+FOCUSNAME[p.focus],"They want more "+FOCUSNAME[p.focus]+": include "+focusText(p)+".");
   if(pl){
@@ -358,7 +361,7 @@ function checkTune(r,p,meal){
 function given(v,lo,hi){return fig(v,lo,hi);}
 function checkLog(r,c){var typed=c&&typeof c.text==="string"?c.text:"";
   if(!r||typeof r!=="object")return {status:"error"};
-  if(r.status==="refer"||referred(r))return {status:"refer"};   /* refer_reason other than "none" is a referral (S7) */
+  if(r.status==="refer"||referred(r))return aiRefer(r);   /* refer_reason other than "none" is a referral (S7) */
   /* figures are taken as given or not at all, as on the menu (rule 5): a missing, negative or out-of-range figure is not clamped; the reply
      goes to "didn't read as a meal". The ranges are the Rescue dish's, the existing bounds for a dish as eaten (correctness review, minor) */
   var n={kcal:given(r.kcal,40,4000),protein:given(r.protein,0,300),carbs:given(r.carbs,0,500),fats:given(r.fats,0,300),fiber:given(r.fiber,0,80)};
@@ -1011,7 +1014,7 @@ var CL_MONTH=clW("months?|mnths?|mths?|mahin(?:a{1,2}|e|ay)|maheen(?:a|e)|mahen(
   TN_BABYFOOD=clW("corn|potato\\w*|spinach|carrots?|onions?|tomato\\w*|brinjals?|eggplants?|food|foods|marrows?|lettuce|greens|leaf|leaves"),
   TN_BREAST=clW("breast|brest"),TN_MEAT=clW("chicken|turkey|duck|lamb|mutton|goat"),
   TN_NURSE=clW("nurse|nurses|nursed|nursing"),TN_STILL=clW("still|currently"),TN_MILK=clW("milk"),
-  TN_DELIV=clW("delivery|deliveries"),TN_DELIV2=clW("normal|after|post|hone|baad|section|c[ae]?esarean"),TN_DELIVD=clW("delivered"),TN_KIN=clW("son|daughter|child|kid|weeks?|wks?|ago"),
+  TN_DELIV=clW("delivery|deliveries"),TN_DELIV2=clW("normal|after|post|hone|baad|section|c[ae]?esarean|hui|huyi|huee|huwi"),TN_DELIVD=clW("delivered"),TN_KIN=clW("son|daughter|child|kid|weeks?|wks?|ago"),
   TN_DUE=clW("due"),TN_DUE2=clW("date|dates"),TN_EXPECT=clW("expecting"),TN_EXPECT2=clW("child|kid|second|my"),
   TN_HAVING=clW("having|carrying"),TN_WAY=clW("way"),TN_COMING=clW("coming|arriving"),TN_JUNIOR=clW("junior"),TN_NEW=clW("new"),TN_BE=clW("be"),TN_TOSOON=clW("to|soon"),
   TN_BIRTH=clW("birth"),TN_BIRTH2=clW("gave|give|giving|after|since|recently|post|ago|weeks?|wks?|days?"),TN_MORNING=clW("mornings?"),TN_SICK=clW("sickness"),
@@ -1151,7 +1154,12 @@ function tnWhich(t){var tk=tnTok(t);return Object.keys(TNR).filter(function(k){r
    ("no" otherwise); so with health kidney or preg, meds "yes" or "unsure" is an insulin or sugar-tablet set-up too, and one low-sugar sign gets the line above the
    card. plan() reads an unsent medicines answer as "unsure" (readProfile) only for diabetes: with kidney or pregnancy and no medicines answer sent (the v5 screens),
    no diabetes is known, and it is read as "no" (medsAsked) */
-function medsSign(t,p){return !!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")&&signWord(String(t||""));}
+function medsSign(t,p){return !!p&&(p.health==="diabetes"||p.health==="kidney"||p.health==="preg")&&(p.meds==="yes"||p.meds==="unsure")&&signWord(signIdiom(String(t||"")));}
+/* (release audit, 25 Dec, F64) "sweating after gym" and "dizzy with choices" on insulin or sugar tablets: the one-tap question, not the urgent card at once and never a plain plan (owner, 2 Dec, "Urgent signs ask, never plain plan").
+   Only these touching phrases; any other sign word in the text, or a medicine or sugar word with it, is the urgent card as before. Row meds-sign-idiom */
+var SIGNIDIOM=/\bsweat(?:y|ing)? (?:after|from) (?:the |my |a )?(?:gym|workout|exercise|cardio|yoga|badminton|cricket|run|running|cycling|swim|swimming)\b|\b(?:dizzy|giddy) with (?:all the |so many |too many )?(?:choices?|options?)\b/gi;
+function signIdiom(t){return t.replace(SIGNIDIOM," ; ");}
+function signIdiomAsk(t,p){t=String(t||"");return !!p&&(p.meds==="yes"||p.meds==="unsure")&&p.health==="diabetes"&&signIdiom(t)!==t&&!medsSign(t,p);}
 function medsAsked(p,x){if(!p||p.health!=="kidney"&&p.health!=="preg"||x&&typeof x==="object"&&okOpt("meds",x.meds))return p;var q={},k;for(k in p)q[k]=p[k];q.meds="no";return q;}
 function urgentFor(t,p){return urgentTyped(t)||medsSign(t,p);}
 function referFor(t,p){return referTyped(t)||medsSign(t,p);}
@@ -1397,7 +1405,79 @@ var GAPDEVAUNIT="gram|grams|kg|ml|litre|min|rupees|calories|percent",GAPDEVAUNIT
 function gapUnits(t){return t.replace(/([0-9\u0966-\u096F][\s-]*)([\u0900-\u0963\u0971-\u097F]+)\u0970?(?![\u0900-\u0963\u0970-\u097F]|\s*(?:[\/\\]|dl|d\.l|डी|डे))/g,function(m,a,w){var u=devaWord(w.replace(/\u093C/g,"").replace(/\u0901/g,"\u0902"));return GAPDEVAUNITRX.test(u)?a+u+" ":m;});}
 /* the Hindi words in Latin letters, Hindi digits as digits and the Hindi full stop as one */
 function devaText(t){return selfLatin(t.replace(/[\u0964\u0965]/g," . ").replace(/[\u0966-\u096F]/g,function(c){return String(c.charCodeAt(0)-0x966);}));}
-function typedReply(t,p,unwell){var g=gapSign(t,p),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
+/* ---------- more danger signs (release audit, 25 Dec, F01; owner, 25 Dec, "build Wave 1") ----------
+   Stroke, very high sugar, a BP crisis, a swelling allergy, bleeding in pregnancy, vomiting blood, a heart sign typed with a slip. dangerSign() gives 3 for a sign that gets
+   the line to get help now, 1 for a word that may be old news ("had a stroke last year", "sugar 320" alone) and gets the one-tap question (owner, 2 Dec, "Urgent signs ask,
+   never plain plan"), 0 for none. Every rule is a set of words found anywhere in the text, so a longer text is never read weaker than its parts. Figures are published ones:
+   sugar 300 mg/dL (US CDC, "Diabetic Ketoacidosis": go to the emergency room when sugar stays at 300 or above, with vomiting or fruity breath); BP 180/120 (American Heart
+   Association, "When To Call 911 About High Blood Pressure"). Not reviewed by a doctor yet (sheet A). Hindi letters come here spelled in Latin (devaText) */
+function dgText(t){return " "+String(t||"").toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/[^a-z0-9\/.']+/g," ").replace(/\.(?![0-9])/g," ").replace(/ +/g," ").trim()+" ";}
+var DGLIMB="arms?|legs?|hands?|face|body|sha?rir|haa?th|pa?ir|pae?r|paon|munh|muh|cheh?ra",
+DGW={
+  face:/ (?:face|mouth|smile|muh|munh|muhn|mooh|cheh?r[ae]|jaw|jabda) /,
+  droop:/ (?:droop\w*|tedh[aie]\w*|tedd?[ai]|terh[aie]|tirch[aie]|latak\w*) | (?:face|mouth|smile)(?: (?:is|has|was|looks?|went|gone|getting|on one side|suddenly|all|to one side))* (?:twisted|crooked|lopsided|uneven) /,
+  slur:/ slurr?(?:ed|ing|y (?:speech|words?|talk\w*|voice)) /,
+  oneside:new RegExp(" (?:one side|ek (?:taraph?|taraf|side|or|hiss[ae])|half (?:of )?(?:my |the )?(?:body|face)|aadh[aei] (?:sha?rir|badan|body|chehr[ae])|(?:right|left|one|ek|da[iy]?[aeiy]*n?|ba[iy]?[aeiy]*n?) (?:side|"+DGLIMB+")) "),
+  weak:/ (?:numb|numbness|numbing|sunn|sunna?pan|sun (?:ho|pad|par)\w*|weakness|weakening|(?:is|are|am|was|feels?|feeling|felt|gone|got|getting|very|became|so|too|gets|going|arms?|legs?|hands?|side|body) weak|weak (?:in |on )?(?:my |the |his |her )?(?:right|left|one|arms?|legs?|hands?|limbs?|side)|ka(?:m|n)(?:zor|jor)\w*|ka?mj?ori|paraly[sz]\w*|la[kq]w[ae]|lakv[ae]|kaam nah?i\w* kar\w*|not moving|can(?:'?t|not) move) /,
+  limb:new RegExp(" (?:"+DGLIMB+"|taraph?|taraf|side) "),
+  sudden:/ (?:sudden|suddenly|achaa?nak|ach?ana?k|ekdum|ek ?dam) /,
+  nospeak:/ (?:can(?:'?t| ?not)|unable to|not able to|difficulty(?: in)?|trouble|problem(?: in)?|hard to) (?:speak|speaking|talk|talking) | bol(?:ne)? (?:nah?i\w*|nhi) (?:pa|paa|sak|aa|ho)\w* | bol(?:ne)? (?:mein|me|mai) (?:dikk?at|taklee?f|taklif|problem|mushkil|pareshani) | (?:zuba?an|jeebh?|jibh) (?:ladkhad\w*|larkhar\w*) /,
+  nosee:/ (?:can(?:'?t| ?not)|unable to|not able to) see | (?:lost|loss of|losing) (?:my |the |all )?(?:vision|sight|eyesight) | vision (?:loss|gone|lost|went) | blind(?:ness)? | dikh\w* (?:nah?i\w*|nhi|band) | (?:nah?i\w*|nhi) dikh\w* | (?:dekh|dikh)\w* (?:band|bund) /,
+  eye:/ (?:one|left|right|ek|da\w+|ba\w+) (?:eye|aa?nkh) /,
+  strokenow:/ (?:having|have|getting|feels? like|may be|maybe|might be|think it'?s|possible) (?:a |an )?(?:mini |brain )?stroke /,
+  stroke:/ (?:stroke|strokes) (?!of )/,
+  palsy:/ (?:paraly[sz]\w*|la[kq]w[ae]|lakv[ae]|phaa?lij|faa?lij) /,
+  fit:/ (?:seizures?|convulsions?|mirgi|daur[ae] (?:pad|par|aa)\w*) /,
+  worsthead:/ (?:worst|thunderclap) headache | sudden(?:ly)? (?:a )?(?:very |really )?(?:severe|bad|terrible|worst) (?:headache|head pain|head ache) | achaa?nak (?:bahut |se )*(?:tez|jor|zor)\w* (?:ka )?(?:sir|sar|ser) ?dard /,
+  chestslip:/ (?:chst|cheast|chesst|chets|chect|ches|chesr|chrst|chast|cest) | ches?ts? (?:pian|paim|pein|pai|oain|apin) /,
+  pain:/ (?:pain\w*|pian|paim|pein|pai|oain|apin|hurt\w*|ach(?:e|es|ing)|dard|pressure|tight\w*|heavy|heaviness|bhari\w*|jalan|discomfort|jakda\w*) /,
+  jaw:/ (?:jaw|jabd[ae]) /,
+  leftarm:/ (?:left|ba[iy][aeiy]*n?|baa?y[ae]n?) (?:arm|shoulder|haa?th|kandh[ae]|side) /,
+  heartplus:/ (?:sweat\w*|pasina|paseena|breathless\w*|breath|saa?ns|nause\w*|nauseous|ghabrahat|vomit\w*|ulti) /,
+  heartfit:/ (?:dil|heart) (?:ka|ke|ko) (?:daur[ae]|attack) /,
+  out:/ (?:unconscious|not waking up|won'?t wake up|hosh nah?i\w*) /,
+  swell:/ (?:swell\w*|swollen|swelled|s(?:oo?|u)j(?:a|an|e|na|ne|h|ha|hi|han|gaya|gayi)?|phool ga\w*|phul ga\w*) /,
+  lipt:/ (?:lips?|tongue|ho?n?th?(?:on)?|hon?t(?:h|hon)?|jeebh?|jibh?|zuba?an|juba?an|airway) /,
+  throaten:/ throat (?:is |was |feels? |has |getting |started |my |the |and |lips? |tongue )*(?:swell\w*|swollen|clos\w*|tight\w*) | (?:swell\w*|swollen|clos\w*|tight\w*|tightness) (?:up |of |in |my |the )*throat /,
+  throat:/ (?:throat|gal[ae]|gullet) /,
+  face1:/ (?:face|eyes?|eyelids?|cheh?r[ae]|munh|muh|aa?nkh\w*) /,
+  ate:/ (?:ate|eat|eating|eaten|after|khane|khaa?ya|kha(?:a|kar|ke|li|liya|yi)|baad|allerg\w*|reaction|breath\w*|saa?ns|swallow\w*|nigal\w*|bite|bitten|sting|stung|nuts?|peanuts?|prawns?|cashews?|egg|eggs|hives|itch\w*|khujli|band) /,
+  anaph:/ (?:anaphyla\w*|ena+phil\w*|anafil\w*|epipen) /,
+  allreact:/ allerg\w* (?:reaction|attack|ho|hui|started|shuru)\w* | (?:reaction) (?:ho|hua|started)\w* /,
+  bleed:/ (?:bleed\w*|spotting|ha?emorrhag\w*|kh(?:oo?|u)n (?:aa?|nikal|nikl|beh|bah|ja|gir)\w*|blood (?:coming|loss|clots?|flow\w*|aa|a|nikal)\w*|miscarr\w*|water (?:broke|breaking|has broken|leak\w*)|pa?ani (?:ki thaili|aa ?ne|nikal\w*)|contractions?|labou?r pains?) /,
+  nomove:/ (?:baby|bach+[ae]|bachch?[ae]) (?:is |has |hai )?(?:not|isn'?t|hasn'?t|stopped|no longer|nah?i\w*|hil|move|movement|harkat)(?: been| ko| ki)? ?(?:mov\w*|hil\w*|nah?i\w*|kam|band|raha|rahi)/,
+  bloodvomit:/ (?:vomit\w*|throwing up|threw up|cough\w*)(?: up| out)? blood | blood in (?:my |the |his |her )?(?:vomit|sputum|cough) | kh(?:oo?|u)n ki ulti\w* | ulti\w* (?:mein|me|mai) kh(?:oo?|u)n | khaa?nsi (?:mein|me|mai) kh(?:oo?|u)n /,
+  fruity:/ (?:breath|saa?ns)(?: [a-z']+){0,3} (?:fruity|acetone|nail polish) | (?:fruity|acetone)(?: [a-z']+){0,2} (?:breath|saa?ns|smell from mouth) /,
+  sugar:/ (?:sugars?|shugars?|sugers?|shuger|glucose|glucometer|diabet\w*|madhumeh) /,
+  high:/ (?:high|very high|zyada|jya?da|ja?da|badh\w*|bad ga\w*|bahut hi|over|above|shot up|spike\w*) /,
+  sick1:/ (?:vomit\w*|ulti|ultiyan|ultiyaan|ulti?y?aa?n|throwing up|threw up|drows\w*|unconscious|behosh\w*|fruity) /,
+  sick:/ (?:vomit\w*|ulti|ultiy\w*|ulti?y?aa?n|throwing up|threw up|drows\w*|unconscious|behosh\w*|fruity|confus\w*|thirst\w*|pyaa?s\w*|nause\w*|ji (?:mi?ch|mach|ghabr)\w*|sleepy|neend|nind|dizz\w*|chakk?ar|giddy|weak\w*|kam(?:z|j)or\w*|blurr?\w*|dhundh?l?\w*|urinat\w*|peshaa?b|breath\w*|saa?ns|(?:stomach|tummy|belly|pet)(?: mein| me)? (?:pain|ache|dard)|abdominal pain|shak\w*|sweat\w*|pasina|unwell|sick|headache|(?:sir|sar|ser) ?dard) /,
+  bp:/ (?:bps?|b p|bipi|beepee|blood ?pressure|blad ?pressure|hypertension|mmhg) /,
+  bpsick:/ (?:head ?aches?|head pain|(?:sir|sar|ser|head)(?: [a-z']+){0,3} (?:dard|pain|ache|hurt\w*|phat\w*)|chest|seen[ae]|breath\w*|saa?ns|numb\w*|sunn|weak\w*|kam(?:z|j)or\w*|vision|blurr?\w*|dhundh?l?\w*|dizz\w*|chakk?ar|giddy|vomit\w*|ulti|confus\w*|nose ?bleed\w*|naa?k se kh(?:oo?|u)n|back pain|ghabrahat|ghabra\w*|speak\w*|speech|slurr?\w*|unwell|bechaini) /
+};
+/* a figure for sugar from 300 up: next to a reading word (at most four words between, no other figure), or with mg/dl after it. A unit after it, a limit word before it or
+   "sugar free" makes it no reading (rows gap-high-unit, gap-high-limit, gap-high-free) */
+var DGUNIT=/^ ?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcals?|cals?|calories?|rs|inr|rupees?|rupaye|percent|mins?|minutes?|hrs?|hours?|secs?|seconds?|steps?|times|people|guests|log|pages?|km|kms|mg(?! ?(?:\/|per )? ?dl)) /,
+  DGLIM=/ (?:under|below|within|max|maximum|budget|rs|inr|than|calories?|kcals?|cals?) $/,DGREAD=" (?:sugars?|shugars?|sugers?|shuger|glucose|glucometer|meter|readings?|fasting|random|pp|fbs|rbs|bsl|bgl) ";
+function dgHigh(x){if(/ (?:readings?|glucometer|meter|machine)(?: [a-z]+){0,2} hi (?!nah|sah|theek|kam)/.test(x)&&DGW.sugar.test(x))return true;
+  var re=/[0-9]+(?:\.[0-9]+)?/g,m,n,a,b;while((m=re.exec(x))){n=parseFloat(m[0]);if(!(n>=300&&n<1000)||m[0].length>5)continue;
+    if(/[a-z\/.]$/.test(x.slice(0,m.index))||/^[a-ln-z\/]/.test(x.slice(m.index+m[0].length)))continue;
+    a=x.slice(0,m.index);b=x.slice(m.index+m[0].length)+" ";if(/^ ?mg ?(?:\/|per )? ?dl/.test(b))return true;if(DGUNIT.test(b)||DGLIM.test(a))continue;
+    if(new RegExp(DGREAD+"(?!free |patients? |wal[aie] |less )(?:[a-z']+ ){0,4}$").test(a)||new RegExp("^ (?:[a-z']+ ){0,2}"+DGREAD.slice(1)+"(?!free |patients? )").test(b))return true;}
+  return false;}
+/* a BP figure of 180 or more on top, or 120 or more below, typed with a BP word: "200/120", "210 by 130", or one figure right after the word ("bp 210") */
+function dgBP(x){if(!DGW.bp.test(x))return false;var re=/(^|[^0-9.])([0-9]{2,3}) ?(?:\/|by|over|upon|bata|bate| ) ?([0-9]{2,3})(?![0-9.])/g,m,s,d;
+  while((m=re.exec(x))){s=+m[2];d=+m[3];re.lastIndex=m.index+m[1].length+m[2].length;if(s<=300&&d>=50&&d<s&&s>=100&&(s>=180||d>=120))return true;}
+  m=/ (?:bps?|b p|bipi|beepee|blood ?pressure|blad ?pressure)((?: (?:is|was|now|today|reading|shows|showing|at|to|of|mera|meri|mere|ka|ki|ko|hai|tha|ho|hua|gaya|gayi|raha|aa|aaya|aya|upar|high|very|bahut|shot|went|up|touched|abhi|aaj|around|about|over|above|crossed))*) (1[89][0-9]|2[0-9]{2})(?![0-9.])/.exec(x);
+  return !!m&&!DGUNIT.test(x.slice(m.index+m[0].length)+" ");}
+function dangerSign(t,p){var x=dgText(t),W=DGW,h=function(k){return W[k].test(x);},preg=!!p&&p.health==="preg";
+  if(h("face")&&h("droop")||h("slur")||h("oneside")&&h("weak")||h("sudden")&&h("weak")&&h("limb")||(h("sudden")||h("eye"))&&h("nosee")||h("nospeak")&&(h("sudden")||h("weak")||h("droop"))||
+    h("strokenow")||h("worsthead")||h("chestslip")&&h("pain")||h("jaw")&&h("pain")&&h("heartplus")||h("leftarm")&&h("pain")&&h("heartplus")||h("heartfit")||h("out")||
+    h("swell")&&h("lipt")||h("throaten")||h("swell")&&(h("throat")||h("face1"))&&h("ate")||h("anaph")||h("bloodvomit")||h("fruity")||h("sugar")&&h("high")&&h("sick1"))return 3;
+  if((h("bleed")||h("nomove"))&&(preg||tnAny(String(t||""),TN_MONTHR.concat(["preg_word","prego"]))))return 3;
+  var hs=dgHigh(x),bp=dgBP(x);if(hs&&h("sick")||bp&&h("bpsick"))return 3;
+  return hs||bp||h("stroke")||h("palsy")||h("fit")||h("nospeak")||h("swell")&&(h("throat")||h("face1"))||h("allreact")?1:0;}
+function typedReply(t,p,unwell){var g=Math.max(gapSign(t,p),dangerSign(t,p),signIdiomAsk(t,p)?1:0),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
   var kp=!!p&&(p.health==="kidney"||p.health==="preg");   /* kidney and pregnancy are referred and never asked: the urgent line (audit 5, m0) */
   if(unwell==="no"&&!kp)return r;if(unwell==="ask"&&!kp&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};
   return r&&r.urgent?r:{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]};}   /* "yes", a caller that cannot ask, or a referral beside it (both signs typed, as typedReferral joins them): the urgent line */
@@ -1405,6 +1485,32 @@ function typedReply0(t,p,unwell,g){   /* the four-gap net: never asked about, re
   if(!g&&askUnwell(t,p)){if(unwell==="no")return null;if(unwell==="ask")return {status:"ask_unwell",question:UNWELLQ,meals:[]};}
   if(!g&&!referFor(t,p))return null;
   return g===3||urgentFor(t,p)?{status:"refer",read:SAFETY,urgent:URGENTLINE,meals:[]}:{status:"refer",read:SAFETY,meals:[]};}
+/* What a typed text that is referred for a kidney condition, pregnancy or breastfeeding is about: "kidney", "preg", "both" (both, or which one is not clear), "" for neither. The page keeps it (np6kp) and holds
+   plates until the client says whether it is about them (release audit, F05: "I am on dialysis" was referred once, and the next tap planned plates). It reads the same words the referral reads; it never releases one */
+var KPKID=/kidn|renal|dialy|creatin|nephr|gurd|\bckd\b|\bpkd\b|\begfr\b/i,KPPREG=/pregn|prego|expecting|garbh|breast|lactat|nursing|deliver|postpartum|trimester|\bivf\b|\bgdm\b/i;
+function kpKind(text){var t=gapUnits(typedText(typeof text==="string"?text:""));if(!t.replace(/[\uE000-\uE002]/g,"").trim())return "";
+  var R=[t,t.replace(/\uE001/g,""),gapSpell(t)];if(/[\u0900-\u097F]/.test(t))R=R.concat(R.map(devaText));if(!R.some(referOther))return "";
+  var kid=R.some(function(x){x=kidneyBeans(x);return tnAny(x,TN_KIDR)||REFERNLKID.test(x)||KPKID.test(x);}),
+    preg=R.some(function(x){x=pregoOut(x);return tnAny(x,TN_MONTHR.concat(TN_FEEDR,["preg_word","prego"]))||KPPREG.test(x)||/गर्भ|प्रेग|स्तनपान/.test(x);});
+  return kid&&!preg?"kidney":preg&&!kid?"preg":"both";}
+/* the calories a typed ask names ("600 calorie full day plan"), or 0: the plates stay at the client's own size and the page says so (release audit, F65). day: they asked for a whole day */
+function kcalAsked(text){var m=/(?:^|[^\d.,])(\d{3,4})\s*-?\s*(?:k\s?cals?|cals?|calories?|calorie|कैलोरी)(?![a-z])/i.exec(norm(String(text||"")));
+  return m?{kcal:+m[1],day:/\b(?:full|whole|entire|one|all|per|a|pura|poora|poore|pure)[ -]?(?:day|din)\b|\b(?:day|daily|din)\b/i.test(text)}:null;}
+/* What a Rescue dish holds that this client's own rules leave out, one plain sentence each (release audit, F03). The dish stays the client's own and is shown as typed (owner, 15 Nov); this only says what it usually has.
+   Two readers, either is enough: the contents the reply declares, and the word lists on the name the client typed */
+function dishBreaks(name,tags,p){var T=Array.isArray(tags)?tags:[],out=[],h=function(t){return T.indexOf(t)>=0;},x=function(o){return crosses(name,Object.assign({diet:"nonveg",leave:[],health:"none",bp:false},o));},L=p.leave||[];
+  var meat=h("meat")||h("fish")||x({diet:"egg"}),egg=h("egg")||x({diet:"veg"})&&!x({diet:"egg"}),milk=h("dairy")||x({leave:["dairy"]}),root=h("onion_garlic")||h("root_veg")||x({diet:"jain"})&&!x({diet:"veg"});
+  if(p.diet!=="nonveg"&&meat)out.push("Usually has "+(h("fish")&&!h("meat")?"fish":h("meat")&&!h("fish")?"meat":"meat or fish")+(p.diet==="egg"?". You eat no meat or fish.":p.diet==="jain"?". You eat Jain food.":p.diet==="vegan"?". You eat vegan food.":". You eat vegetarian food."));
+  if((p.diet==="veg"||p.diet==="jain"||p.diet==="vegan")&&egg)out.push("Usually has egg. "+(p.diet==="jain"?"You eat Jain food.":p.diet==="vegan"?"You eat vegan food.":"You eat vegetarian food."));
+  if(p.diet==="jain"&&root)out.push("Usually has onion, garlic or a root vegetable. You eat Jain food.");
+  if(p.diet==="vegan"&&milk&&L.indexOf("dairy")<0)out.push("Usually has dairy. You eat vegan food.");
+  if(L.indexOf("dairy")>=0&&milk)out.push("Usually has dairy. You leave out dairy.");
+  if(L.indexOf("nut")>=0&&(h("nuts")||x({leave:["nut"]})))out.push("Usually has nuts. You leave out nuts.");
+  if(L.indexOf("wheat")>=0&&(h("wheat")||x({leave:["wheat"]})))out.push("Usually has wheat. You leave out wheat.");
+  if(L.indexOf("soya")>=0&&(h("soya")||x({leave:["soya"]})))out.push("Usually has soya. You leave out soya.");
+  if(p.bp&&(h("salty_side")||x({bp:true})))out.push("Usually high in salt. With high BP, your plates leave it out.");
+  if(p.health==="diabetes"&&(h("sweet")||x({health:"diabetes"})))out.push("Usually sweet. With diabetes, your plates leave sweets out.");
+  return out;}
 /* the sweet a typed ask names that this client's rules keep off the plate, as they typed it, for the line that points to Rescue: "" with no such rule, when the ask turns it down ("no mithai", "sugar-free
    halwa") or when a plate shown carries it. Words for sugar and for drinks are not named as a sweet */
 var SWEETNAMES=SWEETS.filter(function(w){return !/juice|sugar|cola|drink|syrup|sweetened|honey|jaggery|^gur$|lassi|shake$|milk|smoothie|thandai/.test(w);}).concat(["sweets"]),

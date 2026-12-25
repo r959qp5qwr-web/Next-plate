@@ -6,38 +6,79 @@
    Every meal comes from Gemini (spec D1), in grams and kcal (D3), checked by the same core the page runs (np-core).
    Environment:
      GEMINI_API_KEY   key on a project with billing (paid tier: prompts not used to train)
-     ACCESS_CODE      optional; when set, AI calls need a link ending ?k=<code>
+     ACCESS_CODE      the code in the coach's link (?k=<code> or #k=<code>). Without it no AI call is answered (only a local PAGE_FILE run is let through)
+     ACCESS_CODE_OLD  optional second code that also opens the app: during a change of code, put the old one here, send the new link, then empty this
      DAILY_ASKS       default 150 - AI calls across all clients per day
-     ASKS_PER_PHONE   default 15  - AI calls per client connection per day
+     ASKS_PER_PHONE   default 15  - AI calls per phone per day (a random number the phone made; an older page sends none and is counted by connection)
+     ASKS_PER_NETWORK default 60  - AI calls per internet connection per day, so a family or a clinic on one Wi-Fi fits
      MODEL            default gemini-3.8-flash; FALLBACK_MODEL default gemini-3.6-flash (tried once on 503/429)
      THINKING         optional: minimal, low, medium or high
      PHOTOS           "off" switches menu photos off (default on)
      EVAL_CODE        optional second code for the quality check (eval/): skips the per-phone and daily counters and returns the raw reply
      PAGE_REF         git commit the page is loaded from (GitHub raw); PAGE_PATH the file in the repo (default hosted/v6/index.min.html);
                       PAGE_FILE loads a local file instead (testing)
-   Counters live in memory, so a restart resets them.
+     PAGE_SHA256      optional; the page's SHA-256. When GitHub cannot be reached, the page is taken from a public mirror only if it matches this
+   Counters live in memory, so a restart resets them. A try that brings the client nothing is given back.
    Sent to Google: meal, time, mode, mood, cuisine, appetite, cooking/ordering, oil, plate ratio, meals eaten today, typed words,
    a menu photo when given, diet, region, leave-outs, age, sex, weight, activity, diabetes or high BP if set.
-   Never sent: kidney or pregnancy (fixed referral line, no call), names, phone numbers. */
+   Never sent: kidney or pregnancy (fixed referral line, no call), names, phone numbers, the phone's random number. */
 const env = (k: string, d: string) => (Bun.env[k] ?? "").trim() || d;
 const PAGE_REF = env("PAGE_REF", "main");
 const PAGE_FILE = env("PAGE_FILE", "");
 const PAGE_PATH = env("PAGE_PATH", "hosted/v6/index.min.html");   // the v6 screens are the release target (Codex re-audit B4)
 const PAGE_URL = `https://raw.githubusercontent.com/r959qp5qwr-web/Next-plate/${PAGE_REF}/${PAGE_PATH}`;
-async function loadPage(): Promise<string> {
-  if (PAGE_FILE) return await Bun.file(PAGE_FILE).text();
-  for (let i = 0; i < 5; i++) {
-    try { const r = await fetch(PAGE_URL); if (r.ok) { const t = await r.text(); if (t.includes('<script id="np-core">')) return t; } console.error("page fetch", r.status); }
-    catch (e) { console.error("page fetch failed:", String(e)); }
-    await new Promise(r => setTimeout(r, 1500 * (i + 1)));
-  }
-  throw new Error("could not load the page from " + PAGE_URL);
+const PAGE_SHA = env("PAGE_SHA256", "").toLowerCase();
+const MIRROR = `https://cdn.jsdelivr.net/gh/r959qp5qwr-web/Next-plate@${PAGE_REF}/${PAGE_PATH}`;
+const sha = (t: string | Uint8Array, as: "hex" | "base64") => new Bun.CryptoHasher("sha256").update(t).digest(as);
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+async function getPage(url: string, mustMatch: boolean): Promise<string> {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) { console.error("page fetch", r.status); return ""; }
+    const t = await r.text();
+    if (!t.includes('<script id="np-core">') || (mustMatch && sha(t, "hex") !== PAGE_SHA)) { console.error("page fetch: not the page asked for"); return ""; }
+    return t;
+  } catch (e) { console.error("page fetch failed:", String(e)); return ""; }
 }
-const PAGE: string = await loadPage();
-console.log("page loaded", PAGE_FILE || PAGE_REF, PAGE.length, "bytes");
-/* The option lists, schemas, prompts and checks live once, in the page's np-core script. Run it here too. */
+/* The option lists, schemas, prompts and checks live once, in the page's np-core script. It is run here too, once the page is loaded. */
 declare const KINDS: string[], plan: (kind: string, body: any) => any;
-{ const open = '<script id="np-core">', a = PAGE.indexOf(open) + open.length; (0, eval)(PAGE.slice(a, PAGE.indexOf("</script>", a))); }
+let PAGE = "", HEADERS: Record<string, string> = {};
+const FONTS = new Map<string, Uint8Array>();            // the page's own type files, from hosted/v6/fonts at the same commit
+function openPage(t: string) {
+  const open = '<script id="np-core">', a = t.indexOf(open) + open.length;
+  (0, eval)(t.slice(a, t.indexOf("</script>", a)));
+  // only the page's own scripts run (by their hash), it talks to this site only, and no other site can frame it
+  const own = [...t.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${sha(m[1], "base64")}'`).join(" ");
+  const old = t.includes("fonts.googleapis.com");       // an older page (a rollback) still loads its fonts from Google
+  HEADERS = {
+    "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+    "content-security-policy": `default-src 'none'; script-src ${own}; style-src 'unsafe-inline'${old ? " https://fonts.googleapis.com" : ""}; font-src 'self' data:${old ? " https://fonts.gstatic.com" : ""}; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+    "x-frame-options": "DENY", "strict-transport-security": "max-age=31536000", "permissions-policy": "camera=(), microphone=(), geolocation=()",
+  };
+  PAGE = t;
+  console.log("page loaded", PAGE_FILE || PAGE_REF, t.length, "bytes");
+}
+async function loadFonts() {
+  const names = [...new Set([...PAGE.matchAll(/url\(fonts\/([a-z-]+)\.woff2\)/g)].map(m => m[1]))];
+  const dir = PAGE_FILE ? PAGE_FILE.replace(/[^/]*$/, "") : PAGE_URL.replace(/[^/]*$/, "");
+  for (let i = 0; i < 5; i++) {
+    for (const n of names) if (!FONTS.has(n)) try {
+      if (PAGE_FILE) FONTS.set(n, new Uint8Array(await Bun.file(`${dir}fonts/${n}.woff2`).arrayBuffer()));
+      else { const r = await fetch(`${dir}fonts/${n}.woff2`, { signal: AbortSignal.timeout(20_000) }); if (r.ok) FONTS.set(n, new Uint8Array(await r.arrayBuffer())); }
+    } catch (e) { console.error("font fetch failed:", n, String(e)); }
+    if (names.every(n => FONTS.has(n))) return;
+    await wait(5000 * (i + 1));
+  }
+}
+/* GitHub first, then the mirror (only a copy that matches PAGE_SHA256). If neither answers, the site stays up with a short "starting" page and keeps trying, in place of going down */
+async function load() {
+  for (let i = 0; !PAGE; i++) {
+    const t = PAGE_FILE ? await Bun.file(PAGE_FILE).text() : await getPage(PAGE_URL, false) || (PAGE_SHA ? await getPage(MIRROR, true) : "");
+    if (t) openPage(t); else await wait(Math.min(1500 * (i + 1), 30_000));
+  }
+  void loadFonts();
+}
+if (PAGE_FILE) await load(); else await Promise.race([load(), wait(20_000)]);
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const MODEL = MODELS.includes(env("MODEL", "")) ? env("MODEL", "") : "gemini-3.8-flash";
@@ -45,17 +86,33 @@ const FALLBACK = MODELS.includes(env("FALLBACK_MODEL", "")) ? env("FALLBACK_MODE
 const THINK = ["minimal", "low", "medium", "high"].includes(env("THINKING", "")) ? env("THINKING", "") : "";
 const DAILY = Number(env("DAILY_ASKS", "150"));
 const PER_PHONE = Number(env("ASKS_PER_PHONE", "15"));
-const CODE = env("ACCESS_CODE", "");
+const PER_NET = Number(env("ASKS_PER_NETWORK", "60"));
+const CODES = [env("ACCESS_CODE", ""), env("ACCESS_CODE_OLD", "")].filter(Boolean);
+if (!CODES.length) console.error("no ACCESS_CODE is set:", PAGE_FILE ? "a local run, let through" : "AI calls are refused");
 const KEY = env("GEMINI_API_KEY", "");
 const PHOTOS = env("PHOTOS", "on") !== "off";
 const EVAL = env("EVAL_CODE", "");
 const BASE = env("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com");
 
-const ledger = { day: "", asks: 0, byIp: new Map<string, number>() };
+const MAX_BODY = 32 * 1024, MAX_TEXT = 300;            // the largest request the page makes is a few KB; its longest typed text is 240 letters
+const NO_CREDIT = /credits? (?:is|are) depleted|spend(?:ing)? (?:cap|limit)|BILLING_DISABLED/i;   // Google's own words when the project's credit has run out or its cap is reached; an ordinary "too many requests" also names billing and is not one
+let credit = true;
+const ledger = { day: "", asks: 0, byIp: new Map<string, number>() };   // byIp holds phones ("p:") and connections ("n:")
+const spent = (k: string) => ledger.byIp.get(k) ?? 0;
+const add = (k: string, w: number) => ledger.byIp.set(k, Math.max(0, spent(k) + w));
+/* a string longer than the page can send, anywhere in the request */
+const tooLong = (v: any, d = 0): boolean => typeof v === "string" ? v.length > MAX_TEXT : d > 8 ? true : !!v && typeof v === "object" && Object.values(v).some(x => tooLong(x, d + 1));
+/* the connection: the address the host's own proxy writes. One home or phone holds a whole IPv6 /64, so those count as one */
+function netOf(req: Request, own: string): string {
+  const x = (req.headers.get("x-real-ip") ?? "").trim() || (req.headers.get("x-forwarded-for") ?? "").split(",").pop()!.trim() || own;
+  if (!x.includes(":") || x.includes(".")) return x;
+  const [l, h = ""] = x.toLowerCase().split("::"), a = l.split(":").filter(Boolean), b = h.split(":").filter(Boolean);
+  return [...a, ...(x.includes("::") ? Array(Math.max(0, 8 - a.length - b.length)).fill("0") : []), ...b].slice(0, 4).join(":");
+}
 function roll() { const d = new Date().toISOString().slice(0, 10); if (ledger.day !== d) { ledger.day = d; ledger.asks = 0; ledger.byIp.clear(); } }
 const json = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-async function gemini(prompt: string, schema: any, image: string | null, signal: AbortSignal): Promise<{ ok: true; data: any } | { ok: false; code: string; status: number }> {
+async function gemini(prompt: string, schema: any, image: string | null, signal: AbortSignal): Promise<{ ok: true; data: any } | { ok: false; code: string; status: number; free: boolean }> {
   const parts: any[] = [{ text: prompt }];
   if (image) parts.push({ inline_data: { mime_type: "image/jpeg", data: image } });
   const payload = {
@@ -68,23 +125,34 @@ async function gemini(prompt: string, schema: any, image: string | null, signal:
       up = await fetch(`${BASE}/v1beta/models/${m}:generateContent`, {
         method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": KEY }, body: JSON.stringify(payload), signal });
       if (up.status !== 503 && up.status !== 429) break;
-      console.error("gemini busy:", up.status, m); await up.text().catch(() => "");
-      await new Promise(r => setTimeout(r, 1200));
+      const why = await up.text().catch(() => "");
+      if (NO_CREDIT.test(why)) { credit = false; console.error("GOOGLE CREDIT HAS RUN OUT: add credit in AI Studio. No plate can be planned until then."); return { ok: false, code: "not_set_up", status: 503, free: true }; }
+      console.error("gemini busy:", up.status, m); up = new Response(why, { status: up.status });
+      await wait(1200);
     }
-  } catch (e) { console.error("gemini fetch failed:", String(e)); return { ok: false, code: "upstream_error", status: 502 }; }
+  } catch (e) { console.error("gemini fetch failed:", String(e)); return { ok: false, code: "upstream_error", status: 502, free: false }; }
   const body = await up.text().catch(() => "");
-  if (!up.ok) { console.error("gemini error:", up.status, body.slice(0, 400)); return { ok: false, code: up.status === 429 ? "busy" : "upstream_error", status: up.status === 429 ? 429 : 502 }; }
-  let j: any; try { j = JSON.parse(body); } catch { return { ok: false, code: "upstream_error", status: 502 }; }
+  if (!up.ok) {
+    console.error("gemini error:", up.status, body.slice(0, 400));
+    if (NO_CREDIT.test(body)) { credit = false; return { ok: false, code: "not_set_up", status: 503, free: true }; }
+    return { ok: false, code: up.status === 429 || up.status === 503 ? "busy" : "upstream_error", status: up.status === 429 || up.status === 503 ? 429 : 502, free: true };
+  }
+  credit = true;
+  let j: any; try { j = JSON.parse(body); } catch { return { ok: false, code: "upstream_error", status: 502, free: false }; }
   const c = j?.candidates?.[0], text = (c?.content?.parts ?? []).filter((p: any) => typeof p?.text === "string" && !p.thought).map((p: any) => p.text).join("");
   if (j?.usageMetadata) console.log("usage", JSON.stringify(j.usageMetadata), c?.finishReason);
-  try { return { ok: true, data: JSON.parse(text) }; } catch { console.error("unparsed reply", c?.finishReason, text.slice(0, 200)); return { ok: false, code: "unparsed", status: 502 }; }
+  try { return { ok: true, data: JSON.parse(text) }; } catch { console.error("unparsed reply", c?.finishReason, text.length, "letters"); return { ok: false, code: "unparsed", status: 502, free: false }; }   // the length only: the words can name a dish or a condition
 }
 
 async function handle(kind: string, req: Request, ip: string) {
+  if (!PAGE) return json(503, { code: "busy" });
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return json(413, { code: "bad_request" });
   let body: any;
-  try { body = await req.json(); } catch { return json(400, { code: "bad_request" }); }
+  try { const raw = await req.text(); if (raw.length > MAX_BODY) return json(413, { code: "bad_request" }); body = JSON.parse(raw); } catch { return json(400, { code: "bad_request" }); }
   const isEval = !!EVAL && body?.key === EVAL;
-  if (CODE && body?.key !== CODE && !isEval) return json(401, { code: "bad_key" });
+  if (!isEval && !CODES.length && !PAGE_FILE) return json(503, { code: "not_set_up" });
+  if (!isEval && CODES.length && !CODES.includes(body?.key)) return json(401, { code: "bad_key" });
+  if (tooLong(body)) return json(400, { code: "bad_request" });
   const pl = plan(kind, body);                       // the core validates the request and builds the prompt
   if (pl.error) return json(400, { code: pl.error });
   if (pl.reply) return json(200, pl.reply);          // answered without the model (referral states)
@@ -95,35 +163,45 @@ async function handle(kind: string, req: Request, ip: string) {
     if (body.image.length > 1_600_000 || !/^[A-Za-z0-9+/=]+$/.test(body.image)) return json(400, { code: "bad_image" });
     image = body.image;
   }
+  // Counted per phone (its random number) and per connection. The phone's number can be made up, so the connection's count and the day's count still hold.
+  const phone = typeof body?.phone === "string" && /^[a-z0-9]{12,40}$/.test(body.phone) ? "p:" + body.phone : "", net = "n:" + ip;
+  const w = typeof pl.weight === "number" ? pl.weight : 1;        // small follow-ups (one-tap changes, a logged meal) use a quarter of an ask
   if (!isEval) {
     roll();
     if (ledger.asks >= DAILY) return json(429, { code: "limit_day" });
-    const mine = ledger.byIp.get(ip) ?? 0;
-    if (mine >= PER_PHONE) return json(429, { code: "limit_ip" });
-    const w = typeof pl.weight === "number" ? pl.weight : 1;      // small follow-ups (one-tap changes, a logged meal) use a quarter of an ask
-    ledger.asks += w; ledger.byIp.set(ip, mine + w);
+    if (phone && spent(phone) >= PER_PHONE) return json(429, { code: "limit_day" });   // the words the page shows for it: "You have used today's new plates"
+    if (spent(net) >= (phone ? PER_NET : PER_PHONE)) return json(429, { code: "limit_ip" });
+    ledger.asks += w; add(net, w); if (phone) add(phone, w);
   }
+  const day = ledger.day;
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90_000);
   req.signal.addEventListener("abort", () => ctrl.abort());
   const t0 = Date.now();
   const r = await gemini(pl.prompt, pl.schema, image, ctrl.signal);
   clearTimeout(timer);
-  if (!r.ok) return json(r.status, { code: r.code });
+  if (!r.ok) {
+    // the client got nothing, so the try is given back, unless the phone itself broke off. The day's count goes back only when Google did not run (nothing was paid for)
+    if (!isEval && ledger.day === day && !req.signal.aborted) { add(net, -w); if (phone) add(phone, -w); if (r.free) ledger.asks = Math.max(0, ledger.asks - w); }
+    return json(r.status, { code: r.code });
+  }
   const out = pl.check(r.data);
   console.log(kind, out.status, out.meals ? out.meals.length : "", JSON.stringify(out.dropped || {}), Date.now() - t0, "ms");
   return json(200, isEval ? { ...out, raw: r.data, prompt: pl.prompt, ms: Date.now() - t0 } : out);
 }
 
+const STARTING = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60"><title>Next Plate</title><body style="margin:0;padding:40px 24px;background:#F2ECE1;color:#1D1A16;font:18px/27px Georgia,serif"><p>Next Plate is starting. This page opens by itself in a minute or two.</p></body></html>';
 Bun.serve({
   port: Number(env("PORT", "3000")),
   idleTimeout: 120,
+  maxRequestBodySize: 2 * MAX_BODY,
   async fetch(req, srv) {
     const url = new URL(req.url);
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || srv.requestIP(req)?.address || "?";
-    if (req.method === "POST" && url.pathname.startsWith("/api/")) { const kind = url.pathname.slice(5); if (KINDS.includes(kind)) return handle(kind, req, ip); }
-    if (req.method === "GET" && url.pathname === "/health") return json(200, { ok: true, model: MODEL, ai: !!KEY, page: PAGE_FILE ? "file" : PAGE_REF });
+    if (req.method === "POST" && url.pathname.startsWith("/api/")) { const kind = url.pathname.slice(5); if (!PAGE || KINDS.includes(kind)) return handle(kind, req, netOf(req, srv.requestIP(req)?.address || "?")); }
+    if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, page: PAGE_FILE ? "file" : PAGE_REF });
+    const font = req.method === "GET" && /^\/fonts\/([a-z-]+)\.woff2$/.exec(url.pathname);
+    if (font && FONTS.has(font[1])) return new Response(FONTS.get(font[1])!, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
-      return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" } });
+      return PAGE ? new Response(PAGE, { headers: HEADERS }) : new Response(STARTING, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "60" } });
     return new Response("Not found", { status: 404 });
   },
 });

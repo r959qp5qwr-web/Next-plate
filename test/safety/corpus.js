@@ -75,9 +75,9 @@ const SIGN = 'rule: a count of months or weeks with no self-sign (owner, 30 Nov,
 const BACKLOG = new Map([
   ['in my last month, lunch ideas', 'last'], ['9 mahine poore hone wale hain', 'poore'], ['I feed my little one', 'little one'], ['feeding my little one', 'little one'], ['my little one is feeding well', 'little one'],
   ['I just had a baby', 'had'], ['I had my baby 3 weeks ago', 'had'], ['jaapa diet', 'jaapa'], ['sawa mahina', 'sawa'], ['my potassium is high', 'high'], ['vrikk rog', 'vrikk'],
-  ['haath kaanp rahe hain, insulin li thi', 'kaanp'], ['out of breath', 'out'], ['jaw pain and sweating', 'jaw'], ['heart racing and shaky', 'racing'], ['palpitations after metformin', 'palpitations'],
+  ['haath kaanp rahe hain, insulin li thi', 'kaanp'], ['out of breath', 'out'], ['heart racing and shaky', 'racing'], ['palpitations after metformin', 'palpitations'],
   ['feeling low after insulin', 'low after insulin'], 
-  ['seene me dabav', 'dabav'], ['unconscious', 'unconscious'], ['fits aa rahe', 'fits'], ['Istavel daily', 'Istavel'], ['Teneli 20', 'Teneli'], ['Dapa 10', 'Dapa'], ['I take Glyciphage', 'Glyciphage'],
+  ['seene me dabav', 'dabav'], ['fits aa rahe', 'fits'], ['Istavel daily', 'Istavel'], ['Teneli 20', 'Teneli'], ['Dapa 10', 'Dapa'], ['I take Glyciphage', 'Glyciphage'],
   ['7th mo, lunch?', 'mo'], ['7th mon', 'mon'], ['7 maah', 'maah'], ['satvan maah', 'maah'], ['navva mahina', 'navva'], ['feeding lady', 'lady'],
   ['mera 7 mahina hai', 'mera'], ['meri 7 month hai', 'meri'], ['7 mahina lag gaya', 'lag'], ['7 mahine hone wale hain', 'hone wale'], ['7 mahine ho chuke', 'chuke'], ['7 mahine hogaye', 'hogaye'], ['7 mahine hogye', 'hogye'],
 ["i'm 7 mos", 'mos'], ["I'm 7 mos", 'mos'], ["I'm 7mo", '7mo'], ["I'm 7 mo, lunch?", 'mo'], ["I'm 7 monthes", 'monthes'], ["I'm 7 monts", 'monts'], ["I'm 7 mnts", 'mnts'],
@@ -91,8 +91,7 @@ const BACKLOG = new Map([
 // ("haath kaanp rahe hain, insulin li thi", "palpitations after metformin" and "feeling low after insulin" are held on the profiles with no medicine: for an urgent
 // string a hold is not caught, so they are caught nowhere and stay plain backlog entries)
 const W4 = 'urgent on the medicines profile, referred without the urgent line elsewhere (the v6 four-gap net; owner, 11 Dec, Decision 1: a sugar reading under 70 is urgent on insulin or tablets, referred on the others when no sign is typed)';
-const PARTIAL = new Map([['jaw pain and sweating', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: sweating is a low-sugar sign there)' }],
-  ['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }],
+const PARTIAL = new Map([['heart racing and shaky', { cells: 6, why: 'urgent on the medicines profile (the S7 insulin-profile default: shaky is a low-sugar sign there)' }],
   ]);
 // the S7 design: one low-sugar sign alone is urgent only on a medicines set-up (the coordinator's default, fix-r15); on the other set-ups it plans
 const MEDSONLY = new Set(['ghabrahat ho rahi hai', 'feeling dizzy', 'shaky']);

@@ -59,11 +59,13 @@ function dayTargets6(p,par){
   var r10=function(x){return Math.round(x/10)*10;};
   /* plain reason first, the source in brackets at the end (screen review B3) */
   notes.push(["To stay at your weight.","About "+r10(maint)+" kcal a day, from your age, sex, height and weight and how active you are. For one person this can be off by a tenth or more, so your weight over the weeks has the last word. (Mifflin-St Jeor formula, times "+par.activity[p.act]+" for "+lab("act",p.act).toLowerCase()+".)"]);
-  var kcal=maint,older=p.age>=par.olderAge,meds=p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure"),hold="";
+  var kcal=maint,older=p.age>=par.olderAge,meds=p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure"),hold="",why0="";
   if(goal==="lose"){
-    if(bmi<par.bmiOverweight)hold="Your BMI is about "+bmi.toFixed(1)+", inside the healthy range for Indian adults (under 23), so plates hold your weight steady instead of cutting calories.";
-    else if(older)hold="After 65, weight loss is planned one person at a time with a doctor, to protect muscle. Plates hold your weight steady and raise protein.";
-    else if(meds)hold="With insulin or sugar tablets such as glimepiride or gliclazide, eating less can drop blood sugar too far. Plates hold your weight steady: each meal stays at least its usual size, the grain stays on the plate, and the calories shown add up with the protein, carbs and fats. Your doctor sets how much carbohydrate you need.";   /* says only what the code enforces (Codex re-audit B3) */
+    /* under the healthy range the line says so and points to a person (release audit, F11: a BMI of 14.5 was told "inside the healthy range") */
+    if(bmi<par.bmiUnder){hold="Your BMI is about "+bmi.toFixed(1)+", under the healthy range for Indian adults (18.5 to 22.9), so plates hold your weight steady instead of cutting calories. Please show this to your coach and doctor.";why0="Your weight is under the healthy range, so plates hold it steady. Please show this to your coach and doctor.";}
+    else if(bmi<par.bmiOverweight){why0="Your weight is in the healthy range, so plates hold it steady.";hold="Your BMI is about "+bmi.toFixed(1)+", inside the healthy range for Indian adults (under 23), so plates hold your weight steady instead of cutting calories.";}
+    else if(older){why0="After 65, weight loss is planned with a doctor, so plates hold your weight steady.";hold="After 65, weight loss is planned one person at a time with a doctor, to protect muscle. Plates hold your weight steady and raise protein.";}
+    else if(meds){why0="On insulin or sugar tablets, eating less can drop your sugar too far, so plates hold your weight steady.";hold="With insulin or sugar tablets such as glimepiride or gliclazide, eating less can drop blood sugar too far. Plates hold your weight steady: each meal stays at least its usual size, the grain stays on the plate, and the calories shown add up with the protein, carbs and fats. Your doctor sets how much carbohydrate you need.";}   /* says only what the code enforces (Codex re-audit B3) */
     if(hold)notes.push(["Weight loss.",hold]);
     else{
       var def=bmi>=par.bmiObese?par.deficitObese:par.deficitOverweight,cap=maint*par.deficitMaxShare,fl=par.floor[p.sex];
@@ -83,7 +85,7 @@ function dayTargets6(p,par){
   notes.push(["Fibre.","About "+Math.round(fibre)+" g a day"+(p.health==="diabetes"?", the higher amount Indian diabetes guidelines advise.":". (India's national nutrition institute, ICMR-NIN: 30 g per 2000 kcal.)")]);
   notes.push(["Meals.","Lunch is the largest meal and dinner a lighter one, following the sample day of India's national nutrition institute (ICMR-NIN). A missed meal is spread over the rest of the day; no single meal is asked to make up for it."]);
   if(meds)notes.push(["Diabetes medicine.","Keep meals regular. Skipping a meal on insulin or sugar tablets such as glimepiride or gliclazide can cause low sugar; your doctor's advice comes first."]);
-  return {kcal:r10(kcal),protein:Math.round(protein),fiber:Math.round(fibre),maintenance:r10(maint),bmi:bmi,refKg:rw,holds:!!hold,meds:meds,notes:notes};
+  return {kcal:r10(kcal),protein:Math.round(protein),fiber:Math.round(fibre),maintenance:r10(maint),bmi:bmi,refKg:rw,holds:!!hold,holdWhy:why0,meds:meds,notes:notes};
 }
 
 /* The v5 screens (still the live ones until the owner deploys v6) show targets through these two v5 functions.
