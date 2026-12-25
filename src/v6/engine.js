@@ -1458,7 +1458,7 @@ DGW={
 /* a figure for sugar from 300 up: next to a reading word (at most four words between, no other figure), or with mg/dl after it. A unit after it, a limit word before it or
    "sugar free" makes it no reading (rows gap-high-unit, gap-high-limit, gap-high-free) */
 var DGUNIT=/^ ?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcals?|cals?|calories?|rs|inr|rupees?|rupaye|percent|mins?|minutes?|hrs?|hours?|secs?|seconds?|steps?|times|people|guests|log|pages?|km|kms|mg(?! ?(?:\/|per )? ?dl)) /,
-  DGLIM=/ (?:under|below|within|max|maximum|budget|rs|inr|than|calories?|kcals?|cals?) $/,DGREAD=" (?:sugars?|shugars?|sugers?|shuger|glucose|glucometer|meter|readings?|fasting|random|pp|fbs|rbs|bsl|bgl) ";
+  DGLIM=/ (?:under|below|within|max|maximum|budget|rs|inr|than|calories?|kcals?|cals?) $/,DGREAD=" (?:sugars?|shugars?|sugers?|shuger|glucose|glucometer|meter|readings?|fasting|random|pp|fbs|rbs|ppbs|ppbg|fbg|rbg|bsl|bgl) ";
 function dgHigh(x){if(/ (?:readings?|glucometer|meter|machine)(?: [a-z]+){0,2} hi (?!nah|sah|theek|kam)/.test(x)&&DGW.sugar.test(x))return true;
   var re=/[0-9]+(?:\.[0-9]+)?/g,m,n,a,b;while((m=re.exec(x))){n=parseFloat(m[0]);if(!(n>=300&&n<1000)||m[0].length>5)continue;
     if(/[a-z\/.]$/.test(x.slice(0,m.index))||/^[a-ln-z\/]/.test(x.slice(m.index+m[0].length)))continue;
