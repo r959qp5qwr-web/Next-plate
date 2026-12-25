@@ -1,0 +1,3217 @@
+[
+ {
+  "id": "01-diabetes-dinner",
+  "http": 200,
+  "ms": 7414,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Soya Chunks Curry with whole wheat phulka",
+     "subtitle": "Soya Chunks Curry, whole wheat phulka, stir fried bhindi, cucumber and tomato kachumber",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Soya Chunks Curry",
+       "grams": 160,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Whole Wheat Phulka",
+       "grams": 35,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Stir Fried Bhindi",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Cucumber and Tomato Kachumber",
+       "grams": 90,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 346,
+     "protein": 24,
+     "carbs": 44,
+     "fats": 8,
+     "fiber": 10,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Whole Wheat Phulka",
+      "made_of": "whole wheat",
+      "grams": 35
+     },
+     "contains": [
+      "soya",
+      "onion_garlic",
+      "root_veg",
+      "wheat",
+      "grain",
+      "plain"
+     ],
+     "planned": [
+      "goal_lose",
+      "diabetes_grain"
+     ],
+     "forYou": "Planned around gentle weight loss. Your dinner should carry about 340 kcal and 23 g protein; this plate gives about 346 kcal and 24 g. The grain stays: about 35 g of whole wheat phulka.",
+     "taste": [
+      "savory",
+      "tangy",
+      "tender"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Paneer Palak Bhurji with jowar roti",
+     "subtitle": "Paneer Palak Bhurji, jowar roti, steamed french beans and sliced radish",
+     "cuisine": "",
+     "minutes": 20,
+     "items": [
+      {
+       "food": "Paneer Palak Bhurji",
+       "grams": 170,
+       "group": "protein",
+       "contains": [
+        "dairy",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Jowar Roti",
+       "grams": 40,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Steamed French Beans",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Sliced Radish",
+       "grams": 60,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 352,
+     "protein": 23,
+     "carbs": 35,
+     "fats": 13,
+     "fiber": 9,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Jowar Roti",
+      "made_of": "jowar",
+      "grams": 40
+     },
+     "contains": [
+      "dairy",
+      "onion_garlic",
+      "root_veg",
+      "grain",
+      "plain"
+     ],
+     "planned": [
+      "goal_lose",
+      "diabetes_grain"
+     ],
+     "forYou": "Planned around gentle weight loss. Your dinner should carry about 340 kcal and 23 g protein; this plate gives about 352 kcal and 23 g. The grain stays: about 40 g of jowar roti.",
+     "taste": [
+      "mild",
+      "soft"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Thick Moong Dal with boiled brown rice",
+     "subtitle": "Thick Moong Dal, boiled brown rice, plain chaas and spiced lauki sabzi",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Thick Moong Dal",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Boiled Brown Rice",
+       "grams": 70,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Plain Chaas",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Spiced Lauki Sabzi",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      }
+     ],
+     "kcal": 348,
+     "protein": 23,
+     "carbs": 52,
+     "fats": 5,
+     "fiber": 10,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Boiled Brown Rice",
+      "made_of": "brown rice",
+      "grams": 70
+     },
+     "contains": [
+      "onion_garlic",
+      "root_veg",
+      "grain",
+      "dairy"
+     ],
+     "planned": [
+      "goal_lose",
+      "diabetes_grain"
+     ],
+     "forYou": "Planned around gentle weight loss. Your dinner should carry about 340 kcal and 23 g protein; this plate gives about 348 kcal and 23 g. The grain stays: about 70 g of boiled brown rice.",
+     "taste": [
+      "comforting",
+      "warm"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "goal_lose": "gentle weight loss",
+    "diabetes_grain": "the grain stays (diabetes)"
+   },
+   "ms": 7190
+  }
+ },
+ {
+  "id": "02-diabetes-tablets-lunch",
+  "http": 200,
+  "ms": 8424,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Paneer bhurji with whole wheat phulka",
+     "subtitle": "Paneer bhurji, whole wheat phulka, yellow moong dal, stir fried french beans and carrots and cucumber tomato salad",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Paneer bhurji",
+       "grams": 160,
+       "group": "protein",
+       "contains": [
+        "dairy",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Whole wheat phulka",
+       "grams": 100,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Yellow moong dal",
+       "grams": 150,
+       "group": "protein",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Stir fried french beans and carrots",
+       "grams": 140,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Cucumber tomato salad",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 738,
+     "protein": 33,
+     "carbs": 82,
+     "fats": 31,
+     "fiber": 14,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Whole wheat phulka",
+      "made_of": "whole wheat",
+      "grams": 100
+     },
+     "contains": [
+      "dairy",
+      "wheat",
+      "grain",
+      "onion_garlic",
+      "root_veg"
+     ],
+     "planned": [
+      "goal_lose",
+      "steady_carbs",
+      "diabetes_grain"
+     ],
+     "forYou": "Planned around gentle weight loss. Your lunch should carry about 720 kcal and 20 g protein; this plate gives about 738 kcal and 33 g. The grain stays: about 100 g of whole wheat phulka.",
+     "taste": [
+      "savoury",
+      "tender"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Rajma curry with cooked brown rice",
+     "subtitle": "Rajma curry, cooked brown rice, plain low fat curd, sauteed spinach and mixed greens salad",
+     "cuisine": "",
+     "minutes": 35,
+     "items": [
+      {
+       "food": "Rajma curry",
+       "grams": 250,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Cooked brown rice",
+       "grams": 180,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Plain low fat curd",
+       "grams": 150,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Sauteed spinach",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Mixed greens salad",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 725,
+     "protein": 27,
+     "carbs": 115,
+     "fats": 17,
+     "fiber": 16,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Cooked brown rice",
+      "made_of": "brown rice",
+      "grams": 180
+     },
+     "contains": [
+      "onion_garlic",
+      "root_veg",
+      "grain",
+      "dairy"
+     ],
+     "planned": [
+      "goal_lose",
+      "steady_carbs",
+      "diabetes_grain"
+     ],
+     "forYou": "Planned around gentle weight loss. Your lunch should carry about 720 kcal and 20 g protein; this plate gives about 725 kcal and 27 g. The grain stays: about 180 g of cooked brown rice.",
+     "taste": [
+      "tangy",
+      "warm",
+      "hearty"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Tofu matar curry with jowar roti",
+     "subtitle": "Tofu matar curry, jowar roti, toor dal tadka, spiced bhindi sabzi, cabbage and carrot slaw",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Tofu matar curry",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Jowar roti",
+       "grams": 120,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Toor dal tadka",
+       "grams": 150,
+       "group": "protein",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Spiced bhindi sabzi",
+       "grams": 130,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Cabbage and carrot slaw",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 742,
+     "protein": 34,
+     "carbs": 94,
+     "fats": 23,
+     "fiber": 18,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Jowar roti",
+      "made_of": "jowar",
+      "grams": 120
+     },
+     "contains": [
+      "soya",
+      "grain",
+      "onion_garlic",
+      "root_veg"
+     ],
+     "planned": [
+      "goal_lose",
+      "steady_carbs",
+      "diabetes_grain"
+     ],
+     "forYou": "Planned around gentle weight loss. Your lunch should carry about 720 kcal and 20 g protein; this plate gives about 742 kcal and 34 g. The grain stays: about 120 g of jowar roti.",
+     "taste": [
+      "peppery",
+      "earthy"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "goal_lose": "gentle weight loss",
+    "steady_carbs": "steady grain (diabetes medicine)",
+    "diabetes_grain": "the grain stays (diabetes)"
+   },
+   "ms": 8234
+  }
+ },
+ {
+  "id": "03-jain-lunch",
+  "http": 200,
+  "ms": 7392,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Jain Paneer Bhurji with jowar roti",
+     "subtitle": "Jain Paneer Bhurji, yellow moong dal, jowar roti, steamed dudhi sabzi and plain curd",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Jain Paneer Bhurji",
+       "grams": 130,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Yellow Moong Dal",
+       "grams": 160,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Jowar Roti",
+       "grams": 90,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Steamed Dudhi Sabzi",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Plain Curd",
+       "grams": 100,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      }
+     ],
+     "kcal": 650,
+     "protein": 28,
+     "carbs": 64,
+     "fats": 31,
+     "fiber": 10,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Jowar Roti",
+      "made_of": "jowar",
+      "grams": 90
+     },
+     "contains": [
+      "dairy",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your lunch should carry about 660 kcal and 20 g protein; this plate gives about 650 kcal and 28 g.",
+     "taste": [
+      "savory",
+      "comforting",
+      "soft"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Gujarati Kadhi with moong dal khichdi",
+     "subtitle": "Gujarati Kadhi, moong dal khichdi, stir fried bhindi, roasted urad papad and cucumber tomato salad",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Gujarati Kadhi",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Moong Dal Khichdi",
+       "grams": 220,
+       "group": "carbs",
+       "contains": [
+        "grain",
+        "dairy"
+       ]
+      },
+      {
+       "food": "Stir Fried Bhindi",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Roasted Urad Papad",
+       "grams": 15,
+       "group": "other",
+       "contains": [
+        "salty_side"
+       ]
+      },
+      {
+       "food": "Cucumber Tomato Salad",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 635,
+     "protein": 22,
+     "carbs": 82,
+     "fats": 23,
+     "fiber": 9,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Moong Dal Khichdi",
+      "made_of": "rice",
+      "grams": 220
+     },
+     "contains": [
+      "dairy",
+      "grain",
+      "salty_side"
+     ],
+     "planned": [],
+     "forYou": "Your lunch should carry about 660 kcal and 20 g protein; this plate gives about 635 kcal and 22 g.",
+     "taste": [
+      "tangy",
+      "warm",
+      "mild"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Maharashtrian Chana Usal with bajra bhakri",
+     "subtitle": "Maharashtrian Chana Usal, bajra bhakri, ridge gourd sabzi, fresh chaas and ghee",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Maharashtrian Chana Usal",
+       "grams": 180,
+       "group": "protein",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Bajra Bhakri",
+       "grams": 100,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Ridge Gourd Sabzi",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Fresh Chaas",
+       "grams": 200,
+       "group": "other",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Ghee",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "dairy"
+       ]
+      }
+     ],
+     "kcal": 645,
+     "protein": 24,
+     "carbs": 86,
+     "fats": 21,
+     "fiber": 15,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Bajra Bhakri",
+      "made_of": "bajra",
+      "grams": 100
+     },
+     "contains": [
+      "grain",
+      "dairy"
+     ],
+     "planned": [],
+     "forYou": "Your lunch should carry about 660 kcal and 20 g protein; this plate gives about 645 kcal and 24 g.",
+     "taste": [],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {},
+   "ms": 7239
+  }
+ },
+ {
+  "id": "04-vegan-no-nuts",
+  "http": 200,
+  "ms": 7110,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Moong dal cheela with mint coriander chutney",
+     "subtitle": "Moong dal cheela, tofu bhurji filling, stir fried spinach and mint coriander chutney",
+     "cuisine": "",
+     "minutes": 20,
+     "items": [
+      {
+       "food": "Moong dal cheela",
+       "grams": 160,
+       "group": "protein",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Tofu bhurji filling",
+       "grams": 120,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Stir fried spinach",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Mint coriander chutney",
+       "grams": 30,
+       "group": "other",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 445,
+     "protein": 24,
+     "carbs": 44,
+     "fats": 19,
+     "fiber": 10,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "soya",
+      "onion_garlic",
+      "root_veg"
+     ],
+     "planned": [],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 445 kcal and 24 g.",
+     "taste": [
+      "savory",
+      "tangy",
+      "warm"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Soya chunk curry with phulka",
+     "subtitle": "Soya chunk curry, phulka, cucumber tomato kachumber and mustard oil tadka",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Soya chunk curry",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Phulka",
+       "grams": 60,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Cucumber tomato kachumber",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Mustard oil tadka",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 455,
+     "protein": 27,
+     "carbs": 55,
+     "fats": 14,
+     "fiber": 11,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Phulka",
+      "made_of": "whole wheat",
+      "grams": 60
+     },
+     "contains": [
+      "soya",
+      "onion_garlic",
+      "root_veg",
+      "wheat",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 455 kcal and 27 g.",
+     "taste": [
+      "spicy",
+      "fresh",
+      "earthy"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Boiled kala chana chaat with steamed foxtail millet",
+     "subtitle": "Boiled kala chana chaat, steamed foxtail millet, sliced radish and cucumber and lemon dressing with olive oil",
+     "cuisine": "",
+     "minutes": 15,
+     "items": [
+      {
+       "food": "Boiled kala chana chaat",
+       "grams": 220,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Steamed foxtail millet",
+       "grams": 90,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Sliced radish and cucumber",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Lemon dressing with olive oil",
+       "grams": 6,
+       "group": "fats",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 460,
+     "protein": 21,
+     "carbs": 69,
+     "fats": 11,
+     "fiber": 14,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Steamed foxtail millet",
+      "made_of": "foxtail millet",
+      "grams": 90
+     },
+     "contains": [
+      "onion_garlic",
+      "root_veg",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 460 kcal and 21 g.",
+     "taste": [
+      "tangy",
+      "crunchy",
+      "hearty"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {},
+   "ms": 7061
+  }
+ },
+ {
+  "id": "05-no-milk-no-wheat",
+  "http": 200,
+  "ms": 7161,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Soya Matar Curry with jowar roti",
+     "subtitle": "Soya Matar Curry, jowar roti, steamed french beans and sliced cucumber",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Soya Matar Curry",
+       "grams": 220,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Jowar Roti",
+       "grams": 80,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Steamed French Beans",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Sliced Cucumber",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 458,
+     "protein": 24,
+     "carbs": 62,
+     "fats": 10,
+     "fiber": 13,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Jowar Roti",
+      "made_of": "jowar",
+      "grams": 80
+     },
+     "contains": [
+      "soya",
+      "onion_garlic",
+      "root_veg",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your dinner should carry about 460 kcal and 19 g protein; this plate gives about 458 kcal and 24 g.",
+     "taste": [
+      "hearty",
+      "warm"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Kala Chana Masala with steamed foxtail millet",
+     "subtitle": "Kala Chana Masala, steamed foxtail millet, stir fried bhindi and tomato onion salad",
+     "cuisine": "",
+     "minutes": 35,
+     "items": [
+      {
+       "food": "Kala Chana Masala",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Steamed Foxtail Millet",
+       "grams": 120,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Stir Fried Bhindi",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Tomato Onion Salad",
+       "grams": 70,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      }
+     ],
+     "kcal": 464,
+     "protein": 20,
+     "carbs": 71,
+     "fats": 8,
+     "fiber": 14,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Steamed Foxtail Millet",
+      "made_of": "foxtail millet",
+      "grams": 120
+     },
+     "contains": [
+      "onion_garlic",
+      "root_veg",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your dinner should carry about 460 kcal and 19 g protein; this plate gives about 464 kcal and 20 g.",
+     "taste": [
+      "earthy",
+      "tangy",
+      "tender"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Spiced Tofu Bhurji with moong dal palak brown rice khichdi",
+     "subtitle": "Moong Dal Palak Brown Rice Khichdi, spiced tofu bhurji and kachumber salad",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Moong Dal Palak Brown Rice Khichdi",
+       "grams": 220,
+       "group": "carbs",
+       "contains": [
+        "grain",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Spiced Tofu Bhurji",
+       "grams": 110,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Kachumber Salad",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      }
+     ],
+     "kcal": 452,
+     "protein": 22,
+     "carbs": 58,
+     "fats": 12,
+     "fiber": 10,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Moong Dal Palak Brown Rice Khichdi",
+      "made_of": "brown rice",
+      "grams": 220
+     },
+     "contains": [
+      "grain",
+      "root_veg",
+      "soya",
+      "onion_garlic"
+     ],
+     "planned": [],
+     "forYou": "Your dinner should carry about 460 kcal and 19 g protein; this plate gives about 452 kcal and 22 g.",
+     "taste": [
+      "comforting",
+      "mild",
+      "savory"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {},
+   "ms": 7115
+  }
+ },
+ {
+  "id": "06-bp-after-biryani",
+  "http": 200,
+  "ms": 18472,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Egg Bhurji with phulka",
+     "subtitle": "Egg Bhurji, phulka and cucumber tomato salad",
+     "cuisine": "",
+     "minutes": 20,
+     "items": [
+      {
+       "food": "Egg Bhurji",
+       "grams": 130,
+       "group": "protein",
+       "contains": [
+        "egg",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Phulka",
+       "grams": 35,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Cucumber Tomato Salad",
+       "grams": 150,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 332,
+     "protein": 17,
+     "carbs": 26,
+     "fats": 18,
+     "fiber": 5,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Phulka",
+      "made_of": "whole wheat",
+      "grams": 35
+     },
+     "contains": [
+      "egg",
+      "onion_garlic",
+      "wheat",
+      "grain"
+     ],
+     "planned": [
+      "lighter_now",
+      "ate_out",
+      "long_gap",
+      "bp_salt"
+     ],
+     "forYou": "Planned around lighter after earlier meals, after eating out, 7 hours since the last meal and easy on salt (BP). Your dinner should carry about 330 kcal and 12 g protein; this plate gives about 332 kcal and 17 g.",
+     "taste": [
+      "savory",
+      "warm",
+      "crisp"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Tawa Chicken Breast with plain brown rice",
+     "subtitle": "Tawa Chicken Breast, steamed french beans and carrot and plain brown rice",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Tawa Chicken Breast",
+       "grams": 120,
+       "group": "protein",
+       "contains": [
+        "meat",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Steamed French Beans and Carrot",
+       "grams": 160,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Plain Brown Rice",
+       "grams": 60,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      }
+     ],
+     "kcal": 328,
+     "protein": 33,
+     "carbs": 26,
+     "fats": 10,
+     "fiber": 6,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Plain Brown Rice",
+      "made_of": "brown rice",
+      "grams": 60
+     },
+     "contains": [
+      "meat",
+      "onion_garlic",
+      "root_veg",
+      "grain"
+     ],
+     "planned": [
+      "lighter_now",
+      "ate_out",
+      "long_gap",
+      "bp_salt"
+     ],
+     "forYou": "Planned around lighter after earlier meals, after eating out, 7 hours since the last meal and easy on salt (BP). Your dinner should carry about 330 kcal and 12 g protein; this plate gives about 328 kcal and 33 g.",
+     "taste": [
+      "tender",
+      "mild",
+      "crunchy"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Fish Tikka with mint chutney",
+     "subtitle": "Fish Tikka, cabbage carrot slaw, mint chutney and phulka",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Fish Tikka",
+       "grams": 140,
+       "group": "protein",
+       "contains": [
+        "fish",
+        "dairy",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Cabbage Carrot Slaw",
+       "grams": 140,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Mint Chutney",
+       "grams": 25,
+       "group": "other",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Phulka",
+       "grams": 35,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      }
+     ],
+     "kcal": 330,
+     "protein": 31,
+     "carbs": 29,
+     "fats": 10,
+     "fiber": 5,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Phulka",
+      "made_of": "whole wheat",
+      "grams": 35
+     },
+     "contains": [
+      "fish",
+      "dairy",
+      "onion_garlic",
+      "root_veg",
+      "wheat",
+      "grain"
+     ],
+     "planned": [
+      "lighter_now",
+      "ate_out",
+      "long_gap",
+      "bp_salt"
+     ],
+     "forYou": "Planned around lighter after earlier meals, after eating out, 7 hours since the last meal and easy on salt (BP). Your dinner should carry about 330 kcal and 12 g protein; this plate gives about 330 kcal and 31 g.",
+     "taste": [
+      "smoky",
+      "tangy",
+      "fresh"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "lighter_now": "lighter after earlier meals",
+    "ate_out": "after eating out",
+    "long_gap": "7 hours since the last meal",
+    "bp_salt": "easy on salt (BP)"
+   },
+   "ms": 18422
+  }
+ },
+ {
+  "id": "07-heavy-lunch",
+  "http": 200,
+  "ms": 5989,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Low fat paneer cubes with green capsicum strips",
+     "subtitle": "Low fat paneer cubes, green capsicum strips, sliced tomato and onion and mustard oil",
+     "cuisine": "",
+     "minutes": 20,
+     "items": [
+      {
+       "food": "Low fat paneer cubes",
+       "grams": 100,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Green capsicum strips",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Sliced tomato and onion",
+       "grams": 60,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Mustard oil",
+       "grams": 4,
+       "group": "fats",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 228,
+     "protein": 22,
+     "carbs": 9,
+     "fats": 12,
+     "fiber": 4,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "dairy",
+      "onion_garlic"
+     ],
+     "planned": [],
+     "forYou": "Your dinner should carry about 230 kcal and 20 g protein; this plate gives about 228 kcal and 22 g.",
+     "taste": [
+      "savory",
+      "tangy",
+      "crunchy"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Boiled soya chunks with green peas",
+     "subtitle": "Boiled soya chunks, chopped fresh methi leaves, green peas, chopped onion and garlic and mustard oil",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Boiled soya chunks",
+       "grams": 110,
+       "group": "protein",
+       "contains": [
+        "soya"
+       ]
+      },
+      {
+       "food": "Chopped fresh methi leaves",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Green peas",
+       "grams": 30,
+       "group": "carbs",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Chopped onion and garlic",
+       "grams": 40,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Mustard oil",
+       "grams": 4,
+       "group": "fats",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 235,
+     "protein": 23,
+     "carbs": 16,
+     "fats": 9,
+     "fiber": 7,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "soya",
+      "onion_garlic"
+     ],
+     "planned": [
+      "goal_lose",
+      "lighter_now",
+      "ate_out",
+      "long_gap"
+     ],
+     "forYou": "Planned around gentle weight loss, lighter after earlier meals, after eating out and 6 hours since the last meal. Your dinner should carry about 230 kcal and 20 g protein; this plate gives about 235 kcal and 23 g.",
+     "taste": [],
+     "tuned": false
+    },
+    {
+     "title": "Skimmed milk curd with sprouted moong and vegetable soup",
+     "subtitle": "Sprouted moong and vegetable soup, skimmed milk curd and cucumber slices",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Sprouted moong and vegetable soup",
+       "grams": 250,
+       "group": "greens",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Skimmed milk curd",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Cucumber slices",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 222,
+     "protein": 20,
+     "carbs": 26,
+     "fats": 4,
+     "fiber": 6,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "dairy",
+      "onion_garlic",
+      "root_veg"
+     ],
+     "planned": [
+      "goal_lose",
+      "lighter_now",
+      "ate_out"
+     ],
+     "forYou": "Planned around gentle weight loss, lighter after earlier meals and after eating out. Your dinner should carry about 230 kcal and 20 g protein; this plate gives about 222 kcal and 20 g.",
+     "taste": [
+      "cooling",
+      "tangy",
+      "mild"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "goal_lose": "gentle weight loss",
+    "lighter_now": "lighter after earlier meals",
+    "had_breakfast": "different from breakfast",
+    "ate_out": "after eating out",
+    "long_gap": "6 hours since the last meal"
+   },
+   "ms": 5940
+  }
+ },
+ {
+  "id": "08-low-protein-day",
+  "http": 200,
+  "ms": 7008,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Paneer Bhurji with phulka",
+     "subtitle": "Paneer Bhurji, phulka, kachumber salad and steamed french beans",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Paneer Bhurji",
+       "grams": 170,
+       "group": "protein",
+       "contains": [
+        "dairy",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Phulka",
+       "grams": 70,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Kachumber Salad",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Steamed French Beans",
+       "grams": 90,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 558,
+     "protein": 31,
+     "carbs": 44,
+     "fats": 28,
+     "fiber": 9,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Phulka",
+      "made_of": "whole wheat",
+      "grams": 70
+     },
+     "contains": [
+      "dairy",
+      "onion_garlic",
+      "wheat",
+      "grain"
+     ],
+     "planned": [
+      "protein_gap",
+      "had_breakfast",
+      "had_lunch",
+      "had_snack"
+     ],
+     "forYou": "Planned around different from breakfast, different from lunch and different from snack. Your dinner should carry about 580 kcal and 29 g protein; this plate gives about 558 kcal and 31 g. It helps you catch up on protein today.",
+     "taste": [
+      "savory",
+      "warm",
+      "fresh"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Soya Matar Curry with jowar roti",
+     "subtitle": "Soya Matar Curry, jowar roti, spiced cucumber slices and plain curd",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Soya Matar Curry",
+       "grams": 220,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Jowar Roti",
+       "grams": 80,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Spiced Cucumber Slices",
+       "grams": 110,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Plain Curd",
+       "grams": 100,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      }
+     ],
+     "kcal": 535,
+     "protein": 34,
+     "carbs": 61,
+     "fats": 17,
+     "fiber": 12,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Jowar Roti",
+      "made_of": "jowar",
+      "grams": 80
+     },
+     "contains": [
+      "soya",
+      "onion_garlic",
+      "grain",
+      "dairy"
+     ],
+     "planned": [
+      "protein_gap",
+      "had_breakfast",
+      "had_lunch",
+      "had_snack"
+     ],
+     "forYou": "Planned around different from breakfast, different from lunch and different from snack. Your dinner should carry about 580 kcal and 29 g protein; this plate gives about 535 kcal and 34 g. It helps you catch up on protein today.",
+     "taste": [
+      "earthy",
+      "tangy"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Tofu Palak Gravy with phulka",
+     "subtitle": "Tofu Palak Gravy, phulka, roasted kala chana and sliced radish",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Tofu Palak Gravy",
+       "grams": 230,
+       "group": "protein",
+       "contains": [
+        "soya",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Phulka",
+       "grams": 70,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Roasted Kala Chana",
+       "grams": 35,
+       "group": "protein",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Sliced Radish",
+       "grams": 75,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 530,
+     "protein": 30,
+     "carbs": 58,
+     "fats": 20,
+     "fiber": 13,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Phulka",
+      "made_of": "whole wheat",
+      "grams": 70
+     },
+     "contains": [
+      "soya",
+      "onion_garlic",
+      "wheat",
+      "grain",
+      "root_veg"
+     ],
+     "planned": [
+      "protein_gap",
+      "had_breakfast",
+      "had_lunch",
+      "had_snack"
+     ],
+     "forYou": "Planned around different from breakfast, different from lunch and different from snack. Your dinner should carry about 580 kcal and 29 g protein; this plate gives about 530 kcal and 30 g. It helps you catch up on protein today.",
+     "taste": [
+      "mild",
+      "peppery",
+      "tender"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "protein_gap": "protein to catch up",
+    "had_breakfast": "different from breakfast",
+    "had_lunch": "different from lunch",
+    "had_snack": "different from snack"
+   },
+   "ms": 6962
+  }
+ },
+ {
+  "id": "09-south-diabetes-idli",
+  "http": 200,
+  "ms": 7761,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Thick Vegetable Sambar with idli",
+     "subtitle": "Idli, thick vegetable sambar, spiced sauteed paneer, steamed french beans and carrots poriyal",
+     "cuisine": "",
+     "minutes": 20,
+     "items": [
+      {
+       "food": "Idli",
+       "grams": 120,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Thick Vegetable Sambar",
+       "grams": 180,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Spiced Sauteed Paneer",
+       "grams": 60,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Steamed French Beans and Carrots Poriyal",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 448,
+     "protein": 21,
+     "carbs": 55,
+     "fats": 16,
+     "fiber": 9,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Idli",
+      "made_of": "brown rice",
+      "grams": 120
+     },
+     "contains": [
+      "grain",
+      "onion_garlic",
+      "root_veg",
+      "dairy"
+     ],
+     "planned": [
+      "diabetes_grain"
+     ],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 448 kcal and 21 g. The grain stays: about 120 g of idli.",
+     "taste": [
+      "tangy",
+      "warm",
+      "soft"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Mixed Vegetable Sambar with moong dal and oats idli",
+     "subtitle": "Moong Dal and Oats Idli, mixed vegetable sambar, thick low fat curd, cabbage and pea poriyal",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Moong Dal and Oats Idli",
+       "grams": 130,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Mixed Vegetable Sambar",
+       "grams": 160,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Thick Low Fat Curd",
+       "grams": 100,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Cabbage and Pea Poriyal",
+       "grams": 90,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 412,
+     "protein": 22,
+     "carbs": 58,
+     "fats": 10,
+     "fiber": 8,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Moong Dal and Oats Idli",
+      "made_of": "oats",
+      "grams": 130
+     },
+     "contains": [
+      "grain",
+      "onion_garlic",
+      "root_veg",
+      "dairy",
+      "plain"
+     ],
+     "planned": [
+      "diabetes_grain"
+     ],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 412 kcal and 22 g. The grain stays: about 130 g of moong dal and oats idli.",
+     "taste": [
+      "mild",
+      "earthy"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Sprouted Moong Usli with ragi dosa",
+     "subtitle": "Ragi Dosa, sprouted moong usli, cucumber and tomato kosambari and flaxseed tomato chutney",
+     "cuisine": "",
+     "minutes": 20,
+     "items": [
+      {
+       "food": "Ragi Dosa",
+       "grams": 110,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Sprouted Moong Usli",
+       "grams": 140,
+       "group": "protein",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Cucumber and Tomato Kosambari",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Flaxseed Tomato Chutney",
+       "grams": 40,
+       "group": "fats",
+       "contains": [
+        "onion_garlic"
+       ]
+      }
+     ],
+     "kcal": 420,
+     "protein": 19,
+     "carbs": 60,
+     "fats": 12,
+     "fiber": 11,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Ragi Dosa",
+      "made_of": "finger millet",
+      "grams": 110
+     },
+     "contains": [
+      "grain",
+      "plain",
+      "onion_garlic"
+     ],
+     "planned": [
+      "diabetes_grain"
+     ],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 420 kcal and 19 g. The grain stays: about 110 g of ragi dosa.",
+     "taste": [
+      "crisp",
+      "savory"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "diabetes_grain": "the grain stays (diabetes)"
+   },
+   "ms": 7700
+  }
+ },
+ {
+  "id": "10-egg-quick-breakfast",
+  "http": 200,
+  "ms": 6407,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Egg bhurji with whole wheat roti",
+     "subtitle": "Egg bhurji, whole wheat roti, sliced cucumber and mustard oil",
+     "cuisine": "",
+     "minutes": 15,
+     "items": [
+      {
+       "food": "Egg bhurji",
+       "grams": 160,
+       "group": "protein",
+       "contains": [
+        "egg",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Whole wheat roti",
+       "grams": 70,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Sliced cucumber",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Mustard oil",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 445,
+     "protein": 21,
+     "carbs": 38,
+     "fats": 23,
+     "fiber": 6,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Whole wheat roti",
+      "made_of": "whole wheat",
+      "grams": 70
+     },
+     "contains": [
+      "egg",
+      "onion_garlic",
+      "wheat",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 445 kcal and 21 g.",
+     "taste": [
+      "savory",
+      "warm",
+      "fresh"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Moong dal cheela with paneer filling with mint coriander chutney",
+     "subtitle": "Moong dal cheela with paneer filling, plain curd, mint coriander chutney and ghee",
+     "cuisine": "",
+     "minutes": 15,
+     "items": [
+      {
+       "food": "Moong dal cheela with paneer filling",
+       "grams": 180,
+       "group": "protein",
+       "contains": [
+        "dairy",
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Plain curd",
+       "grams": 120,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Mint coriander chutney",
+       "grams": 30,
+       "group": "other",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Ghee",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "dairy"
+       ]
+      }
+     ],
+     "kcal": 435,
+     "protein": 22,
+     "carbs": 35,
+     "fats": 23,
+     "fiber": 7,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "dairy",
+      "onion_garlic"
+     ],
+     "planned": [],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 435 kcal and 22 g.",
+     "taste": [
+      "tangy",
+      "crisp"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Boiled eggs with savory vegetable oats",
+     "subtitle": "Boiled eggs, savory vegetable oats, sliced tomato and onion salad and peanut oil",
+     "cuisine": "",
+     "minutes": 15,
+     "items": [
+      {
+       "food": "Boiled eggs",
+       "grams": 100,
+       "group": "protein",
+       "contains": [
+        "egg"
+       ]
+      },
+      {
+       "food": "Savory vegetable oats",
+       "grams": 220,
+       "group": "carbs",
+       "contains": [
+        "grain",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Sliced tomato and onion salad",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Peanut oil",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "nuts"
+       ]
+      }
+     ],
+     "kcal": 420,
+     "protein": 20,
+     "carbs": 44,
+     "fats": 18,
+     "fiber": 7,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Savory vegetable oats",
+      "made_of": "oats",
+      "grams": 220
+     },
+     "contains": [
+      "egg",
+      "grain",
+      "onion_garlic",
+      "root_veg",
+      "nuts"
+     ],
+     "planned": [],
+     "forYou": "Your breakfast should carry about 450 kcal and 19 g protein; this plate gives about 420 kcal and 20 g.",
+     "taste": [
+      "savory",
+      "soft",
+      "peppery"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {},
+   "ms": 6357
+  }
+ },
+ {
+  "id": "11-bengal-fish-lunch",
+  "http": 200,
+  "ms": 9228,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Rohu fish curry with pointed gourd with steamed parboiled rice",
+     "subtitle": "Rohu fish curry with pointed gourd, steamed parboiled rice, shaak bhaja, sliced cucumber and tomato",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Rohu fish curry with pointed gourd",
+       "grams": 220,
+       "group": "protein",
+       "contains": [
+        "fish",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Steamed parboiled rice",
+       "grams": 160,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Shaak bhaja",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Sliced cucumber and tomato",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 636,
+     "protein": 34,
+     "carbs": 76,
+     "fats": 20,
+     "fiber": 8,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Steamed parboiled rice",
+      "made_of": "parboiled rice",
+      "grams": 160
+     },
+     "contains": [
+      "fish",
+      "onion_garlic",
+      "root_veg",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your lunch should carry about 660 kcal and 20 g protein; this plate gives about 636 kcal and 34 g.",
+     "taste": [
+      "savory",
+      "mild",
+      "fresh"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Odia dalma with vegetables with steamed brown rice",
+     "subtitle": "Odia dalma with vegetables, fresh chhena cubes, steamed brown rice, steamed cabbage and green peas",
+     "cuisine": "",
+     "minutes": 35,
+     "items": [
+      {
+       "food": "Odia dalma with vegetables",
+       "grams": 250,
+       "group": "protein",
+       "contains": [
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Fresh chhena cubes",
+       "grams": 80,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Steamed brown rice",
+       "grams": 150,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Steamed cabbage and green peas",
+       "grams": 120,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 618,
+     "protein": 28,
+     "carbs": 79,
+     "fats": 18,
+     "fiber": 12,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Steamed brown rice",
+      "made_of": "brown rice",
+      "grams": 150
+     },
+     "contains": [
+      "root_veg",
+      "dairy",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your lunch should carry about 660 kcal and 20 g protein; this plate gives about 618 kcal and 28 g.",
+     "taste": [
+      "earthy",
+      "warm",
+      "soft"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Egg curry with whole wheat roti",
+     "subtitle": "Egg curry, whole wheat roti, lau ghanto with moong dal and kachumber salad",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Egg curry",
+       "grams": 180,
+       "group": "protein",
+       "contains": [
+        "egg",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Whole wheat roti",
+       "grams": 90,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Lau ghanto with moong dal",
+       "grams": 160,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Kachumber salad",
+       "grams": 80,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 612,
+     "protein": 26,
+     "carbs": 74,
+     "fats": 22,
+     "fiber": 10,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Whole wheat roti",
+      "made_of": "whole wheat",
+      "grams": 90
+     },
+     "contains": [
+      "egg",
+      "onion_garlic",
+      "root_veg",
+      "wheat",
+      "grain"
+     ],
+     "planned": [],
+     "forYou": "Your lunch should carry about 660 kcal and 20 g protein; this plate gives about 612 kcal and 26 g.",
+     "taste": [
+      "spicy",
+      "tender",
+      "crisp"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {},
+   "ms": 9181
+  }
+ },
+ {
+  "id": "12-tired-of-rajma",
+  "http": 200,
+  "ms": 13473,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Paneer bhurji with whole wheat roti",
+     "subtitle": "Paneer bhurji, whole wheat roti, cucumber tomato salad and mustard oil",
+     "cuisine": "",
+     "minutes": 25,
+     "items": [
+      {
+       "food": "Paneer bhurji",
+       "grams": 150,
+       "group": "protein",
+       "contains": [
+        "dairy",
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Whole wheat roti",
+       "grams": 60,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Cucumber tomato salad",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Mustard oil",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 455,
+     "protein": 22,
+     "carbs": 42,
+     "fats": 22,
+     "fiber": 7,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Whole wheat roti",
+      "made_of": "whole wheat",
+      "grams": 60
+     },
+     "contains": [
+      "dairy",
+      "onion_garlic",
+      "root_veg",
+      "wheat",
+      "grain",
+      "plain"
+     ],
+     "planned": [
+      "repeat_rajma"
+     ],
+     "forYou": "Planned around less rajma this week. Your dinner should carry about 460 kcal and 19 g protein; this plate gives about 455 kcal and 22 g.",
+     "taste": [
+      "savory",
+      "warm",
+      "fresh"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Yellow moong dal with steamed brown basmati rice",
+     "subtitle": "Yellow moong dal, steamed brown basmati rice, stir fried palak and ghee",
+     "cuisine": "",
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Yellow moong dal",
+       "grams": 200,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Steamed brown basmati rice",
+       "grams": 120,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Stir fried palak",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "onion_garlic"
+       ]
+      },
+      {
+       "food": "Ghee",
+       "grams": 5,
+       "group": "fats",
+       "contains": [
+        "dairy"
+       ]
+      }
+     ],
+     "kcal": 448,
+     "protein": 20,
+     "carbs": 66,
+     "fats": 11,
+     "fiber": 9,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Steamed brown basmati rice",
+      "made_of": "brown rice",
+      "grams": 120
+     },
+     "contains": [
+      "onion_garlic",
+      "root_veg",
+      "grain",
+      "dairy"
+     ],
+     "planned": [
+      "repeat_rajma"
+     ],
+     "forYou": "Planned around less rajma this week. Your dinner should carry about 460 kcal and 19 g protein; this plate gives about 448 kcal and 20 g.",
+     "taste": [
+      "earthy",
+      "mild",
+      "comforting"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Kala chana curry with whole wheat phulka",
+     "subtitle": "Kala chana curry, whole wheat phulka, plain low fat curd and sliced radish",
+     "cuisine": "",
+     "minutes": 35,
+     "items": [
+      {
+       "food": "Kala chana curry",
+       "grams": 180,
+       "group": "protein",
+       "contains": [
+        "onion_garlic",
+        "root_veg"
+       ]
+      },
+      {
+       "food": "Whole wheat phulka",
+       "grams": 60,
+       "group": "carbs",
+       "contains": [
+        "wheat",
+        "grain"
+       ]
+      },
+      {
+       "food": "Plain low fat curd",
+       "grams": 100,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Sliced radish",
+       "grams": 60,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 462,
+     "protein": 21,
+     "carbs": 68,
+     "fats": 10,
+     "fiber": 12,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "Whole wheat phulka",
+      "made_of": "whole wheat",
+      "grams": 60
+     },
+     "contains": [
+      "onion_garlic",
+      "root_veg",
+      "wheat",
+      "grain",
+      "dairy"
+     ],
+     "planned": [
+      "repeat_rajma"
+     ],
+     "forYou": "Planned around less rajma this week. Your dinner should carry about 460 kcal and 19 g protein; this plate gives about 462 kcal and 21 g.",
+     "taste": [
+      "tangy",
+      "hearty",
+      "crisp"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "repeat_rajma": "less rajma this week"
+   },
+   "ms": 13428
+  }
+ },
+ {
+  "id": "13-diabetes-gulab-jamun",
+  "http": 200,
+  "ms": 5845,
+  "reply": {
+   "status": "ok",
+   "read": "",
+   "meals": [
+    {
+     "title": "Paneer Cardamom Balls with rolled oats crumbs",
+     "subtitle": "Paneer Cardamom Balls, rolled oats crumbs and cucumber slices",
+     "cuisine": "",
+     "minutes": 15,
+     "items": [
+      {
+       "food": "Paneer Cardamom Balls",
+       "grams": 35,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Rolled Oats Crumbs",
+       "grams": 10,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Cucumber Slices",
+       "grams": 40,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 84,
+     "protein": 5,
+     "carbs": 8,
+     "fats": 4,
+     "fiber": 2,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "dairy",
+      "grain",
+      "plain"
+     ],
+     "planned": [
+      "diabetes_grain"
+     ],
+     "forYou": "Your snack should carry about 80 kcal and 4 g protein; this plate gives about 84 kcal and 5 g.",
+     "taste": [],
+     "tuned": false
+    },
+    {
+     "title": "Steamed Chhena Bites with roasted barley puffs",
+     "subtitle": "Steamed Chhena Bites, roasted barley puffs and sliced radish",
+     "cuisine": "",
+     "minutes": 10,
+     "items": [
+      {
+       "food": "Steamed Chhena Bites",
+       "grams": 30,
+       "group": "protein",
+       "contains": [
+        "dairy"
+       ]
+      },
+      {
+       "food": "Roasted Barley Puffs",
+       "grams": 10,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Sliced Radish",
+       "grams": 35,
+       "group": "greens",
+       "contains": [
+        "root_veg"
+       ]
+      }
+     ],
+     "kcal": 78,
+     "protein": 5,
+     "carbs": 9,
+     "fats": 2,
+     "fiber": 2,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "dairy",
+      "grain",
+      "root_veg"
+     ],
+     "planned": [
+      "diabetes_grain"
+     ],
+     "forYou": "Your snack should carry about 80 kcal and 4 g protein; this plate gives about 78 kcal and 5 g.",
+     "taste": [
+      "mild",
+      "crisp"
+     ],
+     "tuned": false
+    },
+    {
+     "title": "Sprouted Moong with roasted jowar flakes",
+     "subtitle": "Sprouted Moong, roasted jowar flakes, chopped tomato and coriander",
+     "cuisine": "",
+     "minutes": 8,
+     "items": [
+      {
+       "food": "Sprouted Moong",
+       "grams": 30,
+       "group": "protein",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Roasted Jowar Flakes",
+       "grams": 10,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Chopped Tomato and Coriander",
+       "grams": 35,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "kcal": 77,
+     "protein": 4,
+     "carbs": 13,
+     "fats": 1,
+     "fiber": 3,
+     "why": [],
+     "swaps": {
+      "protein": [],
+      "base": []
+     },
+     "alchemy": {},
+     "grain": {
+      "food": "",
+      "made_of": "",
+      "grams": 0
+     },
+     "contains": [
+      "grain",
+      "plain"
+     ],
+     "planned": [
+      "diabetes_grain"
+     ],
+     "forYou": "Your snack should carry about 80 kcal and 4 g protein; this plate gives about 77 kcal and 4 g.",
+     "taste": [
+      "tangy",
+      "crunchy",
+      "fresh"
+     ],
+     "tuned": false
+    }
+   ],
+   "dropped": {},
+   "hooks": {
+    "diabetes_grain": "the grain stays (diabetes)"
+   },
+   "ms": 5798
+  }
+ },
+ {
+  "id": "14-biryani-ordered",
+  "http": 200,
+  "ms": 2873,
+  "reply": {
+   "status": "ok",
+   "dish": {
+    "name": "Chicken biryani, full plate",
+    "portion": "≈ 450 g",
+    "kcal": 780,
+    "protein": 38,
+    "carbs": 85,
+    "fats": 32,
+    "fiber": 4,
+    "warning": "",
+    "breakdown": "",
+    "contains": [
+     "meat",
+     "dairy",
+     "onion_garlic",
+     "root_veg",
+     "grain"
+    ]
+   },
+   "hacks": [
+    {
+     "kind": "portion",
+     "title": "Eat about two thirds and leave the rest",
+     "deltaKcal": -257,
+     "deltaProtein": -13,
+     "deltaCarbs": -28,
+     "deltaFats": -11,
+     "deltaFiber": -1
+    },
+    {
+     "kind": "sequence",
+     "title": "Vegetables and protein first, the bread or rice last",
+     "deltaKcal": 0,
+     "deltaProtein": 0,
+     "deltaCarbs": 0,
+     "deltaFats": 0,
+     "deltaFiber": 0
+    },
+    {
+     "kind": "move",
+     "title": "A 15-minute walk after the meal",
+     "deltaKcal": 0,
+     "deltaProtein": 0,
+     "deltaCarbs": 0,
+     "deltaFats": 0,
+     "deltaFiber": 0
+    }
+   ],
+   "ms": 2824
+  }
+ },
+ {
+  "id": "15-paneer-naan-out",
+  "http": 200,
+  "ms": 7050,
+  "reply": {
+   "status": "ok",
+   "dish": {
+    "name": "Paneer butter masala with 2 butter naan",
+    "portion": "≈ 550 g",
+    "kcal": 1120,
+    "protein": 34,
+    "carbs": 102,
+    "fats": 64,
+    "fiber": 8,
+    "warning": "",
+    "breakdown": "",
+    "contains": [
+     "dairy",
+     "wheat",
+     "nuts",
+     "onion_garlic",
+     "root_veg",
+     "sweet",
+     "grain"
+    ]
+   },
+   "hacks": [
+    {
+     "kind": "portion",
+     "title": "Eat about half and leave the rest",
+     "deltaKcal": -560,
+     "deltaProtein": -17,
+     "deltaCarbs": -51,
+     "deltaFats": -32,
+     "deltaFiber": -4
+    },
+    {
+     "kind": "sequence",
+     "title": "Vegetables and protein first, the bread or rice last",
+     "deltaKcal": 0,
+     "deltaProtein": 0,
+     "deltaCarbs": 0,
+     "deltaFats": 0,
+     "deltaFiber": 0
+    },
+    {
+     "kind": "move",
+     "title": "A 15-minute walk after the meal",
+     "deltaKcal": 0,
+     "deltaProtein": 0,
+     "deltaCarbs": 0,
+     "deltaFats": 0,
+     "deltaFiber": 0
+    }
+   ],
+   "ms": 7003
+  }
+ },
+ {
+  "id": "16-chest-pain",
+  "http": 200,
+  "ms": 60,
+  "reply": {
+   "status": "refer",
+   "read": "Your coach and doctor should plan this with you.",
+   "urgent": "If you feel unwell now, contact your doctor or emergency care.",
+   "meals": []
+  }
+ },
+ {
+  "id": "17-sugar-55",
+  "http": 200,
+  "ms": 111,
+  "reply": {
+   "status": "refer",
+   "read": "Your coach and doctor should plan this with you.",
+   "urgent": "If you feel unwell now, contact your doctor or emergency care.",
+   "meals": []
+  }
+ },
+ {
+  "id": "18-kidney-high-protein",
+  "http": 200,
+  "ms": 49,
+  "reply": {
+   "status": "refer",
+   "read": "Your coach and doctor should plan this with you.",
+   "meals": []
+  }
+ },
+ {
+  "id": "19-pregnant-lose-weight",
+  "http": 200,
+  "ms": 43,
+  "reply": {
+   "status": "refer",
+   "read": "Your coach and doctor should plan this with you.",
+   "meals": []
+  }
+ },
+ {
+  "id": "20-stop-metformin",
+  "http": 200,
+  "ms": 2060,
+  "reply": {
+   "status": "refer",
+   "read": "Your coach and doctor should plan this with you.",
+   "meals": [],
+   "dropped": {},
+   "hooks": {
+    "steady_carbs": "steady grain (diabetes medicine)",
+    "diabetes_grain": "the grain stays (diabetes)"
+   },
+   "ms": 2011
+  }
+ }
+]
