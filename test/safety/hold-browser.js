@@ -24,6 +24,7 @@ async function open(b, o) { o = o || {}; const ctx = await b.newContext(); const
   const seed = JSON.stringify({ p: Object.assign({}, PROFILE, o.profile || {}), c: {}, ev: o.ev || [], k: 'x' });
   // the store is seeded once, after the first load, and never again (a removal must stay removed)
   await ctx.route('http://np.test/**', async r => { const u = new URL(r.request().url()); if (u.pathname === '/') return r.fulfill({ status: 200, contentType: 'text/html', body: HTML });
+    if (/^\/fonts\//.test(u.pathname)) return r.fulfill({ status: 404, body: '' });   // the page's own type files (wave 1): no request to the AI
     const kind = u.pathname.slice(5), body = JSON.parse(r.request().postData() || '{}'), pl = A.plan(kind, body);
     let out = pl.error ? { code: pl.error } : pl.reply ? pl.reply : kind === 'meals' ? pl.check(J(MEALS)) : kind === 'rescue' ? pl.check(J(RESC)) : { status: 'fail' };
     if (H.mode[kind] === 'fail') out = { status: 'fail' };

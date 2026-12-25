@@ -22,6 +22,7 @@ const w = (ms) => new Promise(r => setTimeout(r, ms));
 const bad = []; let n = 0;
 async function open(b, vp) { const ctx = await b.newContext({ viewport: vp });
   await ctx.route('http://np.test/**', async r => { const u = new URL(r.request().url()); if (u.pathname === '/') return r.fulfill({ status: 200, contentType: 'text/html', body: HTML });
+    if (/^\/fonts\//.test(u.pathname)) return r.fulfill({ status: 404, body: '' });   // the page's own type files (wave 1): no request to the AI
     const kind = u.pathname.slice(5), body = JSON.parse(r.request().postData() || '{}'), pl = A.plan(kind, body);
     const out = pl.error ? { code: pl.error } : pl.reply ? pl.reply : kind === 'meals' ? pl.check(J(MEALS)) : { status: 'fail' };
     return r.fulfill({ status: pl.error ? 400 : 200, contentType: 'application/json', body: JSON.stringify(out) }); });
