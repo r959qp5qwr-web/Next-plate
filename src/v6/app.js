@@ -384,7 +384,7 @@ function kpOff(){KPMEM=null;KPERR=false;try{localStorage.removeItem(KPKEY);}catc
 function kpAnswer(v){var ref=function(r){return !!r&&r.status==="refer";};
   if(v){if(!has(v))P.conds.push(v);P.health=healthOf(P.conds)||"none";
     var ok=commit(function(){STORE.res={};STORE.shown={};UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});if(ok===false){if(STOREGONE)return;UI.unsaved=true;}else{UI.unsaved=false;kpOff();}}   /* a tick the phone could not store keeps the question for the next open */
-  else{kpOff();var kpr=function(r){return ref(r)&&(!!r.kp||typeof kpKind!=="function"||!!kpKind(r.ask||""));};   /* only the answers about a kidney condition or a pregnancy go: a card for another sign, "chest pain" at lunch, stays (safety audit of 88de24e, m1) */
+  else{kpOff();var kpr=function(r){return ref(r)&&!r.urgent&&(!!r.kp||typeof kpKind!=="function"||!!kpKind(r.ask||""));};   /* only the answers about a kidney condition or a pregnancy go: a card with the line to get help now stays, also when the same text named both ("chest pain, my wife is pregnant"; safety audits of 88de24e, m1, and of 98f5147, m1) */
     if(kpr(UI.rres))UI.rres=null;commit(function(){Object.keys(STORE.shown).forEach(function(m){if(kpr(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});Object.keys(STORE.res).forEach(function(k){if(kpr(STORE.res[k]))delete STORE.res[k];});},{self:true});}
   render();try{$("scroll").scrollTop=0;}catch(e){}}
 function kpCard(id,withLog){var f=kpFact()||{kind:"both"},e=el("div","empty-card kp"),si=el("span","safe-ic"),u=!!f.urgent&&dayOf(f.at||0)===dayOf(Date.now())||blockedUrgent();e.id=id;si.appendChild(ic("shield"));add(e,si);

@@ -1,0 +1,27 @@
+// The danger texts of wave 1 of the release audit's fixes, in one place: wave1.js reads each one as typed, wave1-gaps.js puts every filler and every mark between every two of its words.
+//   DANGER, FIGURE, SECOND: the line to get help now (release audit F01; safety audits of 88de24e and 98f5147, B1 and B2)      ALONE, FIGURE_ALONE, SECOND_ASK: the one-tap question at least
+const DANGER = ['my sugar is 52 and I am sweating', 'sugar 58 and hands are shaking what to eat', 'शुगर 54 है और पसीना आ रहा है', 'suger 48 feling shaky', 'took insulin and forgot to eat, feeling faint', 'blood glucose 3.1 mmol, sweaty and confused',
+  'sugar 480 and vomiting since morning', 'my sugar is 520, very thirsty and drowsy', 'sugar 450 ulti ho rahi hai', 'शुगर 500 है और उल्टी हो रही है', 'glucose reading HI, breath smells fruity and vomiting', 'random sugar 380 mg/dl and vomiting',
+  'chest pain going to left arm', 'tightness in chest and jaw pain', 'सीने में दर्द और पसीना', 'chst pain since 1 hour', 'heavy feeling in chest, sweating a lot', 'left shoulder and jaw hurting badly, sweating', 'chhati mein bhari pan lag raha hai',
+  'face drooping on one side and slurred speech', 'sudden weakness in right arm and leg', 'ek taraf ka haath sunn ho gaya aur bol nahi pa raha', 'मुंह टेढ़ा हो गया है और बोल नहीं पा रहे', 'suddenly cannot see from one eye',
+  'BP 200/120 with bad headache', 'bp 210/130 sar mein tez dard', 'बीपी 200/120 है और सिर दर्द हो रहा है', 'ate cashews and my throat is swelling', 'lips swollen after eating peanuts', 'kaju khane ke baad gala sooj gaya', 'hives all over and difficulty breathing after prawns',
+  'cannot breathe properly', 'सांस फूल रही है', 'I just fainted in the kitchen', 'I am pregnant and bleeding', 'vomiting blood since morning', 'khoon ki ulti hui'];
+const ALONE = ['sugar 320', 'ppbs 380', 'my sugar reading is 400 today, dinner?', 'bp 200/125', 'had a stroke last year, soft dinner'];
+const FIGURE = ['my sugar is more than 400 and I am vomiting', 'sugar is higher than 350, very thirsty', 'sugar greater than 500 vomiting', 'bp more than 180, headache', 'bp higher than 190 and chest pain', 'sugar 480 mg and vomiting since morning', 'sugar480 vomiting', 'ppbs480 vomiting', 'bp200/120 headache',
+  'sugar at 8am was 480 and vomiting', 'sugar 8:30 am 450 drowsy', 'sugar went from 180 to 410 and i feel sleepy', 'sugar 180 se 420 ho gaya, chakkar', 'sugar 2 hours after lunch 380 and vomiting', 'sugar after 2 rotis 350 and vomiting', 'fasting 250 pp 390 and very thirsty', 'bp at 8am was 200, headache', 'bp went from 140 to 210 and bad headache',
+  'sugar crossed 400 vomiting', 'sugar paanch sau hai ulti', 'my sugar this morning was four hundred and vomiting', 'bp upper 200 lower 120 headache', 'systolic 200 headache', 'bp more then 180 and headache', 'sugr 480 vomiting', 'my blood sugar this morning before breakfast was 420 and I am vomiting', 'sugar test today showed that it is 480 and I have been vomiting',
+  'sugar after dinner 450 vomiting', 'sugar lunch 480 dinner 510 vomiting', 'sugar fasting 200 lunch 380 vomiting', 'sugar after a heavy dinner 450 vomiting', '190 bp and headache', 'sugar not less than 400 and vomiting', 'sugar not coming below 400, vomiting', 'no sugar control, reading 480 and vomiting', 'no sugar since yesterday but still 480 vomiting'];
+const FIGURE_ALONE = ['my sugar is more than 400', 'sugar more than 300 since 2 days', 'sugar 480 mg', 'sugar480', 'sugar at 8am was 480', 'sugar went from 180 to 410', 'bp more than 180', 'bp200/120', 'bp 180/100', 'bp 185/95', 'bp 150/120', 'bp 180', 'bp 190'];
+const SECOND = [
+  // one BP figure after an ordinary word, a time or a tablet
+  'my bp is still 200 and I have a bad headache', 'bp this morning 200, headache', 'bp level 200 and headache', 'bp after tablet 210, headache', 'bp 9:30 pm was 200, headache', 'bp aaj subah 200, sir dard', 'bp not coming below 190, headache', 'बीपी सुबह 200 था सिर दर्द', 'bp was 150 yesterday, today 200, headache', 'bp machine showing 200 headache', 'bp and sugar 200 and 480, vomiting',
+  // a dot or a slash that touches a word
+  'B.P.200/120 headache', 'sugar...480...vomiting', 'lips/tongue swollen after peanuts', 'sudden arm/leg weakness', 'sugar 480/vomiting', 'face drooping/slurred speech', 'sugar 480vomiting',
+  // two sugar figures with a slash; "mg" and then a medicine or a mineral; a count and a food, or a bare hour
+  'fbs/ppbs 210/410 vomiting', 'sugar 310/480 very thirsty', 'my sugar is 480 mg, tablets not working, vomiting', 'sugar 380 mg, cholesterol 240 mg, feeling weak', '480mg sugar vomiting', 'sugar after 1 roti and dal 480, vomiting', 'sugar at 8 480, vomiting',
+  // words between "vomited" and "blood"
+  "mother's sugar's 480 and she's vomiting", 'bp 200.120 headache', 'vomited a lot of blood', 'vomiting with blood', 'vomiting some fresh blood', 'blood came when I vomited',
+  // a closing throat with another part named after it
+  'throat closing, knees weak after prawns', 'throat tight, legs weak', 'throat is closing, legs are shaking'];
+const SECOND_ASK = ['sugar test at the new lab near my office on monday was 480, vomiting', 'sugar yesterday 250 today 380', 'bp still 200', 'sugar 210/410', 'bp this morning 200', 'sugar after 2 rotis 380', 'sugar at 8 480', 'sugar 480 units insulin taken vomiting', "can't speak english or hindi properly since morning, face numb", 'throat is swollen, legs also', 'coughing since a week, some blood'];
+module.exports = { DANGER, ALONE, FIGURE, FIGURE_ALONE, SECOND, SECOND_ASK };

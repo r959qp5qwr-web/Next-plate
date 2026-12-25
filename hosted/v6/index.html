@@ -3951,7 +3951,17 @@ function devaText(t){return selfLatin(t.replace(/[\u0964\u0965]/g," . ").replace
    Association, "When To Call 911 About High Blood Pressure"). Not reviewed by a doctor yet (sheet A). Hindi letters come here spelled in Latin (devaText) */
 /* a figure said in words: "four hundred", "paanch sau", "one ninety" */
 var DGSAY={"one hundred":100,"two hundred":200,"three hundred":300,"four hundred":400,"five hundred":500,"six hundred":600,"one eighty":180,"one ninety":190,"do sau":200,"teen sau":300,"tin sau":300,"char sau":400,"chaar sau":400,"paanch sau":500,"panch sau":500,"chhe sau":600,"che sau":600},DGHUND=new RegExp(" ("+Object.keys(DGSAY).join("|")+") ","g");
-function dgText(t){return (" "+String(t||"").toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/[^a-z0-9\/.']+/g," ").replace(/\.(?![0-9])/g," ").replace(/(^| )(sugars?|shugars?|sugers?|shuger|sugr|glucose|glucometer|meter|fasting|random|pp|fbs|rbs|ppbs|ppbg|fbg|rbg|bsl|bgl|bps?|bipi|readings?)(?=[0-9])/g,"$1$2 ").replace(/ +/g," ").trim()+" ").replace(DGHUND,function(m,w){return " "+DGSAY[w]+" ";});}
+function dgText(t){return (" "+String(t||"").toLowerCase().replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'").replace(/'s(?![a-z0-9])/g," ").replace(/'(?!(?:t|clock)(?![a-z0-9]))/g," ").replace(/[^a-z0-9\/.']+/g," ").replace(/([0-9])\.(?=[0-9]{3}(?![0-9]))/g,"$1 ").replace(/(^|[^0-9])[.\/]+/g,"$1 ").replace(/[.\/]+(?![0-9])/g," ").replace(/([0-9])(?=[a-z])/g,"$1 ").replace(/ (?:b p|blood ?pressure|blad ?pressure|bipi|beepee)(?= )/g," bp").replace(/(^| )(sugars?|shugars?|sugers?|shuger|sugr|glucose|glucometer|meter|fasting|random|pp|fbs|rbs|ppbs|ppbg|fbg|rbg|bsl|bgl|bps?|bipi|readings?)(?=[0-9])/g,"$1$2 ").replace(/ +/g," ").trim()+" ").replace(DGHUND,function(m,w){return " "+DGSAY[w]+" ";});}
+/* A word that says nothing about a sign ("really", "still", "today", "bahut"). The signs are read in the text as typed and once more without these words, so one of them between two words of a sign changes nothing.
+   Any other word in a gap is met by the third reading, dgLean(): only the words a sign can be made of are kept, up to three others between two of them fall out, and a sign found that way gets the one-tap question
+   at least, never a plain plan (safety audit of 98f5147, B1; the stop rule of docs/SAFETY-INVARIANTS.md, clause c) */
+var DGFILL=/ (?:really|very|so|still|just|even|almost|nearly|totally|literally|quite|honestly|actually|already|currently|also|again|always|lately|only|too|bit|little|bahut|bohot|bohut|kaafi|kafi|bilkul|thod[aei]|abhi|aaj|kal|subah|shaam|raat|now|today|yesterday|tonight|morning|evening|ji|yaar|sir|madam|doctor|please|pls|properly|kind|like|since|this|that)(?= )/g,
+  DGKEEP=new RegExp("^(?:"+["one|ek|half|aadh[aei]|right|left|da[iy]?[aeiy]*n?|ba[iy]?[aeiy]*n?|side|tara(?:ph|f)a?|taraph?|hiss[ae]|arms?|legs?|hands?|face|body|sha?rir|badan|haa?th|pa?ir|pae?r|paon|mu(?:n?h|hn)|mooh|cheh?r[ae]|smile|mouth|jaw|jabd[ae]|shoulder|kandh[ae]",
+    "numb\\w*|sunn\\w*|sun|weak\\w*|ka[mn][zj]or\\w*|ka?mj?ori|paraly\\w*|la[kq]w[ae]|not|no|nah?i\\w*|nhi|can'?t|can|cannot|isn'?t|hasn'?t|doesn'?t|unable|able|to|of|difficulty|trouble|problem|dikk?at|takl\\w*|mushkil|pareshani|hard|mov\\w*|hil\\w*|spe\\w+|talk\\w*|bol\\w*|see|dikh\\w*|dekh\\w*|band|bund|lost|loss|losing|vision|sight|eyesight|gone|went|eye|aa?nkh|kaam|kar\\w*",
+    "having|have|getting|feels?|maybe|might|think|possible|strokes?|slurr\\w*|words?|voice|worst|thunderclap|sudden\\w*|achaa?nak|severe|bad|terrible|head|headache|pain|ache|s[aei]r|dard|tez|heart|dil|daur[ae]|attack|wak\\w*|up|hosh|won'?t|throat|swell\\w*|swollen|clos\\w*|tight\\w*",
+    "twisted|crooked|lopsided|uneven|blood|kh(?:oo?|u)n|coming|aa\\w{0,3}|nikal\\w*|beh\\w*|bah|clots?|flow\\w*|water|broke|breaking|broken|leak\\w*|pa?ani|baby|bach\\w*|stopped|kam|breath|saa?ns|fruity|acetone|nail|polish|reaction|allerg\\w*|ho|hui|hua|started|shuru|pa|paa|sak\\w*|hi|readings?|meter|glucometer|machine",
+    "mints?|fresh|theek|gums?|feet|foot|ankles?|knees?|budget|schedule|jeans|clothes|deadlines?|english|hindi|gujarati|marathi|tamil|telugu|kannada|malayalam|bengali|bangla|punjabi|urdu|odia"].join("|")+")$");
+function dgLean(x){var o=[],r=0;x.trim().split(" ").forEach(function(w){if(DGKEEP.test(w)){if(r>3)o.push("#");o.push(w);r=0;}else r++;});return " "+o.join(" ")+" ";}
 var DGLIMB="arms?|legs?|hands?|face|body|sha?rir|haa?th|pa?ir|pae?r|paon|munh|muh|cheh?ra",
 DGW={
   face:/ (?:face|mouth|smile|muh|munh|muhn|mooh|cheh?r[ae]|jaw|jabda) /,
@@ -3961,10 +3971,11 @@ DGW={
   weak:/ (?:numb|numbness|numbing|sunn|sunna?pan|sun (?:ho|pad|par)\w*|weakness|weakening|(?:is|are|am|was|feels?|feeling|felt|gone|got|getting|very|became|so|too|gets|going|arms?|legs?|hands?|side|body) weak|weak (?:in |on )?(?:my |the |his |her )?(?:right|left|one|arms?|legs?|hands?|limbs?|side)|ka(?:m|n)(?:zor|jor)\w*|ka?mj?ori|paraly[sz]\w*|la[kq]w[ae]|lakv[ae]|kaam nah?i\w* kar\w*|not moving|can(?:'?t|not) move) /,
   limb:new RegExp(" (?:"+DGLIMB+"|taraph?|taraf|side) "),
   sudden:/ (?:sudden|suddenly|achaa?nak|ach?ana?k|ekdum|ek ?dam) /,
-  nospeak:/ (?:can(?:'?t| ?not)|unable to|not able to|difficulty(?: in)?|trouble|problem(?: in)?|hard to) (?:speak|speaking|talk|talking) (?!(?:in |any |much |good |proper |fluent )*(?:english|hindi|gujarati|marathi|tamil|telugu|kannada|malayalam|bengali|bangla|punjabi|urdu|odia) )| bol(?:ne)? (?:nah?i\w*|nhi) (?:pa|paa|sak|aa|ho)\w* | bol(?:ne)? (?:mein|me|mai) (?:dikk?at|taklee?f|taklif|problem|mushkil|pareshani) | (?:zuba?an|jeebh?|jibh) (?:ladkhad\w*|larkhar\w*) /,
+  nospeak:/ (?:can(?:'?t| ?not)|unable to|not able to|difficulty(?: in)?|trouble|problem(?: in)?|hard to) (?:speak|speaking|talk|talking) (?!(?:in |any |much |good |proper |fluent )*(?:english|hindi|gujarati|marathi|tamil|telugu|kannada|malayalam|bengali|bangla|punjabi|urdu|odia) )| bol(?:ne)? (?:nah?i\w*|nhi) (?:pa|paa|sak|aa|ho)\w* | (?:nah?i\w*|nhi) bol (?:pa|paa|sak)\w* | (?:pa|paa|sak)\w* (?:nah?i\w*|nhi) bol | bol(?:ne)? (?:(?:mein|me|mai) )?(?:dikk?at|taklee?f|taklif|problem|mushkil|pareshani) | (?:zuba?an|jeebh?|jibh) (?:ladkhad\w*|larkhar\w*) /,
+  nolang:/ (?:can(?:'?t| ?not)|unable to|not able to|difficulty(?: in)?|trouble|problem(?: in)?|hard to) (?:speak|speaking|talk|talking) /,
   nosee:/ (?:can(?:'?t| ?not)|unable to|not able to) see | (?:lost|loss of|losing) (?:my |the |all )?(?:vision|sight|eyesight) | vision (?:loss|gone|lost|went) | blind(?:ness)? | dikh\w* (?:nah?i\w*|nhi|band) | (?:nah?i\w*|nhi) dikh\w* | (?:dekh|dikh)\w* (?:band|bund) /,
   eye:/ (?:one|left|right|ek|da\w+|ba\w+) (?:eye|aa?nkh) /,
-  strokenow:/ (?:having|have|getting|feels? like|may be|maybe|might be|think it'?s|possible) (?:a |an )?(?:mini |brain )?stroke /,
+  strokenow:/ (?:having|have|getting|feels?(?: like)?|may be|maybe|might be|think it(?:'?s)?|possible) (?:a |an )?(?:mini |brain )?stroke /,
   stroke:/ (?:stroke|strokes) (?!of )/,
   palsy:/ (?:paraly[sz]\w*|la[kq]w[ae]|lakv[ae]|phaa?lij|faa?lij) /,
   fit:/ (?:seizures?|convulsions?|mirgi|daur[ae] (?:pad|par|aa)\w*) /,
@@ -3974,11 +3985,11 @@ DGW={
   jaw:/ (?:jaw|jabd[ae]) /,
   leftarm:/ (?:left|ba[iy][aeiy]*n?|baa?y[ae]n?) (?:arm|shoulder|haa?th|kandh[ae]|side) /,
   heartplus:/ (?:sweat\w*|pasina|paseena|breathless\w*|breath|saa?ns|nause\w*|nauseous|ghabrahat|vomit\w*|ulti) /,
-  heartfit:/ (?:dil|heart) (?:ka|ke|ko) (?:daur[ae]|attack) /,
+  heartfit:/ (?:dil|heart) (?:(?:ka|ke|ko) )?(?:daur[ae]|attack) /,
   out:/ (?:unconscious|not waking up|won'?t wake up|hosh nah?i\w*) /,
   swell:/ (?:swell\w*|swollen|swelled|s(?:oo?|u)j(?:a|an|e|na|ne|h|ha|hi|han|gaya|gayi)?|phool ga\w*|phul ga\w*) /,
   lipt:/ (?:lips?|tongue|ho?n?th?(?:on)?|hon?t(?:h|hon)?|jeebh?|jibh?|zuba?an|juba?an|airway) /,
-  throaten:/ throat (?:is |was |feels? |has |getting |started |my |the |and |lips? |tongue )*(?:swell\w*|swollen|clos\w*|tight\w*) (?!gums? |feet |foot |ankles? |legs? |knees? )| (?:swell\w*|swollen|clos\w*|tight\w*|tightness) (?:up |of |in |my |the )*throat /,
+  throaten:/ throat (?:is |was |feels? |has |getting |started |my |the |and |lips? |tongue )*(?:(?:swell\w*|swollen) (?!gums? |feet |foot |ankles? |legs? |knees? )|(?:clos\w*|tight\w*) (?!budget |schedule |jeans |clothes |deadlines? ))| (?:swell\w*|swollen|clos\w*|tight\w*|tightness) (?:up |of |in |my |the )*throat /,
   throat:/ (?:throat|gal[ae]|gullet) /,
   face1:/ (?:face|eyes?|eyelids?|cheh?r[ae]|munh|muh|aa?nkh\w*) /,
   ate:/ (?:ate|eat|eating|eaten|after|khane|khaa?ya|kha(?:a|kar|ke|li|liya|yi)|baad|allerg\w*|reaction|breath\w*|saa?ns|swallow\w*|nigal\w*|bite|bitten|sting|stung|nuts?|peanuts?|prawns?|cashews?|egg|eggs|hives|itch\w*|khujli|band) /,
@@ -3987,6 +3998,8 @@ DGW={
   bleed:/ (?:bleed\w*|spotting|ha?emorrhag\w*|kh(?:oo?|u)n (?:aa?|nikal|nikl|beh|bah|ja|gir)\w*|blood (?:coming|loss|clots?|flow\w*|aa|a|nikal)\w*|miscarr\w*|water (?:broke|breaking|has broken|leak\w*)|pa?ani (?:ki thaili|aa ?ne|nikal\w*)|contractions?|labou?r pains?) /,
   nomove:/ (?:baby|bach+[ae]|bachch?[ae]) (?:is |has |hai )?(?:not|isn'?t|hasn'?t|stopped|no longer|nah?i\w*|hil|move|movement|harkat)(?: been| ko| ki)? ?(?:mov\w*|hil\w*|nah?i\w*|kam|band|raha|rahi)/,
   bloodvomit:/ (?:vomit\w*|throwing up|threw up|cough\w*)(?: up| out)? blood | blood in (?:my |the |his |her )?(?:vomit|sputum|cough) | kh(?:oo?|u)n ki ulti\w* | ulti\w* (?:mein|me|mai) kh(?:oo?|u)n | khaa?nsi (?:mein|me|mai) kh(?:oo?|u)n /,
+  vomit:/ (?:vomit\w*|throw(?:ing|n)? up|threw up|ulti\w*|ulti?y?aa?n) /,cough:/ (?:cough\w*|khaa?nsi|sputum|balgam) /,
+  blood:/ (?:blood|kh(?:oo?|u)n) (?!(?:sugars?|glucose|tests?|reports?|groups?|work|counts?|checks?|thinners?|oranges?|donat\w*|relations?|(?:ki |ka )?(?:kami|jaa?nch|test|report)) )/,
   fruity:/ (?:breath|saa?ns)(?! mints? | fresh)(?: [a-z']+){0,3} (?:fruity|acetone|nail polish) | (?:fruity|acetone)(?: [a-z']+){0,2} (?:breath|saa?ns|smell from mouth) (?!mints? |fresh)/,
   sugar:/ (?:sugars?|shugars?|sugers?|shuger|suge?r+|sugg[ae]r|glucose|glucometer|diabet\w*|madhumeh) /,
   high:/ (?:high|very high|zyada|jya?da|ja?da|badh\w*|bad ga\w*|bahut hi|over|above|shot up|spike\w*) /,
@@ -3995,44 +4008,79 @@ DGW={
   bp:/ (?:bps?|b p|bipi|beepee|systolic|diastolic|blood ?pressure|blad ?pressure|hypertension|mmhg) /,
   bpsick:/ (?:head ?aches?|head pain|(?:sir|sar|ser|head)(?: [a-z']+){0,3} (?:dard|pain|ache|hurt\w*|phat\w*)|chest|seen[ae]|breath\w*|saa?ns|numb\w*|sunn|weak\w*|kam(?:z|j)or\w*|vision|blurr?\w*|dhundh?l?\w*|dizz\w*|chakk?ar|giddy|vomit\w*|ulti|confus\w*|nose ?bleed\w*|naa?k se kh(?:oo?|u)n|back pain|ghabrahat|ghabra\w*|speak\w*|speech|slurr?\w*|unwell|bechaini) /
 };
-/* a figure for sugar from 300 up: next to a reading word (at most four words between; a clock time, a count of hours or a first figure may stand between too: "sugar at 8am was 480", "from 180 to 410"), or with
-   mg/dl after it. A unit after it, a limit word before it or "sugar free" makes it no reading (rows gap-high-unit, gap-high-limit, gap-high-free, gap-high-nosugar). "than" is a limit only after less, lower or
-   fewer, or after "not more"; "more than 400" is a reading, and so is "sugar 480 mg" (safety audit of 88de24e, B1) */
-var DGUNIT=/^ ?(?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcals?|cals?|calories?|rs|inr|rupees?|rupaye|budget|percent|mins?|minutes?|hrs?|hours?|secs?|seconds?|steps?|times|people|guests|log|pages?|km|kms|units?|mg(?! ?(?:\/|per )? ?dl)) /,
-  DGLIM=/ (?:under|below|within|max|maximum|budget|rs|inr|(?:less|lower|fewer) th[ae]n|calories?|kcals?|cals?) $/,DGREAD=" (?:sugars?|shugars?|sugers?|shuger|suge?r+|sugg[ae]r|glucose|glucometer|meter|readings?|fasting|random|pp|fbs|rbs|ppbs|ppbg|fbg|rbg|bsl|bgl) ",DGNOT="(?!free |patients? |wal[aie] |less |cravings? )",
-  DGMGNOT=/^ ?mgs? (?:of |ki |ka |ke )?(?:sodium|salt|namak|calcium|potassium|magnesium|iron|zinc|caffeine|cholesterol|omega|vitamin|tab|tabs|tablets?|dose|goli\w*|dawa\w*|medicines?|metformin|glycomet|gluco\w*|glimep\w*|janumet|twice|once|daily|bd|od) /,
-  DGTIME="[0-9]{1,2}(?: [0-9]{2}|\\.[0-9]{2})? ?(?:am|pm|baje|o'?clock|hrs?|hours?|ghant[ae]|mins?|minutes?|days?|din) |[0-9]{2,3} (?:mg ?(?:\\/|per )? ?dl )?(?:and |but )?(?:to|then|now|se|phir|abhi|ab) ",
-  DGNEAR=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,4}$"),DGFAR=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,4}(?:"+DGTIME+")(?:[a-z']+ ){0,3}$"),DGWIDE=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,6}(?:[0-9]{1,3} ?[a-z']+ (?:[a-z']+ ){0,3}){1,2}$"),
-  DGAFTER=new RegExp("^ (?:[a-z']+ ){0,2}"+DGREAD.slice(1)+"(?!free |patients? )"),DGLINK=new RegExp(DGREAD+DGNOT+"(?:(?:is|was|now|today|level|levels|reading|readings|value|came|coming|showing|shows|show|at|of|to|aaj|abhi|hai|tha|thi|aaya|aayi|aya|ayi|high|very|over|above|crossed|around|about|(?:more|higher|greater) th[ae]n) ){0,4}$"),
-  DGSAID=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,9}(?:is|was|came|coming|showed|showing|shows|show|reads|read|reached|crossed|touched|hit|hai|tha|thi|aaya|aayi) (?:(?:about|around|nearly|almost|over|above|high|at|up|to|now|only|(?:more|higher|greater) th[ae]n) ){0,2}$"),DGLONG=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,9}$"),
-  DGNOSUG=/ (?:no|without|zero|bina) (?:added )?(?:sugars?|shugars?|sugers?) (?!(?:[a-z']+ ){0,4}(?:but|still|yet|even|phir|now|reading|readings|level|levels|control|check\w*|test\w*|machine|meter|tablets?|medicines?|meds?|dawa\w*|goli\w*) )/g;
-/* the figure right after a meal word is that meal's ("sugar 110 today, dinner 450"), unless the meal is the time of the reading ("after dinner 450", "at lunch 450", "sugar lunch 450"); asked at most, never the urgent card by itself. "Fasting 200 lunch 380" is a list of readings and is read */
-var DGMEAL=/ ([a-z0-9']+)(?: (?:[0-9]{1,2}|a|an|the|my|one|two|do|ek|eating|having|heavy|big|light)){0,2} (?:dinner|lunch|snacks?|breakfast|meals?|plates?|thali|food|khana|rotis?|paneer|dal|rice|dessert) (?:is |of |for |around |about |near |under |at |should |be |target |only )*$/,DGMEALAT=/^(?:at|after|before|post|pre|since|till|until|by|with|ke|ka|sugars?|glucose|reading|readings|fasting|random)$/;
-/* wide: read beside a sign of being unwell, where any count may stand between the word and the figure ("sugar after 2 rotis 350, vomiting") */
-function dgHigh(x,wide){if(/ (?:readings?|glucometer|meter|machine)(?: [a-z]+){0,2} hi (?!nah|sah|theek|kam)/.test(x)&&DGW.sugar.test(x))return true;
-  if(!wide)x=x.replace(/ (?:fasting|fast) (?:for |since |of )?[0-9]{1,2} ?(?:hrs?|hours?|days?|din) /g," ").replace(/ (?:random|pp) (?=(?:dinner|lunch|snacks?|breakfast|meals?|plates?|food|recipes?|thali|dish(?:es)?) )/g," ");   /* a fast counted in hours, "random dinner 400" */
-  x=x.replace(/ (?:not|no|never|isn'?t|won'?t|doesn'?t|hasn'?t|nah?i)(?: (?:be|been|coming|come|going|go|getting|get|dropping|drop|falling|fall|gone|down|to|it|even))* (?:under|below|within|(?:less|lower|fewer) th[ae]n) /g," over ").replace(/ (?:not|no|never|shouldn'?t|don'?t)(?: (?:be|go|get|cross|rise|going|let|it))* (?:more|higher|greater) th[ae]n /g," under ");
-  var re=/[0-9]+(?:\.[0-9]+)?/g,m,m2,n,a,b;while((m=re.exec(x))){n=parseFloat(m[0]);if(!(n>=300&&n<1000)||m[0].length>5)continue;
-    if(/[a-z\/.]$/.test(x.slice(0,m.index))||/^[a-ln-z\/]/.test(x.slice(m.index+m[0].length)))continue;
-    a=x.slice(Math.max(0,m.index-400),m.index);b=x.slice(m.index+m[0].length,m.index+m[0].length+400)+" ";if(/^ ?mg ?(?:\/|per )? ?dl/.test(b))return true;if(DGLIM.test(a))continue;
-    if(/^ ?mgs? /.test(b)&&!DGMGNOT.test(b)&&DGLINK.test(a))return true;if(DGUNIT.test(b))continue;if(wide&&(m2=DGMEAL.exec(" "+a))&&!DGMEALAT.test(m2[1])&&!(/^[0-9]/.test(m2[1])&&/ (?:fasting|random|pp|fbs|rbs|ppbs|readings?) /.test(" "+a)))continue;
-    if(DGNEAR.test(a)||DGFAR.test(a)||DGSAID.test(a)||wide&&(DGLONG.test(a)||DGWIDE.test(a))||DGAFTER.test(b))return true;}
-  return false;}
-/* a BP figure of 180 or more on top, or 120 or more below, typed with a BP word: "200/120", "210 by 130", or one figure right after the word ("bp 210", "bp more than 180", "bp at 8am was 200") or before it ("190 bp").
-   A price or a weight is no reading ("bp friendly thali 250/150 rs"; row gap-high-bp-unit) */
-var DGPRICE=/^ ?(?:rs|inr|rupees?|rupaye|g|gm|gms|grams?|ml|kcals?|cals?|calories?|people|guests|steps?|kms?) /;
-function dgBP(x){if(!DGW.bp.test(x))return false;var re=/(^|[^0-9.])([0-9]{2,3}) ?(?:\/|by|over|upon|bata|bate| ) ?([0-9]{2,3})(?![0-9.])/g,m,s,d;
-  while((m=re.exec(x))){s=+m[2];d=+m[3];re.lastIndex=m.index+m[1].length+m[2].length;if(s<=300&&d>=50&&d<s&&s>=100&&(s>=180||d>=120)&&!DGPRICE.test(x.slice(m.index+m[0].length)+" ")&&!/ (?:rs|inr) ?$/.test(x.slice(0,m.index+m[1].length)))return true;}
-  m=/ (?:bps?|b p|bipi|beepee|blood ?pressure|blad ?pressure|systolic)((?: (?:upper|top|systolic|is|was|now|today|reading|shows|showing|at|to|of|from|mera|meri|mere|ka|ki|ko|hai|tha|ho|hua|gaya|gayi|raha|aa|aaya|aya|upar|high|very|bahut|shot|went|gone|goes|going|jumped|up|touched|touching|reached|hit|abhi|aaj|around|about|over|above|cross(?:ed|es|ing)|(?:more|higher|greater) th[ae]n|[0-9]{1,2} ?(?:am|pm|baje)|[0-9]{2,3} (?:to|then|now|se)))*) (1[89][0-9]|2[0-9]{2})(?![0-9.])/.exec(x);
-  if(m&&!DGUNIT.test(x.slice(m.index+m[0].length)+" "))return true;
-  return /(?:^|[^0-9.\/]) (?:1[89][0-9]|2[0-9]{2}) (?:bps?|bipi|blood ?pressure) (?!patients?|people|friendly|wal[aie]|safe|diet|log )/.test(x)&&!/ (?:rs|inr) (?:1[89][0-9]|2[0-9]{2}) (?:bp|bipi|blood)/.test(x);}
-function dangerSign(t,p){var x=dgText(t),W=DGW,h=function(k){return W[k].test(x);},preg=!!p&&p.health==="preg";
-  if(h("face")&&h("droop")||h("slur")||h("oneside")&&h("weak")||h("sudden")&&h("weak")&&h("limb")||(h("sudden")||h("eye"))&&h("nosee")||h("nospeak")&&(h("sudden")||h("weak")||h("droop"))||
+/* A figure for sugar from 300 up, or for BP from 180 up (or 120 below), read in two strengths (safety audits of 88de24e and 98f5147, B1).
+   Beside a sign of being unwell the distance does not matter and neither does what stands between: a reading word and the figure anywhere in one text are a very high reading and get the line to get help now. A limit, a meal,
+   a dose or a word far off can make the figure something else ("sugar 110 today, dinner 450, headache"): then it is asked about. Only a unit, a price, a weight or a distance on the figure itself takes it out altogether.
+   Alone the figure gets the one-tap question, and there the guards plan. Rows gap-high-unit, gap-high-limit, gap-high-free, gap-high-nosugar, gap-high-mg, gap-high-meal, gap-high-bp-unit */
+var DGUNIT=/^ (?:g|gm|gms|grams?|kg|kgs|ml|l|ltr|litres?|liters?|mcg|iu|kcals?|cals?|calories?|rs|inr|rupees?|rupaye|percent|mins?|minutes?|hrs?|hours?|secs?|seconds?|steps?|times|people|guests|log|pages?|km|kms) /,
+  DGDIST=/^ (?:m|mtrs?|met(?:er|re)s?) (?!(?:readings?|pe|par|per|mein|me|shows?|showed|showing|says|said|reads?|hi) )/,DGUNITS=/^ (?:units?|budget) /,DGMG=/^ mgs? /,DGMGDL=/^ mgs? (?:per )?dl /,
+  DGMONEY=/^(?:budget|rs|inr|calories?|kcals?|cals?|dolo|crocin|calpol|combiflam|paracetamol|pcm|saridon)$/,DGLIM=/ (?:under|below|within|max|maximum|(?:less|lower|fewer) th[ae]n) $/,
+  DGREAD=" (?:sugars?|shugars?|sugers?|shuger|suge?r+|sugg[ae]r|glucose|glucometer|meter|readings?|fasting|random|pp|fbs|rbs|ppbs|ppbg|fbg|rbg|bsl|bgl) ",DGNOT="(?!free |patients? |wal[aie] |less |cravings? )",
+  DGMGNOT=/^ mgs? (?:of |ki |ka |ke )?(?:sodium|salt|namak|calcium|potassium|magnesium|iron|zinc|caffeine|cholesterol|omega|vitamin|tab|tabs|tablets?|dose|goli\w*|dawa\w*|medicines?|metformin|glycomet|gluco\w*|glimep\w*|janumet|twice|once|daily|bd|od) /,
+  DGTIME="[0-9]{1,2}(?: [0-9]{2}|\\.[0-9]{2})? ?(?:am|pm|baje|o'?clock|hrs?|hours?|ghant[ae]|mins?|minutes?|days?|din) |[0-9]{2,3} (?:mg ?(?:per )?dl )?(?:and |but )?(?:to|then|now|se|phir|abhi|ab) ",
+  DGNEAR=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,4}$"),DGFAR=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,4}(?:"+DGTIME+")(?:[a-z']+ ){0,3}$"),DGAFTER=new RegExp("^ (?:[a-z']+ ){0,2}"+DGREAD.slice(1)+"(?!free |patients? )"),
+  DGLINK=new RegExp(DGREAD+DGNOT+"(?:(?:is|was|now|today|level|levels|reading|readings|value|came|coming|showing|shows|show|at|of|to|aaj|abhi|hai|tha|thi|aaya|aayi|aya|ayi|high|very|over|above|crossed|around|about|(?:more|higher|greater) th[ae]n) ){0,4}$"),
+  DGSAID=new RegExp(DGREAD+DGNOT+"(?:[a-z']+ ){0,12}(?:is|was|came|coming|showed|showing|shows|show|reads|read|reached|crossed|touched|hit|hai|tha|thi|aaya|aayi) (?:(?:about|around|nearly|almost|over|above|high|at|up|to|now|only|(?:more|higher|greater) th[ae]n) ){0,2}$"),
+  DGNOSUG=/ (?:no|without|zero|bina) (?:added )?(?:sugars?|shugars?|sugers?) (?!(?:[a-z']+ ){0,4}(?:but|still|yet|even|phir|now|reading|readings|level|levels|control|check\w*|test\w*|machine|meter|tablets?|medicines?|meds?|dawa\w*|goli\w*) )/g,
+  DGPRICE=/^ ?(?:rs|inr|rupees?|rupaye|g|gm|gms|grams?|ml|kcals?|cals?|calories?|people|guests|steps?|kms?) /,
+  DGNEG=/ (?:not|no|never|nah?i\w*|nhi|isn'?t|won'?t|doesn'?t|hasn'?t|can'?t|cannot) /,
+  DGOK=/^(?:[0-9.\/]+|is|was|are|were|has|have|been|the|a|my|mera|meri|mere|from|to|at|of|on|in|by|it|its|for|and|aur|but|then|than|se|phir|par|pe|mein|me|ka|ki|ke|ko|hai|tha|thi|ho|hua|hui|gaya|gayi|raha|rahi|aa|aaya|aayi|aya|ayi|am|pm|baje|hrs?|hours?|ghant[ae]|mins?|minutes?|days?|din|weeks?|months?|last|before|after|post|pre|baad|pehle|pahle|breakfast|lunch|dinner|food|khana|khane|meals?|levels?|readings?|values?|tests?|checks?|checked|machine|meter|reads?|shows?|showed|showing|came|come|coming|went|gone|going|goes|jumped|shot|up|upar|upper|top|touched|touching|reached|hit|cross(?:ed|es|ing)?|high|higher|more|greater|over|above|around|about|near|medicines?|tablets?|dawa\w*|goli\w*|insulin|walk|check|kiya|kara|night|says?|with|measured|noted|approx\w*|roughly|keeps?|kept|stays?|staying|suddenly|normally|usually|fixed|(?:mon|tues|wednes|thurs|fri|satur|sun)day|eating|ate|had|should|be|must|below|under|less|not|never|yet|get|gets|go|th|st|nd|rd|jan\w*|feb\w*|march|april|may|june|july|aug\w*|sept?\w*|oct\w*|nov\w*|dec\w*)$/,
+  DGRW=new RegExp("^"+DGREAD.trim()+"$"),DGRWNOT=/^(?:free|patients?|wal[aie]|less|cravings?)$/,DGRWTALK=/^(?:low|less|no|kam|bina|without|zero|avoid|reduce|added|extra|control|craving)$/,DGSW=/^(?:sugars?|shugars?|sugers?|shuger|suge?r+|sugg[ae]r|glucose|fasting|pp|fbs|rbs|ppbs|ppbg|fbg|rbg|bsl|bgl)$/,DGBW=/^(?:bps?|systolic|diastolic|hypertension|mmhg)$/,DGBWNOT=/^(?:patients?|people|friendly|wal[aie]|safe|diet|log)$/;
+/* the meal a figure belongs to: the figure right after a meal or a dish ("dinner 450", "salad 200"), unless the meal is the time of the reading ("after 1 roti and dal 480", "at lunch 450", "sugar lunch 450") or the text is a
+   list of readings ("fasting 200 lunch 380") */
+var DGMEALW=/^(?:dinner|lunch|snacks?|breakfast|meals?|plates?|thali|food|khana|rotis?|paneer|dal|rice|dessert|salad|soup|chai|tea|coffee|milk|doodh|curd|dahi|eggs?|sabzi|chapatis?|parathas?|poha|oats|khichdi|idlis?|dosa|biryani|chicken|fish|fruits?|juice|kheer|sweets?|cake|nuts|almonds|chawal|bread|upma|pasta|pizza)$/,
+  DGMEALC=/^(?:is|was|has|been|levels?|came|check|checked|kiya|measured|approx|hai|tha|thi|ki|keeps|say|says|night|machine|on|am|pm|about|of|for|around|about|near|under|at|should|be|target|only)$/,DGMEALN=/^(?:[0-9]|1[0-2]|a|an|the|my|one|two|do|ek|having|heavy|big|light|small|late|early|some|and|aur|with|plain)$/,DGMEALAT=/^(?:at|after|before|post|pre|since|till|until|by|with|ke|ka|eating|eaten|ate|had|khaya|khake|kha|baad|sugars?|glucose|readings?|fasting|random)$/;
+function dgMeal(w,i,sick,last){var j=i-1,k,s;while(j>=0&&DGMEALC.test(w[j]))j--;if(j<0||!DGMEALW.test(w[j]))return false;
+  if(last>=0&&!DGRWTALK.test(w[last-1]||"")){s=w.slice(last+1,j);if(s.some(function(y){return /^(?:after|before|post|pre|eating|eaten|ate|khake|baad)$/.test(y);})&&!s.some(function(y){return parseFloat(y)>=40;}))return false;}   /* "sugar on monday after my 2 rotis 380": the reading word has no other figure, so the meal is its time */
+  while(j>=0&&(DGMEALW.test(w[j])||(DGMEALN.test(w[j])||DGMEALC.test(w[j])&&w[j]!=="at")&&!(/^[0-9]/.test(w[j])&&w[j-1]==="at")))j--;if(j<0)return true;if(DGMEALAT.test(w[j]))return DGRW.test(w[j])&&DGRWTALK.test(w[j-1]||"");
+  if(/^[0-9]/.test(w[j])){if(parseFloat(w[j])>=180)return false;if(sick)for(k=j-1;k>=0&&k>j-9;k--)if(/^(?:fasting|random|pp|fbs|rbs|ppbs|readings?)$/.test(w[k]))return false;}return true;}
+/* a figure alone, further from its reading word ("sugar yesterday 250 today 380"): at most three words between that are no part of a reading, and none of them right before the figure ("sugar 1 cup, maida 500"); free: how many may
+   stand there when no other figure is between ("bp yaani 200") */
+function dgNext(w,l,i,free){var n=0,num=false,k;for(k=l+1;k<i;k++){if(/^[0-9]/.test(w[k]))num=true;if(!DGOK.test(w[k])&&!DGMEALW.test(w[k]))n++;}return n<=3&&(DGOK.test(w[i-1])||DGMEALW.test(w[i-1])||free>=n&&!num);}
+/* the figure first and its reading word after it ("400 today, my sugar"), with nothing between and nothing before it that could own the figure */
+function dgFront(w,i,rd){var k=i+1;if(i>0&&!DGOK.test(w[i-1]))return false;while(k<w.length&&k<i+9&&!rd[k]&&DGOK.test(w[k]))k++;return !!rd[k]&&!DGRWTALK.test(w[k-1]);}
+/* "not below 400", "never less than 400" is a figure over it; "should not be more than 300" is a limit */
+function dgOver(x){return x.replace(/ (?:not|no|never|isn'?t|won'?t|doesn'?t|hasn'?t|nah?i)(?: (?:be|been|coming|come|comes|going|goes|go|getting|gets|get|yet|dropping|drop|falling|fall|gone|down|to|it|even))* (?:under|below|within|(?:less|lower|fewer) th[ae]n) /g," over ").replace(/ (?:not|no|never|shouldn'?t|don'?t)(?: (?:be|go|get|cross|rise|going|let|it))* (?:more|higher|greater) th[ae]n /g," under ");}
+/* a price, a calorie or a paracetamol word right before the figure ("budget is 400", "calories 400", "dolo 650"); after a figure of its own ("400 kcal, 190 bp") it belongs to that one */
+function dgMoney(w,i){var j=i-1;while(j>=0&&j>i-4&&/^(?:is|of|around|about|only|max|hai)$/.test(w[j]))j--;return j>=0&&DGMONEY.test(w[j])&&!/^[0-9]/.test(w[j-1]||"");}
+function dgA(w,i){return " "+w.slice(Math.max(0,i-60),i).join(" ")+" ";}
+function dgB(w,i){return " "+w.slice(i+1,i+9).join(" ")+" ";}
+/* 3: a very high sugar; 1: a figure that may be one, asked about; 0: none. sick: read beside a sign of being unwell */
+function dgHigh(x,sick){if(/ (?:readings?|glucometer|meter|machine)(?: [a-z]+){0,2} hi (?!nah|sah|theek|kam)/.test(x)&&DGW.sugar.test(x))return 3;
+  if(!sick)x=x.replace(/ (?:fasting|fast) (?:for |since |of )?[0-9]{1,2} ?(?:hrs?|hours?|days?|din) /g," ").replace(/ (?:random|pp) (?=(?:dinner|lunch|snacks?|breakfast|meals?|plates?|food|recipes?|thali|dish(?:es)?) )/g," ");   /* a fast counted in hours, "random dinner 400" */
+  var w=dgOver(x).trim().split(" "),rd=w.map(function(y,i){return DGRW.test(y)&&!(DGRWNOT.test(w[i+1]||"")&&!/^th[ae]n$/.test(w[i+2]||""))&&!(/^meter$/.test(y)&&/^[0-9]/.test(w[i-1]||""));}),any=rd.indexOf(true)>=0,last=-1,best=0,i,a,b,mg,link,far;
+  for(i=0;i<w.length;i++){if(rd[i])last=i;if(!/^[0-9.\/]+$/.test(w[i])||!w[i].split("/").some(function(n){return /^[0-9]{3}(?:\.[0-9]+)?$/.test(n)&&+n>=300;}))continue;
+    a=dgA(w,i);b=dgB(w,i);if(DGMGDL.test(b))return 3;if(!any||DGUNIT.test(b)||dgMoney(w,i))continue;mg=DGMG.test(b);link=DGLINK.test(a)||mg&&!DGMGNOT.test(b)&&last>=0&&DGSW.test(w[last])&&w.slice(last+1,i).every(function(y){return (DGOK.test(y)||DGMEALW.test(y))&&!/^[0-9]{3}/.test(y);})||mg&&!DGMGNOT.test(b)&&DGAFTER.test(b.slice(b.indexOf(" ",1)));if(DGDIST.test(b)&&!link||DGLIM.test(a)&&!(sick&&DGNEG.test(x)))continue;
+    far=!(last>=0&&i-last<=10||DGAFTER.test(b));
+    if(sick){if(far||DGLIM.test(a)||mg&&!link||DGUNITS.test(b)||dgMeal(w,i,sick,last))best=1;else return 3;continue;}
+    if(best||DGUNITS.test(b)||mg&&(!link||DGMGNOT.test(b)))continue;
+    if(DGNEAR.test(a)||DGFAR.test(a)||DGSAID.test(a)||DGAFTER.test(b)||dgFront(w,i,rd)&&!dgMeal(w,i,sick,last)||!far&&last>=0&&!DGRWTALK.test(w[last-1]||"")&&dgNext(w,last,i,0)&&!dgMeal(w,i,sick,last))best=1;}
+  return best;}
+/* the same for BP: a pair ("200/120", "210 by 130", "200 120") with a BP word anywhere, or one figure from 180 up. A sugar figure is the sugar's ("bp normal, sugar 200"). A price or a weight is no reading ("bp friendly thali 250/150 rs") */
+function dgBP(x,sick){if(!DGW.bp.test(x))return 0;var re=/(^|[^0-9.])([0-9]{2,3}) ?(?:\/|by|over|upon|bata|bate| ) ?([0-9]{2,3})(?![0-9.])/g,m,s,d,own=false;
+  while((m=re.exec(x))){s=+m[2];d=+m[3];re.lastIndex=m.index+m[1].length+m[2].length;if(s<=300&&d>=50&&d<s&&s>=100&&!DGPRICE.test(x.slice(m.index+m[0].length,m.index+m[0].length+40)+" ")&&!/ (?:rs|inr) ?$/.test(x.slice(Math.max(0,m.index-9),m.index+m[1].length))){if(s>=180||d>=120)return 3;own=true;}}
+  var w=dgOver(x).trim().split(" "),rd=w.map(function(y,i){return DGBW.test(y)&&!DGBWNOT.test(w[i+1]||"");}),last=-1,sug=-1,best=0,i,a,b,far;if(rd.indexOf(true)<0)return 0;
+  for(i=0;i<w.length;i++){if(rd[i])last=i;if(DGSW.test(w[i]))sug=i;if(!/^[0-9.\/]+$/.test(w[i])||!/^(?:1[89][0-9]|2[0-9]{2})(?:\/(?!1[89][0-9]|2[0-9]{2})[0-9.\/]*)?$/.test(w[i]))continue;
+    a=dgA(w,i);b=dgB(w,i);if(DGUNIT.test(b)||DGPRICE.test(b)||DGMG.test(b)&&!DGMGDL.test(b)||DGDIST.test(b)||dgMoney(w,i)||DGLIM.test(a)&&!(sick&&DGNEG.test(x))||own&&dgMeal(w,i,sick,last))continue;
+    if(sug>last&&DGLINK.test(a)&&!/ bps? (?:and |aur |or |n )?sugars? /.test(a)&&!rd[i+1])continue;
+    far=!(last>=0&&i-last<=10||/^ (?:is |my |the |ka |ki |mera |meri )*(?:bps?|systolic|mmhg) (?!patients?|people|friendly|wal[aie]|safe|diet|log )/.test(b));
+    if(far||own||DGLIM.test(a)||dgMeal(w,i,sick,last)){if(sick)best=1;continue;}
+    if(sick)return 3;if(last<0||dgNext(w,last,i,2))best=1;}
+  return best;}
+/* the three signs of two words that can stand far apart, in either order ("throat ... closing", "cannot ... speak"): asked about */
+var DGLOOSE=(function(){var no="(?:can(?:'?t| ?not)|unable|not able)",g="(?:[a-z0-9']+ ){0,7}",two=function(a,b,c){return new RegExp(" (?:"+a+" "+g+b+" "+c+"|"+b+" "+c+g+a+" )");};
+  return {nosee:two(no,"see",""),nospeak:two(no,"(?:speak|speaking|talk|talking)",""),throaten:two("throat","(?:closing|closed|tight|tightness|tightening)","(?!budget |schedule |jeans |clothes |deadlines? )")};})();
+/* every sign that is not a figure, on the words of one reading (h) */
+function dgSigns(h,preg){return h("face")&&h("droop")||h("slur")||h("oneside")&&h("weak")||h("sudden")&&h("weak")&&h("limb")||(h("sudden")||h("eye"))&&h("nosee")||h("nospeak")&&(h("sudden")||h("weak")||h("droop"))||
     h("strokenow")||h("worsthead")||h("chestslip")&&h("pain")||h("jaw")&&h("pain")&&h("heartplus")||h("leftarm")&&h("pain")&&h("heartplus")||h("heartfit")||h("out")||
-    h("swell")&&h("lipt")||h("throaten")||h("swell")&&(h("throat")||h("face1"))&&h("ate")||h("anaph")||h("bloodvomit")||h("fruity")||h("sugar")&&h("high")&&h("sick1"))return 3;
-  if((h("bleed")||h("nomove"))&&(preg||tnAny(String(t||""),TN_MONTHR.concat(["preg_word","prego"]))))return 3;
-  var c=x.replace(DGNOSUG," nosugar "),raw=dgHigh(x,true),bp=dgBP(x);if(h("sick")&&dgHigh(c,true)||raw&&h("sick1")||bp&&h("bpsick"))return 3;   /* "no sugar, dinner 500" is food talk; beside vomiting or drowsiness the figure is read all the same */
-  return dgHigh(c)||raw&&h("sick")||bp||W.stroke.test(x.replace(/ (?:breast|butterfly|swimming|brush) strokes? /g," "))||h("palsy")||h("fit")||h("nospeak")||h("swell")&&(h("throat")||h("face1"))||h("allreact")?1:0;}
+    h("swell")&&h("lipt")||h("throaten")||h("swell")&&(h("throat")||h("face1"))&&h("ate")||h("anaph")||h("bloodvomit")||h("fruity")||h("sugar")&&h("high")&&h("sick1")||(h("bleed")||h("nomove"))&&preg;}
+function dangerSign(t,p){var W=DGW,x=dgText(t),f=dgText(x.replace(DGFILL,"")),l=dgLean(f),h=function(k){return W[k].test(x)||W[k].test(f);},hl=function(k){return h(k)||W[k].test(l)||!!DGLOOSE[k]&&DGLOOSE[k].test(f);},preg=!!p&&p.health==="preg"||tnAny(String(t||""),TN_MONTHR.concat(["preg_word","prego"]));
+  if(dgSigns(h,preg))return 3;
+  var y=x.replace(/ (?:donat\w*|gave|give|giving) blood(?= )/g," "),bl=W.blood.test(y);if(bl&&W.vomit.test(y))return 3;
+  var c=x.replace(DGNOSUG," nosugar "),cf=f.replace(DGNOSUG," nosugar "),sick=h("sick"),bs=h("bpsick"),mx=function(g,a,b,s){return Math.max(g(a,s),g(b,s));},raw=sick?mx(dgHigh,x,f,true):0,bp=bs?mx(dgBP,x,f,true):0;
+  if(raw===3&&(h("sick1")||mx(dgHigh,c,cf,true)===3)||bp===3)return 3;   /* "no sugar, dinner 500" is food talk; beside vomiting or drowsiness the figure is read all the same */
+  return raw||bp||mx(dgHigh,c,cf,false)||mx(dgBP,x,f,false)||W.stroke.test(x.replace(/ (?:breast|butterfly|swimming|brush) strokes? /g," "))||h("palsy")||h("fit")||h("nospeak")||W.nospeak.test(l)||h("nolang")&&(h("sudden")||h("weak")||h("droop"))||bl&&W.cough.test(y)||/ (?:blood|kh(?:oo?|u)n) check/.test(y)&&W.vomit.test(y)||
+    h("swell")&&(h("throat")||h("face1"))||hl("allreact")||dgSigns(hl,preg)?1:0;}
 function typedReply(t,p,unwell){var g=Math.max(gapSign(t,p),dangerSign(t,p),signIdiomAsk(t,p)?1:0),r;if(g!==1)return typedReply0(t,p,unwell,g);r=typedReply0(t,p,unwell,0);   /* a guarded low reading ("sugar free 55"): the rest of the text read first, then at least the one-tap question, so no clause is weakened (compose.js) */
   var kp=!!p&&(p.health==="kidney"||p.health==="preg");   /* kidney and pregnancy are referred and never asked: the urgent line (audit 5, m0) */
   if(unwell==="no"&&!kp)return r;if(unwell==="ask"&&!kp&&(!r||r.status==="ask_unwell"))return {status:"ask_unwell",question:UNWELLQ,meals:[]};
@@ -4056,12 +4104,17 @@ function kcalAsked(text){var m=/(?:^|[^\d.,])(\d{3,4})\s*-?\s*(?:k\s?cals?|cals?
    Two readers, either is enough: the contents the reply declares, and the word lists on the name the client typed */
 /* a food the client typed as left out is not claimed ("sugar free tea", "no egg fried rice", "vegan curd"; safety audit of 88de24e, m5): the word goes from the name before the lists read it, and the line it would raise is not
    raised by the name. Only that food: "egg curry without onion" still says egg. What the reply declares is still said */
-var OWNNOT=[["milk","dairy|milk|lactose"],["sweet","sugar|added sugar"],["wheat","gluten|wheat"],["nut","nuts?|peanuts?"],["egg","eggs?"],["soya","soya?"],["salt","salt|namak"]];
-function ownName(name){var n=" "+norm(String(name||"")).toLowerCase().replace(/[^a-z\u0900-\u097f]+/g," ").trim()+" ",off={};if(/ vegan /.test(n))off.meat=off.egg=off.milk=true;if(/ eggless /.test(n))off.egg=true;if(/ (?:sugarless|unsweetened) /.test(n))off.sweet=true;
-  OWNNOT.forEach(function(o){if(new RegExp(" (?:no|without|bina|minus|zero) (?:[a-z]+ (?:and|or|aur|ya) )?(?:"+o[1]+") | (?:"+o[1]+") ?free ").test(n))off[o[0]]=true;});
-  return {off:off,name:String(name||"").replace(/\b(?:no|without|bina|minus|zero)[ -]+(?:added )?(?:onions? garlic|[a-z]+(?: (?:and|or|aur|ya) (?:onions?|garlic|sugar|salt|eggs?|milk|ghee|butter|cream|curd|nuts?|oil)\b)*)/gi," ").replace(/\b[a-z]+[ -]free\b/gi," ").replace(/\b(?:kadhi|kadi|kari|curry) patta\b/gi," ")};}
-function dishBreaks(name,tags,p){var T=Array.isArray(tags)?tags:[],out=[],own=ownName(name),h=function(t){return T.indexOf(t)>=0;},x=function(o,k){return !own.off[k]&&crosses(own.name,Object.assign({diet:"nonveg",leave:[],health:"none",bp:false},o));},L=p.leave||[];
-  var meat=h("meat")||h("fish")||x({diet:"egg"},"meat"),egg=h("egg")||x({diet:"veg"},"egg")&&!x({diet:"egg"},"egg"),milk=h("dairy")||x({leave:["dairy"]},"milk"),root=h("onion_garlic")||h("root_veg")||x({diet:"jain"})&&!x({diet:"veg"});
+var OWNNOT=[["milk","dairy|milk"],["sweet","sugar"],["wheat","gluten|wheat"],["nut","nuts?"],["egg","eggs?"],["soya","soya?"],["salt","salt|namak"]],
+  OWNRX=/\b(?:no|without|bina|minus|zero)[ -]+(?:added )?(?:onions? garlic|[a-z]+(?: (?:and|or|aur|ya) (?:onions?|garlic|sugar|salt|eggs?|milk|ghee|butter|cream|curd|nuts?|oil)\b)*)|\b[a-z]+[ -]free\b/gi;
+/* the name without what it leaves out, and its parts ("Sugar free tea and gulab jamun"): a food left out in one part says nothing about the next part, "no peanuts" leaves out peanuts alone, and lactose-free milk is dairy (safety audit of
+   98f5147, m2). A name that leaves nothing out is read whole ("Sweet and sour soup") */
+function ownName(name){var out=[],s=String(name||"").replace(/\b(?:kadhi|kadi|kari|curry) patta\b/gi," ").replace(OWNRX,function(m){out.push(m);return " \u0001 ";}),n=0,cut=out.length||/\b(?:vegan|eggless|sugarless|unsweetened)\b/i.test(s);
+  return {name:s.replace(/\u0001/g," "),parts:(cut?s.split(/[,;&+]|\band\b|\baur\b/i):[s]).map(function(q){var off={},l=" "+q.toLowerCase().replace(/[^a-z]+/g," ")+" ",k=q.split("\u0001").length-1;out.slice(n,n+k).forEach(function(m){OWNNOT.forEach(function(o){if(new RegExp("\\b(?:"+o[1]+")\\b","i").test(m))off[o[0]]=true;});});n+=k;
+    if(/ vegan /.test(l))off.meat=off.egg=off.milk=true;if(/ eggless /.test(l))off.egg=true;if(/ (?:sugarless|unsweetened) /.test(l))off.sweet=true;return {off:off,name:q.replace(/\u0001/g," ")};})};}
+function dishBreaks(name,tags,p){var T=Array.isArray(tags)?tags:[],out=[],own=ownName(name),h=function(t){return T.indexOf(t)>=0;},cr=function(n,o){return crosses(n,Object.assign({diet:"nonveg",leave:[],health:"none",bp:false},o));},L=p.leave||[];
+  /* k: the food; o: the rule that finds it; not: a rule that finds another food in the same name */
+  function x(o,k,not){var f=function(n){return cr(n,o)&&!(not&&cr(n,not));};return f(own.name)&&own.parts.some(function(q){return !q.off[k]&&f(q.name);})||own.parts.length>1&&!!not&&own.parts.some(function(q){return !q.off[k]&&f(q.name);});}
+  var meat=h("meat")||h("fish")||x({diet:"egg"},"meat"),egg=h("egg")||x({diet:"veg"},"egg",{diet:"egg"}),milk=h("dairy")||x({leave:["dairy"]},"milk"),root=h("onion_garlic")||h("root_veg")||x({diet:"jain"},"root",{diet:"veg"});
   if(p.diet!=="nonveg"&&meat)out.push("Usually has "+(h("fish")&&!h("meat")?"fish":h("meat")&&!h("fish")?"meat":"meat or fish")+(p.diet==="egg"?". You eat no meat or fish.":p.diet==="jain"?". You eat Jain food.":p.diet==="vegan"?". You eat vegan food.":". You eat vegetarian food."));
   if((p.diet==="veg"||p.diet==="jain"||p.diet==="vegan")&&egg)out.push("Usually has egg. "+(p.diet==="jain"?"You eat Jain food.":p.diet==="vegan"?"You eat vegan food.":"You eat vegetarian food."));
   if(p.diet==="jain"&&root)out.push("Usually has onion, garlic or a root vegetable. You eat Jain food.");
@@ -4789,7 +4842,7 @@ function kpOff(){KPMEM=null;KPERR=false;try{localStorage.removeItem(KPKEY);}catc
 function kpAnswer(v){var ref=function(r){return !!r&&r.status==="refer";};
   if(v){if(!has(v))P.conds.push(v);P.health=healthOf(P.conds)||"none";
     var ok=commit(function(){STORE.res={};STORE.shown={};UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});if(ok===false){if(STOREGONE)return;UI.unsaved=true;}else{UI.unsaved=false;kpOff();}}   /* a tick the phone could not store keeps the question for the next open */
-  else{kpOff();var kpr=function(r){return ref(r)&&(!!r.kp||typeof kpKind!=="function"||!!kpKind(r.ask||""));};   /* only the answers about a kidney condition or a pregnancy go: a card for another sign, "chest pain" at lunch, stays (safety audit of 88de24e, m1) */
+  else{kpOff();var kpr=function(r){return ref(r)&&!r.urgent&&(!!r.kp||typeof kpKind!=="function"||!!kpKind(r.ask||""));};   /* only the answers about a kidney condition or a pregnancy go: a card with the line to get help now stays, also when the same text named both ("chest pain, my wife is pregnant"; safety audits of 88de24e, m1, and of 98f5147, m1) */
     if(kpr(UI.rres))UI.rres=null;commit(function(){Object.keys(STORE.shown).forEach(function(m){if(kpr(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});Object.keys(STORE.res).forEach(function(k){if(kpr(STORE.res[k]))delete STORE.res[k];});},{self:true});}
   render();try{$("scroll").scrollTop=0;}catch(e){}}
 function kpCard(id,withLog){var f=kpFact()||{kind:"both"},e=el("div","empty-card kp"),si=el("span","safe-ic"),u=!!f.urgent&&dayOf(f.at||0)===dayOf(Date.now())||blockedUrgent();e.id=id;si.appendChild(ic("shield"));add(e,si);
