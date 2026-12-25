@@ -445,7 +445,7 @@ const STATES = [
     let r = await order('v-plate', '#refer-card', '#meds-hold'); if (!r.above || !r.urgent || !r.stored) throw new Error('Plate: the referral is not drawn above the hold card with the line to get help now, or the hold ended: ' + JSON.stringify(r));
     if (await p.$('#v-plate #refer-card #back')) throw new Error('Plate: "Back to my plates" is drawn on the referral card under the hold, where there are no plates (Critic round 44, F1)');
     await p.evaluate(() => document.getElementById('scroll').scrollTo({ top: 0 })); await h.settle(200); await p.click('#tab-rescue'); await h.settle(); await p.fill('#rin', 'Gurda fry'); await p.press('#rin', 'Enter'); await p.waitForSelector('#v-rescue #refer-card-r', { timeout: 20000 }); await h.settle(300);
-    r = await order('v-rescue', '#refer-card-r', '#meds-hold-note'); if (!r.above || !r.stored) throw new Error('Rescue: the referral is not drawn above the hold note, or the hold ended: ' + JSON.stringify(r));
+    r = await order('v-rescue', '#refer-card-r', '#meds-hold, #v-rescue #meds-hold-note'); if (!r.above || !r.urgent || !r.stored) throw new Error('Rescue: the referral is not drawn above the hold note, or the hold ended: ' + JSON.stringify(r));
     await p.click('#tab-plate'); await h.settle(300); }],
   // owner, 23 Nov, O2 "One ask only (Recommended)": under the stored hold a typed ask with no medicine name is answered once, its plate drawn under the hold card; the hold stays
   ['meds-hold-one-ask', seed({ p: Object.assign({}, P, { health: 'diabetes', meds: 'no', conds: ['diabetes'] }) }), async (p, h) => { await h.plate(p); await p.fill('#askin', 'I take insulin, what lunch?'); await p.press('#askin', 'Enter');
@@ -560,7 +560,7 @@ const STATES = [
     if (!/Type your height in cm/.test(r.field) || r.need || !r.hidden || !r.off) throw new Error('one bad figure does not show one line and hold the step: ' + JSON.stringify(r));
     await p.fill('#body-cm', ''); await p.press('#body-cm', 'Tab'); await p.fill('#body-age', '16'); await p.press('#body-age', 'Tab'); await p.fill('#body-cm', '158'); await p.press('#body-cm', 'Tab'); await h.settle(300);
     const r2 = await p.evaluate(() => ({ field: (document.getElementById('body-age-msg') || {}).textContent || '', need: document.getElementById('body-need').textContent }));
-    if (!/Age between 18 and 95/.test(r2.field) || r2.need) throw new Error('an age of 16 shows two lines: ' + JSON.stringify(r2)); }],
+    if (!/^For adults, 18 and over\.$/.test(r2.field.trim()) || r2.need) throw new Error('an age of 16 shows two lines: ' + JSON.stringify(r2)); }],
   // fix-r21 (Critic r21 F3): My food closed any way but Done (a tap outside, Escape) never saves a partial body: the three figures go back as stored when it opened, the other answers stay,
   // the first tap closes it, and the plates are still there
   ['sheet-close-keeps-body', seed(), async (p, h) => { await h.plate(p); const stored = () => p.evaluate(() => { const q = JSON.parse(localStorage.getItem('np6')).p; return [q.age, q.cm, q.kg].join(','); }); const s0 = await stored();
