@@ -3908,7 +3908,7 @@ function typedReply0(t,p,unwell,g){   /* the four-gap net: never asked about, re
 /* the sweet a typed ask names that this client's rules keep off the plate, as they typed it, for the line that points to Rescue: "" with no such rule, when the ask turns it down ("no mithai", "sugar-free
    halwa") or when a plate shown carries it. Words for sugar and for drinks are not named as a sweet */
 var SWEETNAMES=SWEETS.filter(function(w){return !/juice|sugar|cola|drink|syrup|sweetened|honey|jaggery|^gur$|lassi|shake$|milk|smoothie|thandai/.test(w);}).concat(["sweets"]),
-  SWEETDEVA=/(?:^|[^\u0900-\u097F])(गुलाब ?जामुन|मिठाई|जलेबी|लड्डू|हलवा|खीर|बर्फी|रसगुल्ला|रसमलाई|आइसक्रीम|आइस क्रीम|कुल्फी|केक|चॉकलेट)(?![\u0900-\u097F])/,
+  SWEETDEVA=/(?:^|[^\u0900-\u097F])(गुलाब ?जामुन|मिठाई|जलेबी|हलवा|खीर|बर्फी|रसगुल्ला|रसमलाई|आइसक्रीम|आइस क्रीम|कुल्फी|केक|चॉकलेट)(?![\u0900-\u097F])/,
   SWEETNO=/\b(?:no|not|non|none|without|avoid|free|less|instead|bina|nahi+n?|nahee?n?|mat|skip|stop|quit|band|cho+d[a-z]*|chho+d[a-z]*|don ?t|dont)\b|नहीं|नही|बिना|बंद|मत|छोड़/i;
 function sweetAsked(text,meals,p){if(!p||p.health!=="diabetes"||typeof text!=="string"||SWEETNO.test(text.replace(/[\u2019']/g," ")))return "";
   var m=foodRx(SWEETNAMES).exec(text)||SWEETDEVA.exec(text),w=m?m[1]:"";if(!w)return "";
