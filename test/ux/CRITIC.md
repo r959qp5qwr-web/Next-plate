@@ -1,124 +1,92 @@
-VERDICT: FAIL
-BUILD: fd528d4f0038926e2c3da0e2b9912850a9970247db5ded98de4713b3bc913b09
+VERDICT: PASS
+BUILD: 86c93071d9f8de1db0e89feabaa2cfc9a4ec33b9a9387f216b4fbc1900d35fe7
 
-Critic round 46 on HEAD 73d0eb8 (app code a7e0c3f, branch claude/tender-hypatia-rtr0nw). UX verdict only; the safety audit of the same
-fingerprint is the auditor's, and I did not re-judge the typed net.
-- Fingerprint fd528d4f...13b09 before measuring, after measuring and after writing this file. Only test/ux/CRITIC.md is changed; nothing committed.
-- Diff read: e1908a8..HEAD for src/v6/app.js, src/v6/legible.css, test/ux/, test/words/, docs/ux/. No path under demo/, docs/film/, src/v5/ or
+Critic round 47 on HEAD 094b118 (app code dd334c0, branch claude/tender-hypatia-rtr0nw). UX verdict only; the safety audit of the same
+fingerprint is the auditor's (audit 27), and I did not re-judge the typed net.
+- Fingerprint 86c93071...35fe7 before measuring, after measuring and after writing this file. Only test/ux/CRITIC.md is changed; nothing committed.
+- Diff read: aa96e0a..dd334c0 for src/v6/, test/ux/, docs/ux/ and docs/SAFETY-INVARIANTS.md. No path under demo/, docs/film/, test/words/, eval/ or
   .claude/ changed. A rebuild in a scratch copy gives the three committed pages byte for byte.
-- Round 45's F1 is fixed. The verdict is FAIL on three MINOR findings: F1, after a logged meal the toast hides the next buttons on small phones,
-  and a tap on it can undo the log; F2, the urgent line, the referral and the one-tap question are not spoken on Plate and Rescue; F3, the
-  screen review exits 1 at 320 px because one check misreads this browser (the screen itself is right). All three need small changes.
-- F1, and F2 for the urgent and referral cards, are older than this round. Earlier rounds, mine included, missed them. The question is new.
+- Round 46's F1, F2 and F3 are fixed, and so are its c1, c4 and c5. No finding above cosmetic. Eight cosmetic findings, none of them blocks a release.
 
-## Findings, most serious first
+## Findings, most serious first (all cosmetic)
 
-F1 MINOR. Plate, right after "I'll have this", "I had this, for lunch" (Rescue) or "Yes, count it" (typed log). Light and dark.
-- What is wrong: the black "Counted for lunch. Your next meals adjust to it." lies over "Reopen lunch" and "Plan dinner" / "Plan snack" for
-  2.8 s. It lets taps through (legible.css:259, pointer-events:none), so a tap on the message presses the button hidden under it.
-- Measured, px of each 48 px button under the toast:
-  - 320x568: 46 after a Rescue order, 42 after "I'll have this" on tablets, 46 after a typed log (toast 350-418, buttons 372-420), 15 on the
-    sample plate with no tablets.
-  - 360x740 at 130 % text: "Reopen lunch" 41, "Plan dinner" 32 of the 42 in view. 360x780 at 130 %: "Plan dinner" 48 of 48. 360x640: 26.
-  - 360x740 and 375x667 at 100 %: 0 to 1 with a two-line dish name; a five-line name (plate-swapped-logged) puts part of both buttons under it.
-- Measured, a tap on the left quarter of the message at 320x568 (tablets; Rescue order) and anywhere tried on it at 360x740 with 130 % text:
-  lunch is no longer logged, and the message changes to "Lunch reopened." At 320x568 a tap on its right side opens the next meal instead.
-- Why it matters here: many people tap a message to make it go away. One that says "Counted" then un-counts the meal, mid-meal, one-handed,
-  and the rest of the day is planned without it. The two buttons under it are the only next steps on that card.
-- Criteria: A3 (text and controls never overlap), B5 (what can be tapped is visible). The measured run cannot see it: the overlap check leaves
-  the toast out and toast-covers reads only warnings, referrals and hold cards (test/ux/review.js:1042).
-- Evidence: plate-logged-1 and toast-1 (360 at 130 %), plate-day-done-1 (320 dark), plate-swapped-logged-1 (375 dark); probe shots
-  have-ok-320x568-light, rescue-ok-320x568-dark, have-ok-360x780big-light.
-- Smallest correction: add the two buttons (#slot-change, #slot-next) and the question cards (#unwell-card, #unwell-card-r) to the list in
-  toastHits() (src/v6/app.js:1093), so the toast goes to the top as it already does for a warning. Add the same to toast-covers. The
-  question card is there because at 320x568 a "Lunch reopened." toast lay over its Yes and No (toast 372-418, buttons 353-401); only a very
-  fast typist would meet that.
+c1. Spoken line, Plate and Rescue, every width (audit 27, m1; both cases reproduced).
+- What is wrong: (a) a plate asked for on Plate that lands while an urgent card or the question stands on Rescue empties the spoken line; the card
+  stays on screen. (b) On a phone that cannot store, "sugar free 55" and then No leaves "Are you feeling unwell right now? Not saved. ..." in the
+  spoken line, with no question on screen, and the plates that follow do not clear it.
+- Why it is cosmetic: the card itself is never touched, and the words are written the moment it comes. They could be missed only when the other answer
+  lands before the phone has started to read them. In (b) nothing is spoken again; the old words are met only by someone who swipes to them.
+- Criteria: WCAG 4.1.3 (A11Y-20), B6. Evidence: src/v6/app.js:273, :442, :1029.
+- Smallest correction: the auditor's. sayCard() is told its tab and clears only that tab's words, also when "Not saved" follows them; it is called empty
+  when a new ask or dish goes out.
 
-F2 MINOR. Plate and Rescue, every width: the urgent card, the referral card and the one-tap question are silent to a screen reader.
-- What is wrong: when the card comes, nothing is written to the spoken line (#said), no part of the card is a live region, and focus falls from
-  the box to the page body. Measured for "seene mein dard ho raha hai", "शुगर 45 है", "my sugar is low, what can I eat", and after "Yes".
-- The app does speak smaller things in the same place: "Couldn't reach Next Plate just now. Check your signal." and the insulin hold line. The log
-  sheet speaks the urgent line and moves focus to it, and moves focus to the question.
-- Why it matters here: a client with weak sight who uses TalkBack or VoiceOver types a chest pain and hears nothing. This is the one card in the
-  app that must reach them.
-- Criteria: WCAG 4.1.3 Status messages and 2.4.3 (A11Y-20 and A11Y-18 in docs/ux/SOURCE-consistency-and-a11y-skills.md), B6.
-- Evidence: src/v6/app.js:437 (Plate speaks UI.err only) and :1022 (Rescue speaks UI.rerr only), against :1148 (the log speaks it).
-- Smallest correction: at those two lines, on a referral write the card's own sentences to #said (urgent line first), and on the question
-  write "Are you feeling unwell right now?". No new wording.
+c2. The review, not the app: one red reading at 320 (state toast, 360 px at 130 %).
+- What it said: "Reopen lunch" 41 px and "Plan dinner" 32 px under the message. The screenshot of that state shows the message at the top, clear of both.
+- What I measured: the review enlarges the text while the message is up, and its 350 ms reading can fall before the page's next frame. Read in the
+  same instant as the enlarging, I get the same 41 and 32 px three times of three; in the next frame, before anything is painted, none.
+- How often: once in eight full runs (with my own probes running beside it), and none in 26 repeats of that state, 14 of them with the processor kept busy.
+  320 run again in full: exit 0, no violations.
+- Why it matters: a gate that goes red now and then for no fault teaches people to run it again. Criterion A12.
+- Smallest correction: in test/ux/review.js take the 350 ms reading inside requestAnimationFrame, or empty __toastHits after bigText.
 
-F3 MINOR (the check, not the screen). `node test/ux/review.js` at 320 exits 1, so the review gate is red on this machine.
-- What it says: placeholder-clipped, 8 times, #body-cm "cm or ft", "needs 53px, has 43px" (setup-3-body, setup-3-body-partial,
-  plate-no-body-add, sheet-done-held-focus, light and dark). Same on hosted/v6/index.min.html, and again when run alone.
-- What I measured: the hint fits. Its ink runs from 12.5 to 65.5 px in a 90 px field; a longer hint is cut at 78.5 px. In this browser
-  (Chromium 158) clientWidth of an input already leaves the padding out (a plain 91 px input with 12 px padding reads 65), and
-  test/ux/review.js:1098 takes the padding off a second time.
-- Why it counts: my rule is that any measured violation is a FAIL, and a check that is wrong at 320 px would hide the day it is right.
-- Smallest correction: in review.js:1098 work the room out from the field's own box (its width less padding and border). Do not add an exception
-  to allow.json and do not shorten the hint.
+c3. Plate, "Skipped it" and every counted meal, 320x568 and up. 27 px of empty card stands above "Skipped lunch", and between "Lunch · from your plates"
+  and the dish: the heading's default top margin. At 320x568 it costs one more line of the low-sugar warning, and on the sample plate it leaves the last
+  9 px of "Reopen lunch" and "Plan dinner" under the ask box. B2. Correction: margin-top:0 on .card.logged .dish (src/v6/legible.css:258).
 
-## Cosmetic
+c4. Plate, a finished day at 130 % text. With three marks before it, "Dinner" loses its tick at the right edge: 8 px at 360 px, 48 px at 320 px (row
+  16-304, tab 269-352). The row slides sideways and the card under it says Dinner. A2, A9. Evidence: 360-light-big/plate-day-done-1. Correction: bring the
+  chosen tab into view in its row.
 
-- c1. Plate, 320x568, "Skipped it" on tablets. With the write failing, the not-saved line at the top (owner, 30 Nov) leaves two lines of the
-  low-sugar warning above the ask box (note from 370, ask box at 442); with the write stored, six lines show, up to "shaky, sweaty or dizzy, have".
-  "have something sweet now" needs a swipe in both. The card spends 53 px on "Lunch" and a gap above "Skipped lunch", which already names
-  the meal. B1. Correction: no "Lunch" label on the skipped card.
-- c2. Plate, stored answers that cannot be read (plate-read-fail). The client only tapped "Dinner", yet the top line says "Not saved. This phone
-  could not store that change." above the card "This phone could not read your saved answers just now, so nothing was sent." There was no change
-  to save. At 320x568 "Try again" (455-503) is wholly under the ask box. B6. Correction: leave the top line out when nothing was changed.
-- c3. Plate, the insulin hold card at 320x568: the ask box cuts the label of "Add it in My food" in half (button 421-469, ask box at 442). B6. On
-  Rescue at 320 the button shows whole.
-- c4. Log sheet, the one-tap question sent with the keyboard's Enter: a heavy black box is drawn round "Are you feeling unwell right now?" and touches
-  its letters, so it reads as a field to fill in. After a finger tap on "Count it" there is no box. B5. Correction: no outline on that heading;
-  Yes and No keep theirs.
-- c5. Plate, the last meal of a finished day (plate-day-done): "Counted for dinner. Your next meals adjust to it." No meal is left. B7. Any new
-  wording is the owner's.
+c5. The counted message at the top of the screen covers "My food" for 2.8 s (32 of 44 px at 320x568), and at 390x844 and 412x915 it lies over
+  "How these numbers are worked out". A tap on that part of it opens that sheet; the meal stays counted and Done or Close comes back. A3, B5. No change needed
+  now; a message that takes the tap and goes away would end the whole class.
 
-## Round 45, each point, from my own measurement
-- F1 (the toast over the skipped-meal warning and the kidney referral): resolved. "Skipped it" on tablets, write failing and write stored, at
-  320x568, 360x780, 360x780 at 130 %, 375x667 and 390x844, light and dark: no toast at any of six moments in 3.2 s; the top line shows
-  only when the write failed. End of set-up not stored: the line, no toast. An earlier toast still showing goes to the top of the screen, clear of
-  the warning and of the urgent card ("Counted for lunch", then "Skipped it"; "Dinner reopened", then "sugar 45 hai").
-- c1 (two tabs, "Your day has moved on"): the owner's "Leave as is", 30 Nov. Not graded; not run again.
-- c2 ("Not saved" after a skip that was stored): resolved. The state plate-skip-first-write-fails holds at every width in my runs.
-- Q1 and Q2: both answered by the owner on 30 Nov ("Leave as is", "Keep the approved line").
+c6. Log sheet, any note that comes back (referral, urgent line, error), 320 to 390. The focus line round the note is cut by its torn edge and
+  shows as broken black strokes along the paper. B2, B9. Evidence: 320-light/sheet-log-referred-1. Correction: the same rule as for the question's
+  heading, no outline on #log-note; its button keeps its own.
 
-## Owner questions (not graded)
-- Q1. I would answer this one before clients see the build. The self-harm words of 23 Dec bring the same card as a chest pain. A client who types
-  "jeena nahi chahti" reads their own words, then "If you feel unwell now, contact your doctor or emergency care.", then "Your coach and doctor
-  should plan this with you." Under those words "plan this" can be read in a terrible way, and "Back to my plates" follows. Should
-  the second sentence be left out for these words, or replaced with one you choose?
-- Q2. For a typed low reading ("शुगर 45 है", "sugar 55 hai chakkar aa raha hai") the card says to contact a doctor if unwell, and nothing about
-  eating something sweet now. The skipped-meal card already says it ("have something sweet now, such as a glass of juice or 3 teaspoons of sugar
-  in water, and call your doctor"). Should the low-reading card say it too? This one is for a clinician as well.
-- Q3. "my father sugar is low, what can he eat", "mummy ki sugar low hai kya khilaun" and "पापा की शुगर कम है क्या खिलाऊँ" bring "Are you feeling
-  unwell right now?". The honest answer is No, and No brings a plate from the client's own set-up. Should the question also cover the person
-  they ask about?
+c7. Carried, round 46 c2. Plate, stored answers that cannot be read: the client only tapped "Dinner", yet the top line says "Not saved. This phone could not
+  store that change." At 320x568 "Try again" (455-503) is under the ask box (442). B6. Correction: no top line when nothing was changed.
+
+c8. Carried, round 46 c3. Plate, the insulin hold card at 320x568: the ask box cuts "Add it in My food" through its label. B6.
+
+## Round 46, each point, from my own measurement
+- F1 (the message over the next buttons): resolved. 110 cases (11 ways to a message, 5 sizes, light and dark), read at six moments in 3.2 s: never over
+  "Reopen", "Plan", a warning, a referral, the question or the not-saved line. Sixteen taps on the message at 320x568 to 375x667, 130 % text included:
+  the meal stays counted each time. The question at 320x568 is clear of "Lunch reopened." too.
+- F2 (cards not spoken): resolved. "seene mein dard ho raha hai", "शुगर 45 है", the question, its Yes, a pregnancy and the same on Rescue write the card's
+  own words, the urgent line first. A second sign typed after the first writes them again. With every write failing, the urgent line leads and
+  "Not saved" follows it.
+- F3 (the hint check at 320): resolved. The hint needs 53 px and has 65. The drill's long hint is still caught.
+- c1 (label over "Skipped lunch"): done. "have something sweet now, such as" now shows whole at 320x568 when the skip was stored; three
+  lines of the warning show when it was not. c4 (box round the question): gone, with the keyboard and by touch. c5 (last meal): done, below.
+- c2 and c3 were not in this round's changes; they stand above as c7 and c8.
+
+## The owner's wording of 24 December (D15)
+- "Counted for dinner." stops there when no meal is left open, and "Your next meals adjust to it." follows when one is: 36 of 36 cases right, on screen
+  and in the spoken line (dinner last, snack last, dinner with the snack open, lunch; from the plate, the log and Rescue; at 320, 360 at 130 % and 390).
+- D15 in docs/ux/UX-CRITERIA.md carries the option text and matches the page.
+- The card for self-harm words and the low-reading card are settled by the owner. They are unchanged, and I raise nothing on them.
 
 ## Measured (run by me)
 - Screen review, one width per run, 184 states, 552 checks each (light, dark, 360 px at 130 %), every state reached, no page error:
-  360, 375, 390, 393, 412 and 430 exit 0, no violations; 320 exit 1 with F3 only, on index.html and on the served index.min.html.
-- Drill: exit 0, every planted fault caught. Rules: exit 0 on the three pages. Words: exit 0, 43 listed exceptions, run again with this file in
-  place. Films: exit 0, four films from 0 s, -16.7, -16.7, -16.7 and -16.8 dB.
-- test/ux/allow.json is empty. test/words/allow.json has one new entry, a frozen corpus line quoted as typed; the reason holds.
-- My probes, on the served page with the review's mock engine: 11 toast cases at 5 sizes in light and dark; taps on the toast; 11 typed texts on
-  Plate, Rescue and the log at 320x568, 8 of them again at 360x780 with 130 % text and at 390x844 dark; spoken line and focus; the hint's ink.
+  360, 375, 390, 393, 412 and 430 exit 0; 320 exit 1 the first time (c2), exit 0 the second.
+- Drill: exit 0, every planted fault caught, the new covered button among them. Rules: exit 0 on the three pages. Words: exit 0, 43 listed exceptions,
+  run again with this file in place. Films: exit 0, four films from 0 s, -16.7, -16.7, -16.7 and -16.8 dB.
+- test/ux/allow.json is empty. test/words/allow.json did not change; each entry is the rule itself, a quoted record or a web address.
 
 ## What holds
-- The urgent card is clear: one bold sentence says what to do, the client's words above it. At 320x568 that sentence is whole and above the ask box
-  on Plate, Rescue and the log, also under a three-line Hindi text. The question shows whole with Yes and No at 320 px on all three.
-- Hindi and Hinglish: all five asked-for texts and a long Hindi one show with joined letters, no empty boxes and no overflow, at 320 and at
-  130 %. "dal chawal khaya" plans, logs and rescues as a plain text. On the cards Hindi is slanted like the quotes round it, and still legible.
-- Plate, Builder, Rescue, My food and set-up at 320, 360 and 390: edges line up, the plate and its grams lead, buttons and ticks look tappable,
-  dark mode keeps the paper. Grams and kcal only, Sugar rise as a band, no supplement, no banned word seen. Kidney and pregnancy are referred
-  and not planned. Error states say what happened and offer "Try again" only where it can help.
+- Plate, Builder, Rescue, My food, the log and set-up at 320, 360 and 390: edges line up, the plate and its grams lead, buttons and ticks look
+  tappable, chosen and off states are plain to see, and dark mode keeps the paper. At 130 % nothing runs over but c4.
+- The urgent sentence is whole and above the ask box at 320 px on Plate, Rescue and the log. The question shows whole with Yes and No.
+- Error states say what happened and offer "Try again" only where it can help. Grams and kcal only, Sugar rise as a band, no supplement, no banned
+  word seen. Kidney and pregnancy are referred and not planned; with diabetes the grain stays.
 
 ## Not inspected
-- The owner's own phone, and any device: 130 % text is simulated, and Hindi letters here come from this machine's font, not an Android or iPhone one.
-- A screen reader by ear (F2 is read from the page: the spoken line, live regions and focus).
-- Live Gemini text; the plates seen are the mock's. The on-screen keyboard over the cards.
-- "Read the menu": the app has had no such screen since the owner removed it on 17 Nov, so there was nothing to open.
-- Films by eye or ear: none changed. The features film still plans a menu shot and is held by its own note.
-- The phone turned sideways. All 184 states were measured at every width; I opened a part of them, most by their first screen: about 55 at 320
-  (light or dark), 60 at 360 dark or 130 %, 20 at 375 dark, 5 at 390 light in full, 16 at 412 dark, plus my probe shots at 320, 360, 375 and
-  390. At 360 light with normal text I opened probe shots only. Screens at 393 and 430 were not opened.
-- The review folders were deleted after reading; any screen comes back with `node test/ux/review.js --widths <w> --only <state> --out <dir>`.
+- The owner's own phone, and any device: 130 % text is simulated, and Hindi letters here come from this machine's font.
+- A screen reader by ear. The spoken line is read from the page: that the words are written, not how TalkBack or VoiceOver treats them.
+- Live Gemini text; the plates seen are the mock's. The on-screen keyboard over the cards. The phone turned sideways.
+- "Read the menu": the owner removed that screen on 17 Nov, so there was nothing to open.
+- Films by eye or ear: none changed.
+- All 184 states were measured at every width; I opened a part of them. By eye: about 120 states at 320 light, most by their first screen; 6 in full at
+  320 dark; 31 each at 360 light, dark and 130 %; 4 in full at 390 dark; and my probe shots. Screens at 375, 393, 412 and 430 were not opened.
