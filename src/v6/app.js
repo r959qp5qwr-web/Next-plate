@@ -361,9 +361,9 @@ function sheetWait(f){(UI.pend=UI.pend||[]).push(f);}   /* a request asked for w
    (no portion move under the usual size, no "lighter" or "late" line), the same set-up "Warn them" reads; the request itself is still planned from the saved set-up */
 function guardOut(){var p=profileOut();return typeof medsHeld==="function"&&medsHeld()?medsReferProfile(p):p;}
 function medsReferProfile(pr){return Object.assign({},pr||{},{health:pr&&(pr.health==="kidney"||pr.health==="preg")?pr.health:"diabetes",meds:"yes"});}   /* the set-up the low-sugar referral reads while the hold is stored ("Warn them"); kidney and pregnancy stay themselves, so their urgent line is never lost (safety audit of ab0b489, B1) */
-/* a referral already drawn stays when the hold comes up (safety audit of a109dd1, m5): it is drawn ahead of the hold card and the hold note */
+/* a referral already drawn stays when the hold comes up (safety audit of a109dd1, m5): it is drawn ahead of the hold card and the hold note; so does the one-tap question on a dish (B2 of 88de24e) */
 function medsHoldOn(){MEDSFACT=true;MEDSERR=false;try{localStorage.setItem(MEDSKEY,JSON.stringify({at:Date.now()}));}catch(e){MEDSERR=true;}UI.mholdN=(UI.mholdN||0)+1;
-  var ref=function(r){return !!r&&r.status==="refer";};if(!ref(UI.rres))UI.rres=null;UI.rmoves={};UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;
+  var ref=function(r){return !!r&&r.status==="refer";};if(!ref(UI.rres)&&!(UI.rres&&UI.rres.status==="ask_unwell"))UI.rres=null;UI.rmoves={};UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;
   commit(function(){Object.keys(STORE.res).forEach(function(k){if(!ref(STORE.res[k]))delete STORE.res[k];});Object.keys(STORE.shown).forEach(function(m){if(!ref(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});},{self:true});}   /* self: a write the page makes by itself (also on a plate reply), so it writes no held choice; a failure still raises the line */
 /* the hold switched off by a My food save that says insulin, sugar tablets or not sure: its error lines go; the stored fact stays (owner, 24 Nov, "Hold returns (Recommended)"),
    so a later save without that answer, in this tab or another, brings the hold back at once (medsHeld reads both live). Only "Remove my data" deletes the fact. */
@@ -384,7 +384,8 @@ function kpOff(){KPMEM=null;KPERR=false;try{localStorage.removeItem(KPKEY);}catc
 function kpAnswer(v){var ref=function(r){return !!r&&r.status==="refer";};
   if(v){if(!has(v))P.conds.push(v);P.health=healthOf(P.conds)||"none";
     var ok=commit(function(){STORE.res={};STORE.shown={};UI.rres=null;UI.alc={};UI.swp=0;UI.swb=0;},{whole:true});if(ok===false){if(STOREGONE)return;UI.unsaved=true;}else{UI.unsaved=false;kpOff();}}   /* a tick the phone could not store keeps the question for the next open */
-  else{kpOff();if(ref(UI.rres))UI.rres=null;commit(function(){Object.keys(STORE.shown).forEach(function(m){if(ref(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});Object.keys(STORE.res).forEach(function(k){if(ref(STORE.res[k]))delete STORE.res[k];});},{self:true});}
+  else{kpOff();var kpr=function(r){return ref(r)&&(!!r.kp||typeof kpKind!=="function"||!!kpKind(r.ask||""));};   /* only the answers about a kidney condition or a pregnancy go: a card for another sign, "chest pain" at lunch, stays (safety audit of 88de24e, m1) */
+    if(kpr(UI.rres))UI.rres=null;commit(function(){Object.keys(STORE.shown).forEach(function(m){if(kpr(STORE.res[STORE.shown[m]]))delete STORE.shown[m];});Object.keys(STORE.res).forEach(function(k){if(kpr(STORE.res[k]))delete STORE.res[k];});},{self:true});}
   render();try{$("scroll").scrollTop=0;}catch(e){}}
 function kpCard(id,withLog){var f=kpFact()||{kind:"both"},e=el("div","empty-card kp"),si=el("span","safe-ic"),u=!!f.urgent&&dayOf(f.at||0)===dayOf(Date.now())||blockedUrgent();e.id=id;si.appendChild(ic("shield"));add(e,si);
   if(f.ask)e.appendChild(el("p","asked","\u201C"+f.ask+"\u201D"));referHead(e,{urgent:u,read:SAFETY});
@@ -435,8 +436,11 @@ function api(path,body,cb,typed){
   if(tx&&typed)urgStore(tx,tr,trp,body.ctx.unwell);   /* today's typed urgent sign, stored (round 20): a kidney or pregnancy card drawn later today keeps the line */
   /* a typed kidney condition, pregnancy or breastfeeding is kept until the client says whether it is about them (release audit, F05); it needs no store and sends nothing */
   if(tr&&tx&&typeof kpKind==="function"&&!(rp&&(rp.health==="kidney"||rp.health==="preg"))){var kk=kpKind(tx);if(kk)kpHoldOn(kk,tx,!!tr.urgent);}
-  if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});return;}
-  if(tr){cb(200,tr);return;}
+  /* insulin or sugar tablets named in a text that is referred, or asked about, first: the answer above is handed back, then the medicine hold is stored, so the next meal is not planned as for a client on no medicine
+     (safety audit of 88de24e, B2). In this order: a hold stored before the answer would drop it (makePlates and rescue pass over a reply that comes after a new hold) */
+  var keepMeds=function(){if(sc===false||typeof medsTypedBody!=="function"||!medsTypedBody(path,{profile:pf,ctx:body&&body.ctx}))return;medsHoldOn();render();};
+  if(rp&&(rp.health==="kidney"||rp.health==="preg")){cb(200,tr&&tr.urgent?tr:{status:"refer",read:SAFETY,meals:[]});keepMeds();return;}
+  if(tr){cb(200,tr);keepMeds();return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
   if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
   if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
@@ -473,7 +477,7 @@ function makePlates(text,again,typed,unwell){
     if(askedFor()!==sent){refresh();if(C.meal===meal&&!blocked()&&!slotOf(meal))makePlates(text||"",true,typed==="answer"?typed:false,unwell);else render();return;}
     if(s===200&&j.status==="ask_unwell"&&text){UI.unwell={text:text,meal:meal,typed:typed===true&&!again||typed==="answer"};UI.lastAsk="";UI.lock="";}   /* the one-tap question: drawn for this meal until it is answered (round 18) */
     else if(s===200&&(j.status==="ok"||j.status==="refer")){
-      STORE.res[key]={meal:meal,once:!!j.once,status:j.status,read:j.read||"",urgent:j.urgent?URGENTLINE:"",meals:j.meals||[],hooks:j.hooks||{},ask:text||"",at:Date.now(),rules:rs};   /* stamped with the rules it was asked under (second audit B4) */STORE.shown[meal]=key;
+      STORE.res[key]={meal:meal,once:!!j.once,status:j.status,read:j.read||"",urgent:j.urgent?URGENTLINE:"",kp:j.status==="refer"&&j.kp||"",meals:j.meals||[],hooks:j.hooks||{},ask:text||"",at:Date.now(),rules:rs};   /* stamped with the rules it was asked under (second audit B4) */STORE.shown[meal]=key;
       UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.lastAsk="";UI.lock="";UI.moved="";if(j.meals&&j.meals.length)logEv("shown",{titles:j.meals.map(function(m){return m.title;})},meal,true);commit(null,{bg:true});tune(key,0);
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
@@ -1075,7 +1079,7 @@ function rescue(text,typed,unwell){
     if(j.code==="kp_held"){UI.rerr="";render();return;}
     if(s===200&&j.status==="ok"){j.meal=rmeal;j.ask=text||"";if(Array.isArray(j.hacks))j.hacks=j.hacks.filter(function(h,k){var o={};o[k]=true;return !rescueWhy(j,o);});   /* a move that fails the composed check on its own is not offered: under the hold that is the medicines floor too ("Block them") */
       UI.rres=j;UI.rmoves={};   /* every move starts off: the client ticks what they will do (owner decision, 14 Nov) */}
-    else if(s===200&&j.status==="refer"){UI.rres={status:"refer",read:j.read,ask:text||"",urgent:!!j.urgent};}
+    else if(s===200&&j.status==="refer"){UI.rres={status:"refer",read:j.read,ask:text||"",urgent:!!j.urgent,kp:j.kp||""};}
     else if(s===200&&j.status==="ask_unwell"&&text){UI.rres={status:"ask_unwell",ask:text,typed:typed===true||typed==="answer"};}   /* the one-tap question (round 18) */
     else if(s===200&&j.reason==="diet"){UI.rerr="Rescue helps with a meal, not a supplement or a powder. Name the dish you are having.";boxDish("");UI.rretry=false;}
     else if(s===200){UI.rerr="Next Plate couldn't work out that dish. Try again, or name it another way, with how much you will eat.";boxDish(text||"");UI.rretry=!!text;}   /* the model's reply, which another try can fix (R2-B6 085-1) */

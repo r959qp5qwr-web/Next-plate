@@ -18,7 +18,7 @@ A link like `https://<your-app>.up.railway.app/?k=<code>`. The first visit asks 
 | `ASKS_PER_PHONE` | Asks per phone per day (a random number the app makes on each phone). | 15 in code |
 | `ASKS_PER_NETWORK` | Asks per connection per day, so one connection cannot use up the day for everyone. | 60 in code |
 | `ACCESS_CODE_OLD` | The code before this one, taken as well while clients get a new link. Empty it afterwards. | none |
-| `PAGE_SHA256` | Optional: the SHA-256 of the page file. With it, a second copy of the page is used when GitHub cannot be reached, only if it matches. | none |
+| `PAGE_SHA256` | Optional: the SHA-256 of the page file. With it, only a page that matches is served, from GitHub or from the second copy used when GitHub cannot be reached. Change it every time `PAGE_REF` changes, also on a rollback, or empty it first: with the wrong value the site stays on its "starting" page. | none |
 | `MODEL` | `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite` or `gemini-3.1-flash-lite`. | `gemini-3.8-flash` (in use) |
 | `FALLBACK_MODEL` | Tried once when the first model answers 503 or 429. | `gemini-3.6-flash` |
 | `THINKING` | `minimal`, `low`, `medium` or `high`. Untested; leave unset. | Google's default |

@@ -4,6 +4,7 @@
 //   kp, kplog: "I am on dialysis" keeps its question on every tab and after a reload, Yes and No, the urgent line first, a meal can still be logged (F05)
 //   food: a tick is stored at once, the phone's Back closes the sheet and not the app, a refresh loses nothing (F06), the nut line (F13)
 //   lines: the held-weight line (F36), "600 calorie full day plan" (F65), "Weights are for cooked food." (F46); rescue: what a typed dish breaks (F03)
+//   sign: a sign, or a pregnancy, typed with a medicine: both cards, in order, and no plate on the next meal (safety audit of 88de24e, B2)
 //   nosize: not sized on tablets (F39), a low weight (F11), both log buttons on the waiting and the failed screen, and the skipped-meal warning reached from there (F09)
 // usage: node test/ux/wave1-screens.js [part,part]   (OUT=<folder> keeps the pictures; exit 1 on any failure; needs bun)
 const {chromium}=require('playwright'),{spawn}=require('child_process');const path=require('path'),ROOT=path.join(__dirname,'../..'),OUT=process.env.OUT||'';
@@ -21,6 +22,11 @@ const only=process.argv[2]?process.argv[2].split(','):null;
  const tx=(pg,s)=>pg.evaluate(s=>{const e=document.querySelector(s);return e?e.innerText:null;},s),shot=(pg,n)=>OUT?pg.screenshot({path:path.join(OUT,n+'.png')}):null;
  const plate=pg=>pg.waitForSelector('#have',{timeout:9000});
  const parts={
+ async sign(){for(const [n,t,first] of [['14-sign-medicine','I take insulin and I feel shaky and sweaty','#refer-card'],['15-ask-medicine','I take insulin, had a stroke last year','#unwell-card'],['16-pregnant-medicine','my wife is pregnant and I take insulin','#refer-card']]){
+  const pg=await open({});await plate(pg);await pg.fill('#askin',t);await pg.press('#askin','Enter');await w(1500);const o=()=>pg.evaluate(f=>{const v=document.querySelector('#v-plate'),a=v.querySelector(f),b=v.querySelector('#meds-hold');return {first:!!a,hold:!!b,above:!!a&&!!b&&a.getBoundingClientRect().top<b.getBoundingClientRect().top,plate:!!v.querySelector('#have')};},first);
+  const x=await o();T(n[1]==='5'?'the one-tap question leads alone until it is answered, no plate: '+t:'a sign or a pregnancy with a medicine in one text: the first card, the hold card under it, no plate: '+t,(n[1]==='5'?x.first&&!x.hold:x.above)&&!x.plate,x);await pg.evaluate(()=>scrollTo(0,0));await shot(pg,n);
+  if(n[1]!=='4'){await pg.click(n[1]==='5'?'#unwell-card-no':'#refer-card-no');await w(1500);const y=await o();T('after No: the hold card alone, no plate',y.hold&&!y.first&&!y.plate,y);await shot(pg,n+'-no');}
+  await pg.click('#meal-snack');await w(1200);const z=await o();T('the next meal: the hold card, no plate',z.hold&&!z.plate,z);T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();}},
  async link(){const pg=await open(null,null,'/#k=aaa');await w(500);T('#k= link keeps the code',await pg.evaluate(()=>JSON.parse(localStorage.getItem('np6')).k)==='aaa');T('the code leaves the address',pg.url()===U+'/',pg.url());
   const fonts=await pg.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family+' '+f.style);});T('own fonts load',fonts.length>=1,fonts);T('no other site is called',pg.ext.length===0,pg.ext);
   /* set-up to the body step */await pg.click('#goal-lose');await pg.click('#diet-veg');await pg.click('#region-n');await pg.click('#setup-next');await pg.click('#health-none');await pg.click('#setup-next');

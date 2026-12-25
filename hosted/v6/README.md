@@ -9,7 +9,7 @@ The "Live now" row of `handoff-next-plate.md` names that commit.
 ## To put the v6 screens live (only on the owner's word "Deploy.")
 1. Railway, service next-plate, Variables: set `PAGE_PATH=hosted/v6/index.min.html` and `PAGE_REF=<commit>`. No code change.
 2. Check `GET /health`, then `node eval/v6/run.js https://<app> <code> live`.
-Rollback: set `PAGE_REF` back to `6febc1a` (the page that was live before 25 Dec), keep `PAGE_PATH`, then check byte for byte with `test/deploy/verify-live.sh`.
+Rollback: set `PAGE_REF` back to `6febc1a` (the page that was live before 25 Dec), keep `PAGE_PATH`, change `PAGE_SHA256` to that page's own (or empty it) if it is set, then check byte for byte with `test/deploy/verify-live.sh`.
 That commit carries its own pages, so the old screens and the old core return together. Do not roll back by removing `PAGE_PATH`
 at a newer `PAGE_REF`: from 14 Nov the v5 page there carries the new core under the old v5 screens, and its day-type pill and Builder
 do not work (Critic round 36).

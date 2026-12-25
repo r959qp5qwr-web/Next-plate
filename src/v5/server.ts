@@ -17,7 +17,7 @@
      EVAL_CODE        optional second code for the quality check (eval/): skips the per-phone and daily counters and returns the raw reply
      PAGE_REF         git commit the page is loaded from (GitHub raw); PAGE_PATH the file in the repo (default hosted/v6/index.min.html);
                       PAGE_FILE loads a local file instead (testing)
-     PAGE_SHA256      optional; the page's SHA-256. When GitHub cannot be reached, the page is taken from a public mirror only if it matches this
+     PAGE_SHA256      optional; the page's SHA-256. Only a page that matches is served, from GitHub or, when it cannot be reached, from a public mirror. Change it with PAGE_REF
    Counters live in memory, so a restart resets them. A try that brings the client nothing is given back.
    Sent to Google: meal, time, mode, mood, cuisine, appetite, cooking/ordering, oil, plate ratio, meals eaten today, typed words,
    a menu photo when given, diet, region, leave-outs, age, sex, weight, activity, diabetes or high BP if set.
@@ -70,10 +70,10 @@ async function loadFonts() {
     await wait(5000 * (i + 1));
   }
 }
-/* GitHub first, then the mirror (only a copy that matches PAGE_SHA256). If neither answers, the site stays up with a short "starting" page and keeps trying, in place of going down */
+/* GitHub first, then the mirror. With PAGE_SHA256 set, only a copy that matches it is served, from either place, so PAGE_SHA256 changes together with PAGE_REF (also on a rollback). If neither answers, the site stays up with a short "starting" page and keeps trying, in place of going down */
 async function load() {
   for (let i = 0; !PAGE; i++) {
-    const t = PAGE_FILE ? await Bun.file(PAGE_FILE).text() : await getPage(PAGE_URL, false) || (PAGE_SHA ? await getPage(MIRROR, true) : "");
+    const t = PAGE_FILE ? await Bun.file(PAGE_FILE).text() : await getPage(PAGE_URL, !!PAGE_SHA) || (PAGE_SHA ? await getPage(MIRROR, true) : "");
     if (t) openPage(t); else await wait(Math.min(1500 * (i + 1), 30_000));
   }
   void loadFonts();
