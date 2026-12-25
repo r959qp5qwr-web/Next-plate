@@ -7,7 +7,7 @@ const cp = require('child_process'), path = require('path'), ROOT = path.join(__
 const G = require('../package.json').gates, names = process.argv.slice(2), bad = names.filter(n => !G[n]);
 if (!names.length || bad.length) { console.error('usage: node test/gate.js ' + Object.keys(G).join(' | ')); process.exit(2); }
 // seconds each takes by itself, only to start the slow ones first
-const SLOW = { 'two-tabs': 1600, 'gap-net': 1100, compose: 870, 'guard-touch': 600, regress: 500, 'fail-diff': 330, 'hold-browser': 240, carve: 210, 'typed-order': 100, 'hold-kp': 75, 'wave1-gaps': 66, 'toast-browser': 55, recorded: 51, 'typed-months': 46, notice: 36, inject: 34, check: 27, 'wave1-screens': 25, 'typed-meds': 21 };
+const SLOW = { 'two-tabs': 1600, 'gap-net': 1100, compose: 870, 'guard-touch': 600, regress: 500, 'fail-diff': 330, 'hold-browser': 240, carve: 210, 'typed-order': 100, 'server-limits': 93, 'hold-kp': 75, 'wave1-gaps': 66, 'toast-browser': 55, recorded: 51, 'typed-months': 46, notice: 36, inject: 34, check: 27, 'wave1-screens': 25, 'typed-meds': 21, 'phone-states': 16, held: 16 };
 const cost = c => SLOW[(/([\w-]+)\.[jt]s\b/.exec(c) || [])[1]] || 10;
 const todo = names.flatMap(n => G[n]).sort((a, b) => cost(b) - cost(a)), total = todo.length, t0 = Date.now(), s = t => Math.round((Date.now() - t) / 1000);
 let busy = 0, failed = 0;
