@@ -557,13 +557,17 @@ function renderChrome(){
   ["plate","build","rescue"].forEach(function(v){var t=$("tab-"+v);if(UI.view===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current");});
 }
 function show(v){UI.view=v;render();$("scroll").scrollTop=0;var sec=$("v-"+v);if(sec){sec.classList.remove("enter");void sec.offsetWidth;sec.classList.add("enter");}}
+/* a client typing in the dish box or the ask box keeps the box and the place in it when the page is drawn again, so the phone's keyboard stays. A box that was sent no longer holds the same words and is left alone */
+function typingIn(){var a=document.activeElement;return a&&(a.id==="rin"||a.id==="askin")?{a:a,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;}
+function typeOn(t){var n=t&&$(t.a.id);if(!n||n===t.a||n.readOnly||n.value!==t.v||n.closest("[hidden]"))return;try{n.focus({preventScroll:true});n.setSelectionRange(t.s,t.e);}catch(e){}}
 function render(){
-  refresh();UI.drawnR=STAMP?STAMP.r:0;renderChrome();   /* the revision this screen is drawn from (act() refuses a tap on an older one) */
+  var tb=typingIn();refresh();UI.drawnR=STAMP?STAMP.r:0;renderChrome();   /* the revision this screen is drawn from (act() refuses a tap on an older one) */
   ["setup","plate","build","rescue"].forEach(function(v){$("v-"+v).hidden=true;});
   if(!P.done&&!KEYCODE){$("v-setup").hidden=false;renderNoCode();return;}
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
+  typeOn(tb);
   lineSync(true);   /* the not-saved line: answers in use that the phone could not store (a My food change or a finished set-up), said on every tab until a save succeeds ("Use it for now"); event changes it could not store (a log, a skip, a clear); and any other tapped change the store does not hold (round 14) */
 }
 /* the not-saved line at the top of the tab shown, drawn from heldNow() (round 14). With nothing held it is taken away, with the not-saved sentence in the spoken
@@ -1104,7 +1108,7 @@ function renderRescue0(){
   var go=el("button","send"+(UI.rerr&&UI.rretry?" send-off":""));go.type="submit";go.setAttribute("aria-label","Rescue this dish");go.appendChild(ic("send"));go.disabled=wait;i.readOnly=busy;   /* Try again is the one strong control (R2-B6 082-1); no typing into a wait (090-1) */
   i.addEventListener("input",function(){UI.rinTypedV=i.value;});   /* the client's own keystrokes mark the dish box: the value they leave; boxDish() clears the mark when the page writes to it */
   f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(t&&!UI.lock)rescue(t,typeof UI.rinTypedV==="string"&&i.value===UI.rinTypedV);});
-  var rrow=el("div","rin-row");add(rrow,i,go);add(f,rl,rrow,el("p","fine","What you type goes to Google Gemini."));if(UI.rerr&&UI.rkeep)i.value=UI.rkeep;v.appendChild(ent);
+  var rrow=el("div","rin-row");add(rrow,i,go);add(f,rl,rrow,el("p","fine","What you type goes to Google Gemini."));i.value=UI.rerr&&UI.rkeep?UI.rkeep:typeof UI.rinTypedV==="string"?UI.rinTypedV:"";v.appendChild(ent);   /* a dish being typed stays when the page is drawn again, as the ask box on Plate does (25 Dec: plates that arrived while a client typed took the words away) */
   var sb=el("div","sitbox"),ch=el("div","sits"),chc=el("p","cap","Or tap a common dish");chc.id="dish-cap";add(sb,chc,ch);DISHES.filter(function(e){return appFoodOK(e,profileOut());}).map(function(e){return e[0];}).forEach(function(d,k){var b=btn("sit",d,null,"dish-"+k);b.disabled=wait;b.setAttribute("aria-pressed",UI.rtext===d?"true":"false");b.addEventListener("click",function(){rescue(d);});ch.appendChild(b);});
   if(!held)v.appendChild(sb);   /* no common-dish chips under the hold: only a typed dish counts as asking again (owner, 23 Nov: "Hide all three (Recommended)") */
   ent.appendChild(f);

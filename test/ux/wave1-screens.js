@@ -5,6 +5,7 @@
 //   food: a tick is stored at once, the phone's Back closes the sheet and not the app, a refresh loses nothing (F06), the nut line (F13)
 //   lines: the held-weight line (F36), "600 calorie full day plan" (F65), "Weights are for cooked food." (F46); rescue: what a typed dish breaks (F03)
 //   sign: a sign, or a pregnancy, typed with a medicine: both cards, in order, and no plate on the next meal (safety audit of 88de24e, B2)
+//   typing: a dish or an ask being typed while the first plates load stays, with the box and the place in it
 //   nosize: not sized on tablets (F39), a low weight (F11), both log buttons on the waiting and the failed screen, and the skipped-meal warning reached from there (F09)
 // usage: node test/ux/wave1-screens.js [part,part]   (OUT=<folder> keeps the pictures; exit 1 on any failure; needs bun)
 const {chromium}=require('playwright'),{spawn}=require('child_process');const path=require('path'),ROOT=path.join(__dirname,'../..'),OUT=process.env.OUT||'';
@@ -16,9 +17,9 @@ const only=process.argv[2]?process.argv[2].split(','):null;
  const k2=spawn('bun',['src/v5/server.ts'],{cwd:ROOT,env:{...process.env,GEMINI_BASE_URL:'http://localhost:'+gp,GEMINI_API_KEY:'mock',PAGE_FILE:process.env.PAGE_FILE||'hosted/v6/index.min.html',PORT:String(ap),ACCESS_CODE:'aaa',ASKS_PER_PHONE:'999',ASKS_PER_NETWORK:'9999',DAILY_ASKS:'99999'},stdio:'ignore'});
  await w(1500);const U='http://localhost:'+ap;const br=await chromium.launch();
  const P0={goal:'lose',focus:'none',meds:'',diet:'nonveg',health:'none',conds:[],region:'n',leave:[],sex:'f',age:46,cm:158,kg:70,act:'low',done:true};
- const open=async(p,extra,path)=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:OUT?2:1,hasTouch:true});const pg=await c.newPage();pg.errs=[];pg.ext=[];pg.on('pageerror',e=>pg.errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/503|429|status of/.test(m.text()))pg.errs.push(m.text());});pg.on('request',r=>{if(!r.url().startsWith(U)&&!r.url().startsWith('data:'))pg.ext.push(r.url());});
+ const open=async(p,extra,path,before)=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:OUT?2:1,hasTouch:true});const pg=await c.newPage();pg.errs=[];pg.ext=[];pg.on('pageerror',e=>pg.errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/503|429|status of/.test(m.text()))pg.errs.push(m.text());});pg.on('request',r=>{if(!r.url().startsWith(U)&&!r.url().startsWith('data:'))pg.ext.push(r.url());});
   if(p)await c.addInitScript(([s,x])=>{if(!localStorage.getItem('np6')&&!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('np6',s);for(const k in x)localStorage.setItem(k,x[k]);}},[JSON.stringify({p:Object.assign({},P0,p),c:{},ev:[],k:'aaa'}),extra||{}]);
-  await pg.goto(U+(path||'/'));return pg;};
+  if(before)await before(pg);await pg.goto(U+(path||'/'));return pg;};
  const tx=(pg,s)=>pg.evaluate(s=>{const e=document.querySelector(s);return e?e.innerText:null;},s),shot=(pg,n)=>OUT?pg.screenshot({path:path.join(OUT,n+'.png')}):null;
  const plate=pg=>pg.waitForSelector('#have',{timeout:9000});
  const parts={
@@ -55,6 +56,15 @@ const only=process.argv[2]?process.argv[2].split(','):null;
   await pg.fill('#askin','600 calorie full day plan');await pg.click('#askgo');await w(1500);await plate(pg);T('calorie line',!!(await pg.$('#kcal-line')),await tx(pg,'#kcal-line'));await shot(pg,'08-kcal');await pg.evaluate(()=>document.querySelector('#cooked').scrollIntoView({block:'center'}));await shot(pg,'09-cooked');
   T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();},
  async rescue(){const pg=await open({leave:['wheat'],conds:['bp'],diet:'veg'});await w(500);await pg.click('#tab-rescue');await pg.fill('#rin','Rava upma with papad');await pg.click('#v-rescue .send');await w(1800);T('Rescue says what the dish breaks',/Usually has wheat. You leave out wheat./.test(await tx(pg,'#dish-breaks')||''),await tx(pg,'#dish-breaks'));T('and still shows it',!!(await pg.$('#v-rescue .cmp')));await shot(pg,'10-rescue-breaks');T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();},
+ /* a client types while the first plates are still loading: the plates arrive (when the test lets them: before the first letter, and half-way), the page is drawn again, and the words, the box and
+    the place in it stay (25 Dec) */
+ async typing(){const t='Rava upma with papad';for(const [box,tab,n] of [['#rin','#tab-rescue',0],['#rin','#tab-rescue',9],['#askin','',0],['#askin','',9]]){let go;const gate=new Promise(r=>go=r);
+  const pg=await open({diet:'veg'},null,null,pg=>pg.route('**/api/meals',async r=>{await gate;await r.continue();}));if(tab)await pg.click(tab);await pg.click(box);
+  await pg.keyboard.type(t.slice(0,n));await pg.evaluate(b=>{window.__old=document.querySelector(b);},box);go();await pg.waitForFunction(b=>document.querySelector(b)!==window.__old,box,{timeout:15000});await pg.keyboard.type(t.slice(n));
+  const s=await pg.evaluate(b=>({v:document.querySelector(b).value,f:'#'+(document.activeElement||{}).id,at:document.querySelector(b).selectionStart}),box);
+  T('plates arrived after '+n+' letters in '+box+': words, box and place stay',s.v===t&&s.f===box&&s.at===t.length,s);
+  if(tab&&n){await pg.keyboard.press('Enter');await w(100);T('sent: the box is empty during the wait',await pg.evaluate(()=>document.querySelector('#rin').value)==='');await pg.waitForSelector('#v-rescue .cmp',{timeout:15000});T('and after the answer',await pg.evaluate(()=>document.querySelector('#rin').value===''&&(document.activeElement||{}).id!=='rin'));}
+  T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();}},
  async nosize(){const pg=await open({age:0,cm:0,kg:0,conds:['diabetes'],health:'diabetes',meds:'yes'});await plate(pg);T('not sized, on tablets',/a general size is used/.test(await tx(pg,'#not-sized')||''),await tx(pg,'#not-sized'));await shot(pg,'11-not-sized');
   const p2=await open({kg:38,cm:162});await plate(p2);T('underweight words',/under the healthy range/.test(await tx(p2,'#why-line')||''),await tx(p2,'#why-line'));await shot(p2,'12-underweight');
   const p3=await open({conds:['diabetes'],health:'diabetes',meds:'yes'});await p3.route('**/api/meals',r=>r.fulfill({status:502,contentType:'application/json',body:'{"code":"upstream_error"}'}));await p3.reload();await w(700);T('failed screen has both buttons',!!(await p3.$('#v-plate .empty-card #log-skip'))&&!!(await p3.$('#v-plate .empty-card #log-other')));await shot(p3,'13-failed');await p3.click('#log-skip');await w(300);T('skipped: low-sugar warning reached',/a skipped meal can drop your sugar/.test(await tx(p3,'#v-plate')));T('no page errors',!pg.errs.length&&!p2.errs.length&&!p3.errs.length,pg.errs.concat(p2.errs,p3.errs));}

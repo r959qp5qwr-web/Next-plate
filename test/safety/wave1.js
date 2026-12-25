@@ -103,6 +103,8 @@ for (const [n, o, w] of [['Kaju curry no peanuts', { leave: ['nut'] }, /nuts/], 
   const x = A.dishBreaks(n, [], P(o)); add('F03, m2 of 98f5147: one food left out does not silence the line for another', x.length === 1 && w.test(x[0]), `"${n}" ${JSON.stringify(o)}: ${JSON.stringify(x)}`); }
 for (const [n, o] of [['Sweet and sour soup', { health: 'diabetes' }], ['Dairy free ice cream', { leave: ['dairy'] }], ['Vegan curd rice', { diet: 'vegan' }], ['Curry patta rice', { diet: 'vegan' }], ['Sugar free tea and biscuit', { health: 'diabetes' }]]) add('F03, m2 of 98f5147: a name with nothing barred in it gets no line', A.dishBreaks(n, [], P(o)).length === 0, `"${n}" ${JSON.stringify(o)}: ${JSON.stringify(A.dishBreaks(n, [], P(o)))}`);
 add('F03, m5: what the reply declares is said all the same', A.dishBreaks('Sugar free tea', ['dairy'], P({ leave: ['dairy'] })).length === 1, 'dairy declared');
+// F41: more fat on the same plate never makes the sugar label gentler
+for (const carbs of [15, 40, 70, 110]) for (const protein of [5, 20, 40]) for (const fiber of [2, 10]) { const n = fats => A.riseOf({ carbs, protein, fiber, fats }, {}); for (const f of [20, 40, 60]) add('F41: more fat never reads gentler', n(f).idx >= n(5).idx, `${carbs} g carbs, ${protein} g protein, ${f} g fat: ${n(f).idx} under ${n(5).idx}`); }
 
 let bad = 0; for (const [id, r] of Object.entries(res)) { bad += r.bad.length; console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${id}: ${r.n} checks, ${r.bad.length} counter-examples`); r.bad.slice(0, 6).forEach(b => console.log('       ' + b)); }
 console.log(bad ? `${bad} counter-example(s): a wave 1 fix does not hold (${file})` : `wave 1: every fix holds (${file})`); process.exit(bad ? 1 : 0);
