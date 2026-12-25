@@ -5,6 +5,7 @@ Version audited: commit dd334c0, 25 December 2026. The report is `AUDIT_REPORT_n
 | Folder or file | What is in it |
 |---|---|
 | live/ | Every live answer (what was sent, what came back, what the screen showed), plus the app-only stress results and my closing checks |
+| live/D8_woman_74_44kg.json | Test D8 alone: the four meals of the light woman of 74 (44 kg, diabetes). The same rows are in the B file |
 | reviews/ | The four independent reviewers' own reports, in their words |
 | food/ | 400 trap names with results, 30 plates against food tables, and the sums |
 | blind/ | The result of the blind comparison, card by card. The plain chat answers are in live/ |

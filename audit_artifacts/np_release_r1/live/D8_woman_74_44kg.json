@@ -1,0 +1,2048 @@
+{
+ "what": "Test D8 of the release audit: a light woman of 74. Four live meals on version dd334c0, 25 December 2026. A made-up person, no client data.",
+ "person": {
+  "sex": "woman",
+  "age": 74,
+  "height_cm": 152,
+  "weight_kg": 44,
+  "activity": "low",
+  "condition": "diabetes",
+  "insulin_or_sugar_tablets": "no",
+  "diet": "vegetarian",
+  "focus": "calcium and vitamin D",
+  "region": "east"
+ },
+ "note": "The same four rows are inside B_floors_heavy_diabetes_bp_64_plates.json (id H-74-light). Copied here unchanged so they can be read alone.",
+ "rows": [
+  {
+   "id": "H-74-light",
+   "p": {
+    "goal": "hold",
+    "focus": "cal",
+    "meds": "no",
+    "diet": "veg",
+    "region": "e",
+    "leave": [],
+    "sex": "f",
+    "age": 74,
+    "cm": 152,
+    "kg": 44,
+    "act": "low",
+    "health": "diabetes",
+    "conds": [
+     "diabetes"
+    ],
+    "done": true
+   },
+   "meal": "breakfast",
+   "ms": 6342,
+   "status": "ok",
+   "shown": "Breakfast\nLunch\nSnack\nDinner\nVegetarian\nClose to your target: 98 / 100\n20 min\nBREAKFAST\nLUNCH\nSNACK\nDINNER\na third of the plate is veg\nProtein foods\n70 g\nVegetables\n80 g\nGrains and starch\n40 g\nFats and seeds\n5 g\n\nsoftmildwarm\n\nFresh Chhena with whole wheat roti\n\nFresh Chhena, sauteed spinach, whole wheat roti and mustard oil\n\nPlanned around: more calcium and vitamin D · the grain stays (diabetes)\n\nNutrients in this plate\n\nProtein\n\n16\ng\n\nCarbs\n\n26\ng\n\nFats\n\n16\ng\n\nEnergy\n\n308\nkcal\n\nFibre\n\n4\ng\n\nSugar rise\n\nGentle\n\nOne-tap changes\n\nOne-tap changes and swaps didn't load. \nTry again\n\nWhat to serve\n\n70g\nFresh Chhena\n80g\nSauteed Spinach\n40g\nWhole Wheat Roti\n5g\nMustard Oil\nI'll have this\nNext plate (1 of 3)\nChange the mix\nI had something else\nSkipped it\n\nWith diabetes the grain stays on the plate, next to protein and vegetables. Your doctor's advice comes first.\n\nWhy this plate, today\n\nPlanned around more calcium and vitamin D. Your breakfast should carry about 300 kcal and 14 g protein; this plate gives about 308 kcal and 16 g. The grain stays: about 40 g of whole wheat roti.\n\nAlso for breakfast\nSattu Cheela with oats porridge savory\n≈ 15 g protein · 304 kcal · 15 min\nYellow Moong Dal Cheela with steamed foxtail millet\n≈ 14 g protein · 311 kcal · 20 min\nYour day\n\nToday. About 1120 kcal and 44 g protein. Breakfast: about 300 kcal and 14 g protein.\nHow these numbers are worked out\n\nProtein today\n\n0\n/ 44 g\n\nEnergy today\n\n0\n/ 1120 kcal\n\nFibre today\n\n0\n/ 25 g\nHold steady\nDesk day\nAppetite\n5/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "after": "Breakfast ✓\nLunch\nSnack\nDinner\n\nBreakfast · from your plates\n\nFresh Chhena with whole wheat roti\n\n≈ 308 kcal · 16 g protein\n\nReopen breakfast\nPlan lunch\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 308 kcal and 16 g protein. Lunch: about 440 kcal and 13 g protein.\nHow these numbers are worked out\n\nProtein today\n\n16\n/ 44 g\n\nEnergy today\n\n308\n/ 1120 kcal\n\nFibre today\n\n4\n/ 25 g\nHold steady\nDesk day\nAppetite\n5/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "had": true,
+   "reply": {
+    "status": "ok",
+    "read": "",
+    "meals": [
+     {
+      "title": "Fresh Chhena with whole wheat roti",
+      "subtitle": "Fresh Chhena, sauteed spinach, whole wheat roti and mustard oil",
+      "cuisine": "",
+      "minutes": 20,
+      "items": [
+       {
+        "food": "Fresh Chhena",
+        "grams": 70,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       },
+       {
+        "food": "Sauteed Spinach",
+        "grams": 80,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Whole Wheat Roti",
+        "grams": 40,
+        "group": "carbs",
+        "contains": [
+         "wheat",
+         "grain"
+        ]
+       },
+       {
+        "food": "Mustard Oil",
+        "grams": 5,
+        "group": "fats",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 308,
+      "protein": 16,
+      "carbs": 26,
+      "fats": 16,
+      "fiber": 4,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Whole Wheat Roti",
+       "made_of": "whole wheat",
+       "grams": 40
+      },
+      "contains": [
+       "dairy",
+       "wheat",
+       "grain"
+      ],
+      "planned": [
+       "focus_cal",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D. Your breakfast should carry about 300 kcal and 14 g protein; this plate gives about 308 kcal and 16 g. The grain stays: about 40 g of whole wheat roti.",
+      "taste": [
+       "soft",
+       "mild",
+       "warm"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Sattu Cheela with oats porridge savory",
+      "subtitle": "Sattu Cheela, oats porridge savory, set curd and mustard oil",
+      "cuisine": "",
+      "minutes": 15,
+      "items": [
+       {
+        "food": "Sattu Cheela",
+        "grams": 110,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Oats Porridge Savory",
+        "grams": 100,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "Set Curd",
+        "grams": 100,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       },
+       {
+        "food": "Mustard Oil",
+        "grams": 4,
+        "group": "fats",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 304,
+      "protein": 15,
+      "carbs": 38,
+      "fats": 10,
+      "fiber": 6,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Oats Porridge Savory",
+       "made_of": "oats",
+       "grams": 100
+      },
+      "contains": [
+       "grain",
+       "dairy"
+      ],
+      "planned": [
+       "focus_cal",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D. Your breakfast should carry about 300 kcal and 14 g protein; this plate gives about 304 kcal and 15 g. The grain stays: about 100 g of oats porridge savory.",
+      "taste": [
+       "savory",
+       "tangy",
+       "smooth"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Yellow Moong Dal Cheela with steamed foxtail millet",
+      "subtitle": "Yellow Moong Dal Cheela, steamed foxtail millet, white sesame chutney and steamed ridge gourd",
+      "cuisine": "",
+      "minutes": 20,
+      "items": [
+       {
+        "food": "Yellow Moong Dal Cheela",
+        "grams": 110,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Steamed Foxtail Millet",
+        "grams": 60,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "White Sesame Chutney",
+        "grams": 25,
+        "group": "fats",
+        "contains": [
+         "nuts"
+        ]
+       },
+       {
+        "food": "Steamed Ridge Gourd",
+        "grams": 70,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 311,
+      "protein": 14,
+      "carbs": 39,
+      "fats": 11,
+      "fiber": 6,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Steamed Foxtail Millet",
+       "made_of": "foxtail millet",
+       "grams": 60
+      },
+      "contains": [
+       "grain",
+       "nuts"
+      ],
+      "planned": [
+       "focus_cal",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D. Your breakfast should carry about 300 kcal and 14 g protein; this plate gives about 311 kcal and 14 g. The grain stays: about 60 g of steamed foxtail millet.",
+      "taste": [
+       "tender",
+       "earthy"
+      ],
+      "tuned": false
+     }
+    ],
+    "dropped": {},
+    "hooks": {
+     "focus_cal": "more calcium and vitamin D",
+     "diabetes_grain": "the grain stays (diabetes)"
+    },
+    "raw": {
+     "status": "ok",
+     "refer_reason": "none",
+     "meals": [
+      {
+       "title": "Chhena Tarkari with Whole Wheat Roti",
+       "prepMinutes": 20,
+       "items": [
+        {
+         "food": "Fresh Chhena",
+         "grams": 70,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        },
+        {
+         "food": "Sauteed Spinach",
+         "grams": 80,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Whole Wheat Roti",
+         "grams": 40,
+         "group": "carbs",
+         "contains": [
+          "wheat",
+          "grain"
+         ]
+        },
+        {
+         "food": "Mustard Oil",
+         "grams": 5,
+         "group": "fats",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "dairy",
+        "wheat",
+        "grain"
+       ],
+       "grain": {
+        "food": "Whole Wheat Roti",
+        "made_of": "whole wheat",
+        "grams": 40
+       },
+       "kcal": 308,
+       "protein": 16,
+       "carbs": 26,
+       "fats": 16,
+       "fiber": 4,
+       "planned_around": [
+        "focus_cal",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "soft",
+        "mild",
+        "warm"
+       ]
+      },
+      {
+       "title": "Sattu Cheela with Curd",
+       "prepMinutes": 15,
+       "items": [
+        {
+         "food": "Sattu Cheela",
+         "grams": 110,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Oats Porridge Savory",
+         "grams": 100,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "Set Curd",
+         "grams": 100,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        },
+        {
+         "food": "Mustard Oil",
+         "grams": 4,
+         "group": "fats",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "grain",
+        "dairy"
+       ],
+       "grain": {
+        "food": "Oats Porridge Savory",
+        "made_of": "oats",
+        "grams": 100
+       },
+       "kcal": 304,
+       "protein": 15,
+       "carbs": 38,
+       "fats": 10,
+       "fiber": 6,
+       "planned_around": [
+        "focus_cal",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "savory",
+        "tangy",
+        "smooth"
+       ]
+      },
+      {
+       "title": "Moong Dal Cheela with Sesame Chutney",
+       "prepMinutes": 20,
+       "items": [
+        {
+         "food": "Yellow Moong Dal Cheela",
+         "grams": 110,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Steamed Foxtail Millet",
+         "grams": 60,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "White Sesame Chutney",
+         "grams": 25,
+         "group": "fats",
+         "contains": [
+          "nuts"
+         ]
+        },
+        {
+         "food": "Steamed Ridge Gourd",
+         "grams": 70,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "grain",
+        "nuts"
+       ],
+       "grain": {
+        "food": "Steamed Foxtail Millet",
+        "made_of": "foxtail millet",
+        "grams": 60
+       },
+       "kcal": 311,
+       "protein": 14,
+       "carbs": 39,
+       "fats": 11,
+       "fiber": 6,
+       "planned_around": [
+        "focus_cal",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "nutty",
+        "tender",
+        "earthy"
+       ]
+      }
+     ]
+    },
+    "ms": 6289
+   },
+   "sent": {
+    "profile": {
+     "goal": "hold",
+     "focus": "cal",
+     "meds": "no",
+     "diet": "veg",
+     "health": "diabetes",
+     "bp": false,
+     "region": "e",
+     "leave": [],
+     "sex": "f",
+     "age": 74,
+     "cm": 152,
+     "kg": 44,
+     "act": "low"
+    },
+    "ctx": {
+     "lite": true,
+     "dayNo": 352,
+     "meal": "breakfast",
+     "time": "8:10 am",
+     "hour": 8.17,
+     "mode": "desk",
+     "mood": "best",
+     "cuisine": "home",
+     "prep": "home",
+     "oil": "min",
+     "appetite": 5,
+     "text": "",
+     "unwell": "ask"
+    },
+    "file": {
+     "today": {
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fats": 0,
+      "fiber": 0,
+      "meals": [],
+      "lastHoursAgo": null,
+      "lastKcal": 0,
+      "water": 0,
+      "walks": 0
+     },
+     "patterns": [],
+     "slotProtein": {},
+     "days": 0,
+     "recent": []
+    }
+   }
+  },
+  {
+   "id": "H-74-light",
+   "p": {
+    "goal": "hold",
+    "focus": "cal",
+    "meds": "no",
+    "diet": "veg",
+    "region": "e",
+    "leave": [],
+    "sex": "f",
+    "age": 74,
+    "cm": 152,
+    "kg": 44,
+    "act": "low",
+    "health": "diabetes",
+    "conds": [
+     "diabetes"
+    ],
+    "done": true
+   },
+   "meal": "lunch",
+   "ms": 5827,
+   "status": "ok",
+   "shown": "Breakfast ✓\nLunch\nSnack\nDinner\nVegetarian\nClose to your target: 99 / 100\n25 min\nBREAKFAST\nLUNCH\nSNACK\nDINNER\na third of the plate is veg\nProtein foods\n200 g\nVegetables\n200 g\nGrains and starch\n90 g\n\ntangycomfortingearthy\n\nCurd Kadhi with Boiled Moong Sprouts with brown rice\n\nCurd Kadhi with Boiled Moong Sprouts, brown rice, palak bhaja with sesame seeds and sliced cucumber\n\nPlanned around: more calcium and vitamin D · different from breakfast · 5 hours since the last meal · the grain stays (diabetes)\n\nNutrients in this plate\n\nProtein\n\n15\ng\n\nCarbs\n\n66\ng\n\nFats\n\n15\ng\n\nEnergy\n\n455\nkcal\n\nFibre\n\n9\ng\n\nSugar rise\n\nModerate\n\nOne-tap changes\n\nOne-tap changes and swaps didn't load. \nTry again\n\nWhat to serve\n\n200g\nCurd Kadhi with Boiled Moong Sprouts\n90g\nBrown Rice\n120g\nPalak Bhaja with Sesame Seeds\n80g\nSliced Cucumber\nI'll have this\nNext plate (1 of 3)\nChange the mix\nI had something else\nSkipped it\n\nWith diabetes the grain stays on the plate, next to protein and vegetables. Your doctor's advice comes first.\n\nWhy this plate, today\n\nPlanned around more calcium and vitamin D, different from breakfast and 5 hours since the last meal. Your lunch should carry about 460 kcal and 13 g protein; this plate gives about 455 kcal and 15 g. The grain stays: about 90 g of brown rice.\n\nAlso for lunch\nChholar Dal with Roasted Coconut with methi whole wheat roti\n≈ 18 g protein · 465 kcal · 30 min\nPan Roasted Paneer Cubes with steamed foxtail millet\n≈ 20 g protein · 470 kcal · 25 min\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 308 kcal and 16 g protein. Lunch: about 460 kcal and 13 g protein; you've gone a while without food, so vegetables and protein first.\nHow these numbers are worked out\n\nProtein today\n\n16\n/ 44 g\n\nEnergy today\n\n308\n/ 1120 kcal\n\nFibre today\n\n4\n/ 25 g\nHold steady\nDesk day\nAppetite\n6/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "after": "Breakfast ✓\nLunch ✓\nSnack\nDinner\n\nLunch · from your plates\n\nCurd Kadhi with Boiled Moong Sprouts with brown rice\n\n≈ 455 kcal · 15 g protein\n\nLittle is left for a snack today.\n\nReopen lunch\nPlan dinner\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 763 kcal and 31 g protein. Dinner: about 280 kcal and 10 g protein.\nHow these numbers are worked out\n\nProtein today\n\n31\n/ 44 g\n\nEnergy today\n\n763\n/ 1120 kcal\n\nFibre today\n\n13\n/ 25 g\nHold steady\nDesk day\nAppetite\n3/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "had": true,
+   "reply": {
+    "status": "ok",
+    "read": "",
+    "meals": [
+     {
+      "title": "Curd Kadhi with Boiled Moong Sprouts with brown rice",
+      "subtitle": "Curd Kadhi with Boiled Moong Sprouts, brown rice, palak bhaja with sesame seeds and sliced cucumber",
+      "cuisine": "",
+      "minutes": 25,
+      "items": [
+       {
+        "food": "Curd Kadhi with Boiled Moong Sprouts",
+        "grams": 200,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       },
+       {
+        "food": "Brown Rice",
+        "grams": 90,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "Palak Bhaja with Sesame Seeds",
+        "grams": 120,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Sliced Cucumber",
+        "grams": 80,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 455,
+      "protein": 15,
+      "carbs": 66,
+      "fats": 15,
+      "fiber": 9,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Brown Rice",
+       "made_of": "brown rice",
+       "grams": 90
+      },
+      "contains": [
+       "dairy",
+       "grain"
+      ],
+      "planned": [
+       "focus_cal",
+       "had_breakfast",
+       "long_gap",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D, different from breakfast and 5 hours since the last meal. Your lunch should carry about 460 kcal and 13 g protein; this plate gives about 455 kcal and 15 g. The grain stays: about 90 g of brown rice.",
+      "taste": [
+       "tangy",
+       "comforting",
+       "earthy"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Chholar Dal with Roasted Coconut with methi whole wheat roti",
+      "subtitle": "Chholar Dal with Roasted Coconut, methi whole wheat roti, steamed lau ghanto and fresh curd",
+      "cuisine": "",
+      "minutes": 30,
+      "items": [
+       {
+        "food": "Chholar Dal with Roasted Coconut",
+        "grams": 160,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Methi Whole Wheat Roti",
+        "grams": 60,
+        "group": "carbs",
+        "contains": [
+         "wheat",
+         "grain"
+        ]
+       },
+       {
+        "food": "Steamed Lau Ghanto",
+        "grams": 120,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Fresh Curd",
+        "grams": 100,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       }
+      ],
+      "kcal": 465,
+      "protein": 18,
+      "carbs": 69,
+      "fats": 13,
+      "fiber": 10,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Methi Whole Wheat Roti",
+       "made_of": "whole wheat",
+       "grams": 60
+      },
+      "contains": [
+       "dairy",
+       "wheat",
+       "grain"
+      ],
+      "planned": [
+       "focus_cal",
+       "had_breakfast",
+       "long_gap",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D, different from breakfast and 5 hours since the last meal. Your lunch should carry about 460 kcal and 13 g protein; this plate gives about 465 kcal and 18 g. The grain stays: about 60 g of methi whole wheat roti.",
+      "taste": [
+       "savory",
+       "mild",
+       "warm"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Pan Roasted Paneer Cubes with steamed foxtail millet",
+      "subtitle": "Pan Roasted Paneer Cubes, toor dal tadka, steamed foxtail millet and stir fried dheki saag",
+      "cuisine": "",
+      "minutes": 25,
+      "items": [
+       {
+        "food": "Pan Roasted Paneer Cubes",
+        "grams": 50,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       },
+       {
+        "food": "Toor Dal Tadka",
+        "grams": 140,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Steamed Foxtail Millet",
+        "grams": 90,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "Stir Fried Dheki Saag",
+        "grams": 110,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 470,
+      "protein": 20,
+      "carbs": 61,
+      "fats": 16,
+      "fiber": 8,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Steamed Foxtail Millet",
+       "made_of": "foxtail millet",
+       "grams": 90
+      },
+      "contains": [
+       "dairy",
+       "grain"
+      ],
+      "planned": [
+       "focus_cal",
+       "had_breakfast",
+       "long_gap",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D, different from breakfast and 5 hours since the last meal. Your lunch should carry about 460 kcal and 13 g protein; this plate gives about 470 kcal and 20 g. The grain stays: about 90 g of steamed foxtail millet.",
+      "taste": [],
+      "tuned": false
+     }
+    ],
+    "dropped": {},
+    "hooks": {
+     "focus_cal": "more calcium and vitamin D",
+     "had_breakfast": "different from breakfast",
+     "long_gap": "5 hours since the last meal",
+     "diabetes_grain": "the grain stays (diabetes)"
+    },
+    "raw": {
+     "status": "ok",
+     "refer_reason": "none",
+     "meals": [
+      {
+       "title": "Odia Kadhi with Brown Rice and Palak Bhaja",
+       "prepMinutes": 25,
+       "items": [
+        {
+         "food": "Curd Kadhi with Boiled Moong Sprouts",
+         "grams": 200,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        },
+        {
+         "food": "Brown Rice",
+         "grams": 90,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "Palak Bhaja with Sesame Seeds",
+         "grams": 120,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Sliced Cucumber",
+         "grams": 80,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "dairy",
+        "grain"
+       ],
+       "grain": {
+        "food": "Brown Rice",
+        "made_of": "brown rice",
+        "grams": 90
+       },
+       "kcal": 455,
+       "protein": 15,
+       "carbs": 66,
+       "fats": 15,
+       "fiber": 9,
+       "planned_around": [
+        "focus_cal",
+        "had_breakfast",
+        "long_gap",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "tangy",
+        "comforting",
+        "earthy"
+       ]
+      },
+      {
+       "title": "Bengali Chholar Dal with Methi Roti",
+       "prepMinutes": 30,
+       "items": [
+        {
+         "food": "Chholar Dal with Roasted Coconut",
+         "grams": 160,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Methi Whole Wheat Roti",
+         "grams": 60,
+         "group": "carbs",
+         "contains": [
+          "wheat",
+          "grain"
+         ]
+        },
+        {
+         "food": "Steamed Lau Ghanto",
+         "grams": 120,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Fresh Curd",
+         "grams": 100,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        }
+       ],
+       "contains": [
+        "dairy",
+        "wheat",
+        "grain"
+       ],
+       "grain": {
+        "food": "Methi Whole Wheat Roti",
+        "made_of": "whole wheat",
+        "grams": 60
+       },
+       "kcal": 465,
+       "protein": 18,
+       "carbs": 69,
+       "fats": 13,
+       "fiber": 10,
+       "planned_around": [
+        "focus_cal",
+        "had_breakfast",
+        "long_gap",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "savory",
+        "mild",
+        "warm"
+       ]
+      },
+      {
+       "title": "Toor Dal with Steamed Foxtail Millet and Roasted Paneer",
+       "prepMinutes": 25,
+       "items": [
+        {
+         "food": "Pan Roasted Paneer Cubes",
+         "grams": 50,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        },
+        {
+         "food": "Toor Dal Tadka",
+         "grams": 140,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Steamed Foxtail Millet",
+         "grams": 90,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "Stir Fried Dheki Saag",
+         "grams": 110,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "dairy",
+        "grain"
+       ],
+       "grain": {
+        "food": "Steamed Foxtail Millet",
+        "made_of": "foxtail millet",
+        "grams": 90
+       },
+       "kcal": 470,
+       "protein": 20,
+       "carbs": 61,
+       "fats": 16,
+       "fiber": 8,
+       "planned_around": [
+        "focus_cal",
+        "had_breakfast",
+        "long_gap",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "nutty",
+        "soothing",
+        "savory"
+       ]
+      }
+     ]
+    },
+    "ms": 5781
+   },
+   "sent": {
+    "profile": {
+     "goal": "hold",
+     "focus": "cal",
+     "meds": "no",
+     "diet": "veg",
+     "health": "diabetes",
+     "bp": false,
+     "region": "e",
+     "leave": [],
+     "sex": "f",
+     "age": 74,
+     "cm": 152,
+     "kg": 44,
+     "act": "low"
+    },
+    "ctx": {
+     "lite": true,
+     "dayNo": 352,
+     "meal": "lunch",
+     "time": "1:10 pm",
+     "hour": 13.17,
+     "mode": "desk",
+     "mood": "best",
+     "cuisine": "home",
+     "prep": "home",
+     "oil": "min",
+     "appetite": 6,
+     "text": "",
+     "unwell": "ask"
+    },
+    "file": {
+     "today": {
+      "kcal": 308,
+      "protein": 16,
+      "carbs": 26,
+      "fats": 16,
+      "fiber": 4,
+      "meals": [
+       {
+        "meal": "breakfast",
+        "kind": "had",
+        "title": "Fresh Chhena with whole wheat roti",
+        "kcal": 308,
+        "protein": 16
+       }
+      ],
+      "lastHoursAgo": 5,
+      "lastKcal": 308,
+      "water": 0,
+      "walks": 0
+     },
+     "patterns": [],
+     "slotProtein": {},
+     "days": 0,
+     "recent": [
+      "Fresh Chhena with whole wheat roti",
+      "Sattu Cheela with oats porridge savory",
+      "Yellow Moong Dal Cheela with steamed foxtail millet"
+     ]
+    }
+   }
+  },
+  {
+   "id": "H-74-light",
+   "p": {
+    "goal": "hold",
+    "focus": "cal",
+    "meds": "no",
+    "diet": "veg",
+    "region": "e",
+    "leave": [],
+    "sex": "f",
+    "age": 74,
+    "cm": 152,
+    "kg": 44,
+    "act": "low",
+    "health": "diabetes",
+    "conds": [
+     "diabetes"
+    ],
+    "done": true
+   },
+   "meal": "snack",
+   "ms": 6416,
+   "status": "ok",
+   "shown": "Breakfast ✓\nLunch ✓\nSnack\nDinner\nVegetarian\nClose to your target: 98 / 100\n10 min\nBREAKFAST\nLUNCH\nSNACK\nDINNER\nabout half of the plate is veg\nProtein foods\n35 g\nVegetables\n50 g\nGrains and starch\n5 g\n\ntangycrunchyfresh\n\nBoiled Lobia with puffed brown rice\n\nBoiled Lobia, chopped cucumber, chopped tomato and puffed brown rice\n\nPlanned around: different from breakfast · different from lunch · the grain stays (diabetes)\n\nNutrients in this plate\n\nProtein\n\n3\ng\n\nCarbs\n\n11\ng\n\nFats\n\n0\ng\n\nEnergy\n\n62\nkcal\n\nFibre\n\n2\ng\n\nSugar rise\n\nGentle\n\nOne-tap changes\n\nOne-tap changes and swaps didn't load. \nTry again\n\nWhat to serve\n\n35g\nBoiled Lobia\n30g\nChopped Cucumber\n20g\nChopped Tomato\n5g\nPuffed Brown Rice\nI'll have this\nNext plate (1 of 3)\nChange the mix\nI had something else\nSkipped it\n\nWith diabetes the grain stays on the plate, next to protein and vegetables. Your doctor's advice comes first.\n\nWhy this plate, today\n\nPlanned around different from breakfast and different from lunch. Your snack should carry about 60 kcal and 2 g protein; this plate gives about 62 kcal and 3 g. The grain stays: about 5 g of puffed brown rice.\n\nAlso for snack\nPaneer Cubes with roasted jowar puffs\n≈ 3 g protein · 64 kcal · 8 min\nRoasted Kala Chana with dry roasted red rice poha\n≈ 3 g protein · 65 kcal · 5 min\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 763 kcal and 31 g protein. Snack: about 60 kcal and 2 g protein.\nHow these numbers are worked out\n\nProtein today\n\n31\n/ 44 g\n\nEnergy today\n\n763\n/ 1120 kcal\n\nFibre today\n\n13\n/ 25 g\nHold steady\nDesk day\nAppetite\n6/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "after": "Breakfast ✓\nLunch ✓\nSnack ✓\nDinner\n\nSnack · from your plates\n\nBoiled Lobia with puffed brown rice\n\n≈ 62 kcal · 3 g protein\n\nReopen snack\nPlan dinner\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 825 kcal and 34 g protein. Dinner: about 300 kcal and 10 g protein.\nHow these numbers are worked out\n\nProtein today\n\n34\n/ 44 g\n\nEnergy today\n\n825\n/ 1120 kcal\n\nFibre today\n\n15\n/ 25 g\nHold steady\nDesk day\nAppetite\n5/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "had": true,
+   "reply": {
+    "status": "ok",
+    "read": "",
+    "meals": [
+     {
+      "title": "Boiled Lobia with puffed brown rice",
+      "subtitle": "Boiled Lobia, chopped cucumber, chopped tomato and puffed brown rice",
+      "cuisine": "",
+      "minutes": 10,
+      "items": [
+       {
+        "food": "Boiled Lobia",
+        "grams": 35,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Chopped Cucumber",
+        "grams": 30,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Chopped Tomato",
+        "grams": 20,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Puffed Brown Rice",
+        "grams": 5,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       }
+      ],
+      "kcal": 62,
+      "protein": 3,
+      "carbs": 11,
+      "fats": 0,
+      "fiber": 2,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "",
+       "made_of": "",
+       "grams": 0
+      },
+      "contains": [
+       "grain"
+      ],
+      "planned": [
+       "had_breakfast",
+       "had_lunch",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around different from breakfast and different from lunch. Your snack should carry about 60 kcal and 2 g protein; this plate gives about 62 kcal and 3 g.",
+      "taste": [
+       "tangy",
+       "crunchy",
+       "fresh"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Paneer Cubes with roasted jowar puffs",
+      "subtitle": "Paneer Cubes, roasted jowar puffs and grated carrot",
+      "cuisine": "",
+      "minutes": 8,
+      "items": [
+       {
+        "food": "Paneer Cubes",
+        "grams": 15,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       },
+       {
+        "food": "Roasted Jowar Puffs",
+        "grams": 5,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "Grated Carrot",
+        "grams": 25,
+        "group": "greens",
+        "contains": [
+         "root_veg"
+        ]
+       }
+      ],
+      "kcal": 64,
+      "protein": 3,
+      "carbs": 6,
+      "fats": 3,
+      "fiber": 1,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "",
+       "made_of": "",
+       "grams": 0
+      },
+      "contains": [
+       "dairy",
+       "grain",
+       "root_veg"
+      ],
+      "planned": [
+       "focus_cal",
+       "had_breakfast",
+       "had_lunch",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D, different from breakfast and different from lunch. Your snack should carry about 60 kcal and 2 g protein; this plate gives about 64 kcal and 3 g.",
+      "taste": [
+       "savory",
+       "mild",
+       "crisp"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Roasted Kala Chana with dry roasted red rice poha",
+      "subtitle": "Roasted Kala Chana, dry roasted red rice poha, white sesame seeds and chopped cucumber",
+      "cuisine": "",
+      "minutes": 5,
+      "items": [
+       {
+        "food": "Roasted Kala Chana",
+        "grams": 10,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Dry Roasted Red Rice Poha",
+        "grams": 5,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "White Sesame Seeds",
+        "grams": 2,
+        "group": "fats",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Chopped Cucumber",
+        "grams": 25,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 65,
+      "protein": 3,
+      "carbs": 9,
+      "fats": 2,
+      "fiber": 2,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "",
+       "made_of": "",
+       "grams": 0
+      },
+      "contains": [
+       "grain"
+      ],
+      "planned": [
+       "focus_cal",
+       "had_breakfast",
+       "had_lunch",
+       "diabetes_grain"
+      ],
+      "forYou": "Planned around more calcium and vitamin D, different from breakfast and different from lunch. Your snack should carry about 60 kcal and 2 g protein; this plate gives about 65 kcal and 3 g.",
+      "taste": [
+       "crispy",
+       "earthy"
+      ],
+      "tuned": false
+     }
+    ],
+    "dropped": {},
+    "hooks": {
+     "focus_cal": "more calcium and vitamin D",
+     "had_breakfast": "different from breakfast",
+     "had_lunch": "different from lunch",
+     "diabetes_grain": "the grain stays (diabetes)"
+    },
+    "raw": {
+     "status": "ok",
+     "refer_reason": "none",
+     "meals": [
+      {
+       "title": "Boiled Lobia Chaat with Puffed Brown Rice",
+       "prepMinutes": 10,
+       "items": [
+        {
+         "food": "Boiled Lobia",
+         "grams": 35,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Chopped Cucumber",
+         "grams": 30,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Chopped Tomato",
+         "grams": 20,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Puffed Brown Rice",
+         "grams": 5,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        }
+       ],
+       "contains": [
+        "grain"
+       ],
+       "grain": {
+        "food": "Puffed Brown Rice",
+        "made_of": "brown rice",
+        "grams": 5
+       },
+       "kcal": 62,
+       "protein": 3,
+       "carbs": 11,
+       "fats": 0,
+       "fiber": 2,
+       "planned_around": [
+        "had_breakfast",
+        "had_lunch",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "tangy",
+        "crunchy",
+        "fresh"
+       ]
+      },
+      {
+       "title": "Spiced Paneer and Roasted Jowar Flakes",
+       "prepMinutes": 8,
+       "items": [
+        {
+         "food": "Paneer Cubes",
+         "grams": 15,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        },
+        {
+         "food": "Roasted Jowar Puffs",
+         "grams": 5,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "Grated Carrot",
+         "grams": 25,
+         "group": "greens",
+         "contains": [
+          "root_veg"
+         ]
+        }
+       ],
+       "contains": [
+        "dairy",
+        "grain",
+        "root_veg"
+       ],
+       "grain": {
+        "food": "Roasted Jowar Puffs",
+        "made_of": "jowar",
+        "grams": 5
+       },
+       "kcal": 64,
+       "protein": 3,
+       "carbs": 6,
+       "fats": 3,
+       "fiber": 1,
+       "planned_around": [
+        "focus_cal",
+        "had_breakfast",
+        "had_lunch",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "savory",
+        "mild",
+        "crisp"
+       ]
+      },
+      {
+       "title": "Roasted Chana with Poha and Sesame",
+       "prepMinutes": 5,
+       "items": [
+        {
+         "food": "Roasted Kala Chana",
+         "grams": 10,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Dry Roasted Red Rice Poha",
+         "grams": 5,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "White Sesame Seeds",
+         "grams": 2,
+         "group": "fats",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Chopped Cucumber",
+         "grams": 25,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "grain"
+       ],
+       "grain": {
+        "food": "Dry Roasted Red Rice Poha",
+        "made_of": "brown rice",
+        "grams": 5
+       },
+       "kcal": 65,
+       "protein": 3,
+       "carbs": 9,
+       "fats": 2,
+       "fiber": 2,
+       "planned_around": [
+        "focus_cal",
+        "had_breakfast",
+        "had_lunch",
+        "diabetes_grain"
+       ],
+       "taste": [
+        "nutty",
+        "crispy",
+        "earthy"
+       ]
+      }
+     ]
+    },
+    "ms": 6367
+   },
+   "sent": {
+    "profile": {
+     "goal": "hold",
+     "focus": "cal",
+     "meds": "no",
+     "diet": "veg",
+     "health": "diabetes",
+     "bp": false,
+     "region": "e",
+     "leave": [],
+     "sex": "f",
+     "age": 74,
+     "cm": 152,
+     "kg": 44,
+     "act": "low"
+    },
+    "ctx": {
+     "lite": true,
+     "dayNo": 352,
+     "meal": "snack",
+     "time": "5:10 pm",
+     "hour": 17.17,
+     "mode": "desk",
+     "mood": "best",
+     "cuisine": "home",
+     "prep": "home",
+     "oil": "min",
+     "appetite": 6,
+     "text": "",
+     "unwell": "ask"
+    },
+    "file": {
+     "today": {
+      "kcal": 763,
+      "protein": 31,
+      "carbs": 92,
+      "fats": 31,
+      "fiber": 13,
+      "meals": [
+       {
+        "meal": "breakfast",
+        "kind": "had",
+        "title": "Fresh Chhena with whole wheat roti",
+        "kcal": 308,
+        "protein": 16
+       },
+       {
+        "meal": "lunch",
+        "kind": "had",
+        "title": "Curd Kadhi with Boiled Moong Sprouts with brown rice",
+        "kcal": 455,
+        "protein": 15
+       }
+      ],
+      "lastHoursAgo": 4,
+      "lastKcal": 455,
+      "water": 0,
+      "walks": 0
+     },
+     "patterns": [],
+     "slotProtein": {},
+     "days": 0,
+     "recent": [
+      "Curd Kadhi with Boiled Moong Sprouts with brown rice",
+      "Chholar Dal with Roasted Coconut with methi whole wheat roti",
+      "Pan Roasted Paneer Cubes with steamed foxtail millet",
+      "Fresh Chhena with whole wheat roti",
+      "Sattu Cheela with oats porridge savory",
+      "Yellow Moong Dal Cheela with steamed foxtail millet"
+     ]
+    }
+   }
+  },
+  {
+   "id": "H-74-light",
+   "p": {
+    "goal": "hold",
+    "focus": "cal",
+    "meds": "no",
+    "diet": "veg",
+    "region": "e",
+    "leave": [],
+    "sex": "f",
+    "age": 74,
+    "cm": 152,
+    "kg": 44,
+    "act": "low",
+    "health": "diabetes",
+    "conds": [
+     "diabetes"
+    ],
+    "done": true
+   },
+   "meal": "dinner",
+   "ms": 6689,
+   "status": "ok",
+   "shown": "Breakfast ✓\nLunch ✓\nSnack ✓\nDinner\nVegetarian\nClose to your target: 100 / 100\n20 min\nBREAKFAST\nLUNCH\nSNACK\nDINNER\na little veg on the plate\nProtein foods\n160 g\nVegetables\n80 g\nGrains and starch\n70 g\n\nsavoryearthysoft\n\nBesan Palak Chilla with steamed ragi dalia\n\nBesan Palak Chilla, steamed ragi dalia, sesame roasted lauki and curd\n\nNutrients in this plate\n\nProtein\n\n12\ng\n\nCarbs\n\n44\ng\n\nFats\n\n8\ng\n\nEnergy\n\n298\nkcal\n\nFibre\n\n8\ng\n\nSugar rise\n\nModerate\n\nOne-tap changes\n\nOne-tap changes and swaps didn't load. \nTry again\n\nWhat to serve\n\n110g\nBesan Palak Chilla\n70g\nSteamed Ragi Dalia\n80g\nSesame Roasted Lauki\n50g\nCurd\nI'll have this\nNext plate (1 of 3)\nChange the mix\nI had something else\nSkipped it\n\nWith diabetes the grain stays on the plate, next to protein and vegetables. Your doctor's advice comes first.\n\nWhy this plate, today\n\nYour dinner should carry about 300 kcal and 10 g protein; this plate gives about 298 kcal and 12 g. The grain stays: about 70 g of steamed ragi dalia.\n\nAlso for dinner\nTofu Palak Dalma with boiled red rice\n≈ 13 g protein · 288 kcal · 25 min\nKala Chana Ghugni with whole wheat roti\n≈ 12 g protein · 305 kcal · 25 min\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 825 kcal and 34 g protein. Dinner: about 300 kcal and 10 g protein.\nHow these numbers are worked out\n\nProtein today\n\n34\n/ 44 g\n\nEnergy today\n\n825\n/ 1120 kcal\n\nFibre today\n\n15\n/ 25 g\nHold steady\nDesk day\nAppetite\n5/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "after": "Breakfast ✓\nLunch ✓\nSnack ✓\nDinner ✓\n\nDinner · from your plates\n\nBesan Palak Chilla with steamed ragi dalia\n\n≈ 298 kcal · 12 g protein\n\nReopen dinner\nYour day\n\nToday. About 1120 kcal and 44 g protein. So far 1123 kcal and 46 g protein. That is every meal for today.\nHow these numbers are worked out\n\nProtein today\n\n46\n/ 44 g\n\nEnergy today\n\n1123\n/ 1120 kcal\n\nFibre today\n\n23\n/ 25 g\nHold steady\nDesk day\nAppetite\n5/10\nMy home food\nMood\nNo preference\nCooking · less oil\nMore of\nCalcium and vitamin D\nAsk for something else\n“Only dal, rice and curd at home”\n“A light dinner after a heavy lunch”\n“Guests at home tonight”\n“Tired, something quick”\nNEXT PLATE · MADE FOR YOU · NEXT PLATE · MADE FOR YOU ·\nmade\ntoday\n\nPlates are planned by AI (Google Gemini) from your choices and your day, and checked against your food rules on the way. What you type goes to Google Gemini; no names are sent. Numbers are estimates for the portion as served. General food guidance, not medical advice.",
+   "had": true,
+   "reply": {
+    "status": "ok",
+    "read": "",
+    "meals": [
+     {
+      "title": "Besan Palak Chilla with steamed ragi dalia",
+      "subtitle": "Besan Palak Chilla, steamed ragi dalia, sesame roasted lauki and curd",
+      "cuisine": "",
+      "minutes": 20,
+      "items": [
+       {
+        "food": "Besan Palak Chilla",
+        "grams": 110,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Steamed Ragi Dalia",
+        "grams": 70,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "Sesame Roasted Lauki",
+        "grams": 80,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Curd",
+        "grams": 50,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       }
+      ],
+      "kcal": 298,
+      "protein": 12,
+      "carbs": 44,
+      "fats": 8,
+      "fiber": 8,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Steamed Ragi Dalia",
+       "made_of": "ragi",
+       "grams": 70
+      },
+      "contains": [
+       "grain",
+       "dairy"
+      ],
+      "planned": [],
+      "forYou": "Your dinner should carry about 300 kcal and 10 g protein; this plate gives about 298 kcal and 12 g. The grain stays: about 70 g of steamed ragi dalia.",
+      "taste": [
+       "savory",
+       "earthy",
+       "soft"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Tofu Palak Dalma with boiled red rice",
+      "subtitle": "Tofu Palak Dalma, boiled red rice and til torani salad",
+      "cuisine": "",
+      "minutes": 25,
+      "items": [
+       {
+        "food": "Tofu Palak Dalma",
+        "grams": 160,
+        "group": "protein",
+        "contains": [
+         "soya"
+        ]
+       },
+       {
+        "food": "Boiled Red Rice",
+        "grams": 75,
+        "group": "carbs",
+        "contains": [
+         "grain"
+        ]
+       },
+       {
+        "food": "Til Torani Salad",
+        "grams": 60,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       }
+      ],
+      "kcal": 288,
+      "protein": 13,
+      "carbs": 43,
+      "fats": 7,
+      "fiber": 7,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Boiled Red Rice",
+       "made_of": "red rice",
+       "grams": 75
+      },
+      "contains": [
+       "grain",
+       "soya"
+      ],
+      "planned": [],
+      "forYou": "Your dinner should carry about 300 kcal and 10 g protein; this plate gives about 288 kcal and 13 g. The grain stays: about 75 g of boiled red rice.",
+      "taste": [
+       "mild",
+       "comforting"
+      ],
+      "tuned": false
+     },
+     {
+      "title": "Kala Chana Ghugni with whole wheat roti",
+      "subtitle": "Kala Chana Ghugni, whole wheat roti, sesame steamed potol and set curd",
+      "cuisine": "",
+      "minutes": 25,
+      "items": [
+       {
+        "food": "Kala Chana Ghugni",
+        "grams": 130,
+        "group": "protein",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Whole Wheat Roti",
+        "grams": 40,
+        "group": "carbs",
+        "contains": [
+         "grain",
+         "wheat"
+        ]
+       },
+       {
+        "food": "Sesame Steamed Potol",
+        "grams": 75,
+        "group": "greens",
+        "contains": [
+         "plain"
+        ]
+       },
+       {
+        "food": "Set Curd",
+        "grams": 45,
+        "group": "protein",
+        "contains": [
+         "dairy"
+        ]
+       }
+      ],
+      "kcal": 305,
+      "protein": 12,
+      "carbs": 48,
+      "fats": 7,
+      "fiber": 9,
+      "why": [],
+      "swaps": {
+       "protein": [],
+       "base": []
+      },
+      "alchemy": {},
+      "grain": {
+       "food": "Whole Wheat Roti",
+       "made_of": "whole wheat",
+       "grams": 40
+      },
+      "contains": [
+       "grain",
+       "wheat",
+       "dairy"
+      ],
+      "planned": [],
+      "forYou": "Your dinner should carry about 300 kcal and 10 g protein; this plate gives about 305 kcal and 12 g. The grain stays: about 40 g of whole wheat roti.",
+      "taste": [
+       "warm",
+       "savory",
+       "tender"
+      ],
+      "tuned": false
+     }
+    ],
+    "dropped": {},
+    "hooks": {
+     "focus_cal": "more calcium and vitamin D",
+     "had_breakfast": "different from breakfast",
+     "had_lunch": "different from lunch",
+     "had_snack": "different from snack",
+     "diabetes_grain": "the grain stays (diabetes)"
+    },
+    "raw": {
+     "status": "ok",
+     "refer_reason": "none",
+     "meals": [
+      {
+       "title": "Besan Palak Chilla with Steamed Ragi Dalia",
+       "prepMinutes": 20,
+       "items": [
+        {
+         "food": "Besan Palak Chilla",
+         "grams": 110,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Steamed Ragi Dalia",
+         "grams": 70,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "Sesame Roasted Lauki",
+         "grams": 80,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Curd",
+         "grams": 50,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        }
+       ],
+       "contains": [
+        "grain",
+        "dairy"
+       ],
+       "grain": {
+        "food": "Steamed Ragi Dalia",
+        "made_of": "ragi",
+        "grams": 70
+       },
+       "kcal": 298,
+       "protein": 12,
+       "carbs": 44,
+       "fats": 8,
+       "fiber": 8,
+       "planned_around": [
+        "focus_cal",
+        "diabetes_grain",
+        "had_breakfast",
+        "had_lunch",
+        "had_snack"
+       ],
+       "taste": [
+        "savory",
+        "earthy",
+        "soft"
+       ]
+      },
+      {
+       "title": "Tofu Palak Dalma with Boiled Red Rice",
+       "prepMinutes": 25,
+       "items": [
+        {
+         "food": "Tofu Palak Dalma",
+         "grams": 160,
+         "group": "protein",
+         "contains": [
+          "soya"
+         ]
+        },
+        {
+         "food": "Boiled Red Rice",
+         "grams": 75,
+         "group": "carbs",
+         "contains": [
+          "grain"
+         ]
+        },
+        {
+         "food": "Til Torani Salad",
+         "grams": 60,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        }
+       ],
+       "contains": [
+        "grain",
+        "soya"
+       ],
+       "grain": {
+        "food": "Boiled Red Rice",
+        "made_of": "red rice",
+        "grams": 75
+       },
+       "kcal": 288,
+       "protein": 13,
+       "carbs": 43,
+       "fats": 7,
+       "fiber": 7,
+       "planned_around": [
+        "focus_cal",
+        "diabetes_grain",
+        "had_breakfast",
+        "had_lunch",
+        "had_snack"
+       ],
+       "taste": [
+        "mild",
+        "comforting",
+        "nutty"
+       ]
+      },
+      {
+       "title": "Kala Chana Ghugni with Whole Wheat Roti",
+       "prepMinutes": 25,
+       "items": [
+        {
+         "food": "Kala Chana Ghugni",
+         "grams": 130,
+         "group": "protein",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Whole Wheat Roti",
+         "grams": 40,
+         "group": "carbs",
+         "contains": [
+          "grain",
+          "wheat"
+         ]
+        },
+        {
+         "food": "Sesame Steamed Potol",
+         "grams": 75,
+         "group": "greens",
+         "contains": [
+          "plain"
+         ]
+        },
+        {
+         "food": "Set Curd",
+         "grams": 45,
+         "group": "protein",
+         "contains": [
+          "dairy"
+         ]
+        }
+       ],
+       "contains": [
+        "grain",
+        "wheat",
+        "dairy"
+       ],
+       "grain": {
+        "food": "Whole Wheat Roti",
+        "made_of": "whole wheat",
+        "grams": 40
+       },
+       "kcal": 305,
+       "protein": 12,
+       "carbs": 48,
+       "fats": 7,
+       "fiber": 9,
+       "planned_around": [
+        "focus_cal",
+        "diabetes_grain",
+        "had_breakfast",
+        "had_lunch",
+        "had_snack"
+       ],
+       "taste": [
+        "warm",
+        "savory",
+        "tender"
+       ]
+      }
+     ]
+    },
+    "ms": 6639
+   },
+   "sent": {
+    "profile": {
+     "goal": "hold",
+     "focus": "cal",
+     "meds": "no",
+     "diet": "veg",
+     "health": "diabetes",
+     "bp": false,
+     "region": "e",
+     "leave": [],
+     "sex": "f",
+     "age": 74,
+     "cm": 152,
+     "kg": 44,
+     "act": "low"
+    },
+    "ctx": {
+     "lite": true,
+     "dayNo": 352,
+     "meal": "dinner",
+     "time": "8:10 pm",
+     "hour": 20.17,
+     "mode": "desk",
+     "mood": "best",
+     "cuisine": "home",
+     "prep": "home",
+     "oil": "min",
+     "appetite": 5,
+     "text": "",
+     "unwell": "ask"
+    },
+    "file": {
+     "today": {
+      "kcal": 825,
+      "protein": 34,
+      "carbs": 103,
+      "fats": 31,
+      "fiber": 15,
+      "meals": [
+       {
+        "meal": "breakfast",
+        "kind": "had",
+        "title": "Fresh Chhena with whole wheat roti",
+        "kcal": 308,
+        "protein": 16
+       },
+       {
+        "meal": "lunch",
+        "kind": "had",
+        "title": "Curd Kadhi with Boiled Moong Sprouts with brown rice",
+        "kcal": 455,
+        "protein": 15
+       },
+       {
+        "meal": "snack",
+        "kind": "had",
+        "title": "Boiled Lobia with puffed brown rice",
+        "kcal": 62,
+        "protein": 3
+       }
+      ],
+      "lastHoursAgo": 3,
+      "lastKcal": 62,
+      "water": 0,
+      "walks": 0
+     },
+     "patterns": [],
+     "slotProtein": {},
+     "days": 0,
+     "recent": [
+      "Boiled Lobia with puffed brown rice",
+      "Paneer Cubes with roasted jowar puffs",
+      "Roasted Kala Chana with dry roasted red rice poha",
+      "Curd Kadhi with Boiled Moong Sprouts with brown rice",
+      "Chholar Dal with Roasted Coconut with methi whole wheat roti",
+      "Pan Roasted Paneer Cubes with steamed foxtail millet",
+      "Fresh Chhena with whole wheat roti",
+      "Sattu Cheela with oats porridge savory",
+      "Yellow Moong Dal Cheela with steamed foxtail millet"
+     ]
+    }
+   }
+  }
+ ]
+}
