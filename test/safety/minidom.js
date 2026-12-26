@@ -3,6 +3,7 @@
 // own np-core plan() and check() on canned honest replies. Nothing in the app is replaced: what it draws is read back from the fake document, and what it sends is
 // recorded. It runs any build of the page (it names no app function), so a test written against it can be run on an older commit's page too.
 const vm = require('vm');
+const AGREED = require('../ux/agreed.js').yes;
 
 const VOID = { input: 1, br: 1, img: 1, meta: 1, link: 1, hr: 1, use: 1, path: 1, circle: 1, rect: 1, line: 1, polyline: 1, polygon: 1, ellipse: 1, stop: 1 };
 const PROPS = ['id', 'className', 'type', 'title', 'placeholder', 'htmlFor', 'autocomplete', 'name', 'href', 'role'];
@@ -92,6 +93,8 @@ function openTab(o) {
   let tid = 0; const setT = (f, ms) => { tid++; if (typeof f === 'function') TQ.push({ id: tid, f, ms: +ms || 0 }); return tid; }, clearT = (id) => { const i = TQ.findIndex(x => x.id === id); if (i >= 0) TQ.splice(i, 1); };
   const NOW = () => clock.t;
   class FDate extends Date { constructor(...a) { if (a.length === 0) super(NOW()); else super(...a); } static now() { return NOW(); } }
+  /* the phones of these tests have said yes to the words of the first step (F33), once per phone, so "Remove my data" still takes it away; test/ux/wave1-screens.js checks the step itself */
+  if (AGREED && !shared.saidYes) { shared.saidYes = true; if (!('np6ok' in shared.ls)) shared.ls.np6ok = JSON.stringify({ v: AGREED, at: 1 }); }
   const ls = {
     // a read fault (round 17; safety audit of d4a9230, m11): shared.readFail(key, tab) gives "throw" (getItem throws), "null" (null for a key the store
     // lists) or other text (getItem gives that text, as an unparsable store would); anything else reads the store

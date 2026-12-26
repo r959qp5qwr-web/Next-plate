@@ -7,7 +7,7 @@
 //   O2 (owner, 23 Nov, "One ask only (Recommended)"): a typed ask with no medicine name is answered once and the hold stays stored.
 //   "Warn them (Recommended)" (owner, 23 Nov): under the stored hold a low-sugar sign is referred with the line to get help now.
 // usage: node test/safety/hold-browser.js [hosted/v6/index.min.html]   (exit 1 on any counter-example)
-const { chromium } = require('playwright');
+const { chromium } = require('../ux/agreed.js');
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROOT, 'hosted/v6/index.min.html');

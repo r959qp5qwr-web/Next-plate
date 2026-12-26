@@ -21,7 +21,10 @@ var HOMEKEY={north:"n",south:"s",west:"w",east:"e"};
 function homeRegion(c,p){return HOMEKEY[c&&c.cuisine]||(p&&HOMEDISH[p.region]?p.region:"n");}
 /* the dish family of a plate, by its main food: "Besan chilla", "Moong chilla" and "Oats chilla" are one family, and so are idli and dosa. The family name reads as itself, so a phone may send it back */
 var DISHFAM=[["chilla",/\b(?:chilla|cheela|chila|pudla)s?\b/],["idli or dosa",/\b(?:idli|idly|dosa|dosai|uttapam|pesarattu|adai|appam|paniyaram|paddu)s?\b/],["poha or upma",/\b(?:poha|pohe|avalakki|chirer|upma|uppittu)\b/],
-  ["paratha",/\b(?:paratha|parantha|thepla|thalipeeth|rotti)s?\b/],["khichdi",/\b(?:khichdi|khichuri|pongal)\b/],["dhokla",/\b(?:dhokla|khaman|muthia|muthiya)\b/],["sprouts",/\b(?:sprouted|kosambari)\b/],["lobia",/\b(?:cowpea|chawli|alasande|lobia)s?\b/],["paneer",/\bchhanar? /]],
+  ["paratha",/\b(?:paratha|parantha|thepla|thalipeeth|rotti)s?\b/],["khichdi",/\b(?:khichdi|khichuri|pongal)\b/],["dhokla",/\b(?:dhokla|khaman|muthia|muthiya)\b/],["sprouts",/\b(?:sprouted|kosambari)\b/],["lobia",/\b(?:cowpea|chawli|alasande|lobia)s?\b/],["paneer",/\bchhanar? /],
+  /* the names homes in each region use (with Gemini's dish list of 26 Dec): fish, chicken and egg dishes count as those, whatever they are called */
+  ["fish",/\b(?:meen|macher|machher|machli|rui|rohu|katla|bangda|surmai|pomfret|ilish|hilsa|sardine|prawn|prawns|chingri)\b/],["chicken",/\b(?:koli|kozhi|murgh|murgir|kombdi)\b/],["egg",/\b(?:motte|mutta|anda|dimer|dim(?! sum)|omelette|omelet)\b/],
+  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug|hesaru)\b/]],
   FAMSAME={rajma:"rajma or chana",chole:"rajma or chana",chana:"rajma or chana",usal:"rajma or chana",sundal:"rajma or chana",ghugni:"rajma or chana",matki:"rajma or chana",kootu:"dal",huli:"dal",varan:"dal",amti:"dal",dalma:"dal",eggs:"egg",moong:"moong",peanuts:"peanuts"};
 function mainFamily(title){
   var t=String(title||"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," "),one=function(x){

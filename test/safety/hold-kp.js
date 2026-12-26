@@ -5,7 +5,7 @@
 // as true, for each text and both set-ups; with no hold stored too (the control). The page is served at http://np.test/ and /api is answered by the page's own
 // np-core plan() (no live model).
 // usage: node test/safety/hold-kp.js [hosted/v6/index.html]   (exit 1 on any counter-example)
-const { chromium } = require('playwright');
+const { chromium } = require('../ux/agreed.js');
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROOT, 'hosted/v6/index.html');

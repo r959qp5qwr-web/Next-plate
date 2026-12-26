@@ -38,14 +38,24 @@ for (const [v, what] of [['', 'empty'], [' ', 'blank'], [7, 'a number'], [undefi
 is('F04 an older recorded reply with no list is read as before', !!run(madeOf(1, undefined), {}), true);
 is('F04 the list is not in the plate that is shown', /made_with|sunflower/.test(JSON.stringify(run({}, {}, true))), false);
 
+// ---------- names used in Gujarat, Maharashtra, Bengal and the south (live check of 26 Dec: "Whole Wheat Rotli" was not read as a grain, so the plate lost its one-tap changes) ----------
+is('regional grains are read as grains', ['Whole Wheat Rotli', 'Atta Ruti', 'Fulka', 'Bajra Rotla', 'Jowar Bhakri', 'Vegetable Chirer Pulao', 'Lemon Avalakki', 'Avalakki oggarane', 'Mandakki', 'Huggi', 'Shavige', 'Ragi balls', 'Paddu', 'Godi rotti'].filter(x => !A.isGrain(x)), []);
+is('and other foods are not', ['Soya balls', 'Kadale kaalu', 'Kaalu huli', 'Bengali fish curry', 'Chana sundal', 'Khaman'].filter(x => A.isGrain(x)), []);
+for (const [prof, l] of [[{ leave: ['wheat'] }, ['Rotli', 'Ruti', 'Porota', 'Khara bath', 'Godi rotti', 'Uppittu', 'Shavige payasa']], [{ leave: ['dairy'] }, ['Taak', 'Majjige huli', 'Tok doi', 'Chhanar dalna']], [{ leave: ['nut'] }, ['Kadalekai chutney', 'Shengdana chutney', 'Danyacha kut']],
+  [{ diet: 'veg' }, ['Dim siddho', 'Rui jhal', 'Murgir jhol', 'Mamsa saaru', 'Meen kuzhambu', 'Motte roast']], [{ diet: 'jain' }, ['Kochu shaak', 'Kanda pohe', 'Batata bhaji']]])
+  is(`F04 ${JSON.stringify(prof)}: regional names are held`, l.filter(x => !A.crosses(x, Object.assign({}, BASE, { diet: 'nonveg' }, prof))), []);
+is('F19 fish, chicken and egg dishes count as those under their regional names', ['Meen kuzhambu with rice', 'Rui macher jhal with ruti', 'Dim kosha with ruti', 'Kombdi rassa with bhakri', 'Koli saaru with ragi mudde', 'Motte roast with chapati'].map(x => A.mainFamily(x)), ['fish', 'fish', 'egg', 'chicken', 'chicken', 'egg']);
+
 // ---------- F21 to F24 ----------
 const tap = (k, x, prof, o) => { const m = run(Object.assign({}, o, { alchemy: { [k]: Object.assign({ minutes: 30, grain_grams_after: 150, add_item: '', add_grams: 0, cut_item: '', cut_grams_after: 0, contains: ['plain'] }, D0, x) } }), prof); return m && m.alchemy[k] || null; };
 const T = (name, want, ...a) => is(name, !!tap(...a), want);
 const egg = { add_item: 'Boiled egg', add_grams: 100, contains: ['egg'] }, trimAloo = { cut_item: 'Aloo fry', cut_grams_after: 0 };
 T('F21 protein: 12 g more, the aloo off, calories near', true, 'protein', { ...egg, ...trimAloo, deltaKcal: 10, deltaProtein: 11, deltaCarbs: -18, deltaFats: 4, deltaFiber: -2 });
+is('a Gujarati plate keeps its one-tap change', !!tap('protein', { ...egg, ...trimAloo, grain_grams_after: 90, deltaKcal: 10, deltaProtein: 11, deltaCarbs: -18, deltaFats: 4, deltaFiber: -2 }, {}, { items: plate().items.map(i => i.food === 'Steamed rice' ? { food: 'Whole wheat rotli', made_with: 'whole wheat flour', grams: 90, group: 'carbs', contains: ['wheat', 'grain'] } : i), contains: ['wheat', 'grain', 'root_veg'], grain: { food: 'Whole wheat rotli', made_of: 'whole wheat', grams: 90 } }), true);
 T('F21 protein: only 5 g more', false, 'protein', { ...egg, deltaKcal: 60, deltaProtein: 5, deltaCarbs: 0, deltaFats: 4 });
 T('F21 protein: calories 160 up', false, 'protein', { ...egg, deltaKcal: 160, deltaProtein: 14, deltaCarbs: 2, deltaFats: 11 });
 T('F21 protein: no food changed', false, 'protein', { deltaKcal: 40, deltaProtein: 10 });
+T('F21 protein: no food changed, calories the same', false, 'protein', { deltaKcal: 0, deltaProtein: 10, deltaCarbs: -10 });
 T('F22 glucose: less rice, more greens', true, 'glucose', { grain_grams_after: 110, add_item: 'Steamed beans', add_grams: 80, deltaKcal: -30, deltaProtein: 2, deltaCarbs: -10, deltaFiber: 3 });
 T('F22 glucose: carbohydrate unchanged', false, 'glucose', { add_item: 'Steamed beans', add_grams: 80, deltaKcal: 20, deltaProtein: 2, deltaCarbs: 4, deltaFiber: 3 });
 T('F22 glucose: less carbohydrate but far less fibre and protein, so the rise is no lower', false, 'glucose', { ...trimAloo, deltaKcal: -60, deltaProtein: -8, deltaCarbs: -5, deltaFiber: -9 });
@@ -125,7 +135,10 @@ Object.assign(A.PARAM.table, off); is('F20 a name matches whole, never in part',
 // ---------- step E: empty slots ----------
 { const K = A.PARAM.clinic, k0 = J(K), M = { health: 'diabetes', meds: 'yes' };
   is('E every slot is empty', k0, { lowStep: '', answers: [], carbs: { min: null, max: null }, dayFloor: { f: null, m: null }, skips: { after: null, line: '' }, soakedMin: null, riceDiabetes: '' });
-  is('E "I agree" is off', [A.consentOn(), J(A.PARAM.consent)], [false, { v: null, words: [], contact: '', agree: '' }]);
+  { const c = A.PARAM.consent, all = c.words.join(' ') + ' ' + c.contact;   /* the draft words, on at the owner's request of 26 Dec; the owner confirms them, a lawyer reads them */
+    is('E "I agree" is on, with a version, a contact line and a button', [A.consentOn(), c.v >= 1, !!c.contact, c.agree], [true, true, true, 'I agree']);
+    is('E the words say: adults only, not medical advice, health answers, Google Gemini, outside India, 55 days, how to stop', [/adults only/i, /not medical advice/i, /health answers/i, /Google Gemini/, /outside India/i, /55 days/, /Remove my data/].map(x => x.test(all)), [1, 1, 1, 1, 1, 1, 1].map(Boolean));
+    for (const k of ['v', 'words', 'contact', 'agree']) { const o = c[k]; c[k] = k === 'v' ? null : k === 'words' ? [] : ''; is(`E "I agree" is off while "${k}" is empty`, A.consentOn(), false); c[k] = o; } }
   const reset = () => { for (const x of Object.keys(k0)) K[x] = J(k0[x]); };
   const ask = (text, prof, kind) => { const r = A.plan(kind || 'meals', { profile: Object.assign({}, BASE, prof), ctx: { meal: 'lunch', text } }); return r.reply ? r.reply.urgent ? 'urgent' : r.reply.read : r.prompt ? 'planned' : r.error; };
   // F02

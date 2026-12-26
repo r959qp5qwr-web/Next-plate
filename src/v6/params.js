@@ -60,8 +60,13 @@ PARAM.clinic={
   soakedMin:null,                  /* Sheet B row 10: the least cooking minutes for a pulse that is soaked overnight */
   riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
 };
-/* The "I agree" step (F32, F33). Off while any of the four is empty: the owner approves the words, a lawyer reads them. v goes up when the words change, and everyone is asked again. */
-PARAM.consent={v:null,words:[],contact:"",agree:""};
+/* The "I agree" step (F32, F33). DRAFT WORDS, on in the release candidate at the owner's request (26 Dec, "using a clear placeholder or existing studio contact hook that I can confirm in 1 minute").
+   The owner confirms the words and the contact line; a lawyer reads them. To name the studio, change "contact" only. v goes up when the words change, and everyone is asked again. Off while any of the four is empty. */
+PARAM.consent={v:1,words:[
+  "For adults only. Next Plate plans everyday meals. It is not medical advice, and it does not replace your doctor.",
+  "To plan a plate, your set-up answers (health answers too), your meals and the dishes shown to you in the last 7 days, and what you type go through our server to Google Gemini. Both may be outside India. Google keeps them for up to 55 days to check for misuse.",
+  "We keep no copy of your answers. They stay on this phone. To stop and clear them, open My food and tap Remove my data."],
+  contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree"};
 function filled(x){return typeof x==="string"&&!!x.trim();}
 function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
 /* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */

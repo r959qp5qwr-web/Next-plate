@@ -8,7 +8,7 @@
 // plate (nothing to cover) the toast is shown, so the rule cannot pass by never showing it. The page is served at http://np.test/ and /api is answered by the
 // page's own np-core plan() and check() on a canned plate (no live model).
 // usage: node test/safety/toast-browser.js [hosted/v6/index.html]   (exit 1 on any counter-example)
-const { chromium } = require('playwright');
+const { chromium } = require('../ux/agreed.js');
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const pageFile = process.argv.filter(x => /\.html$/.test(x))[0] || path.join(ROOT, 'hosted/v6/index.html');   // the full page: the minified one keeps toast() private (the same app code; full and minified are read alike by the rest of the chain)

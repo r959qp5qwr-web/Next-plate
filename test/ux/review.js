@@ -6,7 +6,7 @@
 // It starts its own mock engine (test/v5/mock-gemini.ts) and server (src/v5/server.ts) on free ports, so it needs bun and playwright.
 // Exit code 0 = no violations; 1 = violations (listed in <out>/report.md); 2 = the review itself could not run.
 // --quick runs the gate set used by the hook (4 widths, light and dark, large text at 360); the full run adds 375, 430 and 393 widths.
-const { chromium } = require('playwright');
+const { chromium } = require('./agreed.js');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), net = require('net');
 const ROOT = path.join(__dirname, '..', '..');

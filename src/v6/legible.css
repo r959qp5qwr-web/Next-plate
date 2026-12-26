@@ -361,6 +361,6 @@
 #app.bigtext .th-meal,#app.bigtext .hero .band,#app.bigtext .hero .hero-sprig,#app.bigtext .scribble{display:none}
 /* ===== the first step inside another app's own browser (release audit, F70): a plain paper card, as the rest of set-up; the pink box is kept for removing data ===== */
 #app #browser-card,#app #agree-card{background:var(--surface);border-color:var(--line);margin-top:12px}
-#app #browser-card p,#app #agree-card p{margin:0 0 10px;font-size:17px;line-height:24px}#app #browser-card #copy-note{margin:10px 0 0}
+#app #browser-card p,#app #agree-card p{margin:0 0 10px;font-size:17px;line-height:24px}#app #browser-card #copy-note{margin:10px 0 0}#app #agree-card #agree{width:100%;min-height:48px;justify-content:center;font-weight:700}
 #app #browser-card a.btn{text-decoration:none}
 #app #link-text{width:100%;min-height:48px;margin-top:10px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}

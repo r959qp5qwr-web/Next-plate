@@ -1,5 +1,5 @@
 // Phone screens of the plate look (portion ring, nutrient colours, stoneware plate, Pair it, taste notes).  node test/v6/shots-look.js <base-url> <out-dir> [scale]
-const { chromium } = require('playwright');
+const { chromium } = require('../ux/agreed.js');
 const BASE = process.argv[2] || 'http://localhost:3006/', OUT = (process.argv[3] || 'screens/v6-look') + '/', DSF = Number(process.argv[4] || 2);
 const NOW = new Date('2026-11-12T13:10:00+05:30').getTime(), H = 36e5, D = 864e5;
 const P = { goal: 'lose', focus: 'iron', diet: 'veg', health: 'diabetes', meds: 'no', region: 'n', leave: [], sex: 'f', age: 47, cm: 158, kg: 72, act: 'low', done: true };

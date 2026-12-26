@@ -1,5 +1,5 @@
 // Phone screenshots of v6 Phase 1 against a local server.  node test/v6/shots.js [scale] [base]
-const { chromium } = require('playwright');
+const { chromium } = require('../ux/agreed.js');
 const DSF = Number(process.argv[2] || 2), BASE = process.argv[3] || 'http://localhost:3006/', OUT = 'screens/v6-phase1/';
 // LIVE=<url> CODE=<eval code>: the page is served locally, but every /api call goes to the live engine, so the screens show the live Gemini output
 const LIVE = process.env.LIVE || '', CODE = process.env.CODE || '';

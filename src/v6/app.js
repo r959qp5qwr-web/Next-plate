@@ -697,9 +697,8 @@ function inAppKind(){var u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(u
   if(!ios||navigator.standalone)return "";if(wa||app||!/Safari\//.test(u))return "ios";return FROMLINK&&!/CriOS|FxiOS|EdgiOS/.test(u)?"ios-maybe":"";}
 function myLink(){return location.origin+location.pathname+"#k="+encodeURIComponent(KEYCODE);}
 function browserCard(host){var k=KEYCODE?inAppKind():"";if(!k)return;var c=el("div","confirm"),chrome=k==="android";c.id="browser-card";c.setAttribute("role","note");
-  c.appendChild(el("p",null,k==="ios-maybe"?"If this opened inside WhatsApp, tap the Safari icon in the corner first. Your answers stay in the browser you start in.":"Open in "+(chrome?"Chrome":"Safari")+" before you start. Your answers stay in the browser you start in."));
+  c.appendChild(el("p",null,k==="ios-maybe"?"If this opened inside WhatsApp, tap the Safari icon in the corner first. Your answers stay in the browser you start in.":chrome?"First open this page in Chrome: tap the three dots at the top, then Open in Chrome. Or copy your link and paste it there. Your answers stay in the browser you start in.":"Open in Safari before you start. Your answers stay in the browser you start in."));
   var r=el("div","pick-acts"),cp=btn("btn","Copy my link",null,"copy-link"),say=function(t){$("said").textContent=t;};
-  if(chrome){var o=el("a","btn");o.id="open-chrome";o.href="intent://"+location.host+location.pathname+"#k="+encodeURIComponent(KEYCODE)+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(myLink())+";end";o.appendChild(el("span",null,"Open in Chrome"));r.appendChild(o);}
   cp.addEventListener("click",function(){var done=function(){var t="Link copied. Paste it in "+(chrome?"Chrome":"Safari")+".";if(!$("copy-note")){var n=el("p",null,t);n.id="copy-note";c.appendChild(n);}say(t);},
       show=function(){if($("link-text"))return;var i=el("input");i.id="link-text";i.readOnly=true;i.value=myLink();i.setAttribute("aria-label","Your link");c.appendChild(i);i.focus();i.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}if(ok){c.removeChild(i);done();}else say("Hold the link to copy it.");};
     try{navigator.clipboard.writeText(myLink()).then(done,show);}catch(e){show();}});
@@ -729,8 +728,9 @@ function renderSetup(){
   /* a kidney condition or pregnancy is referred: the body step is not asked for nothing (screen review B1) */
   var refer=UI.step===1&&(has("kidney")||has("preg"));
   var ok=setupOK();
-  if(!ok&&UI.step===0){var miss=[!P.goal&&"a goal",!P.diet&&"what you eat",!P.region&&"your home food"].filter(Boolean);
-    v.appendChild(el("p","fine","Choose "+(miss.length>1?miss.slice(0,-1).join(", ")+" and "+miss[miss.length-1]:miss[0])+" to go on."));}
+  if(!ok&&UI.step===0){var miss=[!P.goal&&"a goal",!P.diet&&"what you eat",!P.region&&"your home food"].filter(Boolean),yes=typeof consentNeed==="function"&&consentNeed(),
+      ch=miss.length?"hoose "+(miss.length>1?miss.slice(0,-1).join(", ")+(yes?", ":" and ")+miss[miss.length-1]:miss[0]):"";
+    v.appendChild(el("p","fine",(yes?(ch?"C"+ch+", and tap ":"Tap ")+PARAM.consent.agree+" above":"C"+ch)+" to go on."));}
   if(!ok&&UI.step===1&&has("diabetes")&&!P.meds)v.appendChild(el("p","fine","Answer the medicine question to go on."));
   var go=btn("btn primary",refer?"Done":UI.step<2?"Next":"Show my plate",null,"setup-next");if(!ok){go.disabled=true;go.style.opacity=".5";}
   go.addEventListener("click",function(){if(!setupOK())return;   /* read live at the tap, never the value captured when the step was drawn (Critic r21 F1) */linkOff();if(UI.step<2&&!refer){UI.step++;render();$("scroll").scrollTop=0;return;}P.done=true;var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");});   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, owner, 29 Nov: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
