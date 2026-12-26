@@ -19,7 +19,7 @@ if ((headLight.match(LINKS) || []).length !== 3) throw new Error('the font links
 FONTS.forEach(f => { if (!fs.existsSync('hosted/v6/fonts/' + f[3] + '.woff2')) throw new Error('missing font file ' + f[3]); });
 const headOwn = FACES + '\n' + headLight.replace(LINKS, '');
 if (/fonts\.g(?:oogleapis|static)/.test(headOwn)) throw new Error('a Google font link is still in the page');
-const core = [rd('src/v5/core.js'), rd('src/v6/params.js'), rd('src/v6/engine.js')].join('\n');
+const core = [rd('src/v5/core.js'), rd('src/v6/params.js'), rd('src/v6/foods.js'), rd('src/v6/home.js'), rd('src/v6/engine.js')].join('\n');
 // drawing helpers are taken from the v5 app as they are: everything before its state block, and the helper block after it
 const a5 = rd('src/v5/app.js'), s0 = a5.indexOf('/* ---------- state ---------- */'), s1 = a5.indexOf('/* ---------- motion helpers (from v4) ---------- */'), s2 = a5.indexOf('/* ---------- the meal after the person');
 if (s0 < 0 || s1 < 0 || s2 < 0) throw new Error('v5 app markers moved');

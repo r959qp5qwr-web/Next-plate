@@ -16,11 +16,6 @@ var DAYSTART=4;
 function dayOf(ms){var d=new Date(ms);if(d.getHours()<DAYSTART)d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,12);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
 function hourOf(ms){var d=new Date(ms);return d.getHours()+d.getMinutes()/60;}
 function daysBack(ms,n){var k=dayOf(ms),d=new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100,12);var out=[];for(var i=0;i<n;i++){out.push(dayOf(d.getTime()));d.setDate(d.getDate()-1);}return out;}
-function mainWord(title){
-  var t=String(title||"").toLowerCase().replace(/[^a-z\s]/g," ");
-  var m=/\b(rajma|chole|chana|paneer|tofu|egg|eggs|chicken|fish|mutton|prawn|dal|sambar|khichdi|biryani|pulao|poha|upma|idli|dosa|paratha|chilla|oats|dalia|soya|sprouts|curd rice|rice|roti|millet|quinoa|soba|salad|soup|sandwich|wrap)\b/.exec(t);
-  return m?m[1].replace(/^eggs$/,"egg"):"";
-}
 /* An eating event carries its estimates: {t, type, meal, title, kcal, protein, carbs, fats, fiber} */
 function slotGroup(m){return m==="breakfast"?"b":m==="snack"?"s":"m";}
 function isMealEv(e){return e.type==="had"||e.type==="other"||e.type==="rescued"||e.type==="ordered";}
@@ -44,13 +39,14 @@ function buildFile(events,nowMs,par){
     SLOTS.forEach(function(m){var e=s[m];if(!e)return;any=true;
       if(e.type==="skipped"){skip[m]=(skip[m]||0)+1;return;}
       slotP[m]=(slotP[m]||0)+(e.protein||0);slotN[m]=(slotN[m]||0)+1;
-      var w=mainWord(e.title);if(w){var gk=slotGroup(m)+":"+w;words[gk]=(words[gk]||0)+1;}
+      var w=mainFamily(e.title);if(w){var gk=slotGroup(m)+":"+w;words[gk]=(words[gk]||0)+1;}
       if(m==="dinner"){dinN++;if(hourOf(e.t)>=par.lateDinnerHour||hourOf(e.t)<4)lateN++;}});
     if(any)logged++;});
   f.days=logged;
   if(lateN>=par.patternMin)f.patterns.push({id:"late_dinner",n:lateN,of:dinN});
   SLOTS.forEach(function(m){if((skip[m]||0)>=par.patternMin)f.patterns.push({id:"skips_meal",meal:m,n:skip[m],of:logged});});
   Object.keys(words).sort(function(a,b){return words[b]-words[a];}).forEach(function(k){if(words[k]>=par.patternMin)f.patterns.push({id:"repeat",slot:k.charAt(0),food:k.slice(2),n:words[k]});});
+  f.twice=Object.keys(words).filter(function(k){return words[k]>=2;}).slice(0,16);   /* a dish family is not the day's turn a third time in seven days (F19) */
   var rec=[],seen={};events.slice().reverse().forEach(function(e){if(nowMs-e.t>3*864e5||rec.length>=10)return;var ts=e.type==="shown"?(e.titles||[]):(isMealEv(e)||e.type==="next")?[e.title]:[];
     ts.forEach(function(t){if(t&&!seen[t]&&rec.length<10){seen[t]=1;rec.push(String(t).slice(0,60));}});});f.recent=rec;
   f.slotProtein={};SLOTS.forEach(function(m){if(slotN[m]>=par.patternMin)f.slotProtein[m]=Math.round(slotP[m]/slotN[m]);});
@@ -129,21 +125,13 @@ function hooksFor(p,file,c,pl,par){
   if(p.bp)add("bp_salt","easy on salt (BP)","High blood pressure: no pickle, papad, namkeen or added salt.");
   return H.slice(0,9);
 }
-/* Variety is decided by code, not left to the model's habits: the lead ingredient rotates through the week, skips anything
-   repeated lately or eaten today, and respects the diet. Gemini decides the dish. */
-var ANCHORS=[["rajma, chole or lobia","veg","pulse",/rajma|chole|lobia|chana/],["paneer","veg","dairy",/paneer/],["moong or masoor dal","veg","",/dal|moong|masoor/],["soya chunks or tofu","veg","soya",/soya|tofu/],
-  ["sprouts or kala chana","veg","",/sprout|kala chana/],["besan or moong chilla","veg","",/chilla|besan/],["curd with legumes (kadhi, dahi-based)","veg","dairy",/kadhi|curd|dahi/],
-  ["eggs","egg","",/egg/],["chicken","nonveg","",/chicken/],["fish","nonveg","",/fish|rohu|surmai/]];
+/* Variety is decided by code, not left to the model's habits: a home dish of the person's region and this meal takes its turn (src/v6/home.js), skips a family
+   had lately or twice this week, and respects the food rules. Gemini writes the plate. */
 function anchorFor(p,file,c){
   if(c.text||c.dayNo==null)return "";
-  var ok=ANCHORS.filter(function(a){
-    if(a[1]==="egg"&&["egg","nonveg"].indexOf(p.diet)<0)return false;if(a[1]==="nonveg"&&p.diet!=="nonveg")return false;
-    if(a[2]==="dairy"&&(p.diet==="vegan"||(p.leave||[]).indexOf("dairy")>=0))return false;if(a[2]==="soya"&&(p.leave||[]).indexOf("soya")>=0)return false;
-    return !crosses(a[0],p);});
-  var avoid=(file.recent||[]).concat(file.today.meals.map(function(m){return m.title;})).concat(file.patterns.filter(function(x){return x.id==="repeat";}).map(function(x){return x.food;})).join(" ").toLowerCase();
-  var fresh=ok.filter(function(a){return !a[3].test(avoid);});if(fresh.length)ok=fresh;
-  if(!ok.length)return "";
-  return ok[(c.dayNo*4+SLOTS.indexOf(c.meal))%ok.length][0];
+  var ok=homeDishes(c,p).filter(function(d){return !/night|sprouts|hours/.test(soakKind(d));}),av=tiredOf(file,c.meal);   /* the turn is a dish that can be cooked now: nothing that had to be soaked before */
+  var fresh=ok.filter(function(d){return !av[mainFamily(d)];});if(fresh.length)ok=fresh;
+  return ok.length?ok[c.dayNo%ok.length]:"";
 }
 /* One plain sentence for the top of Today, written by code from the plan and the strongest hook ([S] "Live Dietitian Directive") */
 function directive(p,pl,hooks,meal,done){
@@ -187,8 +175,9 @@ function readFile(x,par){
   ps.slice(0,FILEB.patterns).forEach(function(q){if(!q)return;
     if(q.id==="late_dinner")f.patterns.push({id:q.id,n:g(q.n,7),of:g(q.of,7)});
     else if(q.id==="skips_meal"&&okOpt("meal",q.meal))f.patterns.push({id:q.id,meal:q.meal,n:g(q.n,7),of:g(q.of,7)});
-    else if(q.id==="repeat"){var w=mainWord(q.food);if(w&&/^[bsm]$/.test(q.slot))f.patterns.push({id:q.id,slot:q.slot,food:w,n:g(q.n,21)});}});
+    else if(q.id==="repeat"){var w=mainFamily(q.food);if(w&&/^[bsm]$/.test(q.slot))f.patterns.push({id:q.id,slot:q.slot,food:w,n:g(q.n,21)});}});
   var sp=x.slotProtein&&typeof x.slotProtein==="object"?x.slotProtein:{};SLOTS.forEach(function(m){var r=intakeNum(sp[m],[null,""],0,FILEB.mealProtein,true);if(r.bad)bad=true;else if(r.v!=null)f.slotProtein[m]=r.v;});
+  var tw=Array.isArray(x.twice)?x.twice:[];if(tw.length>16)bad=true;f.twice=tw.slice(0,16).map(function(k){var m=/^([bsm]):([a-z ]{1,20})$/.exec(typeof k==="string"?k:""),w=m?mainFamily(m[2]):"";return w?m[1]+":"+w:"";}).filter(Boolean);
   f.days=g(x.days,7);
   var rc=Array.isArray(x.recent)?x.recent:[];if(rc.length>FILEB.recent)bad=true;
   f.recent=rc.slice(0,FILEB.recent).map(function(t){return plainText(t,60);}).filter(Boolean);
@@ -233,6 +222,7 @@ t?(p.medsUsual?"- Target for this meal: at least "+Math.max(t.kcal,p.medsUsual)+
 p.medsUsual?"- They take insulin or sulfonylurea tablets, or are not sure: every plate, with any swap or change, is at least "+p.medsUsual+" kcal (never below; up to 10 percent above), the usual size of this meal. Never only a soup or a salad.":null,
 "- Appetite: "+c.appetite+" of 10.",
 "- Mood: "+lab("mood",c.mood)+". Food today: "+cuisineText(c.cuisine,p)+".",
+homeText(p,file,c),
 "- "+lab("prep",c.prep)+", "+lab("oil",c.oil).toLowerCase()+".",
 c.ratio?"- Plate ratio by volume they asked for: protein "+c.ratio.protein+"%, vegetables and greens "+c.ratio.greens+"%, carbohydrate "+c.ratio.carbs+"%, fats "+c.ratio.fats+"%.":null,
 c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a craving or a named dish, meal 1 is that food made to fit; meal 2 is a lighter cousin.":null,

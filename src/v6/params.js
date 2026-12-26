@@ -46,6 +46,9 @@ var PARAM={
   flagUnintendedLoss:.05,  /* 5 % of body weight in 6 to 12 months when not trying to lose (S41) */
   waterGlasses:8           /* about 2 litres a day including beverages (ICMR-NIN 2024, S12) */
 };
+/* The stored food table (src/v6/foods.js; F20). How far the model's figures may be from the table's before they are put right, and when the plate is not offered. Empty until the
+   dietitian fills them on Sheet B: while any one is empty the table changes nothing. kcal and protein are shares (0 to 1); cover is the share of the plate's weight the table must know. */
+PARAM.table={kcalOff:null,proteinOff:null,dropOff:null,cover:null};
 PARAM.lateDinnerHour=PARAM.bedtimeHour-PARAM.dinnerGapHours;
 OPT.meds=[["no","No"],["yes","Yes"],["unsure","Not sure"]];
 

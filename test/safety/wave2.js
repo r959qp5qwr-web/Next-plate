@@ -2,6 +2,7 @@
 //   F04: what an item is made of (made_with) can hold a plate back, never let one through; a live reply without it is not offered.
 //   F21 to F24: a one-tap change does what its button says, by the plate's own figures; the food it takes off is on the plate and is never a grain.
 //   F28: a swap stays within 15 % of the plate's calories (25 kcal on a small plate).
+// step C (F19, F20, F48, F50): each region's home dishes by meal, dish families, the soaking line, and the USDA table, which changes nothing until the dietitian's limits are filled.
 // usage: node test/safety/wave2.js [hosted/v6/index.min.html]
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const page = fs.readFileSync(process.argv[2] || path.join(__dirname, '../../hosted/v6/index.min.html'), 'utf8');
@@ -77,4 +78,42 @@ for (const [dk, want] of [[0, 1], [84, 1], [-84, 1], [85, 0], [-85, 0], [200, 0]
 const small = { kcal: 120, protein: 6, carbs: 18, fats: 3, fiber: 3 };
 for (const [dk, want] of [[25, 1], [26, 0]]) is(`F28 a swap ${dk} kcal away on a 120 kcal plate`, sw(dk, small), want);
 
-console.log(bad ? `${bad} of ${n} checks failed` : `every Wave 2 step B rule holds: ${n} checks`); process.exit(bad ? 1 : 0);
+// ---------- F19: home dishes by region and meal ----------
+const MEALS = ['breakfast', 'lunch', 'snack', 'dinner'], ctxOf = o => Object.assign({ meal: 'breakfast', cuisine: 'home', prep: 'home', dayNo: 5 }, o), NOFILE = { recent: [], today: { meals: [] }, patterns: [], twice: [] };
+const LEAVES = [{}, { diet: 'veg' }, { diet: 'egg' }, { diet: 'jain' }, { diet: 'vegan' }, { diet: 'veg', leave: ['wheat', 'dairy'] }, { diet: 'vegan', leave: ['nut', 'wheat', 'soya'] }, { leave: ['nut'] }, { health: 'diabetes', bp: true }];
+let broke = [], curry = [], soaked = [], nofam = [], thin = [];
+for (const r of 'nswe') for (const m of MEALS) {
+  for (const d of A.HOMEDISH[r][m]) { if (!A.mainFamily(d) && d.indexOf('potol') < 0) nofam.push(d); if (m === 'breakfast' && /\b(?:rajma|chole|kadhi|kuzhambu|with rice|curry)\b/.test(d)) curry.push(d); }
+  if (A.HOMEDISH[r][m].length < 5) thin.push(r + m);
+  for (const l of LEAVES) for (let day = 0; day < 12; day++) { const p = Object.assign({}, BASE, l, { region: r }), a = A.anchorFor(p, NOFILE, ctxOf({ meal: m, dayNo: day })); if (a && A.crosses(a, p)) broke.push(a); if (a && /night|sprouts|hours/.test(A.soakKind(a))) soaked.push(a); } }
+is('F19 no turn breaks a diet or a food left out', broke, []); is('F19 no lunch or dinner curry in the breakfast lists', curry, []); is('F19 no turn needs a food that had to be soaked before', soaked, []);
+is('F19 every dish has a family', nofam, []); is('F19 five dishes or more for each region and meal', thin, []);
+const promptOf = (prof, c, ev) => A.plan('meals', { profile: Object.assign({}, BASE, prof), ctx: ctxOf(c), events: ev || [] }).prompt || '';
+is('F19 a South Indian breakfast names idli', /cook for breakfast on an ordinary weekday, for example: idli with vegetable sambar/.test(promptOf({ region: 's' }, {})), true);
+is('F19 the food picked for today wins over the home region', /for example: ruti with cholar dal/.test(promptOf({ region: 's' }, { cuisine: 'east' })), true);
+is('F19 no curry with rice at breakfast is asked at breakfast only', MEALS.map(m => /No lunch or dinner curry with rice at breakfast/.test(promptOf({}, { meal: m }))), [true, false, false, false]);
+const lastWord = (l, k) => { const p = Object.assign({}, BASE, { region: 'n' }), f = Object.assign({}, NOFILE, k); let s = {}; for (let d = 0; d < 12; d++) s[A.mainFamily(A.anchorFor(p, f, ctxOf({ meal: l, dayNo: d })))] = 1; return s; };
+is('F19 a family had twice this week is not the turn a third time', [!!lastWord('dinner', {}).dal, !!lastWord('dinner', { twice: ['m:dal'] }).dal], [true, false]);
+is('F19 nor one had lately', !!lastWord('dinner', { recent: ['Dal tadka with rice'] }).dal, false);
+for (const [t, f] of [['Besan chilla with chutney', 'chilla'], ['Moong dal cheela', 'chilla'], ['Oats chilla', 'chilla'], ['Ragi dosa', 'idli or dosa'], ['Idli with sambar', 'idli or dosa'], ['Kanda pohe', 'poha or upma'], ['Chole with rice', 'rajma or chana'], ['Chana dal with roti', 'dal'], ['Paneer paratha', 'paratha'], ['Chicken biryani', 'chicken'], ['Curd rice', 'curd rice'], ['', '']]) is(`F19 family of "${t}"`, A.mainFamily(t), f);
+is('F19 a family name reads as itself, so the phone may send it back', ['chilla', 'idli or dosa', 'poha or upma', 'paratha', 'khichdi', 'dhokla', 'rajma or chana', 'dal', 'egg', 'fish', 'curd rice', 'sprouts', 'lobia', 'paneer'].filter(f => A.mainFamily(f) !== f), []);
+
+// ---------- F48, F50: soaking ----------
+for (const [f, made, k] of [['Rajma masala', '', 'night'], ['Steamed idli', 'rice, urad dal', 'batter'], ['Rava dosa', 'semolina, curd', ''], ['Besan chilla', 'besan', ''], ['Roasted chana', '', ''], ['Chana dal', 'split bengal gram', ''], ['Kala chana sundal', '', 'night'], ['Moong sprouts', '', 'sprouts'], ['Lobia curry', '', 'hours'], ['Soya chunk curry', '', ''], ['Tofu bhurji', 'soybean tofu', ''], ['Mixed curry', 'tomato, chickpeas, oil', 'night'], ['Green gram dal', '', ''], ['Toor dal', 'toor dal', ''], ['Canned chickpeas', '', '']]) is(`F48 "${f}"${made ? ' of ' + made : ''}`, A.soakKind(f, made), k);
+const rj = run({ items: [{ food: 'Rajma curry', made_with: 'kidney beans, tomato, oil', grams: 200, group: 'protein', contains: ['plain'] }].concat(plate().items.slice(1)) }, {}, true);
+is('F48 the plate carries it', rj && rj.items[0].soak, 'night'); is('F48 the line', rj && A.soakLine(rj.items), 'Rajma curry needs overnight soaking first.'); is('F48 no line where nothing is soaked', A.soakLine((run({}, {}, true) || { items: [] }).items), '');
+
+// ---------- F20: the USDA table, off ----------
+const tb = (o, prof) => { const m = run(o, prof, true); return m && [m.kcal, m.protein]; }, off = J(A.PARAM.table), wrong = { kcal: 900, protein: 40, carbs: 120, fats: 28 };
+is('F20 every limit is empty', Object.values(off), [null, null, null, null]); is('F20 off: figures far from the table are left alone', !!run(wrong, {}, true), true);
+const only = { items: [{ food: 'Steamed rice', made_with: 'rice', grams: 150, group: 'carbs', contains: ['grain'] }, { food: 'Plain curd', made_with: 'curd', grams: 200, group: 'protein', contains: ['dairy'] }], contains: ['grain', 'dairy'] };
+const near = Object.assign({}, only, { kcal: 320, protein: 11, carbs: 52, fats: 7, fiber: 1 }), far = Object.assign({}, only, { kcal: 420, protein: 18, carbs: 60, fats: 12, fiber: 3 });
+const plain = [tb(near), tb(far)];
+/* made-up limits, to test the arithmetic only: the dietitian sets the ones that count */
+for (const k of Object.keys(off)) { Object.assign(A.PARAM.table, { kcalOff: .1, proteinOff: .1, dropOff: .5, cover: .5 }, { [k]: null }); is(`F20 one empty limit (${k}) keeps it off`, [tb(near), tb(far)], plain); }
+Object.assign(A.PARAM.table, { kcalOff: .1, proteinOff: .1, dropOff: .5, cover: .5 });
+is('F20 filled: near the table, the figures stay', tb(near), [320, 11]); is('F20 filled: further off, the table\'s figures (rice 150 g and curd 200 g)', tb(far), [317, 11]);
+is('F20 filled: far off, not offered', tb(Object.assign({}, only, { kcal: 700, protein: 30, carbs: 100, fats: 20 })), null); is('F20 filled: a plate the table knows little of is left alone', tb({}), [560, 18]);
+Object.assign(A.PARAM.table, off); is('F20 a name matches whole, never in part', [!!A.tableRow('Steamed rice'), !!A.tableRow('Steamed rice with ghee'), !!A.tableRow('constructor')], [true, false, false]);
+
+console.log(bad ? `${bad} of ${n} checks failed` : `every Wave 2 rule of steps B and C holds: ${n} checks`); process.exit(bad ? 1 : 0);

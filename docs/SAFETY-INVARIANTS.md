@@ -118,6 +118,12 @@ How S1-S4 and S9 are held (owner, 15 Nov, option survey: "Declared contents (Rec
 - **A one-tap change does what its button says (F21 to F24), by the plate's own figures (`changeHonest`), or it is not offered.** The limits are product limits, not clinical ones.
 - **A swap stays within 15 % of the plate's calories, or 25 kcal on a small plate (F28, `swapNear`).** The usual size on tablets (S6) still holds on top.
 
+**Wave 2 of the release audit, step C (26 Dec; owner, 26 Dec, "Go."; pinned by `test/safety/wave2.js`, the screen by `test/ux/wave1-screens.js soak`).**
+- **S1 to S3, home dishes (F19).** The dish lists by region and meal go through the same food rules as a plate before the prompt names them, so no turn suggests a food the person left out. They are examples for the model; every plate it writes is still checked whole.
+- **Variety (F19).** Plates are counted by dish family, not by one word. A family had twice in seven days, in the last three days or today is not the day's turn while another is left.
+- **Soaking (F48, F50).** A plate with a food that must be soaked, sprouted or fermented says so in one line. No hours are given until the dietitian fills them.
+- **S10, the USDA food table (F20): in the build and off.** It changes no figure and drops no plate while any of the four limits in `PARAM.table` is empty. When filled, the table's figures never take a plate under its usual size on sugar medicine (S6).
+
 Every tap that logs or shows a composed state goes through one wrapper (`act()` in the app): the day is checked first (S12), then the composed result (`composedWhy`: figures agree, S5, S6). A static guard in `test/safety/check.js` reads `src/v6/app.js` and fails if a click handler that logs, clears or composes is not wrapped. Kept plates carry the rules they were made under and are dropped at load and render on a mismatch (review state `plate-rules-reload`).
 
 The v5 screens (`hosted/v5/index.min.html`) carry the same core but are not a release target: S10-S12 are tested on the v6 screens only.

@@ -514,19 +514,19 @@ function swapDelta(s,kind){var d=kind==="protein"?[[s.deltaProtein,"protein","g"
   for(var i=0;i<d.length;i++){var v=Math.round(d[i][0]||0);if(v&&(Math.abs(v)>=2||d[i][2]==="kcal"))return " ("+Math.abs(v)+"\u00A0"+d[i][2]+(d[i][1]?" ":"")+(v>0?"more":"less")+(d[i][1]?" "+d[i][1]:"")+")";}return "";}
 /* ---------- the meal after the person's taps ---------- */
 function viewOf(m){
-  var n={kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber},title=m.title,notes=[],minutes=m.minutes,items=m.items.map(function(i){return {food:i.food,grams:i.grams,group:i.group};}),plus=[];
+  var n={kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber},title=m.title,notes=[],minutes=m.minutes,items=m.items.map(function(i){return {food:i.food,grams:i.grams,group:i.group,soak:i.soak};}),plus=[];
   function apply(d){n.kcal+=d.deltaKcal;n.protein+=d.deltaProtein;n.carbs+=d.deltaCarbs;n.fats+=d.deltaFats;n.fiber+=d.deltaFiber;}
   var swapped=[];
   /* a swap replaces its own item (a base swap the declared grain item) and changes the figures only when that item is on the plate (S10) */
-  function swapIn(list,idx,kind){var s=list[idx],at=swapAt(m,kind);if(!s||!idx||at<0)return;apply(s);var it=items[at];swapped.push({from:it.food,to:s.food,group:it.group});items[at]={food:s.food,grams:s.grams||null,group:it.group,tag:"swapped"};}
+  function swapIn(list,idx,kind){var s=list[idx],at=swapAt(m,kind);if(!s||!idx||at<0)return;apply(s);var it=items[at];swapped.push({from:it.food,to:s.food,group:it.group});items[at]={food:s.food,grams:s.grams||null,group:it.group,tag:"swapped",soak:soakKind(s.food)};}
   swapIn(m.swaps.protein,UI.swp,"protein");swapIn(m.swaps.base,UI.swb,"base");
   /* a change to the grain works on the planned grain item only: when that item is not on the plate as planned (swapped away), the state is
      refused by plateWhy, so no note names an item that is not on the plate (S10; final audit M1) */
-  var suffix=[],grainMiss=false,cutMiss=false;ALCH.forEach(function(k){var a=m.alchemy[k];if(!a||!UI.alc[k])return;apply(a);if(a.grainAfter!=null&&m.grain&&m.grain.food){var gf=false;for(var gi=0;gi<items.length;gi++)if(items[gi].food===m.grain.food&&!items[gi].tag){gf=true;if(a.grainAfter>0)items[gi]={food:items[gi].food,grams:a.grainAfter,group:items[gi].group,tag:"changed"};else items.splice(gi,1);break;}if(!gf)grainMiss=true;}
+  var suffix=[],grainMiss=false,cutMiss=false;ALCH.forEach(function(k){var a=m.alchemy[k];if(!a||!UI.alc[k])return;apply(a);if(a.grainAfter!=null&&m.grain&&m.grain.food){var gf=false;for(var gi=0;gi<items.length;gi++)if(items[gi].food===m.grain.food&&!items[gi].tag){gf=true;if(a.grainAfter>0)items[gi]={food:items[gi].food,grams:a.grainAfter,group:items[gi].group,tag:"changed",soak:items[gi].soak};else items.splice(gi,1);break;}if(!gf)grainMiss=true;}
     /* the food a change takes off or trims: that item, as planned (F21 to F24). Swapped away, or already moved by another change, the state is refused by plateWhy (S10) */
-    if(a.cutItem){var cf=false;for(var ci=0;ci<items.length;ci++)if(items[ci].food===a.cutItem&&!items[ci].tag){cf=true;if(a.cutAfter>0)items[ci]={food:items[ci].food,grams:a.cutAfter,group:items[ci].group,tag:"changed"};else items.splice(ci,1);break;}if(!cf)cutMiss=true;}
+    if(a.cutItem){var cf=false;for(var ci=0;ci<items.length;ci++)if(items[ci].food===a.cutItem&&!items[ci].tag){cf=true;if(a.cutAfter>0)items[ci]={food:items[ci].food,grams:a.cutAfter,group:items[ci].group,tag:"changed",soak:items[ci].soak};else items.splice(ci,1);break;}if(!cf)cutMiss=true;}
     /* the food a change adds is on the list with its grams, not only in the note, so "What to serve" and the figures say the same (S10) */
-    if(a.item&&a.itemGrams){var pl=plus.filter(function(q){return sameName(q.food,a.item);})[0];if(pl)pl.grams+=a.itemGrams;else plus.push({food:a.item,grams:a.itemGrams,group:addedGroup(a),tag:"added"});}
+    if(a.item&&a.itemGrams){var pl=plus.filter(function(q){return sameName(q.food,a.item);})[0];if(pl)pl.grams+=a.itemGrams;else plus.push({food:a.item,grams:a.itemGrams,group:addedGroup(a),tag:"added",soak:soakKind(a.item)});}
     suffix.push(a.suffix.replace(/^[(+]\s*|\)$/g,""));notes.push(a.note);if(k==="express"&&a.minutes!=null)minutes=a.minutes;});
   var base=swapAt(m,"base"),gi=base>=0?m.items[base].food:"",grainAt=items.filter(function(i){return i.food===gi||swapped.some(function(x){return x.from===gi&&x.to===i.food;});})[0]||null;
   items=items.concat(plus);
@@ -886,7 +886,7 @@ function heroCard(m,v,r){
   v.items.forEach(function(it){var li=el("li"),qy=el("span","qty g"+(it.tag?" chg":""));qy.style.setProperty("--dot",RINGC[{greens:"veg",protein:"pro",carbs:"grain"}[it.group]||"side"]);
     if(it.grams){qy.appendChild(document.createTextNode(String(it.grams)));qy.appendChild(el("small",null,"g"));}else qy.textContent="—";
     var f=el("span","food");f.appendChild(el("b",null,it.food));if(it.tag)f.appendChild(el("span","tag",it.tag));add(li,qy,f);ul.appendChild(li);});
-  sv.appendChild(ul);var ck=el("p","fine bpcook","Weights are for cooked food.");ck.id="cooked";sv.appendChild(ck);if(has("bp")){var bpi=el("p","fine bpcook","Cook with no added salt.");bpi.id="bp-cook";sv.appendChild(bpi);}card.appendChild(sv);   /* the salt step where the cook reads (R2-B2 026-1) */
+  sv.appendChild(ul);var ck=el("p","fine bpcook","Weights are for cooked food.");ck.id="cooked";sv.appendChild(ck);var sk=C.prep==="home"?soakLine(v.items):"";if(sk){var skp=el("p","fine bpcook",sk);skp.id="soak";sv.appendChild(skp);}if(has("bp")){var bpi=el("p","fine bpcook","Cook with no added salt.");bpi.id="bp-cook";sv.appendChild(bpi);}card.appendChild(sv);   /* the salt step where the cook reads (R2-B2 026-1) */
   var whys=m.why.filter(function(w){return !speaksOf(w.pair+" "+w.effect);});
   if(whys.length){var pr=el("div","pairs"),ph=el("p","ph");ph.id="pairs";add(ph,el("b",null,"Pair it"),el("small",null,"to take up more from this plate"));pr.appendChild(ph);
     var pu=el("ul");whys.forEach(function(w){var li=el("li"),when=/\b(later|after|before|hours?|apart|gap|wait)\b/i.test(w.pair),pl=el("span","plus"+(when?" when":""),when?"":"+"),tx=el("span");if(when)pl.appendChild(ic("clock"));pl.setAttribute("aria-hidden","true");add(tx,el("b","pf",w.pair),el("span","pe",w.effect));add(li,pl,tx);pu.appendChild(li);});

@@ -991,6 +991,7 @@ function checkMeal(m,p){
     all=all.split(rawGF).join(rawGF.replace(/(\S+)$/,rawGM.trim().split(" ")[0]+" $1"));   /* what the grain is made of counts (S1), read whole (fix-r14) */
   if(crosses(all,p)||crosses(made,p))return {drop:"diet"};
   if(supp(all)||supp(made))return {drop:"supplement"};
+  if(typeof soakKind==="function")items.forEach(function(it,ix){var k=soakKind(it.rawFood,mi[ix]&&mi[ix].made_with);if(!k&&mi[ix]&&typeof mi[ix].soak==="string"&&/^(?:batter|night|sprouts|hours)$/.test(mi[ix].soak))k=mi[ix].soak;if(k)it.soak=k;});   /* one line on the plate says what must be started before (F48, F50) */
   var title=engineTitle(items),sub=engineSub(items);
   var dg=declaredGrain(m.grain,items),rawNames=items.map(function(i){return i.rawFood||"";});items.forEach(function(it){delete it.rawFood;});   /* the grain is identified on the raw names */
   if(p.health==="diabetes"&&p.slot!=="snack"&&!dg)return {drop:"diabetes-grain"};   /* rule 3: a declared grain item, made of a true grain, on the plate, 30 g or more */
@@ -1000,6 +1001,7 @@ function checkMeal(m,p){
   var pM=figOpt(m,"prepMinutes",0,180),gG=figOpt(m.grain&&typeof m.grain==="object"?m.grain:null,"grams",0,1500);if(!pM.ok||!gG.ok)return {drop:"numbers"};
   var est=4*n.protein+4*n.carbs+9*n.fats;
   if(!figsAgree(n))return {drop:"energy"};
+  if(typeof tableCheck==="function"){var tc=tableCheck(items,n,p);if(tc.drop)return {drop:tc.drop};if(tc.n)n=tc.n;}   /* off until the dietitian fills the limits on Sheet B (F20) */
   var low=p.medsUsual||0;if(low&&n.kcal<low)return {drop:"meds-low"};   /* on insulin or sugar tablets a plate under the meal's usual size is not offered (owner, 15 Nov, option survey: "Drop plates under usual (Recommended)"; S6) */
   /* swaps (fix-r14; safety audit of 7eaadcf, B1 and m3): the name and what it is made of are read whole by every word check; the cleaned
      made_of is only what travels with the swap. More than three in a list drops that list; a name over 200 characters or a made_of over 40
