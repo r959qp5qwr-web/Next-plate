@@ -7,6 +7,9 @@
 //   sign: a sign, or a pregnancy, typed with a medicine: both cards, in order, and no plate on the next meal (safety audit of 88de24e, B2)
 //   typing: a dish or an ask being typed while the first plates load stays, with the box and the place in it
 //   nosize: not sized on tablets (F39), a low weight (F11), both log buttons on the waiting and the failed screen, and the skipped-meal warning reached from there (F09)
+// Wave 2, step A (owner, 26 Dec, "Go."):
+//   wait: what the waiting screen says changes with time, Stop ends it and nothing late is shown, a ready plate of another meal stays on screen (F60); "Only on this phone" (F57)
+//   big: phone text at 200 %: no words cut or off the screen (F61); faint: the darker words (F86)
 // usage: node test/ux/wave1-screens.js [part,part]   (OUT=<folder> keeps the pictures; exit 1 on any failure; needs bun)
 const {chromium}=require('playwright'),{spawn}=require('child_process');const path=require('path'),ROOT=path.join(__dirname,'../..'),OUT=process.env.OUT||'';
 const w=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const T=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,x===undefined?'':typeof x==='string'?x:JSON.stringify(x));};
@@ -65,6 +68,28 @@ const only=process.argv[2]?process.argv[2].split(','):null;
   T('plates arrived after '+n+' letters in '+box+': words, box and place stay',s.v===t&&s.f===box&&s.at===t.length,s);
   if(tab&&n){await pg.keyboard.press('Enter');await w(100);T('sent: the box is empty during the wait',await pg.evaluate(()=>document.querySelector('#rin').value)==='');await pg.waitForSelector('#v-rescue .cmp',{timeout:15000});T('and after the answer',await pg.evaluate(()=>document.querySelector('#rin').value===''&&(document.activeElement||{}).id!=='rin'));}
   T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();}},
+ async wait(){const s1=await open(null,null,'/#k=aaa');await s1.waitForSelector('#goal-lose');T('step 1 says it is kept on this phone only',await tx(s1,'#one-phone')==='Only on this phone. A new phone or a cleared browser starts again.');await shot(s1,'20-one-phone');
+  const at=new Date();at.setHours(12,30,0,0);const held=[];let hold=false;
+  const pg=await open({},null,null,async pg=>{await pg.clock.install({time:at});await pg.route('**/api/meals',async r=>{if(hold)held.push(r);else await r.continue();});});
+  const run=async ms=>{await pg.clock.runFor(ms);await w(60);};for(let i=0;i<40&&!(await pg.$('#have'));i++){await run(500);await w(150);}
+  T('lunch plate is up',!!(await pg.$('#have')));const lunch=await tx(pg,'#plate-card h2');
+  hold=true;await pg.click('#meal-dinner');await run(300);const a=await tx(pg,'#wait-words');await shot(pg,'21-wait-start');await run(30000);const b=await tx(pg,'#wait-words');await shot(pg,'22-wait-30s');await run(50000);const c=await tx(pg,'#wait-words');
+  T('the words change with time',a&&b&&c&&a!==b&&b!==c,[a,b,c]);
+  await pg.click('#meal-lunch');await run(300);T('dinner is still being planned: the lunch plate stays on screen',await tx(pg,'#plate-card h2')===lunch&&!(await pg.$('#wait-stop')));await shot(pg,'23-lunch-while-dinner');
+  T('the ask box says which meal it waits for',/Wait for the dinner plates first/.test(await tx(pg,'#ask-wait')||''),await tx(pg,'#ask-wait'));
+  await pg.click('#meal-dinner');await run(200);await pg.click('#wait-stop');await run(300);T('Stop: the wait ends, with a way on',!(await pg.$('#wait-stop'))&&!!(await pg.$('#remake'))&&/^Stopped/.test(await tx(pg,'#v-plate .empty-card h2')||''));await shot(pg,'24-stopped');
+  for(const r of held.splice(0))await r.continue().catch(()=>{});await run(4000);await w(1200);T('nothing late is shown after Stop',!(await pg.$('#have')));
+  await pg.click('#remake');await run(300);await pg.click('#meal-lunch');await run(200);for(const r of held.splice(0))await r.continue().catch(()=>{});for(let i=0;i<12;i++){await run(400);await w(150);}
+  T('dinner arrives while lunch is open: lunch stays',await tx(pg,'#plate-card h2')===lunch);await pg.click('#meal-dinner');await run(300);T('and dinner is ready when opened',!!(await pg.$('#have'))&&!held.length,held.length);
+  await pg.click('#meal-snack');await run(300);const n=held.length;await pg.click('#meal-lunch');await run(200);for(const r of held.splice(0))await r.fulfill({status:502,contentType:'application/json',body:'{"code":"upstream_error"}'});await w(200);await run(500);
+  T('a failed snack leaves the lunch plate alone',n===1&&await tx(pg,'#plate-card h2')===lunch);await pg.click('#meal-snack');await run(400);T('opened again, the snack is asked for again',held.length===1&&!!(await pg.$('#wait-stop')),held.length);
+  T('no page errors',!pg.errs.length&&!s1.errs.length,pg.errs.concat(s1.errs));},
+ async big(){const M=require('./big-text.js');for(const vp of [[320,568],[360,800]]){const pg=await open({diet:'veg',region:'s'});await pg.setViewportSize({width:vp[0],height:vp[1]});await plate(pg);await pg.evaluate(M.zoom,2);await w(200);
+  const look=async n=>{const x=await pg.evaluate(M.cut);T('200 % text, '+vp[0]+' px, '+n+': no words cut',!x.length,x.slice(0,6));await shot(pg,'25-big-'+vp[0]+'-'+n);};
+  await pg.click('#tab-build');await w(200);await pg.click('#tab-plate');await w(300);T('large text: the rim letters step aside',await pg.evaluate(()=>getComputedStyle(document.querySelector('#plate-card .th-meal')).display==='none'));await look('plate');await pg.click('#tab-build');await w(300);await look('builder');await pg.click('#tab-rescue');await w(300);await look('rescue');await pg.click('#tab-plate');await w(200);await pg.click('#have');await w(400);await look('logged');
+  const s=await open(null,null,'/#k=aaa');await s.setViewportSize({width:vp[0],height:vp[1]});await s.waitForSelector('#goal-lose');await s.evaluate(M.zoom,2);await w(200);const y=await s.evaluate(M.cut);T('200 % text, '+vp[0]+' px, set-up: no words cut',!y.length,y.slice(0,6));await s.context().close();await pg.context().close();}},
+ async faint(){const pg=await open({});await plate(pg);const M=require('./big-text.js');const x=await pg.evaluate(M.ink);T('meal names on the rim, the stamp: 4.5 to 1 or more on their own ground',x.every(q=>q[1]>=4.5),x);await shot(pg,'26-faint');await pg.context().close();
+  const s=await open(null,null,'/#k=aaa');await s.waitForSelector('#setup-next');const o=await s.evaluate(M.next);T('Next, not ready yet: words at 4.5 to 1 or more',o>=4.5,o);await s.context().close();},
  async nosize(){const pg=await open({age:0,cm:0,kg:0,conds:['diabetes'],health:'diabetes',meds:'yes'});await plate(pg);T('not sized, on tablets',/a general size is used/.test(await tx(pg,'#not-sized')||''),await tx(pg,'#not-sized'));await shot(pg,'11-not-sized');
   const p2=await open({kg:38,cm:162});await plate(p2);T('underweight words',/under the healthy range/.test(await tx(p2,'#why-line')||''),await tx(p2,'#why-line'));await shot(p2,'12-underweight');
   const p3=await open({conds:['diabetes'],health:'diabetes',meds:'yes'});await p3.route('**/api/meals',r=>r.fulfill({status:502,contentType:'application/json',body:'{"code":"upstream_error"}'}));await p3.reload();await w(700);T('failed screen has both buttons',!!(await p3.$('#v-plate .empty-card #log-skip'))&&!!(await p3.$('#v-plate .empty-card #log-other')));await shot(p3,'13-failed');await p3.click('#log-skip');await w(300);T('skipped: low-sugar warning reached',/a skipped meal can drop your sugar/.test(await tx(p3,'#v-plate')));T('no page errors',!pg.errs.length&&!p2.errs.length&&!p3.errs.length,pg.errs.concat(p2.errs,p3.errs));}

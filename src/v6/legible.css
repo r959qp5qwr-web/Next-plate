@@ -338,3 +338,24 @@
 #app .kp .kp-acts{display:grid;gap:8px;width:100%;margin:8px 0 4px}#app .kp .kp-acts .btn{min-height:48px;width:100%;white-space:normal}
 #app .plate.wait .logrow{padding-top:6px}
 #app #dish-breaks{margin:10px 0 4px}
+
+#app .plate.wait .wait-acts{justify-content:center;padding:0 16px 8px}#app .plate.wait .wait-acts .btn{flex:0 1 auto;min-width:120px}
+/* ===== large phone text (release audit, F61): words wrap instead of leaving the screen. At the usual size nothing here changes a line ===== */
+#app .brand{white-space:normal;flex-wrap:wrap;text-align:center}#app .brand span{min-width:0;overflow-wrap:anywhere}
+#app .myfood{max-width:100%}#app .myfood span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#app .hchip{white-space:normal;max-width:100%;line-height:1.25}
+#app .hero-main,#app .hero-main>div{min-width:0;max-width:100%}#app .hero h2,#app .hero .sub{max-width:100%;overflow-wrap:anywhere}
+#app .hero .planned span{white-space:normal;display:inline-block;max-width:100%}
+#app .taste{display:flex;flex-wrap:wrap;justify-content:center}
+#app .prlegend li{max-width:100%}
+#app .read4.six{grid-template-columns:repeat(auto-fit,minmax(max(30%,4.6em),1fr))}
+#app .acts.two .btn,#app .confirm .pick-acts .btn,#app .card.logged .pick-acts .btn,#app .pick-acts .btn,#app .logrow .linkbtn{max-width:100%;white-space:normal}
+#app .pillsel,#app .presets.three .preset{white-space:normal;max-width:100%}
+/* ===== faint words made darker (release audit, F86) ===== */
+#app .th-meal{fill:#6E5642}#app .th-meal.on{fill:#7E3F22}
+#app .stamp{opacity:1}#app .st-txt,#app .st-mid{fill:var(--clay-t)}
+#app .cmp-row .val s{opacity:1;color:var(--fine)}
+#app .hab small{opacity:1}
+#app #setup-next:disabled{opacity:1!important;background:transparent;color:var(--fine);box-shadow:inset 0 0 0 1.5px var(--ink3)}
+#app .tz{font-size:10px}
+#app.bigtext .th-meal,#app.bigtext .hero .band,#app.bigtext .hero .hero-sprig,#app.bigtext .scribble{display:none}

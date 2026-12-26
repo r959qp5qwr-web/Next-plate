@@ -457,7 +457,7 @@ function api(path,body,cb,typed){
   if(/\/tune$/.test(String(path||""))&&medsHeld(body&&body.profile)){cb(0,{code:"meds_typed"});return;}   /* no swaps or one-tap changes under the hold, the one-ask plate's included (owner, 24 Nov, "Hide them (Recommended)") */
   if(bodyHold(path,body)){cb(0,{code:"body_partial"});return;}   /* no request with a partial body leaves the phone (fix-r20), and a referral above still comes first (S7) */
   body.key=KEYCODE;body.phone=phoneNo();
-  var done=false,late=false,ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){late=true;if(ctl)ctl.abort();},95000);
+  var done=false,late=false,ctl=window.AbortController?new AbortController():null;if(/\/meals$/.test(path))UI.ctl=ctl;var t=setTimeout(function(){late=true;if(ctl)ctl.abort();},95000);
   fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
     .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};},function(){return {s:r.status,j:{}};});})
     .then(function(x){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;if(READFAIL){cb(0,{code:"read_fail"});return;}if(x.j&&x.j.code==="meds_typed"&&/\/(?:meals|rescue)$/.test(String(path||"")))medsHoldOn();if(tx&&x.j&&x.j.status==="refer"&&x.j.kp&&typeof kpHoldOn==="function")kpHoldOn(x.j.kp,tx,!!x.j.urgent);   /* the reply itself says the text is about a kidney condition or a pregnancy (F05) */if(once&&x.j&&typeof x.j==="object")x.j.once=true;cb(x.s,x.j||{});}}   /* once: the answer to the one ask under the hold, drawn for that ask only */,function(){clearTimeout(t);if(!done){done=true;if(storeCheck()===false)return;cb(0,{code:READFAIL?"read_fail":late?"timeout":"network"});}});   /* a slow answer is not a lost signal (R2-B6 086-1) */
@@ -467,10 +467,13 @@ function api(path,body,cb,typed){
 function askedFor(){return JSON.stringify([profileOut(),C.mode,C.mood,C.cuisine,C.prep,C.oil,C.ratio,APP,dayOf(Date.now()),EV.filter(function(e){return isMealEv(e)||e.type==="skipped";}).length]);}   /* and the day and the food log: a reply made before a meal was logged, or before the day changed, is not shown (S11, S12) */
 function makePlates(text,again,typed,unwell){
   if(UI.busy)return;refresh();UI.empty=false;UI.unwell=null;var meal=C.meal,key=text?"ask|"+meal+"|"+text.toLowerCase():ctxKey(),sent=askedFor(),rs=rules();
-  var hn=UI.mholdN,lg0=!!slotOf(meal);
+  var hn=UI.mholdN,lg0=!!slotOf(meal),no=UI.askNo=(UI.askNo||0)+1;UI.busyMeal=meal;UI.busyAt=Date.now();UI.ctl=null;if(UI.stopped===meal)UI.stopped="";
   sayCard("plate","");UI.busy=text?"ask":"plates";UI.err="";UI.ecode="";UI.eretry=true;UI.lastAsk=text||"";render();if(text&&!again)logEv("asked",{text:text.slice(0,120)});
   api("/api/meals",{profile:profileOut(),ctx:ctxOut(text,unwell),file:fileOut()},function(s,j){
-    UI.busy="";if(j.code==="sheet"){sheetWait(function(){makePlates(text||"",true,typed==="answer"?typed:false,unwell);});render();return;}   /* My food is open: asked for when it closes ("Send nothing") */
+    if(no!==UI.askNo)return;   /* stopped by the client (F60): nothing it brings is shown */
+    UI.busy="";var here=C.meal===meal;   /* the client may have opened another meal, whose plate stays on screen, while this one was planned (F60) */
+    if(!here&&(s===200?!/^(?:ok|refer|ask_unwell)$/.test(j.status):/^(?:upstream_error|unparsed|timeout|busy|)$/.test(j.code||""))){if(text)boxAsk(text);else if(!STORE.shown[meal])delete STORE.shown[meal];UI.lastAsk="";render();return;}   /* a failure belongs to the meal it was for: opened again, that meal is asked for again */
+    if(j.code==="sheet"){sheetWait(function(){makePlates(text||"",true,typed==="answer"?typed:false,unwell);});render();return;}   /* My food is open: asked for when it closes ("Send nothing") */
     if((UI.mholdN!==hn||medsHeld()&&!j.once&&j.status==="ok")&&j.code!=="meds_typed"){render();return;}   /* and a hold stored by another tab while this was out (read at the reply, not this page's count) */   /* a hold came up on another tab while this was out: what it brings is not shown */
     if(j.code==="kp_held"){UI.err="";render();return;}   /* the question is on every tab */
     if(s===200&&j.status==="ok"&&!lg0&&slotOf(meal)){UI.lastAsk="";UI.lock="";render();return;}   /* the meal was logged from the waiting screen (F09): its plates are not put over the log */
@@ -478,14 +481,21 @@ function makePlates(text,again,typed,unwell){
     if(s===200&&j.status==="ask_unwell"&&text){UI.unwell={text:text,meal:meal,typed:typed===true&&!again||typed==="answer"};UI.lastAsk="";UI.lock="";}   /* the one-tap question: drawn for this meal until it is answered (round 18) */
     else if(s===200&&(j.status==="ok"||j.status==="refer")){
       STORE.res[key]={meal:meal,once:!!j.once,status:j.status,read:j.read||"",urgent:j.urgent?URGENTLINE:"",kp:j.status==="refer"&&j.kp||"",meals:j.meals||[],hooks:j.hooks||{},ask:text||"",at:Date.now(),rules:rs};   /* stamped with the rules it was asked under (second audit B4) */STORE.shown[meal]=key;
-      UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.lastAsk="";UI.lock="";UI.moved="";if(j.meals&&j.meals.length)logEv("shown",{titles:j.meals.map(function(m){return m.title;})},meal,true);commit(null,{bg:true});tune(key,0);
+      if(here){UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.moved="";}UI.lastAsk="";UI.lock="";if(j.meals&&j.meals.length)logEv("shown",{titles:j.meals.map(function(m){return m.title;})},meal,true);commit(null,{bg:true});tune(key,0);
     }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
-    render();if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):UI.unwell?UNWELLQ:"");
+    render();if(!here&&j.status!=="refer")return;if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):UI.unwell?UNWELLQ:"");
   },typed===true&&!again||typed==="answer");   /* typed: from the ask box only (round 7); a re-ask the page makes itself is not; the answer to the one-tap question goes as the ask it answers went */
 }
 
+/* one meal is planned at a time. Only that meal, or a meal with no plate yet, shows the wait; a plate that is ready stays on screen (release audit, F60) */
+function planningHere(){return !!UI.busy&&(!UI.busyMeal||UI.busyMeal===C.meal||!curRes());}
+function stopPlates(){if(!UI.busy)return;var m=UI.busyMeal,c=UI.ctl,t=UI.lastAsk;UI.askNo=(UI.askNo||0)+1;UI.busy="";UI.ctl=null;UI.stopped=m;UI.lastAsk="";if(t)boxAsk(t);
+  render();if(c)c.abort();sayCard("plate","");$("said").textContent="Stopped.";var b=$("remake");if(b)b.focus({preventScroll:true});}
+/* what the wait says as it goes on: by the clock only, since the phone hears nothing until the plates arrive */
+function waitWords(ms){return ms<20000?"It can take a minute or so.":ms<45000?"Still planning. Each plate is checked against your food rules before you see it.":ms<75000?"Some plates take longer. You can wait, or stop and try again.":"Taking longer than usual. If nothing comes in the next few seconds, you can try again.";}
+setInterval(function(){var e=UI.busy&&$("wait-words");if(e){var s=waitWords(Date.now()-UI.busyAt);if(e.textContent!==s)e.textContent=s;}},1000);
 /* The swaps and one-tap changes for one plate arrive a few seconds after the plates themselves, so the plates never wait for them. */
 var TUNING={};
 function tune(key,i){
@@ -494,10 +504,10 @@ function tune(key,i){
   var sent=ansSig()+"|"+DAY;
   api("/api/tune",{profile:profileOut(),slot:r.meal,meal:{title:m.title,subtitle:m.subtitle,cuisine:m.cuisine,prepMinutes:m.minutes,minutes:m.minutes,items:m.items,grain:m.grain,contains:m.contains,kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber,why:[]}},function(s,j){
     delete TUNING[key+"#"+i];if(j.code==="sheet"){sheetWait(function(){tune(key,i);});return;}   /* My food is open: asked for when it closes ("Send nothing") */
-    if(ansSig()+"|"+dayOf(Date.now())!==sent){if(UI.view==="plate"&&!UI.busy)render();return;}   /* swaps and changes made for other answers are not shown (S11) */
-    var r2=STORE.res[key],m2=r2&&r2.meals&&r2.meals[i];if(!m2||m2.title!==m.title){if(UI.view==="plate"&&!UI.busy&&!UI.sheet)render();return;}   /* the plate as the store holds it now; gone (the other tab's hold or change): the screen is drawn again from the store (safety audit of f6a1c0c, m1) */
+    if(ansSig()+"|"+dayOf(Date.now())!==sent){if(UI.view==="plate"&&!planningHere())render();return;}   /* swaps and changes made for other answers are not shown (S11) */
+    var r2=STORE.res[key],m2=r2&&r2.meals&&r2.meals[i];if(!m2||m2.title!==m.title){if(UI.view==="plate"&&!planningHere()&&!UI.sheet)render();return;}   /* the plate as the store holds it now; gone (the other tab's hold or change): the screen is drawn again from the store (safety audit of f6a1c0c, m1) */
     if(s===200&&j.status==="ok"){m2.swaps=j.swaps;m2.alchemy=j.alchemy;m2.tuned=true;commit(null,{bg:true});}else m2.tuneFailed=true;
-    if(UI.view==="plate"&&curKey()===key&&UI.sel===i&&!UI.busy)render();});
+    if(UI.view==="plate"&&curKey()===key&&UI.sel===i&&!planningHere())render();});
 }
 /* a swap's biggest change, in words: protein for the main protein, carbs (then fibre, then energy) for the grain (screen review B2) */
 function swapDelta(s,kind){var d=kind==="protein"?[[s.deltaProtein,"protein","g"]]:[[s.deltaCarbs,"carbs","g"],[s.deltaFiber,"fibre","g"],[s.deltaKcal,"","kcal"]];
@@ -560,8 +570,10 @@ function show(v){UI.view=v;render();$("scroll").scrollTop=0;var sec=$("v-"+v);if
 /* a client typing in the dish box or the ask box keeps the box and the place in it when the page is drawn again, so the phone's keyboard stays. A box that was sent no longer holds the same words and is left alone */
 function typingIn(){var a=document.activeElement;return a&&(a.id==="rin"||a.id==="askin")?{a:a,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;}
 function typeOn(t){var n=t&&$(t.a.id);if(!n||n===t.a||n.readOnly||n.value!==t.v||n.closest("[hidden]"))return;try{n.focus({preventScroll:true});n.setSelectionRange(t.s,t.e);}catch(e){}}
+/* large phone text: the drawn letters on the plate's rim and the vine behind the words step aside, since the tabs already name the meals (release audit, F61) */
+function bigText(){var a=$("app"),s=el("span");s.style.cssText="position:absolute;visibility:hidden";s.className="tz";a.appendChild(s);var z=parseFloat(getComputedStyle(s).fontSize)/10;a.removeChild(s);a.classList.toggle("bigtext",z>1.35);}
 function render(){
-  var tb=typingIn();refresh();UI.drawnR=STAMP?STAMP.r:0;renderChrome();   /* the revision this screen is drawn from (act() refuses a tap on an older one) */
+  var tb=typingIn();bigText();refresh();UI.drawnR=STAMP?STAMP.r:0;renderChrome();   /* the revision this screen is drawn from (act() refuses a tap on an older one) */
   ["setup","plate","build","rescue"].forEach(function(v){$("v-"+v).hidden=true;});
   if(!P.done&&!KEYCODE){$("v-setup").hidden=false;renderNoCode();return;}
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
@@ -666,6 +678,7 @@ function renderSetup(){
   add(h,st,el("h1",null,head[0]),el("p",null,head[1]));
   if(UI.step===0&&(REMOVED||FROMLINK)){var said=el("p","said-ok",REMOVED?"Your data was removed from this phone.":"Your coach's link is saved on this phone.");said.id="setup-said";h.appendChild(said);}   /* screen review B1, B3 */
   v.appendChild(h);
+  if(UI.step===0){var op=el("p","fine","Only on this phone. A new phone or a cleared browser starts again.");op.id="one-phone";v.appendChild(op);}   /* release audit, F57 */
   function again(){render();}
   if(UI.step===0){goalQs(v,again);foodQs(v,again);}else if(UI.step===1){healthQs(v,again);}else{bodyQs(v,function(soft){if(!soft)again();});}
   var row=el("div","choice-row");row.style.gridTemplateColumns=UI.step?"1fr 2fr":"1fr";
@@ -746,7 +759,7 @@ function ctxBlock(host){
   /* the open setting's panel goes right under its pill, with the question it answers (second screen review, R2-B2 027-1) */
   var pan=el("div","panel"),HOST=host;host=pan;
   function title(t,sub){var c=el("p","cap",t);pan.appendChild(c);if(sub)pan.appendChild(el("p","fine",sub));pan.setAttribute("role","group");pan.setAttribute("aria-label",t);}
-  function changed(what){STORE.shown[C.meal]=null;if(!medsHeld())UI.err="";UI.open="";UI.moved=what||"setting";commit(null,{pick:["goal","focus"]});render();var rk=$("remake");if(rk&&!heldNow())rk.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});}   /* the next step, Plan my plates, comes into view; a change the store does not hold leaves the not-saved line at the top in view (round 14) */
+  function changed(what){STORE.shown[C.meal]=null;if(!medsHeld())UI.err="";UI.open="";UI.stopped="";UI.moved=what||"setting";commit(null,{pick:["goal","focus"]});render();var rk=$("remake");if(rk&&!heldNow())rk.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});}   /* the next step, Plan my plates, comes into view; a change the store does not hold leaves the not-saved line at the top in view (round 14) */
   function radios(list,isOn,set,iconOf,cls){var g=el("div",cls||"grid2");g.setAttribute("role","radiogroup");
     list.forEach(function(o){var b=el("button",cls==="choice-row"||cls==="lows"?"choice":"tile");b.type="button";b.id=o.id;b.setAttribute("role","radio");b.setAttribute("aria-checked",isOn(o.v)?"true":"false");if(iconOf)b.appendChild(ic(iconOf(o.v)));var tx=el("span",null,o.t);if(o.s)tx.appendChild(el("small",null,o.s));b.appendChild(tx);
       b.addEventListener("click",function(){if(storeCheck()===false)return;set(o.v);});g.appendChild(b);});host.appendChild(g);}   /* the store is read before the one change is made (owner, 24 Nov) */
@@ -889,7 +902,7 @@ var PROMPTS=APPASKS;   /* tagged in np-core (audit B5) */
 function askBlock(host){
   var h=el("div","sec-h");h.appendChild(el("h3",null,"Ask for something else"));host.appendChild(h);
   if(UI.lock){var lk=el("p","fine asklock",lockLine());lk.id="ask-lock";host.appendChild(lk);return;}
-  if(UI.busy){var wt=el("p","fine asklock","Wait for this plate first.");wt.id="ask-wait";host.appendChild(wt);}
+  if(UI.busy){var wt=el("p","fine asklock",UI.busyMeal&&UI.busyMeal!==C.meal?"Wait for the "+mealName(UI.busyMeal).toLowerCase()+" plates first.":"Wait for this plate first.");wt.id="ask-wait";host.appendChild(wt);}
   var pr=el("div","prompts");PROMPTS.filter(function(e){return typeof appAskOK==="function"?appAskOK(e,profileOut()):appFoodOK(e,profileOut());}).map(function(e){return e[0];}).slice(0,4).forEach(function(t,i){var b=el("button","prompt");b.type="button";b.id="prompt-"+i;b.disabled=!!UI.busy;b.appendChild(el("span",null,"“"+t+"”"));b.appendChild(ic("chev"));
     b.addEventListener("click",function(){makePlates(t);});pr.appendChild(b);});host.appendChild(pr);
 }
@@ -906,29 +919,30 @@ function composer(host){
 function kcalLine(ask){var q=typeof kcalAsked==="function"?kcalAsked(ask):null;if(!q||!PL||medsHeld())return "";var n=q.day?PL.day.kcal:PL.target.kcal;if(!n||Math.abs(q.kcal-n)/n<=0.15)return "";
   return "Plates stay at your usual size, about "+n+"\u00A0kcal for "+(q.day?"the day":mealName(C.meal).toLowerCase())+".";}
 function renderPlate(){
-  var v=$("v-plate");v.textContent="";
+  var v=$("v-plate"),busy=planningHere();v.textContent="";
   if(blocked()){v.appendChild(blockedCard());return;}
   if(P.done&&bodyNeed()){choices(v);var bs=slotOf(C.meal);if(bs)v.appendChild(loggedCard(bs));v.appendChild(bodyCard(true));return;}
-  if(kpHeld()&&!UI.busy&&!(UI.unwell&&UI.unwell.meal===C.meal)){choices(v);var ks=slotOf(C.meal),kc=kpCard("refer-card",true);if(ks&&!kc.querySelector(".urgent")){v.appendChild(loggedCard(ks));v.appendChild(kc);}else{v.appendChild(kc);if(ks)v.appendChild(loggedCard(ks));}if(medsHeld())v.appendChild(medsCard(false));return;}   /* the medicine hold keeps its own card below (safety audit of 3ee7b41, B1) */   /* the referral with its question, where the plates would be (F05); the one-tap question on low sugar still leads */
+  if(kpHeld()&&!busy&&!(UI.unwell&&UI.unwell.meal===C.meal)){choices(v);var ks=slotOf(C.meal),kc=kpCard("refer-card",true);if(ks&&!kc.querySelector(".urgent")){v.appendChild(loggedCard(ks));v.appendChild(kc);}else{v.appendChild(kc);if(ks)v.appendChild(loggedCard(ks));}if(medsHeld())v.appendChild(medsCard(false));return;}   /* the medicine hold keeps its own card below (safety audit of 3ee7b41, B1) */   /* the referral with its question, where the plates would be (F05); the one-tap question on low sugar still leads */
   choices(v);
   var rf=READFAIL&&curRes();   /* a referral or the one-tap question answers typed text whatever the store's state (round 19, M2): it is drawn under a failed read too */
-  if(UI.unwell&&UI.unwell.meal===C.meal&&!UI.busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
+  if(UI.unwell&&UI.unwell.meal===C.meal&&!busy){var uw=UI.unwell;   /* the one-tap question (round 18): it leads until it is answered */
     v.appendChild(unwellCard("unwell-card",uw.text,function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"yes");},function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"no");}));return;}
-  else if(READFAIL&&!UI.busy&&rf&&rf.status==="refer"&&STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0)v.appendChild(referCard(rf));
+  else if(READFAIL&&!busy&&rf&&rf.status==="refer"&&STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0)v.appendChild(referCard(rf));
   else if(READFAIL)v.appendChild(readFailCard("read-fail"));   /* no plate from this page's memory while the store it read cannot be read (round 18, M1): Your day stays, a tap is held as before */
   else{var s=slotOf(C.meal),r=curRes(),asked=STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0;
-  var oneAsk=medsHeld()&&!UI.busy&&!!r&&r.once===true&&r.status==="ok";   /* the answer to the one ask the hold lets through ("One ask only"): drawn under the hold card */
+  var oneAsk=medsHeld()&&!busy&&!!r&&r.once===true&&r.status==="ok";   /* the answer to the one ask the hold lets through ("One ask only"): drawn under the hold card */
   if(oneAsk)v.appendChild(medsCard(false));
-  if(medsHeld()&&!UI.busy&&!oneAsk){if(r&&r.status==="refer")v.appendChild(referCard(r));v.appendChild(medsCard(true));if(s&&s.kind==="skipped")v.appendChild(loggedCard(s));}   /* a skipped meal's card, with the low-sugar warning, stays under the hold card (safety audit of a109dd1, O2) */   /* a referral this meal's ask brought is drawn ahead of the hold card (S7; safety audit of 3ee7b41, B1): the hold stays stored */   /* "Hide them (Recommended)", owner 23 Nov */
+  if(medsHeld()&&!busy&&!oneAsk){if(r&&r.status==="refer")v.appendChild(referCard(r));v.appendChild(medsCard(true));if(s&&s.kind==="skipped")v.appendChild(loggedCard(s));}   /* a skipped meal's card, with the low-sugar warning, stays under the hold card (safety audit of a109dd1, O2) */   /* a referral this meal's ask brought is drawn ahead of the hold card (S7; safety audit of 3ee7b41, B1): the hold stays stored */   /* "Hide them (Recommended)", owner 23 Nov */
   else if(s&&!asked){v.appendChild(loggedCard(s));}
-  else if(UI.busy){var wc0=waitCard(UI.busy==="ask"?"Planning plates for \u201C"+UI.lastAsk+"\u201D":"Planning your "+mealName(C.meal).toLowerCase()+" plates");if(!s)wc0.appendChild(logRow());v.appendChild(wc0);}   /* "Skipped it" and "I had something else" on the waiting and the failed screen too (release audit, F09): the low-sugar warning after a skipped meal is reached from every meal screen */
+  else if(busy){var other=UI.busyMeal&&UI.busyMeal!==C.meal,wc0=waitCard(other?"Planning your "+mealName(UI.busyMeal).toLowerCase()+" plates first":UI.busy==="ask"?"Planning plates for \u201C"+UI.lastAsk+"\u201D":"Planning your "+mealName(C.meal).toLowerCase()+" plates");
+    var ww=wc0.querySelector(".tsub");ww.id="wait-words";ww.textContent=waitWords(Date.now()-UI.busyAt);var st=btn("btn","Stop",null,"wait-stop");st.addEventListener("click",stopPlates);var sr=el("div","pick-acts wait-acts");sr.appendChild(st);wc0.appendChild(sr);if(!s)wc0.appendChild(logRow());v.appendChild(wc0);}   /* "Skipped it" and "I had something else" on the waiting and the failed screen too (release audit, F09): the low-sugar warning after a skipped meal is reached from every meal screen */
   else if(!r){
     var last=lastForMeal(),auto=!STORE.shown.hasOwnProperty(C.meal)&&!UI.err;
     if(auto){STORE.shown[C.meal]=null;setTimeout(function(){makePlates("");},0);var wc1=waitCard("Planning your "+mealName(C.meal).toLowerCase()+" plates");if(!s)wc1.appendChild(logRow());v.appendChild(wc1);}
     else{
       var c=el("div","empty-card"+(UI.err?" err":"")),i=el("span","safe-ic");i.appendChild(ic(UI.err?"info":"refresh"));   /* "err": an error note, with the clay rule (owner, 14 Nov, option survey) */
       /* the heading says why the plate went: a choice the person changed, or the day moving on (R2-B2 028-1, R2-B3 034-1, 035-1) */
-      add(c,i,el("h2",null,UI.err?UI.err:UI.moved==="appetite"&&PL?"You changed your appetite. Plan plates for about "+PL.target.kcal+"\u00A0kcal?":UI.moved?"Your choices changed. Plan plates for them?":"Your day has moved on. Plan fresh plates?"));
+      add(c,i,el("h2",null,UI.err?UI.err:UI.stopped===C.meal?"Stopped. Plan plates when you are ready.":UI.moved==="appetite"&&PL?"You changed your appetite. Plan plates for about "+PL.target.kcal+"\u00A0kcal?":UI.moved?"Your choices changed. Plan plates for them?":"Your day has moved on. Plan fresh plates?"));
       if(UI.err===ERRS.bad_key)c.appendChild(el("p",null,LOSTIT));
       if(UI.err)c.appendChild(el("p",null,"Your day, below, still shows what this meal should hold."));   /* every error that leaves no plate (second screen review, R2-B4 059-1) */   /* a next step without a new plate (screen review B3) */
       if(!UI.err||UI.eretry!==false){var b=btn("btn primary",UI.err?"Try again":"Plan my plates",UI.err?"refresh":"spark","remake");b.addEventListener("click",function(){makePlates(UI.lastAsk||"");});c.appendChild(b);}
