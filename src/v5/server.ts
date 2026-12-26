@@ -17,6 +17,7 @@
      EVAL_CODE        optional second code for the quality check (eval/): skips the per-phone and daily counters and returns the raw reply
      PAGE_REF         git commit the page is loaded from (GitHub raw); PAGE_PATH the file in the repo (default hosted/v6/index.min.html);
                       PAGE_FILE loads a local file instead (testing)
+     OFFLINE_SHELL    "off" takes the page kept on phones for no signal (/sw.js) off again (default on)
      PAGE_SHA256      optional; the page's SHA-256. Only a page that matches is served, from GitHub or, when it cannot be reached, from a public mirror. Change it with PAGE_REF
    Counters live in memory, so a restart resets them. A try that brings the client nothing is given back.
    Sent to Google: meal, time, mode, mood, cuisine, appetite, cooking/ordering, oil, plate ratio, meals eaten today, typed words,
@@ -42,7 +43,26 @@ async function getPage(url: string, mustMatch: boolean): Promise<string> {
 }
 /* The option lists, schemas, prompts and checks live once, in the page's np-core script. It is run here too, once the page is loaded. */
 declare const KINDS: string[], plan: (kind: string, body: any) => any;
-let PAGE = "", HEADERS: Record<string, string> = {};
+let PAGE = "", SW = "", HEADERS: Record<string, string> = {};
+const fontsOf = (t: string) => [...new Set([...t.matchAll(/url\(fonts\/([a-z-]+)\.woff2\)/g)].map(m => m[1]))];
+/* /sw.js keeps the page and its type files on the phone, so the app opens with no signal (F74). The network always comes first: the kept page is used only when there is no answer in four seconds, or an error.
+   Only a good page is kept, nothing a person typed or got is in it, and a new page clears the old copy. OFFLINE_SHELL=off takes it off a phone when the app is opened again (the second time at the latest) */
+const OFFLINE = env("OFFLINE_SHELL", "on") !== "off";
+const shell = (tag: string, fonts: string[]) => `const C="np-${tag}",F=${JSON.stringify(fonts.map(n => `/fonts/${n}.woff2`))};
+const good=r=>r&&r.ok&&/^text\\/html/.test(r.headers.get("content-type")||"");
+self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(C),r=await fetch("/",{cache:"no-store"});if(!good(r))throw new Error("page");await c.put("/",r);await Promise.allSettled(F.map(f=>c.add(f)));await self.skipWaiting();})()));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));
+async function page(e){const c=await caches.open(C),kept=()=>c.match("/");
+ const net=fetch(e.request).then(async r=>{if(good(r)){const k=r.clone();e.waitUntil(c.put("/",k).catch(()=>{}));return r;}return r.type==="opaqueredirect"?r:(r.status>=500&&await kept())||r;});
+ net.catch(()=>{});let t;const late=new Promise(r=>{t=setTimeout(r,4000);}).then(kept).then(r=>r||net);
+ try{return await Promise.race([net,late]);}catch(x){const r=await kept();if(r)return r;throw x;}finally{clearTimeout(t);}}
+async function font(q){const c=await caches.open(C),k=await c.match(q);if(k)return k;const r=await fetch(q);if(r.ok)await c.put(q,r.clone());return r;}
+self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
+ if(e.request.mode==="navigate"&&(u.pathname==="/"||u.pathname==="/index.html"))e.respondWith(page(e));else if(F.includes(u.pathname))e.respondWith(font(e.request));});
+`;
+const UNSHELL = `self.addEventListener("install",()=>self.skipWaiting());
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("np-")).map(x=>caches.delete(x)))).then(()=>self.registration.unregister())));
+`;
 const FONTS = new Map<string, Uint8Array>();            // the page's own type files, from hosted/v6/fonts at the same commit
 function openPage(t: string) {
   const open = '<script id="np-core">', a = t.indexOf(open) + open.length;
@@ -52,14 +72,14 @@ function openPage(t: string) {
   const old = t.includes("fonts.googleapis.com");       // an older page (a rollback) still loads its fonts from Google
   HEADERS = {
     "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
-    "content-security-policy": `default-src 'none'; script-src ${own}; style-src 'unsafe-inline'${old ? " https://fonts.googleapis.com" : ""}; font-src 'self' data:${old ? " https://fonts.gstatic.com" : ""}; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+    "content-security-policy": `default-src 'none'; script-src ${own}; style-src 'unsafe-inline'${old ? " https://fonts.googleapis.com" : ""}; font-src 'self' data:${old ? " https://fonts.gstatic.com" : ""}; img-src 'self' data:; connect-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
     "x-frame-options": "DENY", "strict-transport-security": "max-age=31536000", "permissions-policy": "camera=(), microphone=(), geolocation=()",
   };
-  PAGE = t;
+  PAGE = t; SW = OFFLINE ? shell(sha(t, "hex").slice(0, 12), fontsOf(t)) : UNSHELL;
   console.log("page loaded", PAGE_FILE || PAGE_REF, t.length, "bytes");
 }
 async function loadFonts() {
-  const names = [...new Set([...PAGE.matchAll(/url\(fonts\/([a-z-]+)\.woff2\)/g)].map(m => m[1]))];
+  const names = fontsOf(PAGE);
   const dir = PAGE_FILE ? PAGE_FILE.replace(/[^/]*$/, "") : PAGE_URL.replace(/[^/]*$/, "");
   for (let i = 0; i < 5; i++) {
     for (const n of names) if (!FONTS.has(n)) try {
@@ -198,6 +218,7 @@ Bun.serve({
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname.startsWith("/api/")) { const kind = url.pathname.slice(5); if (!PAGE || KINDS.includes(kind)) return handle(kind, req, netOf(req, srv.requestIP(req)?.address || "?")); }
     if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, page: PAGE_FILE ? "file" : PAGE_REF });
+    if (req.method === "GET" && url.pathname === "/sw.js" && SW) return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
     const font = req.method === "GET" && /^\/fonts\/([a-z-]+)\.woff2$/.exec(url.pathname);
     if (font && FONTS.has(font[1])) return new Response(FONTS.get(font[1])!, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))

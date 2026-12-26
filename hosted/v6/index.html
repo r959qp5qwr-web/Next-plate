@@ -1118,6 +1118,11 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app #setup-next:disabled{opacity:1!important;background:transparent;color:var(--fine);box-shadow:inset 0 0 0 1.5px var(--ink3)}
 #app .tz{font-size:10px}
 #app.bigtext .th-meal,#app.bigtext .hero .band,#app.bigtext .hero .hero-sprig,#app.bigtext .scribble{display:none}
+/* ===== the first step inside another app's own browser (release audit, F70): a plain paper card, as the rest of set-up; the pink box is kept for removing data ===== */
+#app #browser-card{background:var(--surface);border-color:var(--line);margin-top:12px}
+#app #browser-card p{margin:0 0 10px;font-size:17px;line-height:24px}#app #browser-card #copy-note{margin:10px 0 0}
+#app #browser-card a.btn{text-decoration:none}
+#app #link-text{width:100%;min-height:48px;margin-top:10px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 
 </style>
 
@@ -4747,7 +4752,7 @@ function heldKeep(d,raw,own){raw=raw&&typeof raw==="object"?raw:{};d.c=Object.as
 /* a write that landed: the held choices it carried are stored. pick: the My food answers it wrote over the stored ones (null: it wrote this page's answers whole) */
 function heldWritten(pick){Object.keys(HELD).forEach(function(f){if(f.charAt(0)!=="p"||!pick||pick.indexOf(f.slice(2))>=0)delete HELD[f];});}
 function keepNow(){return typeof UI==="object"&&!!UI&&(UI.sheet==="food"||!!UI.unsaved)||!P.done;}   /* My food or the set-up is open, or answers the phone could not store (a My food change or a finished set-up) are in use: those answers stay */
-function storeLost(){STOREGONE=true;try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
+function storeLost(){STOREGONE=true;try{sessionStorage.removeItem(DRAFTKEY);}catch(e){}try{location.reload();}catch(e){}}   /* the client's data was removed in another tab: nothing is written back; this page reloads */
 /* the store as read now against STAMP: false when it is gone (another epoch, or the answers this page read were removed), "moved" when another tab wrote and it was taken in */
 function storeTake(cur,keepP,force){if(cur.s.e!==STAMP.e||STAMP.p&&!(cur.raw&&cur.raw.p)){storeLost();return false;}
   if(cur.s.r===STAMP.r&&!force)return true;adopt(cur.raw,keepP);SEEN=cur.raw;STAMP={e:cur.s.e,r:cur.s.r,p:!!(cur.raw&&cur.raw.p)};return "moved";}
@@ -4800,13 +4805,14 @@ function save(){return commit(null);}   /* a write whose change this page made a
 if(MIGRATED)commit(null,{whole:true});   /* answers read from the older np5 store are written to np6 at once */
 /* the code from the coach's link is kept on the phone at once, so a reload or a closed tab during set-up keeps it (Critic round 34) */
 /* the code also comes after a # (nextplate.in/#k=...): that part of a link stays through a plain web forward and is never sent to the server (release audit, F59) */
-try{var qk=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.replace(/^#/,"")).get("k");if(qk){history.replaceState(null,"",location.pathname);commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;}}catch(e){}
+try{var qk=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.replace(/^#/,"")).get("k");if(qk){commit(function(){KEYCODE=qk.slice(0,80);});FROMLINK=true;history.replaceState(null,"",location.pathname+(P.done||!KEYCODE?"":"#k="+encodeURIComponent(KEYCODE)));}}catch(e){}   /* while the first set-up step is open the code stays in the address, so "Open in Chrome" or "Open in Safari" in the menu of WhatsApp's own browser takes it along (F70); Next takes it off (linkOff) */
+function linkOff(){try{if(location.hash)history.replaceState(null,"",location.pathname);}catch(e){}}
 /* after "Remove my data" the page reloads on set-up; it says once that the data went (screen review B3) */
 try{if(sessionStorage.getItem("np-removed")){REMOVED=true;sessionStorage.removeItem("np-removed");}}catch(e){}
 function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);EVPEND.push(bg?{e:e,bg:true}:{e:e});},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
 var UI={open:"",view:"plate",sel:0,alc:{},swp:0,swb:0,adj:false,busy:"",err:"",step:0,fresh:true,hab:{veg:false,walk:false,lemon:false},ratio:null,preset:"mode",
   rtext:"",rres:null,rbusy:false,rerr:"",rmoves:{},sheet:"",ltext:"",lres:null,lbusy:false,lerr:""};
-var FILE=null,PL=null,HOOKS=[];
+var FILE=null,PL=null,HOOKS=[],DRAFTKEY="np6draft";
 function has(c){return P.conds.indexOf(c)>=0;}
 /* the medicine answer: with diabetes an unanswered question (ticked from My food, which does not ask it) is read as "not sure", as the engine
    reads it, everywhere on the phone (fix-r15; safety audit of c666d34, m8: the skipped-meal warning and the snack rule read it as "no") */
@@ -4989,6 +4995,10 @@ function medsOneAsk(body,typed){var t=body&&body.ctx&&typeof body.ctx.text==="st
    Every write the page makes clears it (these two functions are the only writers of the two drafts), and a value the render puts back that the client did not leave
    there does not match it. */
 function boxAsk(t){UI.askDraft=t;UI.askTypedV=null;}
+/* words being typed in the three boxes live through a reload, in this tab and for this day only (F74). Only the client's own keystrokes are kept; a send, "Remove my data" or closing the tab clears them */
+function draftKeep(){try{var d={d:DAY,a:typeof UI.askTypedV==="string"?UI.askTypedV:"",r:typeof UI.rinTypedV==="string"?UI.rinTypedV:"",l:UI.ltext||"",m:UI.lmeal||""};if(d.a||d.r||d.l)sessionStorage.setItem(DRAFTKEY,JSON.stringify(d));else sessionStorage.removeItem(DRAFTKEY);}catch(e){}}
+function draftBack(){try{var d=JSON.parse(sessionStorage.getItem(DRAFTKEY)||"null"),s=function(x,n){return typeof x==="string"?x.slice(0,n):"";};if(!d||d.d!==DAY||!P.done){sessionStorage.removeItem(DRAFTKEY);return;}
+  var a=s(d.a,240),r=s(d.r,160);if(a){UI.askDraft=a;UI.askTypedV=a;}if(r)UI.rinTypedV=r;if(SLOTS.indexOf(d.m)>=0){UI.ltext=s(d.l,200);UI.lmeal=d.m;}}catch(e){}}
 function boxDish(t){UI.rkeep=t;UI.rinTypedV=null;}
 function medsNamed(t){if(typeof MEDRX==="undefined"||typeof norm!=="function")return true;return MEDRX.test(norm(String(t)).toLowerCase());}   /* any medicine name the net reads; unreadable counts as named */
 function sheetWait(f){(UI.pend=UI.pend||[]).push(f);}   /* a request asked for while My food is open, run when it closes ("Send nothing") */
@@ -5315,14 +5325,29 @@ function bodyQs(host,after){
 /* whether the set-up step on screen can be finished, read live: the render, the button's look and its tap all call this */
 function setupOK(){var s=UI.step;if(s===0)return !!P.diet&&!!P.goal&&!!P.region;
   if(s===1)return !!P.health&&(has("kidney")||has("preg")||!has("diabetes")||!!P.meds);return !bodyNeed();}
+/* WhatsApp and some other apps open links in a browser of their own, and what is kept there is not found again in Chrome or Safari (F70). Before any answer is given, the first step says so and gives the way out.
+   "android": an app's own browser on Android; "ios": the same on an iPhone; "ios-maybe": a coach's link on an iPhone in what reads as Safari, which can still be the one inside WhatsApp; "": nothing to say (on Android a link from WhatsApp opens in Chrome itself or shares its storage) */
+function inAppKind(){var u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1,wa=/\bWhatsApp\b/.test(u),app=/\b(?:FB_IAB|FBAN|FBAV|Instagram)\b/.test(u);
+  if(/Android/.test(u))return wa||app||/;\s*wv\)|\bVersion\/4\.0\b.*Chrome\//.test(u)?"android":"";
+  if(!ios||navigator.standalone)return "";if(wa||app||!/Safari\//.test(u))return "ios";return FROMLINK&&!/CriOS|FxiOS|EdgiOS/.test(u)?"ios-maybe":"";}
+function myLink(){return location.origin+location.pathname+"#k="+encodeURIComponent(KEYCODE);}
+function browserCard(host){var k=KEYCODE?inAppKind():"";if(!k)return;var c=el("div","confirm"),chrome=k==="android";c.id="browser-card";c.setAttribute("role","note");
+  c.appendChild(el("p",null,k==="ios-maybe"?"If this opened inside WhatsApp, tap the Safari icon in the corner first. Your answers stay in the browser you start in.":"Open in "+(chrome?"Chrome":"Safari")+" before you start. Your answers stay in the browser you start in."));
+  var r=el("div","pick-acts"),cp=btn("btn","Copy my link",null,"copy-link"),say=function(t){$("said").textContent=t;};
+  if(chrome){var o=el("a","btn");o.id="open-chrome";o.href="intent://"+location.host+location.pathname+"#k="+encodeURIComponent(KEYCODE)+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(myLink())+";end";o.appendChild(el("span",null,"Open in Chrome"));r.appendChild(o);}
+  cp.addEventListener("click",function(){var done=function(){var t="Link copied. Paste it in "+(chrome?"Chrome":"Safari")+".";if(!$("copy-note")){var n=el("p",null,t);n.id="copy-note";c.appendChild(n);}say(t);},
+      show=function(){if($("link-text"))return;var i=el("input");i.id="link-text";i.readOnly=true;i.value=myLink();i.setAttribute("aria-label","Your link");c.appendChild(i);i.focus();i.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}if(ok){c.removeChild(i);done();}else say("Hold the link to copy it.");};
+    try{navigator.clipboard.writeText(myLink()).then(done,show);}catch(e){show();}});
+  r.appendChild(cp);c.appendChild(r);host.appendChild(c);}
 function renderSetup(){
   var v=$("v-setup");v.textContent="";
   var h=el("div","setup-hero"),st=el("div","steps");for(var i=0;i<3;i++)st.appendChild(el("i",UI.step>=i?"on":null));
   var head=[["Your next plate, every meal","Three short steps, asked once and kept on this phone. Your answers, never your name, go to Google Gemini to plan each plate. The rest it learns from what you eat."],["Your health","This keeps the plates safe for you."],["Your body","The last step."]][UI.step];
   add(h,st,el("h1",null,head[0]),el("p",null,head[1]));
-  if(UI.step===0&&(REMOVED||FROMLINK)){var said=el("p","said-ok",REMOVED?"Your data was removed from this phone.":"Your coach's link is saved on this phone.");said.id="setup-said";h.appendChild(said);}   /* screen review B1, B3 */
+  if(UI.step===0&&(REMOVED||FROMLINK&&!inAppKind())){var said=el("p","said-ok",REMOVED?"Your data was removed from this phone.":"Your coach's link is saved on this phone.");said.id="setup-said";h.appendChild(said);}   /* screen review B1, B3 */
   v.appendChild(h);
   if(UI.step===0){var op=el("p","fine","Only on this phone. A new phone or a cleared browser starts again.");op.id="one-phone";v.appendChild(op);}   /* release audit, F57 */
+  if(UI.step===0)browserCard(v);
   function again(){render();}
   if(UI.step===0){goalQs(v,again);foodQs(v,again);}else if(UI.step===1){healthQs(v,again);}else{bodyQs(v,function(soft){if(!soft)again();});}
   var row=el("div","choice-row");row.style.gridTemplateColumns=UI.step?"1fr 2fr":"1fr";
@@ -5334,7 +5359,7 @@ function renderSetup(){
     v.appendChild(el("p","fine","Choose "+(miss.length>1?miss.slice(0,-1).join(", ")+" and "+miss[miss.length-1]:miss[0])+" to go on."));}
   if(!ok&&UI.step===1&&has("diabetes")&&!P.meds)v.appendChild(el("p","fine","Answer the medicine question to go on."));
   var go=btn("btn primary",refer?"Done":UI.step<2?"Next":"Show my plate",null,"setup-next");if(!ok){go.disabled=true;go.style.opacity=".5";}
-  go.addEventListener("click",function(){if(!setupOK())return;   /* read live at the tap, never the value captured when the step was drawn (Critic r21 F1) */if(UI.step<2&&!refer){UI.step++;render();$("scroll").scrollTop=0;return;}P.done=true;var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");});   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, owner, 29 Nov: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
+  go.addEventListener("click",function(){if(!setupOK())return;   /* read live at the tap, never the value captured when the step was drawn (Critic r21 F1) */linkOff();if(UI.step<2&&!refer){UI.step++;render();$("scroll").scrollTop=0;return;}P.done=true;var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");});   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, owner, 29 Nov: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
   row.appendChild(go);v.appendChild(row);if(UI.step===2)bodyGate();
   v.appendChild(el("p","fine disc","Meals are planned by AI (Google Gemini) from your choices and your day. Numbers are estimates. General food guidance, not medical advice."));
 }
@@ -5558,9 +5583,9 @@ function composer(host){
   var c=el("div","composer"),f=el("form");f.id="askform";f.autocomplete="off";
   var i=el("input");i.type="text";i.id="askin";i.maxLength=240;i.placeholder="Type a craving or a dish";i.setAttribute("aria-label","Ask for a meal");
   var go=el("button","send");go.type="submit";go.id="askgo";go.setAttribute("aria-label","Ask");go.appendChild(ic("send"));go.disabled=!!UI.busy||!!UI.lock;
-  i.value=UI.askDraft||"";i.addEventListener("input",function(){UI.askDraft=i.value;UI.askTypedV=i.value;});   /* the client's own keystrokes mark the box: the value they leave; boxAsk() clears the mark when the page writes to it */
+  i.value=UI.askDraft||"";i.addEventListener("input",function(){UI.askDraft=i.value;UI.askTypedV=i.value;draftKeep();});   /* the client's own keystrokes mark the box: the value they leave; boxAsk() clears the mark when the page writes to it */
   if(UI.lock){i.readOnly=true;i.placeholder=/^limit_/.test(UI.lock)?"Asks open at "+resetAt():"Asks are off for now";}   /* the box says why it is off and keeps what was typed (second screen review, R2-B4 060-1) */   /* what is typed stays across re-renders; a failed ask stays too */
-  f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(!t||UI.busy)return;i.blur();var ty=typeof UI.askTypedV==="string"&&i.value===UI.askTypedV;boxAsk("");makePlates(t,false,ty);});
+  f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(!t||UI.busy)return;i.blur();var ty=typeof UI.askTypedV==="string"&&i.value===UI.askTypedV;boxAsk("");draftKeep();makePlates(t,false,ty);});
   add(f,i,go);c.appendChild(f);host.appendChild(c);
 }
 /* an ask that names its own calories is answered at the client's size, and the page says so (release audit, F65: "600 calorie full day plan" got the usual plates and no word why) */
@@ -5768,8 +5793,8 @@ function renderRescue0(){
   if(!(UI.rres||UI.rerr||busy||held)){var ld=el("p","lede",(PL&&FILE.today.kcal>0?PL.left.kcal+"\u00A0kcal and "+PL.left.protein+"\u00A0g protein are left today. ":"")+"Name the dish you will have for "+mn+" to see how to fit it in.");ld.id="rescue-lede";v.appendChild(ld);}
   var f=el("form","rin");f.autocomplete="off";var rl=el("label","cap","Name the dish you chose");rl.htmlFor="rin";var i=el("input");i.type="text";i.id="rin";i.maxLength=160;i.placeholder="the dish, as on the menu";
   var go=el("button","send"+(UI.rerr&&UI.rretry?" send-off":""));go.type="submit";go.setAttribute("aria-label","Rescue this dish");go.appendChild(ic("send"));go.disabled=wait;i.readOnly=busy;   /* Try again is the one strong control (R2-B6 082-1); no typing into a wait (090-1) */
-  i.addEventListener("input",function(){UI.rinTypedV=i.value;});   /* the client's own keystrokes mark the dish box: the value they leave; boxDish() clears the mark when the page writes to it */
-  f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(t&&!UI.lock)rescue(t,typeof UI.rinTypedV==="string"&&i.value===UI.rinTypedV);});
+  i.addEventListener("input",function(){UI.rinTypedV=i.value;draftKeep();});   /* the client's own keystrokes mark the dish box: the value they leave; boxDish() clears the mark when the page writes to it */
+  f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();if(t&&!UI.lock)rescue(t,typeof UI.rinTypedV==="string"&&i.value===UI.rinTypedV);draftKeep();});
   var rrow=el("div","rin-row");add(rrow,i,go);add(f,rl,rrow,el("p","fine","What you type goes to Google Gemini."));i.value=UI.rerr&&UI.rkeep?UI.rkeep:typeof UI.rinTypedV==="string"?UI.rinTypedV:"";v.appendChild(ent);   /* a dish being typed stays when the page is drawn again, as the ask box on Plate does (25 Dec: plates that arrived while a client typed took the words away) */
   var sb=el("div","sitbox"),ch=el("div","sits"),chc=el("p","cap","Or tap a common dish");chc.id="dish-cap";add(sb,chc,ch);DISHES.filter(function(e){return appFoodOK(e,profileOut());}).map(function(e){return e[0];}).forEach(function(d,k){var b=btn("sit",d,null,"dish-"+k);b.disabled=wait;b.setAttribute("aria-pressed",UI.rtext===d?"true":"false");b.addEventListener("click",function(){rescue(d);});ch.appendChild(b);});
   if(!held)v.appendChild(sb);   /* no common-dish chips under the hold: only a typed dish counts as asking again (owner, 23 Nov: "Hide all three (Recommended)") */
@@ -5913,8 +5938,8 @@ function renderSheet(){
       i.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}));}});
       var lref=UI.lerr.indexOf(SAFETY)>=0;   /* referred: the note reads as a referral, and "Count it" (which only sends the words again) is not the main button */
       var go=btn(UI.lerr&&UI.lretry||UI.lock||lref||UI.lask?"btn":"btn primary","Count it","check","log-go");go.type="submit";go.disabled=!!UI.lbusy||!!UI.lock;   /* a worded button; the box shows the whole meal (screen review B3) */
-      f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();UI.ltext=i.value;if(t&&!UI.lock)logOther(t,null,true);});
-      i.addEventListener("input",function(){UI.ltext=i.value;});   /* the words stay when the sheet is closed and opened again */add(f,i,go);c.appendChild(f);
+      f.addEventListener("submit",function(e){e.preventDefault();var t=i.value.trim();UI.ltext=i.value;if(t&&!UI.lock)logOther(t,null,true);if(UI.lbusy)try{var l=UI.ltext;UI.ltext="";draftKeep();UI.ltext=l;}catch(e2){}});
+      i.addEventListener("input",function(){UI.ltext=i.value;draftKeep();});   /* the words stay when the sheet is closed and opened again */add(f,i,go);c.appendChild(f);
       if(UI.lask&&!UI.lbusy){var la=UI.lask;c.appendChild(unwellCard("unwell-card-l",la,function(){UI.lask=null;logOther(la,"yes",true);},function(){UI.lask=null;logOther(la,"no",true);}));}   /* the one-tap question (round 18) */
       if(UI.lbusy){c.appendChild(waitLine("Working out what that adds up to"));c.appendChild(el("p","tsub","It can take a minute or so."));}   /* R2-B4 055-1, 055-3 */
       if(UI.lerr){var n=el("div",lref?"note refer":"note err"),nt=el("div");n.id="log-note";n.tabIndex=-1;n.appendChild(ic(lref?"shield":"info"));
@@ -5957,6 +5982,9 @@ window.__np6={ev:function(){return EV;},file:function(){return FILE;},plan:funct
   t:{sig:function(){return JSON.stringify([P,C,EV,STORE,APP,UI.sheet,UI.open,UI.err,STAMP,MEDSFACT,EVPEND]);},pend:function(){return JSON.stringify(EVPEND);},done:function(){return !!P.done;},held:function(){return medsHeld();},kp:function(){return kpHeld();},ok:function(){return medsSetupOK();},
     prof:function(){return JSON.stringify(profileOut());},blocked:function(){return blocked();},heldKeys:function(){return Object.keys(HELD).join();},urgent:function(){return blockedUrgent();},plan:function(fresh){UI.busy="";if(fresh)STORE.shown={};makePlates("");},tune:function(){tune(curKey(),UI.sel);},
     snack:function(){/* reads the snack offer at lunch with 40 kcal left, then puts snackRoom back */var r=snackRoom;snackRoom=function(){return 40;};C.meal="lunch";refresh();var o=nextOffer();snackRoom=r;return JSON.stringify(o);}}};
+draftBack();
+/* the page itself is kept on the phone by /sw.js, so it opens with today's plates when there is no signal (F74) */
+try{if(navigator.serviceWorker&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).catch(function(){});}catch(e){}
 render();
 })();
 </script>

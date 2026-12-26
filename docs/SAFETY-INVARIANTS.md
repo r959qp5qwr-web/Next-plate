@@ -124,6 +124,10 @@ How S1-S4 and S9 are held (owner, 15 Nov, option survey: "Declared contents (Rec
 - **Soaking (F48, F50).** A plate with a food that must be soaked, sprouted or fermented says so in one line. No hours are given until the dietitian fills them.
 - **S10, the USDA food table (F20): in the build and off.** It changes no figure and drops no plate while any of the four limits in `PARAM.table` is empty. When filled, the table's figures never take a plate under its usual size on sugar medicine (S6).
 
+**Wave 2 of the release audit, step D (26 Dec; owner, 26 Dec, "Go."; pinned by `test/ux/wave1-screens.js offline,draft,browser`).**
+- **The kept page (F74)** holds the public page and its type files, never an answer, a plate or a code. The network is asked first each time, so a rollback reaches a phone at its next opening with signal. Every new plate still comes through the server and its checks.
+- **Kept words (F74)** are only what the person typed, for this tab and this day. A send, a new day and "Remove my data" (in this tab or another) clear them.
+
 Every tap that logs or shows a composed state goes through one wrapper (`act()` in the app): the day is checked first (S12), then the composed result (`composedWhy`: figures agree, S5, S6). A static guard in `test/safety/check.js` reads `src/v6/app.js` and fails if a click handler that logs, clears or composes is not wrapped. Kept plates carry the rules they were made under and are dropped at load and render on a mismatch (review state `plate-rules-reload`).
 
 The v5 screens (`hosted/v5/index.min.html`) carry the same core but are not a release target: S10-S12 are tested on the v6 screens only.
