@@ -999,10 +999,14 @@ function checkMeal(m,p){
   if(n.kcal==null||n.protein==null||n.carbs==null||n.fats==null||n.fiber==null)return {drop:"numbers"};
   /* the minutes and the grain's grams are figures too: written out of range or not as a number, the plate is not offered (fix-r15) */
   var pM=figOpt(m,"prepMinutes",0,180),gG=figOpt(m.grain&&typeof m.grain==="object"?m.grain:null,"grams",0,1500);if(!pM.ok||!gG.ok)return {drop:"numbers"};
+  /* a pulse soaked overnight takes its pressure-cooking time, once the dietitian gives the figure (F48, PARAM.clinic) */
+  var sm=typeof PARAM==="object"?PARAM.clinic.soakedMin:null;if(typeof sm==="number"&&pM.v>0&&pM.v<sm&&items.some(function(i){return i.soak==="night";}))pM.v=sm;
   var est=4*n.protein+4*n.carbs+9*n.fats;
   if(!figsAgree(n))return {drop:"energy"};
   if(typeof tableCheck==="function"){var tc=tableCheck(items,n,p);if(tc.drop)return {drop:tc.drop};if(tc.n)n=tc.n;}   /* off until the dietitian fills the limits on Sheet B (F20) */
   var low=p.medsUsual||0;if(low&&n.kcal<low)return {drop:"meds-low"};   /* on insulin or sugar tablets a plate under the meal's usual size is not offered (owner, 15 Nov, option survey: "Drop plates under usual (Recommended)"; S6) */
+  /* the carbohydrate range on insulin or sugar tablets: off until the doctor signs it (F10, PARAM.clinic) */
+  var carbBad=function(x){return typeof carbsOut==="function"&&carbsOut(x,p,p.slot);};if(carbBad(n))return {drop:"meds-carbs"};
   /* swaps (fix-r14; safety audit of 7eaadcf, B1 and m3): the name and what it is made of are read whole by every word check; the cleaned
      made_of is only what travels with the swap. More than three in a list drops that list; a name over 200 characters or a made_of over 40
      drops the swap. */
@@ -1013,7 +1017,7 @@ function checkMeal(m,p){
     .filter(function(s){return s.grams!=null&&s.deltaKcal!=null&&s.deltaProtein!=null&&s.deltaCarbs!=null&&s.deltaFats!=null&&s.deltaFiber!=null&&plateIn(addN(n,s));})
     /* a swap stays near the plate's own calories: within 15 %, or 25 kcal on a small plate (release audit, F28; the same two figures as EGAP) */
     .filter(function(s){return swapNear(s,n);})
-    .filter(function(s){return !!s.food&&!contentsBad(s.raw,s.food,p)&&!crosses(s.rawFood+" ; "+s.rawMade,p)&&!supp(s.rawFood+" ; "+s.rawMade)&&!(low&&n.kcal+s.deltaKcal<low)&&
+    .filter(function(s){return !!s.food&&!contentsBad(s.raw,s.food,p)&&!crosses(s.rawFood+" ; "+s.rawMade,p)&&!supp(s.rawFood+" ; "+s.rawMade)&&!(low&&n.kcal+s.deltaKcal<low)&&!carbBad(addN(n,s))&&
       /* rule 3: with diabetes a base swap is a whole grain or millet, so no tap takes the grain off the plate */
       !(kind==="base"&&p.health==="diabetes"&&p.slot!=="snack"&&!(isGrainMaterial(s.rawMade)&&isGrain(s.rawFood)&&s.grams>=30))&&
       /* round 13: a protein swap takes the place of the first protein item. It may not take the place of the declared grain item, for any
@@ -1042,6 +1046,7 @@ function checkMeal(m,p){
       if(dg&&sameName(cut.food,dg.food)||isGrain(cut.food)||cut.contains.indexOf("grain")>=0||cut.contains.indexOf("wheat")>=0)return;
       if(ca.v===0&&items.length-1+(item?1:0)<3)return;}
     if(contentsBad(a.contains,item||raw,p)||crosses(raw+" ; "+rawItem,p)||supp(raw+" ; "+rawItem))return;
+    if(carbBad(addN(n,x)))return;
     if(low&&n.kcal+x.deltaKcal<low)return;   /* S6: a change that takes the plate under the usual size on medicine */
     x.contains=tagList(a.contains);
     CUR_SLOT=p.slot||"";var kg=dg&&after!=null&&after>=Math.max(30,dg.grams*0.5)&&keepsGrain(raw,n.carbs,x.deltaCarbs);CUR_SLOT="";
@@ -1166,7 +1171,7 @@ function rulesText(p){
 "HARD RULES",
 "- Diet is absolute: "+lab("diet",p.diet)+(p.diet==="jain"?" (no egg, meat, fish, onion, garlic, ginger or root vegetables)":p.diet==="vegan"?" (no dairy, egg, meat or fish)":p.diet==="veg"?" (no egg, meat or fish)":p.diet==="egg"?" (eggs allowed; no meat or fish)":"")+".",
 "- Never use: "+((p.leave||[]).length?p.leave.map(function(k){return lab("leave",k).toLowerCase();}).join(", "):"(no extra exclusions)")+".",
-p.health==="diabetes"?"- Diabetes: every breakfast, lunch and dinner lists a measured whole-grain or millet item of its own (roti, rice, millet, dalia, oats, poha, idli or dosa), paired with protein and fibre. If the targets pull against each other, the grain stays and protein may fall a few grams short. No sweets, juice, sugar, honey or jaggery.":null,
+p.health==="diabetes"?"- Diabetes: every breakfast, lunch and dinner lists a measured whole-grain or millet item of its own (roti, rice, millet, dalia, oats, poha, idli or dosa), paired with protein and fibre. If the targets pull against each other, the grain stays and protein may fall a few grams short. No sweets, juice, sugar, honey or jaggery."+(typeof PARAM==="object"&&PARAM.clinic.riceDiabetes?" "+PARAM.clinic.riceDiabetes:""):null,
 p.bp?"- High blood pressure: no pickle, papad, namkeen, chips or added salt.":null,
 "- No supplements, powders, capsules, tablets or doses of any kind (no whey, protein powder, psyllium, collagen, creatine, magnesium). Whole food only.",
 "- No percentages, no blood-sugar numbers, no mg/dL, no medical or treatment claims, no promised weight change. Do not mention mTOR, leucine, insulin, cortisol or inflammation.",

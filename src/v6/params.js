@@ -49,6 +49,31 @@ var PARAM={
 /* The stored food table (src/v6/foods.js; F20). How far the model's figures may be from the table's before they are put right, and when the plate is not offered. Empty until the
    dietitian fills them on Sheet B: while any one is empty the table changes nothing. kcal and protein are shares (0 to 1); cover is the share of the plate's weight the table must know. */
 PARAM.table={kcalOff:null,proteinOff:null,dropOff:null,cover:null};
+/* What waits for a signature (release audit, F02, F08, F10, F12, F14; Sheets A and B). Every value is empty, and an empty value changes nothing: no line, no check, no word to the model.
+   Only the doctor's or the dietitian's own words and figures go in, copied from the signed sheet, with the sheet's row and date beside them. */
+PARAM.clinic={
+  lowStep:"",                      /* Sheet A row 1 and page 2: what to do about a low sugar, under the line to get help now */
+  answers:[],                      /* Sheet A rows 6 and 11: one fixed answer for a word typed in the ask or the dish box, read before the AI is asked: {words:["..."],meds:true for people on insulin or sugar tablets only,line:"..."} */
+  carbs:{min:null,max:null},       /* Sheet A row 5: grams of carbohydrate at breakfast, lunch and dinner on insulin or sugar tablets */
+  dayFloor:{f:null,m:null},        /* Sheet A row 9, Sheet B row 3: the smallest day in kcal when weight is held steady */
+  skips:{after:null,line:""},      /* Sheet A row 2: the line on the next meal after this many skipped meals today, on insulin or sugar tablets */
+  soakedMin:null,                  /* Sheet B row 10: the least cooking minutes for a pulse that is soaked overnight */
+  riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
+};
+/* The "I agree" step (F32, F33). Off while any of the four is empty: the owner approves the words, a lawyer reads them. v goes up when the words change, and everyone is asked again. */
+PARAM.consent={v:null,words:[],contact:"",agree:""};
+function filled(x){return typeof x==="string"&&!!x.trim();}
+function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
+/* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */
+function lowStep(text,p){var l=PARAM.clinic.lowStep;if(!filled(l)||!filled(text))return "";var t=gapUnits(typedText(text));return (gapLow(t)===2||sugarClause(t))&&!dangerSign(t,p)?l:"";}
+/* a fixed answer for a typed word (a medicine, a fast): whole words only, never part of one */
+function clinicAnswer(text,p){var A=PARAM.clinic.answers;if(!A.length||!filled(text))return null;var flat=function(x){return " "+typedText(x).toLowerCase().replace(/[^a-z0-9\u0900-\u097F]+/g," ").trim()+" ";},t=flat(text),onm=!!p&&p.health==="diabetes"&&(p.meds==="yes"||p.meds==="unsure");
+  for(var i=0;i<A.length;i++){var a=A[i];if(a&&filled(a.line)&&Array.isArray(a.words)&&(!a.meds||onm)&&a.words.some(function(w){return filled(w)&&t.indexOf(flat(w))>=0;}))return {status:"refer",read:a.line,meals:[]};}return null;}
+/* the carbohydrate range at a main meal on insulin or sugar tablets: null when off or not this person or meal */
+function carbRange(p,meal){var c=PARAM.clinic.carbs;return figSet(c.min)&&figSet(c.max)&&c.min<c.max&&meal&&meal!=="snack"&&medsUsual(p,meal)?c:null;}
+function carbsOut(n,p,meal){var c=carbRange(p,meal);return !!c&&(n.carbs<c.min||n.carbs>c.max);}
+function skipLine(file,p){var s=PARAM.clinic.skips;return filled(s.line)&&figSet(s.after)&&medsUsual(p,"lunch")&&file.today.meals.filter(function(m){return m.kind==="skipped";}).length>=s.after?s.line:"";}
+function consentOn(){var c=PARAM.consent;return figSet(c.v)&&c.words.length>0&&c.words.every(filled)&&filled(c.contact)&&filled(c.agree);}
 PARAM.lateDinnerHour=PARAM.bedtimeHour-PARAM.dinnerGapHours;
 OPT.meds=[["no","No"],["yes","Yes"],["unsure","Not sure"]];
 
@@ -76,6 +101,7 @@ function dayTargets6(p,par){
       notes.push(["Weight loss.","About "+r10(maint-kcal)+" kcal a day under what keeps your weight, so about half a kilo a week comes off, which is considered safe. Never under "+fl+" kcal a day. (Indian guidance for a BMI of about "+bmi.toFixed(1)+": 500 kcal less for obesity, less when only overweight.)"]);
     }
   }
+  var least=PARAM.clinic.dayFloor[p.sex];if(figSet(least)&&kcal<least){kcal=least;notes.push(["Smallest day.","Never under "+least+" kcal a day."]);}
   if(goal!=="lose"&&bmi<par.bmiUnder)notes.push(["Weight.","Your BMI is about "+bmi.toFixed(1)+", under 18.5. Please show this to your coach or doctor."]);
   var rw=refWeight(p,par),gk=par.proteinBase,why="enough for the cereal-based meals most Indians eat (1 g per kg, ICMR-NIN)";
   if(older){gk=p.act==="mod"||p.act==="high"?par.proteinOlderActive:par.proteinOlder;why="the amount advised from 65 to protect muscle ("+gk+" g per kg)";}

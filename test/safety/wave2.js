@@ -3,6 +3,7 @@
 //   F21 to F24: a one-tap change does what its button says, by the plate's own figures; the food it takes off is on the plate and is never a grain.
 //   F28: a swap stays within 15 % of the plate's calories (25 kcal on a small plate).
 // step C (F19, F20, F48, F50): each region's home dishes by meal, dish families, the soaking line, and the USDA table, which changes nothing until the dietitian's limits are filled.
+// step E (F02, F08, F10, F12, F14, F33): the slots that wait for Sheets A and B are empty and change nothing; filled with test values, each does only what it is for. The test values are not clinical figures.
 // usage: node test/safety/wave2.js [hosted/v6/index.min.html]
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const page = fs.readFileSync(process.argv[2] || path.join(__dirname, '../../hosted/v6/index.min.html'), 'utf8');
@@ -116,4 +117,32 @@ is('F20 filled: near the table, the figures stay', tb(near), [320, 11]); is('F20
 is('F20 filled: far off, not offered', tb(Object.assign({}, only, { kcal: 700, protein: 30, carbs: 100, fats: 20 })), null); is('F20 filled: a plate the table knows little of is left alone', tb({}), [560, 18]);
 Object.assign(A.PARAM.table, off); is('F20 a name matches whole, never in part', [!!A.tableRow('Steamed rice'), !!A.tableRow('Steamed rice with ghee'), !!A.tableRow('constructor')], [true, false, false]);
 
-console.log(bad ? `${bad} of ${n} checks failed` : `every Wave 2 rule of steps B and C holds: ${n} checks`); process.exit(bad ? 1 : 0);
+// ---------- step E: empty slots ----------
+{ const K = A.PARAM.clinic, k0 = J(K), M = { health: 'diabetes', meds: 'yes' };
+  is('E every slot is empty', k0, { lowStep: '', answers: [], carbs: { min: null, max: null }, dayFloor: { f: null, m: null }, skips: { after: null, line: '' }, soakedMin: null, riceDiabetes: '' });
+  is('E "I agree" is off', [A.consentOn(), J(A.PARAM.consent)], [false, { v: null, words: [], contact: '', agree: '' }]);
+  const reset = () => { for (const x of Object.keys(k0)) K[x] = J(k0[x]); };
+  const ask = (text, prof, kind) => { const r = A.plan(kind || 'meals', { profile: Object.assign({}, BASE, prof), ctx: { meal: 'lunch', text } }); return r.reply ? r.reply.urgent ? 'urgent' : r.reply.read : r.prompt ? 'planned' : r.error; };
+  // F02
+  is('F02 empty: no step', A.lowStep('sugar 55', M), ''); K.lowStep = 'STEP';
+  for (const [t, want] of [['sugar 55', 'STEP'], ['my sugar is low', 'STEP'], ['sugar 450 and vomiting', ''], ['sugar 320', ''], ['low sugar 450 vomiting', ''], ['chest pain', ''], ['bp is low', ''], ['dal rice', '']]) is(`F02 the step for "${t}"`, A.lowStep(t, M), want); reset();
+  // F08, F14
+  is('F14 empty: planned as before', [ask('I take testmed'), ask('testfast week', M)], ['planned', 'planned']);
+  K.answers = [{ words: ['testmed'], line: 'ONE' }, { words: ['testfast', 'test fast'], meds: true, line: 'TWO' }, { words: ['noline'], line: '' }];
+  is('F14 the fixed answer, on both boxes', [ask('I take TestMed, dinner?'), ask('testmed', {}, 'rescue')], ['ONE', 'ONE']); is('F14 never part of a word', ask('testmedley of veg'), 'planned');
+  is('F08 only on insulin or sugar tablets', [ask('test-fast from Monday', M), ask('test fast from Monday')], ['TWO', 'planned']); is('F14 a sign comes first', ask('testmed and chest pain'), 'urgent'); is('F14 an answer with no line does nothing', ask('noline'), 'planned'); reset();
+  // F10
+  const D = { health: 'diabetes', meds: 'yes', kg: 45, cm: 145, age: 60 }, big = { kcal: 760, carbs: 118, protein: 26, fats: 20 };
+  is('F10 empty: offered', !!run(big, D), true); K.carbs = { min: 20, max: 100 }; is('F10 over the range: not offered', !!run(big, D), false); is('F10 not for others', !!run(big, { health: 'diabetes', meds: 'no' }), true);
+  is('F10 the model is told', /20 to 100 g/.test(A.plan('meals', { profile: Object.assign({}, BASE, D), ctx: { meal: 'lunch' } }).prompt), true);
+  K.carbs = { min: 20, max: 120 }; const alt = Object.assign({}, big, { swaps: { protein: [], base: [{ food: 'Steamed rice', made_of: 'rice', grams: 150, contains: ['grain'], ...D0 }, { food: 'Jowar roti', made_of: 'jowar', grams: 90, contains: ['grain'], ...D0, deltaCarbs: 10, deltaKcal: 40 }] } });
+  const sw = () => (run(alt, D) || { swaps: { base: [] } }).swaps.base.length; is('F10 a swap past the range is not offered', sw(), 1); reset(); is('F10 the same swap with the slot empty', sw(), 2);
+  // F12
+  const small = Object.assign({}, BASE, { kg: 42, cm: 145, age: 75 }), day0 = A.dayTargets6(small).kcal; K.dayFloor.f = day0 + 200; is('F12 the smallest day', [A.dayTargets6(small).kcal, A.dayTargets6(Object.assign({}, small, { sex: 'm' })).kcal > 0, A.dayTargets6(BASE).kcal === A.dayTargets6(BASE).kcal], [day0 + 200, true, true]); reset();
+  is('F12 empty: as before', A.dayTargets6(small).kcal, day0); const F = (k) => ({ today: { meals: Array(k).fill({ kind: 'skipped' }) } });
+  is('F12 no line while empty', A.skipLine(F(3), Object.assign({}, BASE, M)), ''); K.skips = { after: 2, line: 'EAT' }; is('F12 the line after skipped meals', [1, 2].map(x => A.skipLine(F(x), Object.assign({}, BASE, M))).concat(A.skipLine(F(3), BASE)), ['', 'EAT', '']); reset();
+  // Sheet B: a soaked pulse's minutes, white rice with diabetes
+  const raj = () => { const p = plate({ prepMinutes: 20 }); p.items[0] = Object.assign({}, p.items[0], { food: 'Rajma curry', made_with: 'kidney beans, tomato, oil' }); return p; }; const mins = () => run(raj()).minutes;
+  is('F48 empty: the minutes as given', mins(), 20); K.soakedMin = 33; is('F48 never under the figure', mins(), 33); reset();
+  const pr = (h) => A.plan('meals', { profile: Object.assign({}, BASE, { health: h }), ctx: { meal: 'lunch' } }).prompt, p0 = pr('diabetes'); K.riceDiabetes = 'RICE-RULE.'; is('F50 the rice rule goes to the model with diabetes only', [/RICE-RULE/.test(pr('diabetes')), /RICE-RULE/.test(pr('none'))], [true, false]); reset(); is('F50 empty: the same words as before', pr('diabetes') === p0, true); }
+console.log(bad ? `${bad} of ${n} checks failed` : `every Wave 2 rule of steps B, C and E holds: ${n} checks`); process.exit(bad ? 1 : 0);

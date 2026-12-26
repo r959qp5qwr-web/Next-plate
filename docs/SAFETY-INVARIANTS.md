@@ -128,6 +128,11 @@ How S1-S4 and S9 are held (owner, 15 Nov, option survey: "Declared contents (Rec
 - **The kept page (F74)** holds the public page and its type files, never an answer, a plate or a code. The network is asked first each time, so a rollback reaches a phone at its next opening with signal. Every new plate still comes through the server and its checks.
 - **Kept words (F74)** are only what the person typed, for this tab and this day. A send, a new day and "Remove my data" (in this tab or another) clear them.
 
+**Wave 2 of the release audit, step E (26 Dec; owner, 26 Dec, "Go."; pinned by `wave2.js` and `test/ux/wave1-screens.js agree,signed`).**
+- **The slots that wait for a signature** (`PARAM.clinic`, `PARAM.consent`) are empty, and `wave2.js` fails when one is not. Filling one is a change from the doctor, the dietitian or the owner, and that test changes in the same commit, with the sheet's date.
+- **Fixed answers (F08, F14)** are read after the typed referral and the medicine hold, so they never take the place of either. The typed-word lists are not touched.
+- **The low-sugar step (F02)** uses the readers the referral already has. A text that also reads as a high sugar or another danger sign never gets it.
+
 Every tap that logs or shows a composed state goes through one wrapper (`act()` in the app): the day is checked first (S12), then the composed result (`composedWhy`: figures agree, S5, S6). A static guard in `test/safety/check.js` reads `src/v6/app.js` and fails if a click handler that logs, clears or composes is not wrapped. Kept plates carry the rules they were made under and are dropped at load and render on a mismatch (review state `plate-rules-reload`).
 
 The v5 screens (`hosted/v5/index.min.html`) carry the same core but are not a release target: S10-S12 are tested on the v6 screens only.

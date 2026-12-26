@@ -220,6 +220,7 @@ profileText(p,c),
 t?(p.medsUsual?"- Target for this meal: at least "+Math.max(t.kcal,p.medsUsual)+" kcal, never below, and up to 10 percent above; at least "+t.protein+" g protein. A plate under "+Math.max(t.kcal,p.medsUsual)+" kcal is not shown.":   /* on medicines the floor is a minimum, not a centre: the model's scatter lands above it (at-risk sample, 15 Nov) */
   "- Target for this meal: about "+t.kcal+" kcal and at least "+t.protein+" g protein. The first plate should land within 10 percent of the kcal target."):"- No calorie target set; keep portions moderate for an adult.",
 p.medsUsual?"- They take insulin or sulfonylurea tablets, or are not sure: every plate, with any swap or change, is at least "+p.medsUsual+" kcal (never below; up to 10 percent above), the usual size of this meal. Never only a soup or a salad.":null,
+carbRange(p,c.meal)?"- Carbohydrate for this meal, set by their doctor's rule: "+PARAM.clinic.carbs.min+" to "+PARAM.clinic.carbs.max+" g, with any swap or change. A plate outside it is not shown.":null,
 "- Appetite: "+c.appetite+" of 10.",
 "- Mood: "+lab("mood",c.mood)+". Food today: "+cuisineText(c.cuisine,p)+".",
 homeText(p,file,c),
@@ -1709,6 +1710,7 @@ plan=function(kind,body){
   if(profileRefused(body&&body.profile))return {error:"bad_request"};
   if(profilePartial(body&&body.profile))return {error:"body_partial"};   /* one or two of age, height and weight: the phone asks for the rest and sends nothing (fix-r20, owner 22 Nov); after the referrals, like the line above */
   if((kind==="meals"||kind==="rescue")&&medsTypedHold(body&&body.ctx&&body.ctx.text,p))return {error:"meds_typed"};   /* typed insulin or sugar tablets with a set-up that does not say so: the phone asks to update My food (fix-r21; owner 22 Nov); after the referrals and the refusals above */
+  if(kind==="meals"||kind==="rescue"){var ca=clinicAnswer(body&&body.ctx&&body.ctx.text,p);if(ca)return {reply:ca};}   /* the doctor's fixed answers (F08, F14): none until Sheet A is signed */
   if(kind==="tune"){p.slot=okOpt("meal",body&&body.slot)?body.slot:"";if(!p.slot&&medsUsual(p,"lunch"))return {error:"bad_request"};p.medsUsual=medsUsual(p,p.slot);   /* on medicines a tune names its meal (audit m4) */var cm=checkMeal(body&&body.meal&&typeof body.meal==="object"?keptPlate(body.meal):null,p);if(!cm.meal)return {error:"bad_request"};
     return {prompt:buildTunePrompt(p,cm.meal),schema:SCH.tune,image:false,weight:.25,check:function(d){return checkTune(d,p,cm.meal);}};}
   var c=readCtx(body&&body.ctx,kind);if(!c)return {error:"bad_request"};

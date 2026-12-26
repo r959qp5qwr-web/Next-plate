@@ -239,6 +239,7 @@ function composedWhy(n,base,o){o=o||{};var meal=o.meal||C.meal;
   if(has("diabetes")&&meal!=="snack"&&(n.carbs<base.carbs*0.5||o.grainGone))return "With diabetes the grain stays, at least half of it.";   /* S5 */
   var u=medsUsual(profileOut(),meal)||medsUsual(guardOut(),meal),fl=!!medsUsual(profileOut(),meal);
   if(u&&n.kcal<u&&(fl&&o.plate||n.kcal<base.kcal))return "On insulin or sugar tablets this meal stays at its usual size, about "+u+"\u00A0kcal.";   /* S6; under the stored hold no move or change takes the one ask's answer lower, under the usual size ("Block them"); the answer itself is drawn as planned ("One ask only") */
+  var cr=typeof carbRange==="function"?carbRange(profileOut(),meal):null;if(cr&&o.plate&&carbsOut(n,profileOut(),meal))return "On insulin or sugar tablets this meal has "+cr.min+" to "+cr.max+"\u00A0g of carbohydrate.";   /* F10: off until the doctor signs it */
   return "";}
 /* "Why this plate, today", rebuilt from the plate as it now is (after any swap or change), by the engine's own reasonLine: the figures and the
    grain it names are always the ones on screen (usefulness brief) */
@@ -282,7 +283,8 @@ var SAIDCARD="",SAIDTAB="";
 function sayCard(v,t){var n=$("said"),s=n.textContent||"";if(t){n.textContent=t;SAIDCARD=t;SAIDTAB=v;return;}
   if(!SAIDCARD||SAIDTAB!==v)return;if(s.indexOf(SAIDCARD)===0)n.textContent=s.slice(SAIDCARD.length).trim();SAIDCARD="";SAIDTAB="";}
 function sayErr(v,t){sayCard(v,"");$("said").textContent=(SAIDCARD?SAIDCARD+" ":"")+t;}
-function referHead(e,r){if(r.urgent){e.appendChild(el("h2","urgent",URGENTLINE));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
+function lowStepOf(t){return typeof lowStep==="function"?lowStep(t,profileOut()):"";}
+function referHead(e,r){if(r.urgent){var ls=typeof lowStepOf==="function"?lowStepOf(r.ask):"";e.appendChild(el("h2","urgent",URGENTLINE));if(ls)e.appendChild(el("p","low-step",ls));e.appendChild(el("p",null,r.read||SAFETY));}else e.appendChild(el("h2",null,r.read||SAFETY));}
 /* Every tap that shows a composed state or writes the log goes through act() (safety round 5): the day is checked first (S12), then the
    composed result the tap would make (S5, S6). test/safety/check.js reads app.js and fails if a click handler that logs or clears does not. */
 function act(check,fn,onDay){return function(){var sc=storeCheck();if(sc===false)return;if(sc==="moved"||!STAMP||UI.drawnR!==STAMP.r){refuse(ERRS.moved);render();return;}   /* also when a reader took the store in without drawing the screen again (a sheet, a late reply; safety audit of f6a1c0c, m1) */   /* another tab wrote since this screen was drawn: the tap is not made on what it showed; the screen is drawn again from the store */
@@ -448,9 +450,11 @@ function api(path,body,cb,typed){
   if(tr){cb(200,tr);keepMeds();return;}
   if(sc===false)return;if(sc==="moved"){cb(0,{code:"moved"});return;}
   if(READFAIL){cb(0,{code:"read_fail"});return;}   /* the store this page read cannot be read now: nothing is sent (round 18, M1) */
+  if(typeof consentNeed==="function"&&consentNeed()){cb(0,{code:"agree"});return;}   /* nothing goes out before "I agree" (F33) */
   if(UI.sheet==="food"){cb(0,{code:"sheet"});return;}
   if(typeof kpHeld==="function"&&kpHeld()&&/\/(?:meals|rescue|tune)$/.test(String(path||""))){cb(0,{code:"kp_held"});return;}   /* no plate, dish or swap while that question is open; a meal can still be logged */
   if(medsTypedBody(path,body)){medsHoldOn();cb(0,{code:"meds_typed"});return;}   /* typed insulin or sugar tablets with a set-up that does not say so: plates and Rescue are held and the client is asked to add it in My food (fix-r21; owner 22 Nov); after the referral above, before the body hold */
+  var fixed=tx&&/\/(?:meals|rescue)$/.test(String(path||""))&&typeof clinicAnswer==="function"?clinicAnswer(tx,rp):null;if(fixed){cb(200,fixed);return;}   /* the doctor's fixed answers (F08, F14), the same as the engine's */
   /* the stored hold (round 7, owner 23 Nov "Until updated (Recommended)"): while it is up, plates and Rescue send nothing and answer meds_typed, unless the set-up now says
      insulin, sugar tablets or not sure, or the client typed this ask or dish (typed comes from the ask box or the dish box only; a chip, an example ask, a Try again or a plan
      the page makes itself is not typed), it names no medicine and it passed the net above. That one ask is sent and answered; the hold stays (owner, 23 Nov, "One ask only
@@ -576,7 +580,7 @@ function nextOffer(){var nx=nextOpen();if(nx!=="snack"||!PL)return {meal:nx,low:
 function renderChrome(){
   $("mastdate").textContent=now.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
   var start=new Date(now.getFullYear(),0,0);$("issue").textContent="Issue No. "+Math.floor((now-start)/864e5);
-  $("myfood").hidden=!P.done;$("tabs").hidden=!P.done;
+  var shut=!P.done||typeof consentNeed==="function"&&consentNeed();$("myfood").hidden=shut;$("tabs").hidden=shut;
   if(P.done)$("myfoodtxt").textContent="My food: "+lab("diet",P.diet)+" · "+lab("region",P.region);
   ["plate","build","rescue"].forEach(function(v){var t=$("tab-"+v);if(UI.view===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current");});
 }
@@ -591,6 +595,7 @@ function render(){
   ["setup","plate","build","rescue"].forEach(function(v){$("v-"+v).hidden=true;});
   if(!P.done&&!KEYCODE){$("v-setup").hidden=false;renderNoCode();return;}
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
+  if(typeof consentNeed==="function"&&consentNeed()){var cv=$("v-setup");cv.textContent="";cv.hidden=false;consentCard(cv);return;}   /* set up before the words were there: the words and the yes first, then the plates */
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
   typeOn(tb);
@@ -683,7 +688,7 @@ function bodyQs(host,after){
   var b=el("div","qs act");b.appendChild(el("p","cap","Activity"));tiles(b,"act",function(v){return P.act===v;},function(v){P.act=v;after();});a.appendChild(b);
 }
 /* whether the set-up step on screen can be finished, read live: the render, the button's look and its tap all call this */
-function setupOK(){var s=UI.step;if(s===0)return !!P.diet&&!!P.goal&&!!P.region;
+function setupOK(){var s=UI.step;if(s===0)return !!P.diet&&!!P.goal&&!!P.region&&!(typeof consentNeed==="function"&&consentNeed());
   if(s===1)return !!P.health&&(has("kidney")||has("preg")||!has("diabetes")||!!P.meds);return !bodyNeed();}
 /* WhatsApp and some other apps open links in a browser of their own, and what is kept there is not found again in Chrome or Safari (F70). Before any answer is given, the first step says so and gives the way out.
    "android": an app's own browser on Android; "ios": the same on an iPhone; "ios-maybe": a coach's link on an iPhone in what reads as Safari, which can still be the one inside WhatsApp; "": nothing to say (on Android a link from WhatsApp opens in Chrome itself or shares its storage) */
@@ -699,6 +704,14 @@ function browserCard(host){var k=KEYCODE?inAppKind():"";if(!k)return;var c=el("d
       show=function(){if($("link-text"))return;var i=el("input");i.id="link-text";i.readOnly=true;i.value=myLink();i.setAttribute("aria-label","Your link");c.appendChild(i);i.focus();i.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}if(ok){c.removeChild(i);done();}else say("Hold the link to copy it.");};
     try{navigator.clipboard.writeText(myLink()).then(done,show);}catch(e){show();}});
   r.appendChild(cp);c.appendChild(r);host.appendChild(c);}
+/* "I agree" (F33): asked once on the first step, before any health answer, and again when the words change (PARAM.consent.v). Off while the words are empty. The yes is kept on this phone; "Remove my data" takes it away */
+var OKKEY="np6ok",OKMEM=0;
+function consentNeed(){if(typeof consentOn!=="function"||!consentOn())return false;var o=null;try{o=JSON.parse(localStorage.getItem(OKKEY)||"null");}catch(e){}return !(o&&o.v===PARAM.consent.v)&&OKMEM!==PARAM.consent.v;}
+function consentWords(host){PARAM.consent.words.concat([PARAM.consent.contact]).forEach(function(t){host.appendChild(el("p",null,t));});}
+function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";consentWords(c);
+  x.setAttribute("role","checkbox");x.setAttribute("aria-checked",need?"false":"true");
+  x.addEventListener("click",function(){if(consentNeed()){try{localStorage.setItem(OKKEY,JSON.stringify({v:PARAM.consent.v,at:Date.now()}));}catch(e){OKMEM=PARAM.consent.v;}}else if(!P.done){OKMEM=0;try{localStorage.removeItem(OKKEY);}catch(e){}}render();var y=$("agree");if(y)y.focus({preventScroll:true});});
+  c.appendChild(x);v.appendChild(c);}
 function renderSetup(){
   var v=$("v-setup");v.textContent="";
   var h=el("div","setup-hero"),st=el("div","steps");for(var i=0;i<3;i++)st.appendChild(el("i",UI.step>=i?"on":null));
@@ -708,6 +721,7 @@ function renderSetup(){
   v.appendChild(h);
   if(UI.step===0){var op=el("p","fine","Only on this phone. A new phone or a cleared browser starts again.");op.id="one-phone";v.appendChild(op);}   /* release audit, F57 */
   if(UI.step===0)browserCard(v);
+  if(UI.step===0)consentCard(v);
   function again(){render();}
   if(UI.step===0){goalQs(v,again);foodQs(v,again);}else if(UI.step===1){healthQs(v,again);}else{bodyQs(v,function(soft){if(!soft)again();});}
   var row=el("div","choice-row");row.style.gridTemplateColumns=UI.step?"1fr 2fr":"1fr";
@@ -962,7 +976,8 @@ function renderPlate(){
     v.appendChild(unwellCard("unwell-card",uw.text,function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"yes");},function(){UI.unwell=null;makePlates(uw.text,true,uw.typed?"answer":false,"no");}));return;}
   else if(READFAIL&&!busy&&rf&&rf.status==="refer"&&STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0)v.appendChild(referCard(rf));
   else if(READFAIL)v.appendChild(readFailCard("read-fail"));   /* no plate from this page's memory while the store it read cannot be read (round 18, M1): Your day stays, a tap is held as before */
-  else{var s=slotOf(C.meal),r=curRes(),asked=STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0;
+  else{var sl=typeof skipLine==="function"&&!slotOf(C.meal)?skipLine(FILE,profileOut()):"";if(sl){var sn=el("div","note");sn.id="missed-line";sn.setAttribute("role","note");sn.appendChild(ic("info"));sn.appendChild(el("p",null,sl));v.appendChild(sn);}   /* F12: off until the doctor signs it */
+  var s=slotOf(C.meal),r=curRes(),asked=STORE.shown[C.meal]&&STORE.shown[C.meal].indexOf("ask|")===0;
   var oneAsk=medsHeld()&&!busy&&!!r&&r.once===true&&r.status==="ok";   /* the answer to the one ask the hold lets through ("One ask only"): drawn under the hold card */
   if(oneAsk)v.appendChild(medsCard(false));
   if(medsHeld()&&!busy&&!oneAsk){if(r&&r.status==="refer")v.appendChild(referCard(r));v.appendChild(medsCard(true));if(s&&s.kind==="skipped")v.appendChild(loggedCard(s));}   /* a skipped meal's card, with the low-sugar warning, stays under the hold card (safety audit of a109dd1, O2) */   /* a referral this meal's ask brought is drawn ahead of the hold card (S7; safety audit of 3ee7b41, B1): the hold stays stored */   /* "Hide them (Recommended)", owner 23 Nov */
@@ -1278,7 +1293,7 @@ function logOther(text,unwell,tap){
   api("/api/log",body,function(s,j){UI.lbusy=false;if(j.code==="sheet"){sheetWait(function(){logOther(text,unwell);});return;}
     if(askedFor()!==sent){if(!blocked())logOther(text,unwell);else renderSheet();return;}
     if(s===200&&j.status==="ask_unwell"&&text)UI.lask=text;   /* the one-tap question (round 18) */
-    else if(s===200&&j.status==="ok")UI.lres=j;else if(s===200&&j.status==="refer"){UI.lretry=false;UI.lerr=(j.urgent?URGENTLINE+" ":"")+SAFETY+" Next Plate does not count meals for this.";}   /* S7: a referral shows as one, the line to get help now first */
+    else if(s===200&&j.status==="ok")UI.lres=j;else if(s===200&&j.status==="refer"){UI.lretry=false;var ll=j.urgent&&typeof lowStepOf==="function"?lowStepOf(text):"";UI.lerr=(j.urgent?URGENTLINE+" "+(ll?ll+" ":""):"")+SAFETY+" Next Plate does not count meals for this.";}   /* S7: a referral shows as one, the line to get help now first */
     else if(s===200){UI.lretry=false;UI.lerr="That didn't read as a meal. Name what you ate and how much.";}else{UI.lretry=RETRY(j.code);UI.lerr=errText(j.code,"log");lockOn(j.code);}
     if(UI.lerr)$("said").textContent=UI.lerr;
     if(UI.sheet==="log")renderSheet();},tap===true);
@@ -1325,12 +1340,13 @@ function renderSheet(){
   dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent. A random number made on this phone goes with each request, only to count the plates it asks for in a day."));
   dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, your meals from the last few days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
+  if(typeof consentOn==="function"&&consentOn())consentWords(dq);
   if(!UI.wipe){var wb=btn("btn danger-link","Remove my data from this phone",null,"wipe");wb.addEventListener("click",function(){UI.wipe=true;renderSheet();var x=$("wipe-keep");if(x)x.focus({preventScroll:true});});dq.appendChild(wb);}
   else{var cf=el("div","confirm");cf.setAttribute("role","alertdialog");cf.setAttribute("aria-labelledby","wipe-q");var q=el("p",null,"Remove your answers, your food record and today's plates from this phone? This cannot be undone. The code from your coach's link stays, so the app still opens.");q.id="wipe-q";cf.appendChild(q);
     var kr=el("div","pick-acts"),kp=btn("btn","Keep my data",null,"wipe-keep"),rm=btn("btn danger","Remove my data",null,"wipe-yes");
     kp.addEventListener("click",function(){UI.wipe=false;renderSheet();});
     rm.addEventListener("click",function(){try{var es={e:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:0};   /* a new epoch: every other tab of the page reloads and writes nothing back */
-      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);localStorage.removeItem(KPKEY);localStorage.removeItem("np6id");sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
+      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);localStorage.removeItem(KPKEY);localStorage.removeItem(OKKEY);localStorage.removeItem("np6id");sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
     add(kr,kp,rm);cf.appendChild(kr);dq.appendChild(cf);}
   c.appendChild(dq);sh.appendChild(c);bodyGate();if(UI.wipe)setTimeout(function(){var q=$("wipe-q");if(q)q.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});},40);
 }
