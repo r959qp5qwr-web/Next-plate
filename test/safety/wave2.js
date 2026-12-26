@@ -1,0 +1,80 @@
+// Wave 2 of the release audit fixes (owner, 26 Dec: "Go."), step B, on the built page's np-core, the code the server runs.
+//   F04: what an item is made of (made_with) can hold a plate back, never let one through; a live reply without it is not offered.
+//   F21 to F24: a one-tap change does what its button says, by the plate's own figures; the food it takes off is on the plate and is never a grain.
+//   F28: a swap stays within 15 % of the plate's calories (25 kcal on a small plate).
+// usage: node test/safety/wave2.js [hosted/v6/index.min.html]
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const page = fs.readFileSync(process.argv[2] || path.join(__dirname, '../../hosted/v6/index.min.html'), 'utf8');
+const A = { console }; vm.createContext(A); vm.runInContext(page.split('<script id="np-core">')[1].split('</script>')[0], A);
+const J = x => JSON.parse(JSON.stringify(x)); let n = 0, bad = 0;
+const is = (name, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log(`FAIL ${name}: ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`); } };
+const BASE = { goal: 'hold', focus: 'none', diet: 'nonveg', health: 'none', meds: 'no', region: 's', leave: [], sex: 'f', age: 47, cm: 158, kg: 72, act: 'low', done: true };
+const D0 = { deltaKcal: 0, deltaProtein: 0, deltaCarbs: 0, deltaFats: 0, deltaFiber: 0 };
+const plate = (o) => Object.assign({ title: 'Toor dal with rice', prepMinutes: 30, contains: ['grain', 'root_veg'], items: [
+  { food: 'Toor dal', made_with: 'toor dal, tomato, sunflower oil', grams: 200, group: 'protein', contains: ['plain'] },
+  { food: 'Steamed rice', made_with: 'rice', grams: 150, group: 'carbs', contains: ['grain'] },
+  { food: 'Aloo fry', made_with: 'potato, sunflower oil', grams: 100, group: 'carbs', contains: ['root_veg'] },
+  { food: 'Sliced cucumber', made_with: 'cucumber', grams: 80, group: 'greens', contains: ['plain'] }],
+  grain: { food: 'Steamed rice', made_of: 'rice', grams: 150 }, kcal: 560, protein: 18, carbs: 88, fats: 15, fiber: 12, why: [], planned_around: [], taste: ['tangy', 'fresh'],
+  swaps: { protein: [], base: [] }, alchemy: {} }, o);
+const run = (o, prof, live) => { const pl = A.plan('meals', { profile: Object.assign({}, BASE, prof), ctx: { meal: 'lunch' } });
+  const r = pl.check(J({ status: 'ok', refer_reason: 'none', meals: [plate(o)] }), live ? { live: true } : undefined); return (r.meals || [])[0] || null; };
+const madeOf = (i, v) => { const p = plate(); if (v === undefined) delete p.items[i].made_with; else p.items[i].made_with = v; return { items: p.items }; };
+
+// ---------- F04 ----------
+is('F04 the plate is offered as it stands', !!run({}, {}, true), true);
+for (const [prof, made, name] of [[{ leave: ['nut'] }, 'toor dal, groundnut oil, peanut', 'nuts'], [{ leave: ['dairy'] }, 'toor dal, ghee', 'dairy'], [{ leave: ['wheat'] }, 'toor dal, wheat flour', 'wheat'], [{ leave: ['soya'] }, 'toor dal, soy sauce', 'soya'],
+  [{ diet: 'vegan' }, 'toor dal, curd', 'vegan'], [{ diet: 'veg' }, 'toor dal, chicken stock', 'vegetarian'], [{ diet: 'jain' }, 'toor dal, onion, garlic', 'Jain'], [{ health: 'diabetes' }, 'toor dal, jaggery', 'sweet with diabetes']]) {
+  const base = prof.diet === 'jain' ? (o) => { const p = plate(o); p.items = p.items.filter(i => i.food !== 'Aloo fry'); p.contains = ['grain']; return p; } : (o) => plate(o);
+  is(`F04 ${name}: the plate without it is offered`, !!run(base({}), prof, true), true);
+  is(`F04 ${name}: named only in what the dal is made of, the plate is held`, !!run(base(madeOf(0, made)), prof, true), false); }
+is('F04 a client who leaves nothing out still gets it', !!run(madeOf(0, 'toor dal, ghee, peanut'), {}, true), true);
+is('F04 a supplement in the list holds the plate', !!run(madeOf(0, 'toor dal, protein powder'), {}, true), false);
+is('F04 a clean list does not excuse the name', !!run({ items: [{ food: 'Paneer curry', made_with: 'tomato', grams: 150, group: 'protein', contains: ['plain'] }].concat(plate().items.slice(1)) }, { leave: ['dairy'] }, true), false);
+is('F04 a clean list does not excuse the tag', !!run({ items: [{ food: 'White curry', made_with: 'tomato', grams: 150, group: 'protein', contains: ['dairy'] }].concat(plate().items.slice(1)) }, { leave: ['dairy'] }, true), false);
+for (const [v, what] of [['', 'empty'], [' ', 'blank'], [7, 'a number'], [undefined, 'missing'], ['x'.repeat(300), 'too long']]) is(`F04 a live reply with a list that is ${what} is not offered`, !!run(madeOf(1, v), {}, true), false);
+is('F04 an older recorded reply with no list is read as before', !!run(madeOf(1, undefined), {}), true);
+is('F04 the list is not in the plate that is shown', /made_with|sunflower/.test(JSON.stringify(run({}, {}, true))), false);
+
+// ---------- F21 to F24 ----------
+const tap = (k, x, prof, o) => { const m = run(Object.assign({}, o, { alchemy: { [k]: Object.assign({ minutes: 30, grain_grams_after: 150, add_item: '', add_grams: 0, cut_item: '', cut_grams_after: 0, contains: ['plain'] }, D0, x) } }), prof); return m && m.alchemy[k] || null; };
+const T = (name, want, ...a) => is(name, !!tap(...a), want);
+const egg = { add_item: 'Boiled egg', add_grams: 100, contains: ['egg'] }, trimAloo = { cut_item: 'Aloo fry', cut_grams_after: 0 };
+T('F21 protein: 12 g more, the aloo off, calories near', true, 'protein', { ...egg, ...trimAloo, deltaKcal: 10, deltaProtein: 11, deltaCarbs: -18, deltaFats: 4, deltaFiber: -2 });
+T('F21 protein: only 5 g more', false, 'protein', { ...egg, deltaKcal: 60, deltaProtein: 5, deltaCarbs: 0, deltaFats: 4 });
+T('F21 protein: calories 160 up', false, 'protein', { ...egg, deltaKcal: 160, deltaProtein: 14, deltaCarbs: 2, deltaFats: 11 });
+T('F21 protein: no food changed', false, 'protein', { deltaKcal: 40, deltaProtein: 10 });
+T('F22 glucose: less rice, more greens', true, 'glucose', { grain_grams_after: 110, add_item: 'Steamed beans', add_grams: 80, deltaKcal: -30, deltaProtein: 2, deltaCarbs: -10, deltaFiber: 3 });
+T('F22 glucose: carbohydrate unchanged', false, 'glucose', { add_item: 'Steamed beans', add_grams: 80, deltaKcal: 20, deltaProtein: 2, deltaCarbs: 4, deltaFiber: 3 });
+T('F22 glucose: less carbohydrate but far less fibre and protein, so the rise is no lower', false, 'glucose', { ...trimAloo, deltaKcal: -60, deltaProtein: -8, deltaCarbs: -5, deltaFiber: -9 });
+T('F23 express: a slow item off, a quick one on, 10 minutes', true, 'express', { cut_item: 'Toor dal', cut_grams_after: 0, add_item: 'Plain curd', add_grams: 150, contains: ['dairy'], minutes: 10, deltaKcal: -60, deltaProtein: -4, deltaCarbs: -10, deltaFats: 0 });
+T('F23 express: 20 minutes', false, 'express', { ...trimAloo, minutes: 20, deltaKcal: -120, deltaCarbs: -18, deltaFats: -5 });
+T('F23 express: 10 minutes with nothing changed', false, 'express', { minutes: 10 });
+T('F23 express: a plate that takes 12 minutes has no such button', false, 'express', { ...trimAloo, minutes: 5, deltaKcal: -120, deltaCarbs: -18, deltaFats: -5 }, {}, { prepMinutes: 12 });
+T('F24 gut: the fried side off', true, 'gut', { ...trimAloo, deltaKcal: -120, deltaCarbs: -18, deltaFats: -5 });
+T('F24 gut: plain curd on, no more fat', true, 'gut', { add_item: 'Plain curd', add_grams: 80, contains: ['dairy'], deltaKcal: 30, deltaProtein: 3, deltaCarbs: 4 });
+T('F24 gut: a pickle on', false, 'gut', { ...trimAloo, add_item: 'Mango pickle', add_grams: 10, contains: ['salty_side'], deltaKcal: -100, deltaCarbs: -18, deltaFats: -3 });
+T('F24 gut: more fat', false, 'gut', { ...trimAloo, add_item: 'Plain curd', add_grams: 80, contains: ['dairy'], deltaKcal: 10, deltaProtein: 3, deltaCarbs: -10, deltaFats: 5 });
+T('F24 gut: boiled egg only', false, 'gut', { ...egg, deltaKcal: 0 });
+T('food only added cannot lower the calories', false, 'gut', { add_item: 'Plain curd', add_grams: 80, contains: ['dairy'], deltaKcal: -40, deltaCarbs: -10 });
+T('food only taken off cannot raise the calories', false, 'gut', { ...trimAloo, deltaKcal: 40, deltaCarbs: 10 });
+const gut = (c, p, o) => ['gut', Object.assign({ deltaKcal: -60, deltaCarbs: -11, deltaFats: -2 }, c), p, o];
+T('the food taken off is trimmed, not gone', true, ...gut({ cut_item: 'Aloo fry', cut_grams_after: 40 }));
+is('the plate carries the food and its new grams', (x => x && [x.cutItem, x.cutAfter])(tap(...gut({ cut_item: 'aloo fry', cut_grams_after: 40 }))), ['Aloo fry', 40]);
+is('the note says it', /Aloo fry goes to 40 g/.test((tap(...gut({ cut_item: 'Aloo fry', cut_grams_after: 40 })) || {}).note), true);
+is('the note says when it is off', /Aloo fry is left out/.test((tap('gut', { ...trimAloo, deltaKcal: -120, deltaCarbs: -18, deltaFats: -5 }) || {}).note), true);
+T('a food that is not on the plate', false, ...gut({ cut_item: 'Fried papad' }));
+T('more grams than the plate has', false, ...gut({ cut_item: 'Aloo fry', cut_grams_after: 120 }));
+T('grams that are not a number', false, ...gut({ cut_item: 'Aloo fry', cut_grams_after: 'half' }));
+for (const h of ['none', 'diabetes']) { T(`the grain is never the food taken off (${h})`, false, ...gut({ cut_item: 'Steamed rice', cut_grams_after: 0 }, { health: h })); T(`nor trimmed that way (${h})`, false, ...gut({ cut_item: 'Steamed rice', cut_grams_after: 100 }, { health: h })); }
+const two = plate().items.concat([{ food: 'Wheat roti', made_with: 'wheat flour', grams: 40, group: 'carbs', contains: ['wheat', 'grain'] }]);
+T('nor a second grain on the plate', false, ...gut({ cut_item: 'Wheat roti', cut_grams_after: 0 }, {}, { items: two, contains: ['grain', 'wheat', 'root_veg'] }));
+T('nor when a plate would keep fewer than three foods', false, ...gut({ ...trimAloo }, {}, { items: plate().items.slice(0, 3) }));
+
+// ---------- F28 ----------
+const sw = (dk, o) => { const m = run(Object.assign({ swaps: { protein: [Object.assign({ food: 'Chana dal', grams: 180, contains: ['plain'] }, D0, { deltaKcal: dk, deltaCarbs: Math.round(dk / 4) })], base: [] } }, o), {}); return m ? m.swaps.protein.length : -1; };
+for (const [dk, want] of [[0, 1], [84, 1], [-84, 1], [85, 0], [-85, 0], [200, 0]]) is(`F28 a swap ${dk} kcal away on a 560 kcal plate`, sw(dk), want);
+const small = { kcal: 120, protein: 6, carbs: 18, fats: 3, fiber: 3 };
+for (const [dk, want] of [[25, 1], [26, 0]]) is(`F28 a swap ${dk} kcal away on a 120 kcal plate`, sw(dk, small), want);
+
+console.log(bad ? `${bad} of ${n} checks failed` : `every Wave 2 step B rule holds: ${n} checks`); process.exit(bad ? 1 : 0);

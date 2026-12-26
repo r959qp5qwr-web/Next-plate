@@ -1,7 +1,9 @@
 // Stand-in for Google's API on localhost: returns the fixture in Gemini's response shape, after a short delay.
 const fx = require("./fixture.js"), fxMenu = require("../v6/fixture-menu.js");
 let calls = 0;
-const KEEP = new Set(["made_of", "grain_made_of"]), NAMEK = new Set(["food", "add_item", "as_written"]), ENUMK = new Set(["status", "refer_reason", "group", "kind", "reason"]);
+const KEEP = new Set(["made_of", "grain_made_of"]), NAMEK = new Set(["food", "add_item", "cut_item", "as_written"]), ENUMK = new Set(["status", "refer_reason", "group", "kind", "reason"]);
+// every item says what it is made of (made_with, 26 Dec): the stand-in gives the item's own name
+const withMade = (w: any) => w && Array.isArray(w.meals) ? { ...w, meals: w.meals.map((m: any) => m && Array.isArray(m.items) ? { ...m, items: m.items.map((i: any) => i && !("made_with" in i) ? { ...i, made_with: String(i.food) } : i) } : m) } : w;
 function plant(v: any, sch: any, key: string): any {
   if (Array.isArray(v)) return v.map(x => plant(x, sch && sch.items, key));
   if (v && typeof v === "object") { const o: any = {}; for (const k of Object.keys(v)) o[k] = plant(v[k], sch && sch.properties && sch.properties[k], k); return o; }
@@ -36,6 +38,7 @@ Bun.serve({ port: Number(Bun.env.MOCK_PORT || 8787), async fetch(req) {
   // string the model returns is replaced. Name fields get the name Qvxname; every other string gets a sentence with the token Zqxjvoq, which
   // must never reach the screen or the logged record. made_of and grain_made_of are kept so the plate can pass and the screen has something
   // to show (np-core walks those fields one by one in test/safety/check.js).
+  which = withMade(which);
   if (/zqxplant|Qvxname/.test(text)) which = plant(which, b.generationConfig?.responseSchema, "");
   if (!b.generationConfig?.responseSchema || b.generationConfig.responseMimeType !== "application/json") return new Response("no schema", { status: 400 });
   if (Bun.env.SAVE_PROMPTS) await Bun.write(`/tmp/last-prompt-${isMenu ? "menu" : /THE DISH/.test(text) ? "rescue" : "meals"}.txt`, text);

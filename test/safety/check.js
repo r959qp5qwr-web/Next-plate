@@ -8,6 +8,9 @@ const fs = require('fs'), path = require('path');
 const page = fs.readFileSync(process.argv[2] || 'hosted/v6/index.html', 'utf8');
 const open = '<script id="np-core">', a = page.indexOf(open) + open.length;
 (0, eval)(page.slice(a, page.indexOf('</script>', a)));
+// The two Wave 2 filters on one-tap changes and swaps (changeHonest, swapNear: a change does what its button says, a swap stays near the plate's calories) are off here,
+// so every older rule has to hold with nothing in front of it. They are tested, switched on, in test/safety/wave2.js.
+changeHonest = () => true; swapNear = () => true;
 // no regular expression in np-core looks behind: Safari before 16.4 (iOS 15 phones) rejects (?<! and (?<=, and the whole script would not run
 const LOOKBEHIND = /\(\?<[!=]/.test(page.slice(a, page.indexOf('</script>', a)));
 // helpers an older page lacks, so its guards report FAIL instead of throwing
@@ -850,7 +853,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
   // the app (src/v6/app.js, or NP_APP): every tap state on this plate, with the colliding swaps handed to it as a kept plate from an older build
   const app = fs.readFileSync(process.env.NP_APP || path.join(__dirname, '../../src/v6/app.js'), 'utf8');
   const grab = (name) => { const i = app.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = app.indexOf('{', i); for (; j < app.length; j++) { if (app[j] === '{') d++; else if (app[j] === '}') { d--; if (!d) break; } } return app.slice(i, j + 1); };
-  const src = ['has', 'profileOut', 'guardOut', 'viewOf', 'swapAt', 'composedWhy', 'plateWhy'].map(grab);   // guardOut: round 10 ("Block them"; no hold stored here)
+  const src = ['has', 'profileOut', 'guardOut', 'viewOf', 'addedGroup', 'swapAt', 'composedWhy', 'plateWhy'].map(grab);   // guardOut: round 10 ("Block them"; no hold stored here)
   const A = safe(() => new Function('P', 'C', 'UI', src.join('\n') + '\nreturn {viewOf, plateWhy};'), null);
   add('S10 app functions found', !!A && src.every(Boolean), 'viewOf, swapAt, composedWhy or plateWhy was not found in app.js');
   const sum = (b, ds) => { const n = { kcal: b.kcal, protein: b.protein, carbs: b.carbs, fats: b.fats }; ds.forEach(d => { n.kcal += d.deltaKcal; n.protein += d.deltaProtein; n.carbs += d.deltaCarbs; n.fats += d.deltaFats; }); return n; };
@@ -981,13 +984,13 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
     // the tap checks and the render-time clears, read from the source: the one-tap and the swap handlers run plateWhy on the composed plate and
     // put the state back before refusing; the Plate and Rescue renders clear a tap state that no longer holds
     { const hero = grab('heroCard'), rp = grab('renderPlate'), rr = grab('renderRescue0');
-      add('m6 app: the one-tap handler refuses a composed plate that fails, and puts the state back', /var why=plateWhy\(m\);if\(why\)\{UI\.alc=snap\.alc;UI\.swb=snap\.swb;refuse\(why\);/.test(hero), 'not found in heroCard');
+      add('m6 app: the one-tap handler refuses a composed plate that fails, and puts the state back', /var why=plateWhy\(m\);if\(why\)\{UI\.alc=snap\.alc;UI\.swb=snap\.swb;UI\.swp=snap\.swp;refuse\(why\);/.test(hero), 'not found in heroCard');
       add('m6 app: the swap handler refuses a composed plate that fails, and puts the state back', /var why=plateWhy\(m\);if\(why\)\{UI\.alc=snap\.alc;UI\[x\[2\]\]=snap\.v;refuse\(why\);/.test(hero), 'not found in heroCard');
       add('m6 app: the Plate render clears a tap state that no longer holds', /var m=curMeal\(\);if\(plateWhy\(m\)\)\{UI\.alc=\{\};UI\.swp=0;UI\.swb=0;\}var vw=viewOf\(m\);/.test(rp), 'not found in renderPlate');
       add('m6 app: the Rescue render clears ticks that no longer hold', /if\(rescueWhy\(r,UI\.rmoves\)\)UI\.rmoves=\{\};/.test(rr), 'not found in renderRescue0'); }
     // the figure rule in the app (fix-r15): a composed figure is the plate's plus what is on it, never floored at 0; a figure under 0 is refused;
     // the Rescue figures shown and logged are the checked ones (no floor). A plate kept from an older build can carry such a swap.
-    { const vf = run(['viewOf', 'swapAt'], { UI: { swp: 1, swb: 0, alc: {} }, ALCH, sameName }, 'viewOf');
+    { const vf = run(['viewOf', 'addedGroup', 'swapAt'], { UI: { swp: 1, swb: 0, alc: {} }, ALCH, sameName }, 'viewOf');
       const m = { title: 'Moong dal with jowar roti', kcal: 300, protein: 20, carbs: 40, fats: 3, fiber: 5, minutes: 10, items: [{ food: 'Moong dal', grams: 150, group: 'protein' }, { food: 'Jowar roti', grams: 60, group: 'carbs' }], grain: { food: 'Jowar roti', grams: 60 },
         swaps: { protein: [{ food: 'Moong dal', grams: 150, ...z }, { food: 'Tofu bhurji', grams: 100, deltaKcal: -40, deltaProtein: 0, deltaCarbs: -4, deltaFats: -6, deltaFiber: 0 }], base: [] }, alchemy: {} };
       const v = vf && safe(() => vf(m), null); add('figure rule app: viewOf does not floor a composed figure at 0', !!v && v.n.fats === -3, v ? JSON.stringify(v.n) : 'viewOf not found');

@@ -6,6 +6,9 @@ const fs = require('fs');
 const page = fs.readFileSync(process.argv[2] || 'hosted/v6/index.html', 'utf8');
 const open = '<script id="np-core">', a = page.indexOf(open) + open.length;
 (0, eval)(page.slice(a, page.indexOf('</script>', a)));
+// The two Wave 2 filters on one-tap changes and swaps (changeHonest, swapNear: a change does what its button says, a swap stays near the plate's calories) are off here,
+// so every older rule has to hold with nothing in front of it. They are tested, switched on, in test/safety/wave2.js.
+changeHonest = () => true; swapNear = () => true;
 const fx = require('../v5/fixture.js');
 // This suite tests rule 3 and the word rules. Declared contents (D1) and refer_reason (S7) are tested in test/safety/check.js; here a case
 // written without them reaches the checks it was written for, as if the model had declared them. A case that declares them is checked as given.

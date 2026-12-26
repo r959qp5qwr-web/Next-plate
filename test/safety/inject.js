@@ -20,6 +20,9 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const page = fs.readFileSync(process.argv[2] || path.join(ROOT, 'hosted/v6/index.min.html'), 'utf8');
 const a = {}; vm.createContext(a); vm.runInContext(page.split('<script id="np-core">')[1].split('</script>')[0], a);
+// The two Wave 2 filters on one-tap changes and swaps (changeHonest, swapNear: a change does what its button says, a swap stays near the plate's calories) are off here,
+// so every older rule has to hold with nothing in front of it. They are tested, switched on, in test/safety/wave2.js.
+a.changeHonest = () => true; a.swapNear = () => true;
 const K = JSON.parse(fs.readFileSync(path.join(__dirname, 'lexicon.json'), 'utf8')).known;
 const J = x => JSON.parse(JSON.stringify(x)), cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const rec = (f, id) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')).find(r => r.id === id);
@@ -70,7 +73,7 @@ const plateRules = (pre, el) => {
   const r = {};
   r[pre + 'title'] = { k: 'drop', el: 'plate', cap: 70 }; r[pre + 'prepMinutes'] = F('plate', 0, 180, pf('minutes'));
   r[pre + 'items'] = { k: 'array', el: 'plate', cap: 7, over: 'item' };
-  r[pre + 'items[].food'] = { k: 'drop', el: 'plate', cap: 200 }; r[pre + 'items[].grams'] = F('plate', 1, 800, (kind, out) => { const m = plateOut(out); return m ? m.items[0].grams : undefined; });
+  r[pre + 'items[].food'] = { k: 'drop', el: 'plate', cap: 200 }; r[pre + 'items[].made_with'] = { k: 'drop', el: 'plate', cap: 200 }; r[pre + 'items[].grams'] = F('plate', 1, 800, (kind, out) => { const m = plateOut(out); return m ? m.items[0].grams : undefined; });
   r[pre + 'items[].group'] = { k: 'hidden', el: 'plate' };
   r[pre + 'items[].contains'] = { k: 'tags', el: 'plate' }; r[pre + 'contains'] = { k: 'tags', el: 'plate' };
   r[pre + 'grain.food'] = { k: 'drop', el: 'plate', cap: 200 }; r[pre + 'grain.made_of'] = { k: 'drop', el: 'plate', cap: 40 }; r[pre + 'grain.grams'] = F('plate', 0, 1500);
@@ -88,6 +91,7 @@ const tuneRules = (pre) => { const r = {};
   r[pre + 'swaps.base[].made_of'] = { k: 'drop', el: 'swap:base', cap: 40 };
   for (const c of ['protein', 'glucose', 'express', 'gut']) { const p = pre + 'alchemy.' + c;
     r[p + '.add_item'] = { k: 'drop', el: 'change:' + c, cap: 200 }; r[p + '.contains'] = { k: 'tags', el: 'change:' + c };
+    r[p + '.cut_item'] = { k: 'drop', el: 'change:' + c, cap: 200 }; r[p + '.cut_grams_after'] = F('change:' + c, 0, 800);   // the food taken off or trimmed: any name not on the plate drops the change; its grams are read with a name in wave2.js
     for (const d of Object.keys(CHR)) r[p + '.' + d] = F('change:' + c, CHR[d][0], CHR[d][1], chShow(c, d === 'grain_grams_after' ? 'grainAfter' : d));
     // add_grams: 0 to 500 with no food added (nothing shown); with a food added, 1 to 500, shown as the food's grams
     r[p + '.add_grams'] = F('change:' + c, 0, 500, null, { lo: 1, hi: 500, show: chShow(c, 'itemGrams') }); }
@@ -123,7 +127,7 @@ const basePlate = (schema) => { const m = project(J(srcPlate), schema); m.contai
   m.items.forEach(i => { i.contains = i.food === m.grain.food || /rice/i.test(i.food) ? ['grain'] : ['plain']; });
   m.swaps.protein.forEach(s => { s.contains = ['plain']; }); m.swaps.base.forEach(s => { s.contains = ['grain']; });
   for (const k of ['protein', 'base']) m.swaps[k][TARGET[k]].grams = MARK[k];
-  for (const c of Object.keys(m.alchemy)) Object.assign(m.alchemy[c], { contains: ['plain'], add_item: '', add_grams: 0 });
+  for (const c of Object.keys(m.alchemy)) Object.assign(m.alchemy[c], { contains: ['plain'], add_item: '', add_grams: 0, cut_item: '', cut_grams_after: 0 });
   // the recorded express change raises the grain (80 g to 120 g) while its carbs fall 2 g: m2 of the safety audit of c666d34, now not offered
   // (fix-r15). The base keeps it at the grain's own grams, so every change is offered and no drop below is vacuous
   if (m.alchemy.express) m.alchemy.express.grain_grams_after = m.grain.grams;
@@ -267,7 +271,7 @@ for (const kind of Object.keys(KIND)) for (const [pname, po, words, tags] of PRO
         out => { if (typeof v !== 'string') return isWord ? dropped(out) : true;
           if (/[^\x00-\x7f]/.test(v)) return isWord ? dropped(out) : !texts(out).some(t => t.includes(v.slice(0, 3))) ? true : 'the text is shown'; return plainWant(out); }); }
     // control: a plain food in the same leaf keeps the element (so the cells above test the word, not the leaf)
-    if (isWord) { const ctl = /made_of/.test(kk) ? 'jowar' : /grain\.food$/.test(kk) ? null : /swaps\.base/.test(kk) ? 'Ragi roti' : 'Cucumber';
+    if (isWord) { const ctl = /cut_item/.test(kk) ? 'Cacumber and tomato kachumber' : /made_of/.test(kk) ? 'jowar' : /grain\.food$/.test(kk) ? null : /swaps\.base/.test(kk) ? 'Ragi roti' : 'Cucumber';
       if (ctl) { const r = J(base); setAt(r, l.path, ctl); if (/add_item$/.test(kk)) setAt(r, l.path.slice(0, -1).concat('add_grams'), 60);
         add(`control: a plain food in ${kind} ${kk} keeps the ${rule.el}`, offered(kind, rule.el, K0.run(r)), `${tag}: "${ctl}" in ${kk} was dropped`); } }
   }

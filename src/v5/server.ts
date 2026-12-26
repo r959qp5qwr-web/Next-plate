@@ -184,7 +184,7 @@ async function handle(kind: string, req: Request, ip: string) {
     if (!isEval && ledger.day === day && !req.signal.aborted) { add(net, -w); if (phone) add(phone, -w); if (r.free) ledger.asks = Math.max(0, ledger.asks - w); }
     return json(r.status, { code: r.code });
   }
-  const out = pl.check(r.data);
+  const out = pl.check(r.data, { live: true });
   console.log(kind, out.status, out.meals ? out.meals.length : "", JSON.stringify(out.dropped || {}), Date.now() - t0, "ms");
   return json(200, isEval ? { ...out, raw: r.data, prompt: pl.prompt, ms: Date.now() - t0 } : out);
 }

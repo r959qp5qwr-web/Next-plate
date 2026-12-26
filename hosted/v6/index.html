@@ -2163,6 +2163,10 @@ function checkMeal(m,p){
   var items=mi.map(function(it){
     var rf=modelText(it&&it.food,200);return {food:rf&&!BANRX.test(rf)?showName(rf):"",rawFood:rf||"",grams:fig(it&&it.grams,1,800),group:GROUPS.indexOf(it&&it.group)>=0?it.group:"other",raw:it&&it.contains};
   });
+  /* what each item is made of (release audit, F04): the raw ingredients in plain words, read whole by the food rules and never shown. It can only hold a plate back:
+     no ingredient list excuses a name or a tag. Older recorded replies have no such field; the server refuses a live reply without it (checkReply6) */
+  var madeBad=false,made=mi.map(function(it){if(!it||typeof it!=="object"||!("made_with" in it))return "";var w=modelText(it.made_with,200);if(w==null||w.trim().length<2)madeBad=true;return w||"";}).join(" ; ").replace(/,/g," ; ");
+  if(madeBad)return {drop:"shape"};
   /* every item is a model name: it has the name shape, grams and its own tags, or the whole plate is dropped, so the figures always match
      the items shown (S8, S10; safety round 5) */
   if(items.some(function(it){return !it.grams||!it.food;}))return {drop:"shape"};
@@ -2178,10 +2182,10 @@ function checkMeal(m,p){
   /* the grain item is a thalipeeth or muthia with no flour in its name, and the reply says what it is made of: one millet alone, with no wheat tag (a wheat tag dropped the plate above). It is read under that name (F51) */
   if(rawGF&&/^(?:bajra|jowar|jwari|makki|maize|ragi|nachni|rajgira|kuttu|singhara)(?: (?:millet|flour|atta))?$/i.test(rawGM.trim())&&/\b(?:thalipeeth|muthia|muthiya|dhebra)$/i.test(rawGF)&&!/\b(?:bajra|jowar|jwari|makki|maize|ragi|nachni|rajgira|kuttu|singhara) \S+$/i.test(rawGF))
     all=all.split(rawGF).join(rawGF.replace(/(\S+)$/,rawGM.trim().split(" ")[0]+" $1"));   /* what the grain is made of counts (S1), read whole (fix-r14) */
-  if(crosses(all,p))return {drop:"diet"};
-  if(supp(all))return {drop:"supplement"};
+  if(crosses(all,p)||crosses(made,p))return {drop:"diet"};
+  if(supp(all)||supp(made))return {drop:"supplement"};
   var title=engineTitle(items),sub=engineSub(items);
-  var dg=declaredGrain(m.grain,items);items.forEach(function(it){delete it.rawFood;});   /* the grain is identified on the raw names */
+  var dg=declaredGrain(m.grain,items),rawNames=items.map(function(i){return i.rawFood||"";});items.forEach(function(it){delete it.rawFood;});   /* the grain is identified on the raw names */
   if(p.health==="diabetes"&&p.slot!=="snack"&&!dg)return {drop:"diabetes-grain"};   /* rule 3: a declared grain item, made of a true grain, on the plate, 30 g or more */
   var n={kcal:fig(m.kcal,40,2500),protein:fig(m.protein,0,250),carbs:fig(m.carbs,0,400),fats:fig(m.fats,0,200),fiber:fig(m.fiber,0,80)};
   if(n.kcal==null||n.protein==null||n.carbs==null||n.fats==null||n.fiber==null)return {drop:"numbers"};
@@ -2198,6 +2202,8 @@ function checkMeal(m,p){
     /* (fix-r15; safety audit of c666d34, B1) a swap's grams and deltas as written, or the swap is not offered: a delta past its range is
        dropped, never cut, so the S6 line below reads the model's own figure; the plate after the swap stays inside a plate's ranges */
     .filter(function(s){return s.grams!=null&&s.deltaKcal!=null&&s.deltaProtein!=null&&s.deltaCarbs!=null&&s.deltaFats!=null&&s.deltaFiber!=null&&plateIn(addN(n,s));})
+    /* a swap stays near the plate's own calories: within 15 %, or 25 kcal on a small plate (release audit, F28; the same two figures as EGAP) */
+    .filter(function(s){return swapNear(s,n);})
     .filter(function(s){return !!s.food&&!contentsBad(s.raw,s.food,p)&&!crosses(s.rawFood+" ; "+s.rawMade,p)&&!supp(s.rawFood+" ; "+s.rawMade)&&!(low&&n.kcal+s.deltaKcal<low)&&
       /* rule 3: with diabetes a base swap is a whole grain or millet, so no tap takes the grain off the plate */
       !(kind==="base"&&p.health==="diabetes"&&p.slot!=="snack"&&!(isGrainMaterial(s.rawMade)&&isGrain(s.rawFood)&&s.grams>=30))&&
@@ -2220,6 +2226,12 @@ function checkMeal(m,p){
     if(!mi.ok||!ga.ok||x.deltaKcal==null||x.deltaProtein==null||x.deltaCarbs==null||x.deltaFats==null||x.deltaFiber==null||!plateIn(addN(n,x)))return;
     var raw=String(a.titleSuffix||"")+". "+String(a.note||""),after=ga.v,rawItem=modelText(a.add_item,200),item=rawItem&&!BANRX.test(rawItem)?showName(rawItem,{max:40}):"",ag=figOpt(a,"add_grams",0,500),ig=item?fig(a.add_grams,1,500):null;
     if(rawItem==null||(rawItem&&!item)||(item&&!ig)||!ag.ok)return;   /* an item over its cap or not readable text: the change is not offered (fix-r14) */
+    /* the food a change takes off or trims (release audit, F21 to F24): one item on this plate, by its own name, with fewer grams left. Never a grain, for any client:
+       grain moves only through grain_grams_after, with its own checks (S5, S10). A name that is not on the plate, or is there twice, and the change is not offered */
+    var rawCut=modelText(a.cut_item,200),ca=figOpt(a,"cut_grams_after",0,800),cut=null;if(rawCut==null||!ca.ok)return;
+    if(rawCut.trim()){var ch=items.filter(function(i,ix){return sameName(i.food,rawCut)||sameName(rawNames[ix],rawCut);});if(ch.length!==1||ca.v==null||ca.v>=ch[0].grams)return;cut=ch[0];
+      if(dg&&sameName(cut.food,dg.food)||isGrain(cut.food)||cut.contains.indexOf("grain")>=0||cut.contains.indexOf("wheat")>=0)return;
+      if(ca.v===0&&items.length-1+(item?1:0)<3)return;}
     if(contentsBad(a.contains,item||raw,p)||crosses(raw+" ; "+rawItem,p)||supp(raw+" ; "+rawItem))return;
     if(low&&n.kcal+x.deltaKcal<low)return;   /* S6: a change that takes the plate under the usual size on medicine */
     x.contains=tagList(a.contains);
@@ -2240,6 +2252,8 @@ function checkMeal(m,p){
     if(dg&&after!=null&&after!==dg.grams&&(after>dg.grams?x.deltaCarbs<0:x.deltaCarbs>0))return;
     if(dg&&after!=null&&after!==dg.grams)x.grainAfter=after;   /* the grain grams after the change travel with it, so the serving list can show them (screen review B2) */
     if(item){x.item=item;x.itemGrams=ig;}
+    if(cut){x.cutItem=cut.food;x.cutAfter=ca.v;}
+    if(!changeHonest(k,x,n,pM.v,low,dg))return;
     x.note=changeNote(k,x,dg);
     al[k]=x;});
   pruneCombos(n,swaps,al);   /* figures agree on every combination (A2) */
@@ -2253,9 +2267,26 @@ function engineTitle(items){var pr=items.filter(function(i){return i.group==="pr
    "and ... and" (Critic round 38, finding 7) */
 function engineSub(items){var f=items.map(function(i){return i.food.toLowerCase();});f[0]=items[0].food;if(f.length<2)return f[0];
   return f.slice(0,-1).join(", ")+(/\band\b/.test(f[f.length-1])?", ":" and ")+f[f.length-1];}
+/* a one-tap change does what its button says, by the plate's own figures, or it is not offered (release audit, F21 to F24; owner, 26 Dec, "Go."):
+   something on the plate changes; food only added cannot lower the calories, and food only taken off cannot raise them;
+   protein: 8 g more or better, with the calories near the plate's own (15 % up plus 15 kcal, 15 % down);
+   glucose: less carbohydrate, and the engine's own sugar-rise figure goes down;
+   express: 12 minutes or less, at least 5 faster than the plate, with a food changed; a plate that is already that quick has no such button;
+   gut: something hard on the stomach comes off or down, or a soft side comes on with no more fat; what is added is not itself a hard one. */
+var HARDGUT=/\b(?:raw|pakora|pakoda|bhajia|fried|crispy|chilli|chili|mirchi|schezwan|masala|pickle|achar|cabbage|gobhi|cauliflower|broccoli|radish|mooli|capsicum|rajma|chole|chickpea|chickpeas)\b/i,
+  SOFTGUT=/\b(?:curd|dahi|chaas|buttermilk|majjige|taak|lauki|dudhi|bottle gourd|ridge gourd|ash gourd|khichdi)\b/i;
+function swapNear(s,n){return Math.abs(s.deltaKcal)<=Math.max(Math.round(n.kcal*EGAP),EGAPK);}
+function changeHonest(k,x,n,minutes,low,dg){var k2=n.kcal+x.deltaKcal,grain=x.grainAfter!=null,less=!!x.cutItem||grain&&dg&&x.grainAfter<dg.grams,more=!!x.item||grain&&dg&&x.grainAfter>dg.grams;
+  if(!less&&!more)return false;if(!less&&x.deltaKcal<0||!more&&x.deltaKcal>0)return false;
+  if(k==="protein")return x.deltaProtein>=8&&k2<=Math.round(n.kcal*1.15)+15&&k2>=Math.max(low,Math.round(n.kcal*.85));
+  if(k==="glucose")return (x.deltaCarbs<=-5||x.deltaCarbs<=-2&&x.deltaFiber>=3)&&riseOf(addN(n,x),null).raw<riseOf(n,null).raw;
+  if(k==="express")return minutes>12&&x.minutes>=1&&x.minutes<=12&&x.minutes<=minutes-5&&(!!x.item||!!x.cutItem);
+  if(x.item&&HARDGUT.test(x.item)||x.deltaFats>2)return false;
+  return !!x.cutItem||!!x.item&&SOFTGUT.test(x.item)&&x.deltaFats<=0;}
 /* a one-tap change's note, from its structure: grams and kcal only */
 function changeNote(k,x,dg){var out=[];
   if(x.item)out.push("Add "+x.itemGrams+" g "+x.item.toLowerCase());
+  if(x.cutItem)out.push(x.cutItem+(x.cutAfter>0?" goes to "+x.cutAfter+" g":" is left out"));
   if(x.grainAfter!=null&&dg)out.push(dg.food+(x.grainAfter>0?" goes to "+x.grainAfter+" g":" is left out"));
   if(k==="express"&&x.minutes)out.push("Ready in about "+x.minutes+" minutes");
   if(x.deltaKcal)out.push("About "+Math.abs(x.deltaKcal)+" kcal "+(x.deltaKcal>0?"more":"less")+(Math.abs(x.deltaProtein)>=2?", "+Math.abs(x.deltaProtein)+" g protein "+(x.deltaProtein>0?"more":"less"):""));
@@ -2408,9 +2439,10 @@ var SCH=(function(){
   var deltas={deltaKcal:I,deltaProtein:I,deltaCarbs:I,deltaFats:I,deltaFiber:I};
   function withD(extra){var o={};for(var k in extra)o[k]=extra[k];for(var d in deltas)o[d]=deltas[d];return o;}
   /* safety round 5: no free sentence is asked for; what the screen shows is written by the engine from these fields */
-  var alch=obj(withD({add_item:S,add_grams:I,minutes:I,grain_grams_after:I,contains:T}));
+  /* made_with, cut_item and cut_grams_after (26 Dec, F04 and F21 to F24) are plain fields with no limits: the 18 Nov refusal came from limits */
+  var alch=obj(withD({add_item:S,add_grams:I,cut_item:S,cut_grams_after:I,minutes:I,grain_grams_after:I,contains:T}));
   var meal=obj({title:S,prepMinutes:I,
-    items:{type:"ARRAY",items:obj({food:S,grams:I,group:{type:"STRING",enum:GROUPS},contains:T})},contains:T,
+    items:{type:"ARRAY",items:obj({food:S,made_with:S,grams:I,group:{type:"STRING",enum:GROUPS},contains:T})},contains:T,
     grain:obj({food:S,made_of:S,grams:I}),
     kcal:I,protein:I,carbs:I,fats:I,fiber:I,
     swaps:obj({protein:{type:"ARRAY",items:obj(withD({food:S,grams:I,contains:T}))},base:{type:"ARRAY",items:obj(withD({food:S,grams:I,made_of:S,contains:T}))}}),
@@ -2803,7 +2835,7 @@ rulesText(p),
 "",
 "WHAT TO RETURN",
 "- status \"ok\" and 3 meals (no more, no fewer), best first, clearly different from each other (different main ingredient in each).",
-"- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to 6 items each with food (a plain name), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
+"- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to 6 items each with food (a plain name), made_with (everything that goes into it: its main raw ingredients, cooking fat and paste, as 2 to 8 plain English words separated by commas, for example \"rice, urad dal, fenugreek\" or \"mutton, yogurt, onion, garlic, ghee\"), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
 "- taste: 2 or 3 single words for how this dish tastes or feels to eat (e.g. smoky, tangy, crunchy). Taste words only, never health words.",
 "- grain: the meal's whole-grain or millet item: food copied letter for letter from items, made_of what that grain is made of (for example \"whole wheat\", \"brown rice\", \"foxtail millet\", \"jowar\"; never a vegetable, pulse, nut or seed), and its grams. A meal with no grain gives food \"\", made_of \"\" and grams 0.",
 "- planned_around: the ids from WHAT TO PLAN AROUND that this meal really acts on (1 to 4 ids; only ids listed there).",
@@ -2812,11 +2844,15 @@ lite?null:TUNETEXT(p)
   ].filter(function(x){return x!==null;}).join("\n");
 }
 function TUNETEXT(p){return [
-"- swaps.protein: 3 options for the main protein, each with its own grams; the first is the one already in the meal with all deltas 0. swaps.base: 2 or 3 options for the carbohydrate base, each with its own grams, the first being the current one with deltas 0. With diabetes every base option is a whole grain or millet, with its grams. Deltas are the change in kcal and grams versus the meal as written.",
+"- swaps.protein: 3 options for the main protein, each with its own grams; the first is the one already in the meal with all deltas 0. swaps.base: 2 or 3 options for the carbohydrate base, each with its own grams, the first being the current one with deltas 0. With diabetes every base option is a whole grain or millet, with its grams. Deltas are the change in kcal and grams versus the meal as written. Set each option's grams so the meal stays within 15 percent of its own calories.",
 "- Each swap and each change also gives contains: for a swap, the tags of the swap food; for a change, the tags of the food it adds (add_item), or [\"plain\"] when it adds none.",
 "- Each base swap also gives made_of: what it is made of, as for grain (never a vegetable, pulse, nut or seed). Each one-tap change also gives grain_grams_after: the grams of the plate's grain item after the change (0 if it takes the grain off)."+(p.health==="diabetes"?" With diabetes every change keeps the grain item, at least half of it.":"")+"",
-"- alchemy: four one-tap changes to this exact meal, each with add_item (the one food the change adds, as a plain name, or \"\" when it adds none: a food the change adds is named with its grams), add_grams (its grams, 0 when none), minutes (new prep time), grain_grams_after, contains, and deltas versus the meal as written. No sentences: the app writes the note from these fields.",
-"  protein = add about 12 to 18 g protein with everyday food; glucose = gentler on blood sugar (more vegetables or legumes, less refined starch"+(p.health==="diabetes"?", but keep the grain portion":"")+"); express = a 10-minute version; gut = easier to digest (less chilli and oil, fermented or cooling sides)."].join("\n");}
+"- alchemy: four one-tap changes to this exact meal, each with add_item (the one food the change adds, as a plain name, or \"\" when it adds none: a food the change adds is named with its grams), add_grams (its grams, 0 when none), cut_item (the one food the change takes off or trims, copied letter for letter from the plate's items, or \"\" when none; never the grain), cut_grams_after (its grams left after the change, 0 when it is taken off or when cut_item is \"\"), minutes (new prep time), grain_grams_after, contains, and deltas versus the meal as written. No sentences: the app writes the note from these fields.",
+"  Each change truly does what it is for, and the figures show it:",
+"  protein = at least 8 g more protein with the calories near the plate's own (add a lean everyday protein, and trim a fat or a side with cut_item to make room);",
+"  glucose = at least 5 g less carbohydrate (trim the grain a little with grain_grams_after"+(p.health==="diabetes"?", keeping at least half of it and 30 g":"")+", or a starchy side with cut_item) with more vegetables or legumes;",
+"  express = ready in 12 minutes or less: a slow item comes off with cut_item and a quick everyday one comes on with add_item. If the plate already takes 12 minutes or less, leave both empty and the minutes unchanged;",
+"  gut = easier to digest: take off or trim something raw, fried, oily or spicy with cut_item, or add plain curd, buttermilk or a soft cooked gourd."].join("\n");}
 function buildTunePrompt(p,m){
   return [
 "You are the dietitian inside Next Plate. Here is a plate you planned. Give the ways it can be changed, keeping the person's rules.",
@@ -2882,7 +2918,9 @@ function reasonLine(m,cited,pl,p,mn){
   if(caught)s.push("It helps you catch up on protein today.");
   if(p.health==="diabetes"&&m.grain&&m.grain.grams)s.push("The grain stays: about "+m.grain.grams+"\u00A0g of "+m.grain.food.toLowerCase()+".");
   return s.join(" ");}
-function checkReply6(r,p,hooks,pl,meal){
+function checkReply6(r,p,hooks,pl,meal,o){
+  /* a live reply names what every item is made of (made_with, F04): a plate without it is not offered. The server says so; recorded replies from before the field are read as they were */
+  if(o&&o.live&&r&&Array.isArray(r.meals))r=Object.assign({},r,{meals:r.meals.map(function(m){return m&&Array.isArray(m.items)&&m.items.every(function(i){return i&&typeof i.made_with==="string";})?m:null;})});
   var out=checkReply(r,p),ids={},tags={},byId={};hooks.forEach(function(h){ids[h.id]=1;tags[h.id]=h.tag;byId[h.id]=h;});
   var raw=(r&&Array.isArray(r.meals))?r.meals:[];
   out.meals.forEach(function(m){var src=raw[m.src]||{};delete m.src;   /* the raw plate by its place in the reply: the title shown is the engine's */
@@ -4279,7 +4317,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d){return checkReply6(d,p,hooks,pl,c.meal);}};}
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){return checkReply6(d,p,hooks,pl,c.meal,o);}};}
   if(kind==="rescue"){
     var pr=buildRescuePrompt(p,c);if(pl&&file.today.kcal>0)pr=pr.replace("\nHARD RULES","- Logged so far today: "+pl.eaten.kcal+" kcal, "+pl.eaten.protein+" g protein. Left for the day: about "+pl.left.kcal+" kcal, "+pl.left.protein+" g protein.\n\nHARD RULES");
     return {prompt:pr,schema:SCH.rescue,image:false,weight:1,check:function(d){var o=checkRescue(d,p,c);if(o.status==="ok"){o.hacks=rescueMoves(o.dish,pl,p);pruneMoves(o.dish,o.hacks);}return o;}};}
@@ -4723,11 +4761,11 @@ function composedWhy(n,base,o){o=o||{};var meal=o.meal||C.meal;
 function hookProf(meal){return {health:has("diabetes")?"diabetes":"none",medsUsual:medsUsual(guardOut(),meal)};}   /* "Block them": under the hold no lighter or late line (the usual size is set; the condition stays the saved one, so no diabetes wording is added) */
 /* the "Planned around" lines leave out the hooks the reason line leaves out, by the engine's one rule (final audit c1) */
 function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(function(id){return typeof hookSaid!=="function"||hookSaid(id,pp);}).map(function(id){return tags&&tags[id];}).filter(Boolean);}
-function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var at=swapAt(m,"base"),gi=at>=0?vw.items[at]:null;
+function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var gi=vw.grain;
   var pp=hookProf(C.meal);
   var cited=(m.planned||[]).map(function(id){return {id:id,tag:r.hooks&&r.hooks[id]};}).filter(function(h){return !!h.tag;});
   return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
-function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";
+function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";if(v.cutMiss)return "That food is already changed on this plate.";
   var gone=!!g&&!v.items.some(function(it){return sameName(it.food,g)||it.tag==="swapped"&&m.swaps.base.some(function(s){return s.food===it.food;});});
   return composedWhy(v.n,m,{meal:meal,grainGone:gone,plate:true});}
 function baseWhy(m,meal){var s0={alc:UI.alc,swp:UI.swp,swb:UI.swb};UI.alc={};UI.swp=0;UI.swb=0;var w=plateWhy(m,meal);UI.alc=s0.alc;UI.swp=s0.swp;UI.swb=s0.swb;return w;}
@@ -4993,7 +5031,7 @@ function swapDelta(s,kind){var d=kind==="protein"?[[s.deltaProtein,"protein","g"
   for(var i=0;i<d.length;i++){var v=Math.round(d[i][0]||0);if(v&&(Math.abs(v)>=2||d[i][2]==="kcal"))return " ("+Math.abs(v)+"\u00A0"+d[i][2]+(d[i][1]?" ":"")+(v>0?"more":"less")+(d[i][1]?" "+d[i][1]:"")+")";}return "";}
 /* ---------- the meal after the person's taps ---------- */
 function viewOf(m){
-  var n={kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber},title=m.title,notes=[],minutes=m.minutes,items=m.items.map(function(i){return {food:i.food,grams:i.grams,group:i.group};});
+  var n={kcal:m.kcal,protein:m.protein,carbs:m.carbs,fats:m.fats,fiber:m.fiber},title=m.title,notes=[],minutes=m.minutes,items=m.items.map(function(i){return {food:i.food,grams:i.grams,group:i.group};}),plus=[];
   function apply(d){n.kcal+=d.deltaKcal;n.protein+=d.deltaProtein;n.carbs+=d.deltaCarbs;n.fats+=d.deltaFats;n.fiber+=d.deltaFiber;}
   var swapped=[];
   /* a swap replaces its own item (a base swap the declared grain item) and changes the figures only when that item is on the plate (S10) */
@@ -5001,14 +5039,23 @@ function viewOf(m){
   swapIn(m.swaps.protein,UI.swp,"protein");swapIn(m.swaps.base,UI.swb,"base");
   /* a change to the grain works on the planned grain item only: when that item is not on the plate as planned (swapped away), the state is
      refused by plateWhy, so no note names an item that is not on the plate (S10; final audit M1) */
-  var suffix=[],grainMiss=false;ALCH.forEach(function(k){var a=m.alchemy[k];if(!a||!UI.alc[k])return;apply(a);if(a.grainAfter!=null&&m.grain&&m.grain.food){var gf=false;for(var gi=0;gi<items.length;gi++)if(items[gi].food===m.grain.food&&!items[gi].tag){gf=true;if(a.grainAfter>0)items[gi]={food:items[gi].food,grams:a.grainAfter,group:items[gi].group,tag:"changed"};else items.splice(gi,1);break;}if(!gf)grainMiss=true;}suffix.push(a.suffix.replace(/^[(+]\s*|\)$/g,""));notes.push(a.note);if(k==="express"&&a.minutes!=null)minutes=a.minutes;});
+  var suffix=[],grainMiss=false,cutMiss=false;ALCH.forEach(function(k){var a=m.alchemy[k];if(!a||!UI.alc[k])return;apply(a);if(a.grainAfter!=null&&m.grain&&m.grain.food){var gf=false;for(var gi=0;gi<items.length;gi++)if(items[gi].food===m.grain.food&&!items[gi].tag){gf=true;if(a.grainAfter>0)items[gi]={food:items[gi].food,grams:a.grainAfter,group:items[gi].group,tag:"changed"};else items.splice(gi,1);break;}if(!gf)grainMiss=true;}
+    /* the food a change takes off or trims: that item, as planned (F21 to F24). Swapped away, or already moved by another change, the state is refused by plateWhy (S10) */
+    if(a.cutItem){var cf=false;for(var ci=0;ci<items.length;ci++)if(items[ci].food===a.cutItem&&!items[ci].tag){cf=true;if(a.cutAfter>0)items[ci]={food:items[ci].food,grams:a.cutAfter,group:items[ci].group,tag:"changed"};else items.splice(ci,1);break;}if(!cf)cutMiss=true;}
+    /* the food a change adds is on the list with its grams, not only in the note, so "What to serve" and the figures say the same (S10) */
+    if(a.item&&a.itemGrams){var pl=plus.filter(function(q){return sameName(q.food,a.item);})[0];if(pl)pl.grams+=a.itemGrams;else plus.push({food:a.item,grams:a.itemGrams,group:addedGroup(a),tag:"added"});}
+    suffix.push(a.suffix.replace(/^[(+]\s*|\)$/g,""));notes.push(a.note);if(k==="express"&&a.minutes!=null)minutes=a.minutes;});
+  var base=swapAt(m,"base"),gi=base>=0?m.items[base].food:"",grainAt=items.filter(function(i){return i.food===gi||swapped.some(function(x){return x.from===gi&&x.to===i.food;});})[0]||null;
+  items=items.concat(plus);
   /* the figures are the plate's plus what is on it, as the engine passed them: not floored at 0 (fix-r15, the figure rule); a combination that
      would take one below 0 is refused by composedWhy */
   ["kcal","protein","carbs","fats","fiber"].forEach(function(k){n[k]=Math.round(n[k]);});
   /* a swap is named in the title and in what is logged: "..., with tofu bhurji in place of paneer tikka" (second screen review, R2-B2 025-1) */
   var parts=swapped.map(function(x){return x.to.toLowerCase()+" in place of "+x.from.toLowerCase().replace(/,.*$/,"");}).concat(suffix.map(function(x){return x.toLowerCase();}));
-  return {title:m.title+(parts.length?", with "+parts.join(", "):""),suffix:parts.length?"with "+parts.join(", "):"",n:n,notes:notes,minutes:minutes,items:items,swapped:swapped,grainMiss:grainMiss};
+  return {title:m.title+(parts.length?", with "+parts.join(", "):""),suffix:parts.length?"with "+parts.join(", "):"",n:n,notes:notes,minutes:minutes,items:items,swapped:swapped,grain:grainAt,grainMiss:grainMiss,cutMiss:cutMiss};
 }
+/* the plate section an added food counts in, from its checked contents: what is not said there counts as "Other" */
+function addedGroup(a){var c=a.contains||[],has1=function(l){return l.some(function(t){return c.indexOf(t)>=0;});};return has1(["meat","fish","egg","dairy","soya"])?"protein":has1(["grain","wheat"])?"carbs":has1(["nuts"])?"fats":"other";}
 /* the item a swap takes the place of: the first protein item, or for the base the declared grain item (the first carbohydrate item when
    none is declared); -1 when the plate has none, and then that swap is not offered */
 function swapAt(m,kind){var g=m.grain&&m.grain.food,at=-1;for(var i=0;i<m.items.length;i++){var it=m.items[i];if(kind==="base"?(g?sameName(it.food,g):it.group==="carbs"):it.group==="protein"){at=i;break;}}
@@ -5324,12 +5371,15 @@ function heroCard(m,v,r){
   var off=[];[["protein","dumbbell"],["glucose","lab"],["express","bolt"],["gut","leaf"]].forEach(function(x){
     var a=m.alchemy[x[0]];var b=btn("tbtn",ALCHLABEL[x[0]],UI.alc[x[0]]?"check":x[1],"alc-"+x[0]);   /* on shows a tick, off is outlined (screen review B1) */setPressed(b,!!UI.alc[x[0]]);if(!a)off.push(ALCHLABEL[x[0]]);
     if(!a){b.disabled=true;b.title=waitT?"Getting ready":"Not offered for this plate";}
-    b.addEventListener("click",act(null,function(){if(!a)return;var snap={alc:JSON.parse(JSON.stringify(UI.alc)),swb:UI.swb};UI.alc[x[0]]=!UI.alc[x[0]];if(UI.alc[x[0]]&&a.grainAfter!=null&&UI.swb){UI.swb=0;$("said").textContent="The grain swap is undone: this change works on the planned grain.";}   /* S10 */
+    b.addEventListener("click",act(null,function(){if(!a)return;var snap={alc:JSON.parse(JSON.stringify(UI.alc)),swb:UI.swb,swp:UI.swp};UI.alc[x[0]]=!UI.alc[x[0]];if(UI.alc[x[0]]&&a.grainAfter!=null&&UI.swb){UI.swb=0;$("said").textContent="The grain swap is undone: this change works on the planned grain.";}   /* S10 */
+      /* a change that takes off or trims a food works on that food as planned: another change on the same food goes off, and so does a swap that took its place (S10) */
+      if(UI.alc[x[0]]&&a.cutItem){var cw=swapAt(m,"protein"),co=[];ALCH.forEach(function(k){var a3=m.alchemy[k];if(k!==x[0]&&UI.alc[k]&&a3&&a3.cutItem===a.cutItem){UI.alc[k]=false;co.push(ALCHLABEL[k]);}});
+        if(UI.swp&&cw>=0&&m.items[cw].food===a.cutItem){UI.swp=0;co.push("The swap");}if(co.length)$("said").textContent=co.join(", ")+(co.length>1?" are":" is")+" turned off: only one change at a time for "+a.cutItem.toLowerCase()+".";}
       /* one grain change at a time; with diabetes the changes on together keep at least half the plate's carbs (S5, S10) */
       if(UI.alc[x[0]]){var off=[];ALCH.forEach(function(k){var a2=m.alchemy[k];if(k===x[0]||!UI.alc[k]||!a2)return;var dc=0;ALCH.forEach(function(q){if(UI.alc[q]&&m.alchemy[q])dc+=m.alchemy[q].deltaCarbs||0;});
         if(a.grainAfter!=null&&a2.grainAfter!=null||has("diabetes")&&C.meal!=="snack"&&m.carbs+dc<m.carbs*0.5){UI.alc[k]=false;off.push(ALCHLABEL[k]);}});
         if(off.length)$("said").textContent=off.join(", ")+(off.length>1?" are":" is")+" turned off, so the grain stays as planned.";}
-      var why=plateWhy(m);if(why){UI.alc=snap.alc;UI.swb=snap.swb;refuse(why);render();return;}   /* the composed plate, tick or untick */
+      var why=plateWhy(m);if(why){UI.alc=snap.alc;UI.swb=snap.swb;UI.swp=snap.swp;refuse(why);render();return;}   /* the composed plate, tick or untick */
       if(UI.alc[x[0]])logEv("tuned",{k:x[0],title:m.title});render();}));if(a||waitT)tn.appendChild(b);});   /* a change not offered is named below, not shown dead (screen review B1) */
   if(!waitT&&off.length){var tno=el("p","fine tnote");tno.id="alc-off";
     if(m.tuneFailed){tno.textContent="One-tap changes and swaps didn't load. ";var tr0=btn("linkbtn","Try again",null,"tune-retry");tr0.addEventListener("click",function(){m.tuneFailed=false;tune(curKey(),UI.sel);render();});tno.appendChild(tr0);}   /* a failed request is not "none for this plate" (R2-B2 024-1) */
@@ -5346,7 +5396,8 @@ function heroCard(m,v,r){
     [["protein","Main protein","swp","protein"],["base","Grains and starch","swb","carbs"]].forEach(function(x){var list=m.swaps[x[0]],at=swapAt(m,x[0]);if(list.length<2||at<0)return;var g=el("div");g.appendChild(el("p","cap",x[1]));var w=el("div","lows");
       var onPlate=m.items[at];   /* the label names the item the swap replaces (S10) */
       list.forEach(function(s,i){var lbl=i?s.food+swapDelta(s,x[0]):(onPlate?onPlate.food:s.food)+" (on\u00A0your\u00A0plate)";var b=btn("choice",lbl,null,x[2]+"-"+i);b.setAttribute("role","radio");b.setAttribute("aria-checked",UI[x[2]]===i?"true":"false");
-        b.addEventListener("click",act(null,function(){var snap={alc:JSON.parse(JSON.stringify(UI.alc)),v:UI[x[2]]};UI[x[2]]=i;if(i&&x[2]==="swb"){var off=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.grainAfter!=null){UI.alc[k]=false;off.push(ALCHLABEL[k]);}});if(off.length)$("said").textContent=off.join(", ")+" is turned off: it changes the planned grain.";}   /* S10 */var why=plateWhy(m);if(why){UI.alc=snap.alc;UI[x[2]]=snap.v;refuse(why);render();return;}if(i)logEv("swapped",{from:list[0].food,to:s.food});render();}));w.appendChild(b);});g.appendChild(w);d.appendChild(g);});
+        b.addEventListener("click",act(null,function(){var snap={alc:JSON.parse(JSON.stringify(UI.alc)),v:UI[x[2]]};UI[x[2]]=i;if(i&&x[2]==="swb"){var off=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.grainAfter!=null){UI.alc[k]=false;off.push(ALCHLABEL[k]);}});if(off.length)$("said").textContent=off.join(", ")+" is turned off: it changes the planned grain.";}
+          if(i&&x[2]==="swp"&&onPlate){var o2=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.cutItem===onPlate.food){UI.alc[k]=false;o2.push(ALCHLABEL[k]);}});if(o2.length)$("said").textContent=o2.join(", ")+(o2.length>1?" are":" is")+" turned off: only one change at a time for "+onPlate.food.toLowerCase()+".";}   /* S10 */var why=plateWhy(m);if(why){UI.alc=snap.alc;UI[x[2]]=snap.v;refuse(why);render();return;}if(i)logEv("swapped",{from:list[0].food,to:s.food});render();}));w.appendChild(b);});g.appendChild(w);d.appendChild(g);});
     sv.appendChild(d);}
   var ul=el("ul","measures");
   v.items.forEach(function(it){var li=el("li"),qy=el("span","qty g"+(it.tag?" chg":""));qy.style.setProperty("--dot",RINGC[{greens:"veg",protein:"pro",carbs:"grain"}[it.group]||"side"]);

@@ -244,7 +244,7 @@ rulesText(p),
 "",
 "WHAT TO RETURN",
 "- status \"ok\" and 3 meals (no more, no fewer), best first, clearly different from each other (different main ingredient in each).",
-"- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to 6 items each with food (a plain name), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
+"- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to 6 items each with food (a plain name), made_with (everything that goes into it: its main raw ingredients, cooking fat and paste, as 2 to 8 plain English words separated by commas, for example \"rice, urad dal, fenugreek\" or \"mutton, yogurt, onion, garlic, ghee\"), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
 "- taste: 2 or 3 single words for how this dish tastes or feels to eat (e.g. smoky, tangy, crunchy). Taste words only, never health words.",
 "- grain: the meal's whole-grain or millet item: food copied letter for letter from items, made_of what that grain is made of (for example \"whole wheat\", \"brown rice\", \"foxtail millet\", \"jowar\"; never a vegetable, pulse, nut or seed), and its grams. A meal with no grain gives food \"\", made_of \"\" and grams 0.",
 "- planned_around: the ids from WHAT TO PLAN AROUND that this meal really acts on (1 to 4 ids; only ids listed there).",
@@ -253,11 +253,15 @@ lite?null:TUNETEXT(p)
   ].filter(function(x){return x!==null;}).join("\n");
 }
 function TUNETEXT(p){return [
-"- swaps.protein: 3 options for the main protein, each with its own grams; the first is the one already in the meal with all deltas 0. swaps.base: 2 or 3 options for the carbohydrate base, each with its own grams, the first being the current one with deltas 0. With diabetes every base option is a whole grain or millet, with its grams. Deltas are the change in kcal and grams versus the meal as written.",
+"- swaps.protein: 3 options for the main protein, each with its own grams; the first is the one already in the meal with all deltas 0. swaps.base: 2 or 3 options for the carbohydrate base, each with its own grams, the first being the current one with deltas 0. With diabetes every base option is a whole grain or millet, with its grams. Deltas are the change in kcal and grams versus the meal as written. Set each option's grams so the meal stays within 15 percent of its own calories.",
 "- Each swap and each change also gives contains: for a swap, the tags of the swap food; for a change, the tags of the food it adds (add_item), or [\"plain\"] when it adds none.",
 "- Each base swap also gives made_of: what it is made of, as for grain (never a vegetable, pulse, nut or seed). Each one-tap change also gives grain_grams_after: the grams of the plate's grain item after the change (0 if it takes the grain off)."+(p.health==="diabetes"?" With diabetes every change keeps the grain item, at least half of it.":"")+"",
-"- alchemy: four one-tap changes to this exact meal, each with add_item (the one food the change adds, as a plain name, or \"\" when it adds none: a food the change adds is named with its grams), add_grams (its grams, 0 when none), minutes (new prep time), grain_grams_after, contains, and deltas versus the meal as written. No sentences: the app writes the note from these fields.",
-"  protein = add about 12 to 18 g protein with everyday food; glucose = gentler on blood sugar (more vegetables or legumes, less refined starch"+(p.health==="diabetes"?", but keep the grain portion":"")+"); express = a 10-minute version; gut = easier to digest (less chilli and oil, fermented or cooling sides)."].join("\n");}
+"- alchemy: four one-tap changes to this exact meal, each with add_item (the one food the change adds, as a plain name, or \"\" when it adds none: a food the change adds is named with its grams), add_grams (its grams, 0 when none), cut_item (the one food the change takes off or trims, copied letter for letter from the plate's items, or \"\" when none; never the grain), cut_grams_after (its grams left after the change, 0 when it is taken off or when cut_item is \"\"), minutes (new prep time), grain_grams_after, contains, and deltas versus the meal as written. No sentences: the app writes the note from these fields.",
+"  Each change truly does what it is for, and the figures show it:",
+"  protein = at least 8 g more protein with the calories near the plate's own (add a lean everyday protein, and trim a fat or a side with cut_item to make room);",
+"  glucose = at least 5 g less carbohydrate (trim the grain a little with grain_grams_after"+(p.health==="diabetes"?", keeping at least half of it and 30 g":"")+", or a starchy side with cut_item) with more vegetables or legumes;",
+"  express = ready in 12 minutes or less: a slow item comes off with cut_item and a quick everyday one comes on with add_item. If the plate already takes 12 minutes or less, leave both empty and the minutes unchanged;",
+"  gut = easier to digest: take off or trim something raw, fried, oily or spicy with cut_item, or add plain curd, buttermilk or a soft cooked gourd."].join("\n");}
 function buildTunePrompt(p,m){
   return [
 "You are the dietitian inside Next Plate. Here is a plate you planned. Give the ways it can be changed, keeping the person's rules.",
@@ -323,7 +327,9 @@ function reasonLine(m,cited,pl,p,mn){
   if(caught)s.push("It helps you catch up on protein today.");
   if(p.health==="diabetes"&&m.grain&&m.grain.grams)s.push("The grain stays: about "+m.grain.grams+"\u00A0g of "+m.grain.food.toLowerCase()+".");
   return s.join(" ");}
-function checkReply6(r,p,hooks,pl,meal){
+function checkReply6(r,p,hooks,pl,meal,o){
+  /* a live reply names what every item is made of (made_with, F04): a plate without it is not offered. The server says so; recorded replies from before the field are read as they were */
+  if(o&&o.live&&r&&Array.isArray(r.meals))r=Object.assign({},r,{meals:r.meals.map(function(m){return m&&Array.isArray(m.items)&&m.items.every(function(i){return i&&typeof i.made_with==="string";})?m:null;})});
   var out=checkReply(r,p),ids={},tags={},byId={};hooks.forEach(function(h){ids[h.id]=1;tags[h.id]=h.tag;byId[h.id]=h;});
   var raw=(r&&Array.isArray(r.meals))?r.meals:[];
   out.meals.forEach(function(m){var src=raw[m.src]||{};delete m.src;   /* the raw plate by its place in the reply: the title shown is the engine's */
@@ -1720,7 +1726,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d){return checkReply6(d,p,hooks,pl,c.meal);}};}
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){return checkReply6(d,p,hooks,pl,c.meal,o);}};}
   if(kind==="rescue"){
     var pr=buildRescuePrompt(p,c);if(pl&&file.today.kcal>0)pr=pr.replace("\nHARD RULES","- Logged so far today: "+pl.eaten.kcal+" kcal, "+pl.eaten.protein+" g protein. Left for the day: about "+pl.left.kcal+" kcal, "+pl.left.protein+" g protein.\n\nHARD RULES");
     return {prompt:pr,schema:SCH.rescue,image:false,weight:1,check:function(d){var o=checkRescue(d,p,c);if(o.status==="ok"){o.hacks=rescueMoves(o.dish,pl,p);pruneMoves(o.dish,o.hacks);}return o;}};}

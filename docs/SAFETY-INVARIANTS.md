@@ -112,6 +112,12 @@ How S1-S4 and S9 are held (owner, 15 Nov, option survey: "Declared contents (Rec
 - **Rescue (F03).** The client's own dish is still shown as typed (owner, 15 Nov); a line above it says which of their rules it breaks. A food the name leaves out ("eggless", "gluten free", "no peanuts") is not claimed; every other part of the name is still read ("Sugar free tea and gulab jamun"), and lactose-free milk is dairy (safety audit of 98f5147, m2).
 - **My food (F06).** A tick is stored as it is made, so the phone's Back or a refresh loses nothing.
 
+**Wave 2 of the release audit, step B (26 Dec; owner, 26 Dec, "Go."; pinned by `test/safety/wave2.js`, the screens by `test/ux/wave1-screens.js tap`).**
+- **S1 to S4 and S9, what a food is made of (F04).** The model names the raw ingredients of every item (`made_with`). The food rules and the supplement rule read them with the names. The list can only hold a plate back; a clean list excuses no name and no tag. It is never shown. A live reply without it is not offered.
+- **S5 and S10, a food a one-tap change takes off (F21 to F24).** It is one item on the plate, by its own name, and never a grain, for any client. Grain still moves only through its own field and checks. The list on screen loses, trims or gains the food the figures count, and two changes, or a change and a swap, never work on the same food.
+- **A one-tap change does what its button says (F21 to F24), by the plate's own figures (`changeHonest`), or it is not offered.** The limits are product limits, not clinical ones.
+- **A swap stays within 15 % of the plate's calories, or 25 kcal on a small plate (F28, `swapNear`).** The usual size on tablets (S6) still holds on top.
+
 Every tap that logs or shows a composed state goes through one wrapper (`act()` in the app): the day is checked first (S12), then the composed result (`composedWhy`: figures agree, S5, S6). A static guard in `test/safety/check.js` reads `src/v6/app.js` and fails if a click handler that logs, clears or composes is not wrapped. Kept plates carry the rules they were made under and are dropped at load and render on a mismatch (review state `plate-rules-reload`).
 
 The v5 screens (`hosted/v5/index.min.html`) carry the same core but are not a release target: S10-S12 are tested on the v6 screens only.

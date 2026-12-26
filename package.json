@@ -20,6 +20,7 @@
       "node test/words/check.js",
       "node test/rules/check.js hosted/v6/index.min.html",
       "node test/safety/wave1.js hosted/v6/index.min.html",
+      "node test/safety/wave2.js hosted/v6/index.min.html",
       "node test/safety/check.js hosted/v6/index.min.html",
       "node test/safety/recorded.js hosted/v6/index.min.html",
       "node test/safety/intake.js hosted/v6/index.min.html",

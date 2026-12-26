@@ -22,6 +22,9 @@ const WRITE_GOLDEN = process.argv.includes('--write-golden');
 const page = fs.readFileSync(pageFile, 'utf8');
 const core = page.split('<script id="np-core">')[1].split('</script>')[0];
 const A = {}; vm.createContext(A); vm.runInContext(core, A);   // np-core as the server and the page run it
+// The two Wave 2 filters on one-tap changes and swaps (changeHonest, swapNear: a change does what its button says, a swap stays near the plate's calories) are off here,
+// so every older rule has to hold with nothing in front of it. They are tested, switched on, in test/safety/wave2.js.
+A.changeHonest = () => true; A.swapNear = () => true;
 const appSrc = fs.readFileSync(process.env.NP_APP || path.join(ROOT, 'src/v6/app.js'), 'utf8');
 const grab = (name) => { const i = appSrc.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = appSrc.indexOf('{', i); for (; j < appSrc.length; j++) { if (appSrc[j] === '{') d++; else if (appSrc[j] === '}') { d--; if (!d) break; } } return appSrc.slice(i, j + 1); };
 const J = (x) => JSON.parse(JSON.stringify(x));

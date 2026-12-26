@@ -98,7 +98,102 @@
     "commit": "f8879d552eed543d679e4d2822c543f6e0e16351",
     "date": "2026-11-18",
     "how": "sample window on f8879d5 (owner Window, 18 Nov): the live model answered the example request"
-   }
+   },
+   "current": false
+  },
+  {
+   "sha256": "c6f8e3a5a07cf59dd6f9dc128b88bb9b934c911f9c760cdacb6b89c0edfae306",
+   "bytes": 5515,
+   "schema": "{\"type\":\"OBJECT\",\"properties\":{\"swaps\":{\"type\":\"OBJECT\",\"properties\":{\"protein\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"OBJECT\",\"properties\":{\"food\":{\"type\":\"STRING\"},\"grams\":{\"type\":\"INTEGER\"},\"contains\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"STRING\",\"enum\":[\"meat\",\"fish\",\"egg\",\"dairy\",\"wheat\",\"nuts\",\"soya\",\"onion_garlic\",\"root_veg\",\"sweet\",\"salty_side\",\"grain\",\"supplement\",\"plain\"]}},\"deltaKcal\":{\"type\":\"INTEGER\"},\"deltaProtein\":{\"type\":\"INTEGER\"},\"deltaCarbs\":{\"type\":\"INTEGER\"},\"deltaFats\":{\"type\":\"INTEGER\"},\"deltaFiber\":{\"type\":\"INTEGER\"}},\"required\":[\"food\",\"grams\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"],\"propertyOrdering\":[\"food\",\"grams\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"]}},\"base\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"OBJECT\",\"properties\":{\"food\":{\"type\":\"STRING\"},\"grams\":{\"type\":\"INTEGER\"},\"made_of\":{\"type\":\"STRING\"},\"contains\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"STRING\",\"enum\":[\"meat\",\"fish\",\"egg\",\"dairy\",\"wheat\",\"nuts\",\"soya\",\"onion_garlic\",\"root_veg\",\"sweet\",\"salty_side\",\"grain\",\"supplement\",\"plain\"]}},\"deltaKcal\":{\"type\":\"INTEGER\"},\"deltaProtein\":{\"type\":\"INTEGER\"},\"deltaCarbs\":{\"type\":\"INTEGER\"},\"deltaFats\":{\"type\":\"INTEGER\"},\"deltaFiber\":{\"type\":\"INTEGER\"}},\"required\":[\"food\",\"grams\",\"made_of\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"],\"propertyOrdering\":[\"food\",\"grams\",\"made_of\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"]}}},\"required\":[\"protein\",\"base\"],\"propertyOrdering\":[\"protein\",\"base\"]},\"alchemy\":{\"type\":\"OBJECT\",\"properties\":{\"protein\":{\"type\":\"OBJECT\",\"properties\":{\"add_item\":{\"type\":\"STRING\"},\"add_grams\":{\"type\":\"INTEGER\"},\"cut_item\":{\"type\":\"STRING\"},\"cut_grams_after\":{\"type\":\"INTEGER\"},\"minutes\":{\"type\":\"INTEGER\"},\"grain_grams_after\":{\"type\":\"INTEGER\"},\"contains\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"STRING\",\"enum\":[\"meat\",\"fish\",\"egg\",\"dairy\",\"wheat\",\"nuts\",\"soya\",\"onion_garlic\",\"root_veg\",\"sweet\",\"salty_side\",\"grain\",\"supplement\",\"plain\"]}},\"deltaKcal\":{\"type\":\"INTEGER\"},\"deltaProtein\":{\"type\":\"INTEGER\"},\"deltaCarbs\":{\"type\":\"INTEGER\"},\"deltaFats\":{\"type\":\"INTEGER\"},\"deltaFiber\":{\"type\":\"INTEGER\"}},\"required\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"],\"propertyOrdering\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"]},\"glucose\":{\"type\":\"OBJECT\",\"properties\":{\"add_item\":{\"type\":\"STRING\"},\"add_grams\":{\"type\":\"INTEGER\"},\"cut_item\":{\"type\":\"STRING\"},\"cut_grams_after\":{\"type\":\"INTEGER\"},\"minutes\":{\"type\":\"INTEGER\"},\"grain_grams_after\":{\"type\":\"INTEGER\"},\"contains\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"STRING\",\"enum\":[\"meat\",\"fish\",\"egg\",\"dairy\",\"wheat\",\"nuts\",\"soya\",\"onion_garlic\",\"root_veg\",\"sweet\",\"salty_side\",\"grain\",\"supplement\",\"plain\"]}},\"deltaKcal\":{\"type\":\"INTEGER\"},\"deltaProtein\":{\"type\":\"INTEGER\"},\"deltaCarbs\":{\"type\":\"INTEGER\"},\"deltaFats\":{\"type\":\"INTEGER\"},\"deltaFiber\":{\"type\":\"INTEGER\"}},\"required\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"],\"propertyOrdering\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"]},\"express\":{\"type\":\"OBJECT\",\"properties\":{\"add_item\":{\"type\":\"STRING\"},\"add_grams\":{\"type\":\"INTEGER\"},\"cut_item\":{\"type\":\"STRING\"},\"cut_grams_after\":{\"type\":\"INTEGER\"},\"minutes\":{\"type\":\"INTEGER\"},\"grain_grams_after\":{\"type\":\"INTEGER\"},\"contains\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"STRING\",\"enum\":[\"meat\",\"fish\",\"egg\",\"dairy\",\"wheat\",\"nuts\",\"soya\",\"onion_garlic\",\"root_veg\",\"sweet\",\"salty_side\",\"grain\",\"supplement\",\"plain\"]}},\"deltaKcal\":{\"type\":\"INTEGER\"},\"deltaProtein\":{\"type\":\"INTEGER\"},\"deltaCarbs\":{\"type\":\"INTEGER\"},\"deltaFats\":{\"type\":\"INTEGER\"},\"deltaFiber\":{\"type\":\"INTEGER\"}},\"required\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"],\"propertyOrdering\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"]},\"gut\":{\"type\":\"OBJECT\",\"properties\":{\"add_item\":{\"type\":\"STRING\"},\"add_grams\":{\"type\":\"INTEGER\"},\"cut_item\":{\"type\":\"STRING\"},\"cut_grams_after\":{\"type\":\"INTEGER\"},\"minutes\":{\"type\":\"INTEGER\"},\"grain_grams_after\":{\"type\":\"INTEGER\"},\"contains\":{\"type\":\"ARRAY\",\"items\":{\"type\":\"STRING\",\"enum\":[\"meat\",\"fish\",\"egg\",\"dairy\",\"wheat\",\"nuts\",\"soya\",\"onion_garlic\",\"root_veg\",\"sweet\",\"salty_side\",\"grain\",\"supplement\",\"plain\"]}},\"deltaKcal\":{\"type\":\"INTEGER\"},\"deltaProtein\":{\"type\":\"INTEGER\"},\"deltaCarbs\":{\"type\":\"INTEGER\"},\"deltaFats\":{\"type\":\"INTEGER\"},\"deltaFiber\":{\"type\":\"INTEGER\"}},\"required\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"],\"propertyOrdering\":[\"add_item\",\"add_grams\",\"cut_item\",\"cut_grams_after\",\"minutes\",\"grain_grams_after\",\"contains\",\"deltaKcal\",\"deltaProtein\",\"deltaCarbs\",\"deltaFats\",\"deltaFiber\"]}},\"required\":[\"protein\",\"glucose\",\"express\",\"gut\"],\"propertyOrdering\":[\"protein\",\"glucose\",\"express\",\"gut\"]}},\"required\":[\"swaps\",\"alchemy\"],\"propertyOrdering\":[\"swaps\",\"alchemy\"]}",
+   "app_sends": true,
+   "example_body": {
+    "profile": {
+     "goal": "lose",
+     "focus": "none",
+     "diet": "veg",
+     "health": "diabetes",
+     "region": "n",
+     "leave": [],
+     "sex": "f",
+     "age": 46,
+     "cm": 158,
+     "kg": 68,
+     "act": "low",
+     "meds": "no"
+    },
+    "slot": "dinner",
+    "meal": {
+     "title": "Gujarati toor dal with bajra rotla",
+     "subtitle": "Gujarati toor dal, bajra rotla, jain baingan bharta, steamed brown rice, cacumber and tomato kachumber",
+     "cuisine": "",
+     "prepMinutes": 30,
+     "minutes": 30,
+     "items": [
+      {
+       "food": "Gujarati toor dal",
+       "grams": 240,
+       "group": "protein",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Bajra rotla",
+       "grams": 80,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Jain baingan bharta",
+       "grams": 150,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      },
+      {
+       "food": "Steamed brown rice",
+       "grams": 100,
+       "group": "carbs",
+       "contains": [
+        "grain"
+       ]
+      },
+      {
+       "food": "Cacumber and tomato kachumber",
+       "grams": 100,
+       "group": "greens",
+       "contains": [
+        "plain"
+       ]
+      }
+     ],
+     "grain": {
+      "food": "Bajra rotla",
+      "made_of": "bajra",
+      "grams": 80
+     },
+     "contains": [
+      "grain"
+     ],
+     "kcal": 648,
+     "protein": 22,
+     "carbs": 108,
+     "fats": 14,
+     "fiber": 18,
+     "why": []
+    }
+   },
+   "shapes": 3,
+   "labels": [
+    "eval/v6 lose-diabetes-dinner tune",
+    "eval/v6 protein-gap-dinner tune",
+    "eval/v6 active-day-build tune"
+   ],
+   "window": false,
+   "accepted_by": "pending"
   }
  ]
 }

@@ -10,6 +10,8 @@
 // Wave 2, step A (owner, 26 Dec, "Go."):
 //   wait: what the waiting screen says changes with time, Stop ends it and nothing late is shown, a ready plate of another meal stays on screen (F60); "Only on this phone" (F57)
 //   big: phone text at 200 %: no words cut or off the screen (F61); faint: the darker words (F86)
+// Wave 2, step B:
+//   tap: a one-tap change that takes a food off or trims it: the list, the figures, the note, a second change and a swap on the same food (F21 to F24)
 // usage: node test/ux/wave1-screens.js [part,part]   (OUT=<folder> keeps the pictures; exit 1 on any failure; needs bun)
 const {chromium}=require('playwright'),{spawn}=require('child_process');const path=require('path'),ROOT=path.join(__dirname,'../..'),OUT=process.env.OUT||'';
 const w=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const T=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,x===undefined?'':typeof x==='string'?x:JSON.stringify(x));};
@@ -68,6 +70,18 @@ const only=process.argv[2]?process.argv[2].split(','):null;
   T('plates arrived after '+n+' letters in '+box+': words, box and place stay',s.v===t&&s.f===box&&s.at===t.length,s);
   if(tab&&n){await pg.keyboard.press('Enter');await w(100);T('sent: the box is empty during the wait',await pg.evaluate(()=>document.querySelector('#rin').value)==='');await pg.waitForSelector('#v-rescue .cmp',{timeout:15000});T('and after the answer',await pg.evaluate(()=>document.querySelector('#rin').value===''&&(document.activeElement||{}).id!=='rin'));}
   T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();}},
+ async tap(){let mod=null;const patch=async pg=>{await pg.route('**/api/{meals,tune}',async r=>{const a=await r.fetch(),b=await a.json(),m=b.meals?b.meals[0]:b;if(mod&&m.alchemy&&m.alchemy.gut)mod(m);await r.fulfill({response:a,json:b});});};
+  const st=pg=>pg.evaluate(()=>({all:document.querySelector('#plate-card').innerText.replace(/\s+/g,' '),said:document.querySelector('#said').textContent,on:['protein','glucose','express','gut'].filter(k=>{const b=document.querySelector('#alc-'+k);return b&&b.getAttribute('aria-pressed')==='true';})}));
+  let pg=await open({goal:'hold'},null,null,patch);await plate(pg);await w(1200);const s0=await st(pg);await shot(pg,'30-tap-before');T('before a tap: four foods, 560 kcal',/30g Walnut-mint chutney/.test(s0.all)&&/560 kcal/.test(s0.all),s0.all.slice(0,200));
+  await pg.click('#alc-express');await w(400);const s1=await st(pg);await shot(pg,'31-tap-express');T('10-minute version: the chutney is off the list, the plate says so, 530 kcal',!/30g Walnut-mint chutney/.test(s1.all)&&/Walnut-mint chutney is left out/.test(s1.all)&&/530 kcal/.test(s1.all),s1.all.slice(0,900));
+  await pg.click('#alc-gut');await w(400);const s2=await st(pg);await shot(pg,'32-tap-gut');T('and easy on the gut: the palak goes to 60 g, both stay on, and the food it adds is on the list',/60g Sauteed palak with garlic/.test(s2.all)&&/50g Fresh chhena ?added/i.test(s2.all)&&s2.on.length===2,s2);
+  await pg.click('#alc-express');await pg.click('#alc-gut');await w(400);const s3=await st(pg);T('both off: the plate is as planned',s3.all===s0.all,s3.all.slice(0,300));T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();
+  mod=m=>{m.alchemy.gut.cutItem='Walnut-mint chutney';m.alchemy.gut.cutAfter=10;m.alchemy.protein.cutItem='Charred paneer tikka';m.alchemy.protein.cutAfter=100;};
+  pg=await open({goal:'hold'},null,null,patch);await plate(pg);await w(1200);await pg.click('#alc-express');await pg.click('#alc-gut');await w(300);const s4=await st(pg);T('two changes on one food: the newer stays, the other goes off, and it is said',s4.on.join()==='gut'&&/turned off/.test(s4.said)&&/10g Walnut-mint chutney/.test(s4.all),s4);
+  await pg.click('#alc-gut');await pg.click('#adjust');await w(300);const sw=pg.locator('#v-plate button',{hasText:'Tandoori chicken tikka'});T('the swap is on offer',await sw.count()>0);await sw.first().click();await w(300);await pg.click('#alc-protein');await w(400);const s5=await st(pg);
+  T('a change on a food that is swapped: the swap goes off, and it is said',s5.on.join()==='protein'&&/100g Charred paneer tikka/.test(s5.all)&&/turned off/.test(s5.said),s5);
+  await pg.locator('#v-plate button',{hasText:'Tandoori chicken tikka'}).first().click();await w(400);const s6=await st(pg);T('and a swap of a food that is trimmed: the change goes off, and it is said',!s6.on.length&&/160g Tandoori chicken tikka/.test(s6.all)&&/turned off/.test(s6.said),s6);
+  T('no page errors',!pg.errs.length,pg.errs);await pg.context().close();},
  async wait(){const s1=await open(null,null,'/#k=aaa');await s1.waitForSelector('#goal-lose');T('step 1 says it is kept on this phone only',await tx(s1,'#one-phone')==='Only on this phone. A new phone or a cleared browser starts again.');await shot(s1,'20-one-phone');
   const at=new Date();at.setHours(12,30,0,0);const held=[];let hold=false;
   const pg=await open({},null,null,async pg=>{await pg.clock.install({time:at});await pg.route('**/api/meals',async r=>{if(hold)held.push(r);else await r.continue();});});
