@@ -21748,7 +21748,11 @@
     "grid: snack, every hook, diabetes medicine"
    ],
    "window": false,
-   "accepted_by": "pending"
+   "accepted_by": {
+    "commit": "a2b6a91",
+    "date": "2026-12-26",
+    "how": "live window of 26 Dec, one reply on each of gemini-3.8-flash and gemini-3.6-flash, the longest list of reasons"
+   }
   },
   {
    "sha256": "4eacc9cd78dc18e0fa65e55c14f094beba1417a5560c5196f0a366474d62dd54",
@@ -23602,7 +23606,11 @@
     "grid: snack, every hook (without lite)"
    ],
    "window": false,
-   "accepted_by": "pending"
+   "accepted_by": {
+    "commit": "a2b6a91",
+    "date": "2026-12-26",
+    "how": "live window of 26 Dec, one reply on each of gemini-3.8-flash and gemini-3.6-flash, the longest list of reasons"
+   }
   },
   {
    "sha256": "68b6330d882daf11f217769b676eff44509ebae7a79bbad2b183808857613ed8",

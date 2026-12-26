@@ -1,0 +1,10 @@
+log    72693cf296f1 ok  1463 ms  gemini-3.6-flash  hooks -  shown - {}
+log    72693cf296f1 ok  3109 ms  gemini-3.8-flash  hooks -  shown - {}
+meals  4bee16a6a592 ok  13756 ms  gemini-3.6-flash  hooks goal_build,focus_pro,skipped_breakfast,ate_out,had_dinner,long_gap,easy_snack,repeat_rajma_or_chana,low_protein_meal  shown 3 {}
+meals  4bee16a6a592 ok  6490 ms  gemini-3.8-flash  hooks goal_build,focus_pro,skipped_breakfast,ate_out,had_dinner,long_gap,easy_snack,repeat_rajma_or_chana,low_protein_meal  shown 3 {}
+meals  685628f3a541 ok  13742 ms  gemini-3.6-flash  hooks goal_lose,focus_iron,skipped_breakfast,ate_out,had_dinner,long_gap,easy_snack,repeat_rajma_or_chana,low_protein_meal  shown 2 {"shape":1}
+meals  685628f3a541 ok  20348 ms  gemini-3.8-flash  hooks goal_lose,focus_iron,skipped_breakfast,ate_out,had_dinner,long_gap,easy_snack,repeat_rajma_or_chana,low_protein_meal  shown 3 {}
+rescue 613f642cc4e1 ok  1770 ms  gemini-3.6-flash  hooks -  shown - {}
+rescue 613f642cc4e1 ok  3577 ms  gemini-3.8-flash  hooks -  shown - {}
+tune   c6f8e3a5a07c ok  5585 ms  gemini-3.6-flash  hooks -  shown - {}
+tune   c6f8e3a5a07c ok  7773 ms  gemini-3.8-flash  hooks -  shown - {}

@@ -17,7 +17,11 @@
 // client's own log), so a PASS does not say that no other schema can be built. It is a sample. Two things it does not cover at all:
 // hook lists of length 6 to 8 beyond the ten of each length the grid holds (the audit of 21a04a3, m8, drew 576 such lists in a random sample), and the rest of the
 // request: src/v5/server.ts sends maxOutputTokens, temperature, the model list and the thinking level, which no check reads.
-// usage: node test/deploy/schemas-accepted.js [--app-only] [--all] [page]     (default hosted/v6/index.min.html, the page the server serves)
+// Changed on 26 Dec at the owner's request ("record the 1 accepted live schema reply each on gemini-3.8-flash and gemini-3.6-flash for schemas-accepted.js"):
+// the page builds over two hundred plate formats that differ only in one list, the reasons the plate may name. An entry now also counts as covered when its
+// format, with that list left out of the comparison, was answered live by BOTH models in one window, in an entry whose list is at least as long and whose text is
+// at least as big. What this does not show: that a model takes every single list. --each is the older, stricter view: every entry on its own record.
+// usage: node test/deploy/schemas-accepted.js [--each] [--app-only] [--all] [page]     (default hosted/v6/index.min.html, the page the server serves)
 const fs = require('fs'), path = require('path');
 const S = require('../safety/schemas.js');
 const SCHEMAS = path.join(__dirname, '../safety/schemas');
@@ -26,9 +30,9 @@ const SCHEMAS = path.join(__dirname, '../safety/schemas');
 const windows = [];
 if (fs.existsSync(SCHEMAS)) for (const d of fs.readdirSync(SCHEMAS)) {
   const m = /^window-([0-9a-f]{7,40})-(\d{4}-\d{2}-\d{2})$/.exec(d); if (!m) continue;
-  const log = path.join(SCHEMAS, d, 'schemas.log'), answered = new Set();
-  if (fs.existsSync(log)) for (const line of fs.readFileSync(log, 'utf8').split('\n')) { const x = /^(meals|tune|log|rescue)\s+([0-9a-f]{12})\s+ok\b/.exec(line); if (x) answered.add(x[1] + ' ' + x[2]); }
-  windows.push({ dir: d, commit: m[1], date: m[2], answered, hasLog: fs.existsSync(log) }); }
+  const log = path.join(SCHEMAS, d, 'schemas.log'), answered = new Set(), by = new Set();
+  if (fs.existsSync(log)) for (const line of fs.readFileSync(log, 'utf8').split('\n')) { const x = /^(meals|tune|log|rescue)\s+([0-9a-f]{12})\s+ok\b/.exec(line); if (x) { answered.add(x[1] + ' ' + x[2]); const m = /\b(gemini-[\w.-]+)/.exec(line); if (m) by.add(x[1] + ' ' + x[2] + ' ' + m[1]); } }
+  windows.push({ dir: d, commit: m[1], date: m[2], answered, by, hasLog: fs.existsSync(log) }); }
 
 const validDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
 const sameCommit = (a, b) => { const n = Math.min(a.length, b.length, 7); return n >= 7 && a.slice(0, n) === b.slice(0, n); };
@@ -48,27 +52,36 @@ function whyNot(kind, e) {
   return `accepted at ${a.commit} (${a.date}), but no window record for that commit is committed`;
 }
 
-const args = process.argv.slice(2), appOnly = args.includes('--app-only'), file = args.filter(x => /\.html$/.test(x))[0] || path.join(__dirname, '../../hosted/v6/index.min.html');
+// the format of an entry with the list of reasons left out, and the entries both models answered in one window
+const BOTH = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const form = (text) => { const s = JSON.parse(text), p = s.properties && s.properties.meals ? s.properties.meals.items.properties.planned_around : null, n = p ? p.items.enum.length : 0; if (p) p.items.enum = ['*']; return { key: JSON.stringify(s), n }; };
+const proven = {};
+function covered(kind, e, known) {
+  if (!proven[kind]) proven[kind] = [...known.values()].filter(k => typeof k.schema === 'string' && S.sha(k.schema) === k.sha256 && windows.some(w => BOTH.every(m => w.by.has(`${kind} ${k.sha256.slice(0, 12)} ${m}`)))).map(k => Object.assign(form(k.schema), { bytes: k.schema.length }));
+  const f = form(e.schema); return proven[kind].some(p => p.key === f.key && p.n >= f.n && p.bytes >= e.schema.length); }
+
+const args = process.argv.slice(2), each = args.includes('--each'), appOnly = args.includes('--app-only'), file = args.filter(x => /\.html$/.test(x))[0] || path.join(__dirname, '../../hosted/v6/index.min.html');
 const { got, problems } = S.enumerate(S.loadPage(file));
 let blocked = 0, listed = 0;
 for (const p of problems) { console.log('PROBLEM ' + p); blocked++; }
 for (const k of S.KINDS) {
   const snap = S.readSnap(k), known = new Map(snap.entries.map(e => [e.sha256, e]));
-  let ok = 0, pend = 0, soft = 0, missing = 0, bad = 0; const shown = [];
+  let like = 0, ok = 0, pend = 0, soft = 0, missing = 0, bad = 0; const shown = [];
   if (got[k].size === 0) { blocked++; shown.push(`  NO SCHEMA: the page builds no schema for ${k}`); }
   for (const [h, e] of got[k]) {
     const r = known.get(h);
     if (!r) { missing++; shown.push(`  NOT IN SNAPSHOT ${h.slice(0, 12)} (${e.labels[0]})`); continue; }
     const why = whyNot(k, r);
-    if (why === 'pending') { if (r.app_sends || !appOnly) { pend++; shown.push(`  PENDING ${h.slice(0, 12)} ${e.bytes} bytes${e.hooks ? ' hooks ' + e.hooks.join(',') : ''} (${e.labels[0]})`); } else soft++; }
+    if (why === 'pending' && !each && covered(k, e, known)) like++;
+    else if (why === 'pending') { if (r.app_sends || !appOnly) { pend++; shown.push(`  PENDING ${h.slice(0, 12)} ${e.bytes} bytes${e.hooks ? ' hooks ' + e.hooks.join(',') : ''} (${e.labels[0]})`); } else soft++; }
     else if (why) { bad++; shown.push(`  NOT ACCEPTED ${h.slice(0, 12)}: ${why}`); }
     else ok++;
   }
   blocked += pend + missing + bad; listed += soft;
-  console.log(`${k}: ${got[k].size} schemas the page can build; ${ok} accepted by the live model (on record), ${pend} pending, ${bad} with a record that does not hold, ${missing} not in the snapshot${soft ? `, ${soft} pending, only a request without lite builds them (left out by --app-only)` : ''}`);
+  console.log(`${k}: ${got[k].size} schemas the page can build; ${ok} accepted by the live model (on record), ${each ? '' : `${like} in a format both models answered live, `}${pend} pending, ${bad} with a record that does not hold, ${missing} not in the snapshot${soft ? `, ${soft} pending, only a request without lite builds them (left out by --app-only)` : ''}`);
   const lim = args.includes('--all') ? shown.length : 6; shown.slice(0, lim).forEach(x => console.log(x)); if (shown.length > lim) console.log(`  ... and ${shown.length - lim} more (--all lists them)`);
 }
 console.log(`records: ${windows.map(w => `${w.dir} (${w.answered.size} answered lines)`).join(', ') || 'no window directory'}`);
 console.log('not covered: the enumeration is a sample (ten hook lists of each length 6, 7 and 8, not every list), and src/v5/server.ts (maxOutputTokens, temperature, the model list, the thinking level) is read by no check');
-console.log(blocked ? `schemas-accepted: FAIL, ${blocked} problems: schemas not accepted by the live model, a kind with no schema, or a record that does not hold (${file})` : `schemas-accepted: PASS, every enumerated schema is on record as accepted by the live model (the enumeration is a sample; see the header) (${file})`);
+console.log(blocked ? `schemas-accepted: FAIL, ${blocked} problems: schemas not accepted by the live model, a kind with no schema, or a record that does not hold (${file})` : `schemas-accepted: PASS, every enumerated schema is on record as accepted by the live model${each ? '' : ', or is in a format both models answered live'} (the enumeration is a sample; see the header) (${file})`);
 process.exit(blocked ? 1 : 0);

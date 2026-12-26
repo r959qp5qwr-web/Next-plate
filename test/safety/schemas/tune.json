@@ -193,7 +193,11 @@
     "eval/v6 active-day-build tune"
    ],
    "window": false,
-   "accepted_by": "pending"
+   "accepted_by": {
+    "commit": "a2b6a91",
+    "date": "2026-12-26",
+    "how": "live window of 26 Dec, one reply on each of gemini-3.8-flash and gemini-3.6-flash, the longest list of reasons"
+   }
   }
  ]
 }
