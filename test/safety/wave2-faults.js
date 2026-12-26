@@ -15,7 +15,9 @@ const F = {
   'soaking (F48, F50)': [['if(k)it.soak=k;', ''], ['!SOAKNOT.test(ps[j])&&', ''], ['["night",/', '["hours",/']],
   'the USDA table waits for its limits (F20)': [['if(!L||["kcalOff","proteinOff","dropOff","cover"].some(function(k){return typeof L[k]!=="number"||!isFinite(L[k]);}))return {};', 'L={kcalOff:.1,proteinOff:.1,dropOff:.2,cover:.1};'], ['if(dk>L.dropOff||', 'if('], ['known/all<L.cover', 'false']],
   'the slots wait for Sheets A and B (F02, F08, F10, F12, F14)': [['lowStep:"",', 'lowStep:"eat something",'], ['carbs:{min:null,max:null}', 'carbs:{min:10,max:40}'], ['answers:[],', 'answers:[{words:["testmed"],line:"x"}],']],
-  'a regional grain is a grain': [['var GRAINT="rotli|rotlis|', 'var GRAINT="'], ['chira|chirer|avalakki|', ''], ['"murgir",', '']]
+  'a regional grain is a grain': [['var GRAINT="rotli|rotlis|', 'var GRAINT="'], ['chira|chirer|avalakki|', ''], ['"murgir",', '']],
+  'a regional rice name is rice': [['browntop|usna|usuna|', 'browntop|usuna|'], ['atap|lal|sada|', 'atap|sada|'], ['sonamasuri|sonamasoori|', 'sonamasoori|']],
+  'the nuts in the client\'s own dish (F03)': [['(?:bis+[ie] ?bel+[ae]|', '(?:'], ['return !q.off.nut&&NUTDISH', 'return NUTDISH'], ['||own.parts.some(function(q){return !q.off.nut&&NUTDISH.test(q.name.toLowerCase().replace(/[^a-z]+/g," "));})', '']]
 };
 const jobs = []; let bad = 0;
 for (const [rule, l] of Object.entries(F)) l.forEach(([a, b], i) => { const c = src.split(a).length - 1; if (c < 1) { bad++; console.log(`FAIL ${rule}, fault ${i + 1}: its place in the code was not found, so it was not tried`); return; } jobs.push({ rule, i, page: src.split(a).join(b) }); });

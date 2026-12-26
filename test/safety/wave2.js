@@ -40,6 +40,16 @@ is('F04 the list is not in the plate that is shown', /made_with|sunflower/.test(
 
 // ---------- names used in Gujarat, Maharashtra, Bengal and the south (live check of 26 Dec: "Whole Wheat Rotli" was not read as a grain, so the plate lost its one-tap changes) ----------
 is('regional grains are read as grains', ['Whole Wheat Rotli', 'Atta Ruti', 'Fulka', 'Bajra Rotla', 'Jowar Bhakri', 'Vegetable Chirer Pulao', 'Lemon Avalakki', 'Avalakki oggarane', 'Mandakki', 'Huggi', 'Shavige', 'Ragi balls', 'Paddu', 'Godi rotti'].filter(x => !A.isGrain(x)), []);
+// 26 Dec, Wave 3: plates with "Usna Bhat" and "Lal Bhat" were held back for a person with diabetes, because the name of the rice was not known
+// 26 Dec, Wave 3: the AI left the nuts off "Bisi bele bath" 5 times in 5, so a client who leaves out nuts was not told. The usual dishes are now on a list of their own
+{ const br = (n, o, tags) => Array.from(A.dishBreaks(n, tags || ['grain'], Object.assign({}, BASE, o))).join(' '), NUT = { leave: ['nut'] };
+  is('the client\'s own dish: nuts are named though the reply does not', ['Bisi bele bath', 'Bisibele bhath', 'Lemon rice', 'Chitranna', 'Puliyogare', 'Tamarind rice', 'Vangi bath', 'Sabudana khichdi', 'Sabudana vada', 'Kanda poha', 'Ven pongal', 'Veg kurma', 'Chicken korma', 'Shahi paneer', 'Paneer butter masala', 'Butter chicken', 'Malai kofta', 'Bagara baingan', 'Gajar ka halwa', 'Rice kheer', 'Semiya payasam', 'Besan ladoo', 'Rasmalai', 'Bhel puri', 'Poha and tea'].filter(n => !/You leave out nuts/.test(br(n, NUT))), []);
+  is('dishes with no nuts get no such line', ['Dal rice', 'Masala dosa', 'Idli sambar', 'Curd rice', 'Rajma chawal', 'Plain dosa', 'Phulka and sabzi', 'Pav bhaji', 'Rasam rice', 'Steamed rice'].filter(n => /nuts/.test(br(n, NUT))), []);
+  is('nor one typed without them', ['Poha without nuts', 'Nut free halwa', 'Lemon rice no nuts'].filter(n => /nuts/.test(br(n, NUT))), []);
+  is('nor a client who eats nuts', /nuts/.test(br('Bisi bele bath', {})), false);
+  is('a planned plate of such a dish is not held back for it', !!run({ title: 'Vegetable poha' }, NUT), true); }
+is('regional rice names are read as rice', ['Usna Bhat', 'Steamed Usuna Rice', 'Atap Bhat', 'Lal Bhat', 'Sada Bhat', 'Steamed sonamasuri rice', 'Sona Masuri Rice', 'Sonamasoori Rice', 'Kolam Rice', 'Indrayani Rice', 'Ambemohar Rice', 'Ukda Chawal', 'Jain Moong Dal Khichuri'].filter(x => !A.isGrain(x)), []);
+is('the same words on their own, or on another food, are not', ['Usna', 'Lal Shaak', 'Lal Saag', 'Sada Dahi', 'Jain Dal', 'Kolam', 'Lal Maas', 'Lal Cauliflower Rice', 'Jain Cauliflower Rice', 'Sada Shirataki Rice'].filter(x => A.isGrain(x)), []);
 is('and other foods are not', ['Soya balls', 'Kadale kaalu', 'Kaalu huli', 'Bengali fish curry', 'Chana sundal', 'Khaman'].filter(x => A.isGrain(x)), []);
 for (const [prof, l] of [[{ leave: ['wheat'] }, ['Rotli', 'Ruti', 'Porota', 'Khara bath', 'Godi rotti', 'Uppittu', 'Shavige payasa']], [{ leave: ['dairy'] }, ['Taak', 'Majjige huli', 'Tok doi', 'Chhanar dalna']], [{ leave: ['nut'] }, ['Kadalekai chutney', 'Shengdana chutney', 'Danyacha kut']],
   [{ diet: 'veg' }, ['Dim siddho', 'Rui jhal', 'Murgir jhol', 'Mamsa saaru', 'Meen kuzhambu', 'Motte roast']], [{ diet: 'jain' }, ['Kochu shaak', 'Kanda pohe', 'Batata bhaji']]])
@@ -78,6 +88,9 @@ is('the note says when it is off', /Aloo fry is left out/.test((tap('gut', { ...
 T('a food that is not on the plate', false, ...gut({ cut_item: 'Fried papad' }));
 T('more grams than the plate has', false, ...gut({ cut_item: 'Aloo fry', cut_grams_after: 120 }));
 T('grams that are not a number', false, ...gut({ cut_item: 'Aloo fry', cut_grams_after: 'half' }));
+{ const rice = (food, made) => ({ items: plate().items.map(i => i.food === 'Steamed rice' ? { food, made_with: made, grams: 150, group: 'carbs', contains: ['grain'] } : i), grain: { food, made_of: made, grams: 150 } });
+  for (const [f, m] of [['Usna Bhat', 'parboiled rice'], ['Lal Bhat', 'brown rice'], ['Steamed sonamasuri rice', 'rice']]) is(`with diabetes, a plate with ${f} is offered`, !!run(rice(f, m), { health: 'diabetes' }), true);
+  is('with diabetes, "Lal Cauliflower Rice" is still no grain', !!run(rice('Lal Cauliflower Rice', 'cauliflower'), { health: 'diabetes' }), false); }
 for (const h of ['none', 'diabetes']) { T(`the grain is never the food taken off (${h})`, false, ...gut({ cut_item: 'Steamed rice', cut_grams_after: 0 }, { health: h })); T(`nor trimmed that way (${h})`, false, ...gut({ cut_item: 'Steamed rice', cut_grams_after: 100 }, { health: h })); }
 const two = plate().items.concat([{ food: 'Wheat roti', made_with: 'wheat flour', grams: 40, group: 'carbs', contains: ['wheat', 'grain'] }]);
 T('nor a second grain on the plate', false, ...gut({ cut_item: 'Wheat roti', cut_grams_after: 0 }, {}, { items: two, contains: ['grain', 'wheat', 'root_veg'] }));

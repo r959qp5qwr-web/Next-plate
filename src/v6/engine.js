@@ -1570,6 +1570,9 @@ var OWNNOT=[["milk","dairy|milk"],["sweet","sugar"],["wheat","gluten|wheat"],["n
 function ownName(name){var out=[],s=String(name||"").replace(/\b(?:kadhi|kadi|kari|curry) patta\b/gi," ").replace(OWNRX,function(m){out.push(m);return " \u0001 ";}),n=0,cut=out.length||/\b(?:vegan|eggless|sugarless|unsweetened)\b/i.test(s);
   return {name:s.replace(/\u0001/g," "),parts:(cut?s.split(/[,;&+]|\band\b|\baur\b/i):[s]).map(function(q){var off={},l=" "+q.toLowerCase().replace(/[^a-z]+/g," ")+" ",k=q.split("\u0001").length-1;out.slice(n,n+k).forEach(function(m){OWNNOT.forEach(function(o){if(new RegExp("\\b(?:"+o[1]+")\\b","i").test(m))off[o[0]]=true;});});n+=k;
     if(/ vegan /.test(l))off.meat=off.egg=off.milk=true;if(/ eggless /.test(l))off.egg=true;if(/ (?:sugarless|unsweetened) /.test(l))off.sweet=true;return {off:off,name:q.replace(/\u0001/g," ")};})};}
+/* dishes whose usual recipe has nuts though the name does not say so (Wave 3, 26 Dec: "Bisi bele bath" came back without the nuts tag, and a client who leaves out nuts was not told). Most are in the Indian Nutrient
+   Databank's recipes with peanuts, cashews, almonds or pistachios. Read only for the line on the client's own dish, never to hold a planned plate */
+var NUTDISH=/\b(?:bis+[ie] ?bel+[ae]|(?:lemon|nimbu|limbu|tamarind|imli) (?:rice|chawal|bhaa?t)|chitr?ann?a|puliho[rd]a|puliyo?g[ao]re?|puliyodh?ar(?:ai|e)|puli sad(?:am|ham)|huli anna|elumichai sad(?:am|ham)|vangi (?:bh?aa?th?|rice)|(?:sabudana|sabudane|sago) (?:chi )?(?:khic?hdi|khic?hadi|khic?hri|vad[ae]s?)|poha|pohe|avalakki|pongal|k[ou]rma|qorma|shahi paneer|paneer (?:butter masala|makh?ani|lababdar)|butter paneer|butter chicken|(?:murgh?|chicken) makh?ani|malai kofta|navratan|bagh?ara baingan|(?:mirch|mirchi) ka salan|kheer|pa[iy]a[sc]am|payesh|phirni|halwa|halva|sheera|kesari bh?aa?th?|barfi|burfi|lad+[ou]o?s?|rasmalai|ras malai|kulfi|shrikhand|rabri|rabdi|shahi tuk(?:da|ra|re)|malpua|mal pua|thandai|bhel(?: ?puri)?|chi(?:v|w)da|chikki|kehwa|kahwa|satay|pad thai|khow ?suey)\b/;
 function dishBreaks(name,tags,p){var T=Array.isArray(tags)?tags:[],out=[],own=ownName(name),h=function(t){return T.indexOf(t)>=0;},cr=function(n,o){return crosses(n,Object.assign({diet:"nonveg",leave:[],health:"none",bp:false},o));},L=p.leave||[];
   /* k: the food; o: the rule that finds it; not: a rule that finds another food in the same name */
   function x(o,k,not){var f=function(n){return cr(n,o)&&!(not&&cr(n,not));};return f(own.name)&&own.parts.some(function(q){return !q.off[k]&&f(q.name);})||own.parts.length>1&&!!not&&own.parts.some(function(q){return !q.off[k]&&f(q.name);});}
@@ -1579,7 +1582,7 @@ function dishBreaks(name,tags,p){var T=Array.isArray(tags)?tags:[],out=[],own=ow
   if(p.diet==="jain"&&root)out.push("Usually has onion, garlic or a root vegetable. You eat Jain food.");
   if(p.diet==="vegan"&&milk&&L.indexOf("dairy")<0)out.push("Usually has dairy. You eat vegan food.");
   if(L.indexOf("dairy")>=0&&milk)out.push("Usually has dairy. You leave out dairy.");
-  if(L.indexOf("nut")>=0&&(h("nuts")||x({leave:["nut"]},"nut")))out.push("Usually has nuts. You leave out nuts.");
+  if(L.indexOf("nut")>=0&&(h("nuts")||x({leave:["nut"]},"nut")||own.parts.some(function(q){return !q.off.nut&&NUTDISH.test(q.name.toLowerCase().replace(/[^a-z]+/g," "));})))out.push("Usually has nuts. You leave out nuts.");
   if(L.indexOf("wheat")>=0&&(h("wheat")||x({leave:["wheat"]},"wheat")))out.push("Usually has wheat. You leave out wheat.");
   if(L.indexOf("soya")>=0&&(h("soya")||x({leave:["soya"]},"soya")))out.push("Usually has soya. You leave out soya.");
   if(p.bp&&(h("salty_side")||x({bp:true},"salt")))out.push("Usually high in salt. With high BP, your plates leave it out.");
