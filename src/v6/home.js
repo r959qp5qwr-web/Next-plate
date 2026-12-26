@@ -43,6 +43,7 @@ function soakLine(items){var o=["batter","night","sprouts","hours"],best=null;(i
   return best?best.food+[" needs ready batter. From scratch, start the day before."," needs overnight soaking first."," needs ready sprouts. From scratch, start a day or two before."," needs a few hours of soaking first."][best.k]:"";}
 /* the prompt's lines on home food: what a home in that region cooks for this meal on a weekday */
 function homeText(p,file,c){if(c.text)return null;var all=homeDishes(c,p),av=tiredOf(file,c.meal),l=all.filter(function(d){return !av[mainFamily(d)];});if(l.length<2)l=all;
+  if(!l.length)return "- Plan what a home in that region cooks on an ordinary weekday, not restaurant dishes.";   /* no dish on the list fits what they leave out */
   return "- What homes in that region cook for "+lab("meal",c.meal).toLowerCase()+" on an ordinary weekday, for example: "+l.join("; ")+". Plan dishes of that kind, not restaurant dishes."+(c.meal==="breakfast"?" No lunch or dinner curry with rice at breakfast.":"")+
     (c.prep==="home"?" They cook soon: at most one plate, and never the first, needs a food soaked overnight. prepMinutes is the whole cooking time after any soaking.":"");}
 /* families had lately: today, the last three days, and any family already had twice in the last seven days at this kind of meal */
