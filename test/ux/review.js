@@ -215,22 +215,28 @@ const NOGRAIN = seed({ p: Object.assign({}, P, { health: 'none' }) });
 const BODYMSG = (p) => p.evaluate(() => { const row = document.querySelector('.fields').getBoundingClientRect(), inputs = ['age', 'cm', 'kg'].map(k => document.getElementById('body-' + k).getBoundingClientRect()), low = Math.max(...inputs.map(r => r.bottom));
   return ['age', 'cm', 'kg'].map(k => { const m = document.getElementById('body-' + k + '-msg'), r = m.getBoundingClientRect(); return { k, text: m.textContent, w: Math.round(r.width), row: Math.round(row.width), below: r.top >= low - 0.5, lines: Math.round(r.height / parseFloat(getComputedStyle(m).lineHeight)) }; }); });
 const BODYMSGOK = (rs, where) => { for (const r of rs) { if (!r.text) throw new Error(where + ': the message of ' + r.k + ' is empty: ' + JSON.stringify(rs)); if (r.w < r.row - 1 || !r.below) throw new Error(where + ': the message of ' + r.k + ' is narrower than the row of boxes or not below all three: ' + JSON.stringify(r)); } };
+// the body figures left set-up on 27 Dec (owner, "One question at a time"): a new phone's first plate, then My food, is where they are typed. OFF: Done says it is held
+const BODY = async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-none'); await p.click('#setup-next'); await h.plate(p); await p.click('#myfood'); await h.settle(); };
 const STATES = [
-  ['setup-1-goal-food', NEW, async (p) => { const r = await p.evaluate(() => ({ n: document.querySelector('#region-n').getAttribute('aria-checked'), t: document.querySelector('#v-setup').innerText }));
-    if (r.n !== 'false') throw new Error('a home food is chosen for the person before they answer'); if (!/Choose a goal, what you eat and your home food to go on/.test(r.t)) throw new Error('Next is off with no reason given'); await noTagline(p); }],
+  ['setup-1-food', NEW, async (p) => { const r = await p.evaluate(() => ({ on: document.querySelectorAll('#v-setup [aria-checked=true]').length, w: document.querySelector('#v-setup').innerText.trim().split(/\s+/).length }));
+    if (r.on) throw new Error('an answer is chosen for the person before they tap'); if (r.w > 15) throw new Error('the first page holds ' + r.w + ' words; the owner asked for one question'); await noTagline(p); }],
+  ['setup-2-home', NEW, async (p, h) => { await p.click('#diet-veg'); await h.settle(); if (!await p.$('#region-n') || await p.$('#v-setup [aria-checked=true]')) throw new Error('one tap on the food does not lead to an open home food question'); }],
+  ['setup-back', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-back'); await p.click('#setup-back'); await h.settle(); if (await p.getAttribute('#diet-veg', 'aria-checked') !== 'true') throw new Error('Back loses the answer'); }],
+  ['setup-3-open', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await h.settle(); if (!await p.isDisabled('#setup-next') || !/None of these, to go on/.test(await p.textContent('#v-setup'))) throw new Error('the button is on before the health question, or gives no reason'); }],
+  ['setup-3-words', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-none'); await p.click('#agree-more'); await h.settle(); if (!/up to 55 days/.test(await p.textContent('#agree-words'))) throw new Error('Read more does not show the full words'); await h.inView(p, '#agree-words', 'the full words'); }],
   ['setup-from-link', { p: {} }, async (p, h) => { const u = new URL(p.url()); u.search = '?k=LINKCODE1'; await p.goto(u.href, { waitUntil: 'domcontentloaded' }); await h.settle(400);
     const read = () => p.evaluate(() => ({ k: (JSON.parse(localStorage.getItem('np6') || 'null') || {}).k, q: location.search }));
     let r = await read(); if (r.k !== 'LINKCODE1' || r.q) throw new Error('the code from the link is not kept on the phone before set-up ends (' + JSON.stringify(r) + ')');
     await p.reload({ waitUntil: 'domcontentloaded' }); await h.settle(400); r = await read(); if (r.k !== 'LINKCODE1') throw new Error('the code from the link is lost after a reload during set-up');
-    await p.goto(u.href, { waitUntil: 'domcontentloaded' }); await h.settle(400); if (!/link is saved on this phone/.test(await p.textContent('#v-setup'))) throw new Error('nothing says the coach\'s link was saved'); }],
+    await p.goto(u.href, { waitUntil: 'domcontentloaded' }); await h.settle(400); if (/link/i.test(await p.textContent('#v-setup'))) throw new Error('set-up talks about a link'); }],
   // owner, 14 Nov: a phone that never opened the coach's link (empty storage, no code in the address) sees the no-code card, not set-up
-  ['setup-no-code', null, async (p, h) => { const r = await p.evaluate(() => ({ t: document.getElementById('v-setup').innerText, card: !!document.querySelector('#v-setup #no-code.empty-card'), setup: !!document.getElementById('setup-next') || !!document.getElementById('goal-lose'), tabs: !document.getElementById('tabs').hidden }));
+  ['setup-no-code', null, async (p, h) => { const r = await p.evaluate(() => ({ t: document.getElementById('v-setup').innerText, card: !!document.querySelector('#v-setup #no-code.empty-card'), setup: !!document.getElementById('setup-next') || !!document.getElementById('diet-veg'), tabs: !document.getElementById('tabs').hidden }));
     if (!r.card || !/Open the link your coach sent you on WhatsApp once\. After that, this phone remembers it\./.test(r.t)) throw new Error('a phone with no code is not told to open the coach\'s link');
     // owner, 14 Nov, option survey (R2-B1 002): a line under the message says what to do when the link is lost
     if (!/remembers it\.\s*Lost it\? Ask your coach to send it again\./.test(r.t)) throw new Error('the no-code card has no line for a lost link');
     if (r.setup || r.tabs) throw new Error('a phone with no code still shows set-up'); }],
-  ['setup-2-health', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-diabetes'); await h.settle(); }],
-  ['setup-3-body', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle(); }],
+  ['setup-3-health', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-diabetes'); await h.settle(); }],
+  ['sheet-first-body', NEW, async (p, h) => { await BODY(p, h); }],
   ['plate-loading', seed(), async (p, h) => { await p.waitForSelector('.plate.wait', { timeout: 20000 }); await h.settle(300); }, (p, h) => h.slowApi(p, 60000)],
   // second screen review, R2-B1 011: a My food answer changed while the first plate loads is not dropped; the reply made for the old answers
   // is not shown, and the plates are asked for again with the new answers
@@ -327,8 +333,8 @@ const STATES = [
       ['plate-kcal-line', seed({ p: N }), async (p, h) => { await h.plate(p); await p.fill('#askin', '600 calorie full day plan'); await p.press('#askin', 'Enter'); await p.waitForSelector('#kcal-line', { timeout: 20000 }); await h.settle(500); await has(p, '#kcal-line', /^Plates stay at your usual size, about \d[\d,]*\skcal for the day\.$/, 'the calorie line'); }],
       ['plate-lose-held', seed({ p: Object.assign({}, P, { meds: 'yes', conds: ['diabetes'], leave: ['nut'] }) }), async (p, h) => { await h.plate(p); await has(p, '#why-line', /plates hold your weight steady/, 'why the weight is held'); if (/weight loss/i.test(await p.innerText('#why-line'))) throw new Error('a client on tablets is told about weight loss'); await has(p, '#v-plate', /Some recipes add peanuts or cashews\. Make yours without them\./, 'the nut line'); }],
       ['plate-underweight', seed({ p: Object.assign({}, N, { cm: 162, kg: 38 }) }), async (p, h) => { await h.plate(p); await has(p, '#why-line', /Your weight is under the healthy range[\s\S]*show this to your coach and doctor/, 'the low weight line'); }],
-      ['setup-under-18', NEW, async (p, h) => { await h.settle(200); for (const id of ['goal-lose', 'diet-veg', 'region-n', 'setup-next', 'health-none', 'setup-next']) { await p.click('#' + id); await h.settle(150); } await p.fill('#body-age', '16'); await p.press('#body-age', 'Tab'); await h.settle(300);
-        await has(p, '#body-age-msg', /^For adults, 18 and over\.$/, 'the age line'); if (!await p.isDisabled('#setup-next')) throw new Error('16 opens the plates'); }]]; })(),
+      ['sheet-under-18', NEW, async (p, h) => { await h.settle(200); await BODY(p, h); await p.fill('#body-age', '16'); await p.press('#body-age', 'Tab'); await h.settle(300);
+        await has(p, '#body-age-msg', /^For adults, 18 and over\.$/, 'the age line'); if (await p.getAttribute('#sheet-done', 'aria-disabled') !== 'true') throw new Error('16 is taken'); }]]; })(),
   ['builder-no-plate', seed(), async (p, h) => { await p.waitForSelector('#remake', { timeout: 20000 }); await p.click('#tab-build'); await h.settle(); }, (p, h) => h.failApi(p)],
   ['plate-no-body', seed({ p: Object.assign({}, P, { kg: 0, cm: 0, age: 0 }) }), async (p, h) => { await h.plate(p); await h.inView(p, '#not-sized', 'the line that the portions are not sized'); await h.next(p, { text: 'Add your age, height and weight' }, 'Plate without body details'); }],
   // fix-r18 (safety audit of 21a04a3, B1): a man on insulin who gave no age, height or weight (all three empty is allowed). The engine used to state his lunch
@@ -342,8 +348,8 @@ const STATES = [
     if (r.kcals.length < 2 || r.kcals.some(k => k < r.usual) || !(r.shown >= r.usual)) throw new Error('the screen holds ' + r.kcals.length + ' plates (' + r.kcals.join(', ') + ' kcal), the one shown ' + r.shown + ' kcal; at least two plates, none under ' + r.usual + ' kcal, are expected'); }],
   // fix-r20 (owner, 22 Nov, "Ask for the missing figure"): the body step takes all three of age, height and weight, or none. With the age typed alone the step cannot be
   // finished: one line names the missing figures, the button is off; typing the other two turns it on; clearing all three leaves it on
-  ['setup-3-body-partial', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle();
-    const on = () => p.evaluate(() => ({ line: (document.getElementById('body-need') || {}).textContent || '', hidden: (document.getElementById('body-need') || {}).hidden, off: document.getElementById('setup-next').disabled }));
+  ['sheet-first-body-partial', NEW, async (p, h) => { await BODY(p, h);
+    const on = () => p.evaluate(() => ({ line: (document.getElementById('body-need') || {}).textContent || '', hidden: (document.getElementById('body-need') || {}).hidden, off: document.getElementById('sheet-done').getAttribute('aria-disabled') === 'true' }));
     const e0 = await on(); if (e0.off || e0.line) throw new Error('with all three empty the step is held or says something: ' + JSON.stringify(e0));
     await p.fill('#body-age', '47'); await p.press('#body-age', 'Tab'); await h.settle(300); const e1 = await on();
     if (e1.line !== 'Add your height and weight too, or leave all three empty.' || !e1.off) throw new Error('with the age alone the step is not held with the line: ' + JSON.stringify(e1));
@@ -378,8 +384,8 @@ const STATES = [
     const r = await p.evaluate(() => ({ said: (document.getElementById('said') || {}).textContent || '', logged: !!document.querySelector('#v-plate .card.logged'), body: !!document.getElementById('body-card') }));
     if (!/a skipped meal can drop your sugar/.test(r.said) || !r.logged || !r.body) throw new Error('"Skipped it" from a stored partial body on medicines does not log it with the warning: ' + JSON.stringify(r)); }],
   // fix-r21 (Critic follow-up, F5): the three own messages (age 12, height 1.58, weight 5) each span the row, in the set-up and in My food
-  ['setup-3-body-msgs-full-row', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle();
-    for (const [k, v] of [['age', '12'], ['cm', '1.58'], ['kg', '5']]) { await p.fill('#body-' + k, v); await p.press('#body-' + k, 'Tab'); } await h.settle(300); BODYMSGOK(await BODYMSG(p), 'set-up'); }],
+  ['sheet-first-body-msgs-full-row', NEW, async (p, h) => { await BODY(p, h);
+    for (const [k, v] of [['age', '12'], ['cm', '1.58'], ['kg', '5']]) { await p.fill('#body-' + k, v); await p.press('#body-' + k, 'Tab'); } await h.settle(300); BODYMSGOK(await BODYMSG(p), 'My food on a new phone'); }],
   ['sheet-body-msgs-full-row', seed(), async (p, h) => { await h.plate(p); await p.click('#myfood'); await h.settle();
     for (const [k, v] of [['age', '12'], ['cm', '1.58'], ['kg', '5']]) { await p.fill('#body-' + k, v); await p.press('#body-' + k, 'Tab'); } await h.settle(300); BODYMSGOK(await BODYMSG(p), 'My food');
     await p.fill('#body-cm', '1.62'); await p.press('#body-cm', 'Tab'); await h.settle(200); BODYMSGOK([(await BODYMSG(p)).find(r => r.k === 'cm')], 'My food, height in metres'); }],
@@ -541,22 +547,22 @@ const STATES = [
     await p.click('#tab-plate'); await h.settle(); await holdOnly(p, 'v-plate', true); await p.click('#tab-build'); await h.settle(); await holdOnly(p, 'v-build', false); await p.click('#tab-plate'); await h.settle(); }],
   // fix-r21 (Critic r21 F1 and F4): the set-up button and its line read one live answer. Age and height typed, a tile tapped while the body is partial (which redraws the step), then the
   // weight typed WITHOUT leaving the box: the line clears and the button is on as the digits go in, and one tap shows the plate
-  ['setup-3-tile-then-weight', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle();
+  ['sheet-first-tile-then-weight', NEW, async (p, h) => { await BODY(p, h);
     await p.fill('#body-age', '47'); await p.press('#body-age', 'Tab'); await p.fill('#body-cm', '158'); await p.press('#body-cm', 'Tab'); await h.settle(200); await p.click('#sex-f'); await h.settle(300);
     await p.click('#body-kg'); await p.keyboard.type('72'); await h.settle(200);
-    const e = await p.evaluate(() => ({ line: document.getElementById('body-need').textContent, off: document.getElementById('setup-next').disabled, focus: document.activeElement.id }));
+    const e = await p.evaluate(() => ({ line: document.getElementById('body-need').textContent, off: document.getElementById('sheet-done').getAttribute('aria-disabled') === 'true', focus: document.activeElement.id }));
     if (e.focus !== 'body-kg' || e.line || e.off) throw new Error('while the weight is being typed the line or the button lags: ' + JSON.stringify(e));
-    await p.click('#setup-next'); await h.plate(p); }],
+    await p.click('#sheet-done'); await h.plate(p); }],
   // fix-r21 (Critic r21 F1, the dead button itself): the same path with the weight typed and the box left. On 738244e the line clears and the button looks on, and the tap does nothing
-  ['setup-3-tile-then-weight-tap', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle();
+  ['sheet-first-tile-then-weight-tap', NEW, async (p, h) => { await BODY(p, h);
     await p.fill('#body-age', '47'); await p.press('#body-age', 'Tab'); await p.fill('#body-cm', '158'); await p.press('#body-cm', 'Tab'); await h.settle(200); await p.click('#sex-m'); await h.settle(300);
     await p.fill('#body-kg', '72'); await p.press('#body-kg', 'Tab'); await h.settle(300);
-    if (await p.evaluate(() => document.getElementById('setup-next').disabled)) throw new Error('with all three figures given the button is still off');
-    await p.click('#setup-next'); await h.plate(p); }],
+    if (await p.getAttribute('#sheet-done', 'aria-disabled') === 'true') throw new Error('with all three figures given the button is still off');
+    await p.click('#sheet-done'); await h.plate(p); }],
   // fix-r21 (Critic r21 F5): a figure out of range shows its own line only; the missing-figure line leaves it out
-  ['setup-3-body-badfigure', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle();
+  ['sheet-first-body-badfigure', NEW, async (p, h) => { await BODY(p, h);
     await p.fill('#body-age', '47'); await p.press('#body-age', 'Tab'); await p.fill('#body-cm', '1.58'); await p.press('#body-cm', 'Tab'); await p.fill('#body-kg', '72'); await p.press('#body-kg', 'Tab'); await h.settle(300);
-    const r = await p.evaluate(() => ({ field: (document.getElementById('body-cm-msg') || {}).textContent || '', need: document.getElementById('body-need').textContent, hidden: document.getElementById('body-need').hidden, off: document.getElementById('setup-next').disabled }));
+    const r = await p.evaluate(() => ({ field: (document.getElementById('body-cm-msg') || {}).textContent || '', need: document.getElementById('body-need').textContent, hidden: document.getElementById('body-need').hidden, off: document.getElementById('sheet-done').getAttribute('aria-disabled') === 'true' }));
     if (!/Type your height in cm/.test(r.field) || r.need || !r.hidden || !r.off) throw new Error('one bad figure does not show one line and hold the step: ' + JSON.stringify(r));
     await p.fill('#body-cm', ''); await p.press('#body-cm', 'Tab'); await p.fill('#body-age', '16'); await p.press('#body-age', 'Tab'); await p.fill('#body-cm', '158'); await p.press('#body-cm', 'Tab'); await h.settle(300);
     const r2 = await p.evaluate(() => ({ field: (document.getElementById('body-age-msg') || {}).textContent || '', need: document.getElementById('body-need').textContent }));
@@ -709,7 +715,7 @@ const STATES = [
   // Critic round 38, finding 5: the engine's own nothing-fits reply for this client (np-core of the page under review), not a mocked fallback
   ['sheet-log-error', seed(), async (p, h) => { await h.plate(p); await p.route('**/api/log', r => r.fulfill({ status: 502, contentType: 'application/json', body: '{"code":"upstream_error"}' })); await p.click('#log-other'); await h.settle(); await p.fill('#login', '2 aloo paratha with curd'); await p.press('#login', 'Enter'); await h.settle(800); await h.inView(p, '#log-retry', 'Try again after a failed log'); }, () => {}],
   // ---- every other screen a client can reach (screen inventory, 14 Nov) ----
-  ['setup-2-none', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await h.settle(); }],
+  ['setup-3-none', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-none'); await h.settle(); }],
   ['plate-dial-goal', seed(), async (p, h) => { await h.plate(p); await p.click('#dial-goal'); await h.settle(); }],
   // owner, 14 Nov, option survey: three day types; a phone that kept "trek" (or "strength") from before reads it as an active day
   ['plate-dial-mode', seed({ c: { mode: 'trek' } }), async (p, h) => { await h.plate(p); await p.click('#dial-mode'); await h.settle();
@@ -845,14 +851,14 @@ const STATES = [
   ['plate-ordered', seed({ ev: week.concat([bf, { t: NOW - 0.5 * H, type: 'ordered', meal: 'lunch', title: 'Dal Tadka with 2 Tandoori Roti', kcal: 560, protein: 22, carbs: 70, fats: 18, fiber: 8, planned: [] }]) }), async (p, h) => { await p.waitForSelector('#meal-lunch', { timeout: 20000 }); await p.click('#meal-lunch'); await p.waitForSelector('#v-plate .card.logged', { timeout: 20000 }); await h.settle(400);
     const t = await p.textContent('#v-plate .card.logged'); if (!/ordered from the menu/.test(t) || !/Dal Tadka with 2 Tandoori Roti/.test(t)) throw new Error('a logged order does not show as ordered (' + t.trim().slice(0, 120) + ')'); }],
   // ---- fixes from the screen-by-screen review (14 Nov) ----
-  ['setup-2-two-conditions', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-diabetes'); await p.click('#meds-yes'); await p.click('#health-kidney'); await h.settle();
+  ['setup-3-two-conditions', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-diabetes'); await p.click('#meds-yes'); await p.click('#health-kidney'); await h.settle();
     const on = await p.evaluate(() => ['diabetes', 'kidney'].every(k => document.querySelector('#health-' + k).getAttribute('aria-checked') === 'true')); if (!on) throw new Error('two health answers cannot both be ticked');
     // second screen review, R2-B1 007-1: once a referral applies, the medicine and nutrient questions are not asked for nothing; the referral is a note
     const r = await p.evaluate(() => ({ meds: !!document.getElementById('meds-yes'), focus: !!document.getElementById('focus-iron'), note: !!document.querySelector('#setup-refer.note') }));
     if (r.meds || r.focus || !r.note) throw new Error('with a referral the step still asks (' + JSON.stringify(r) + ')'); }],
   ['plate-two-conditions-referred', seed({ p: Object.assign({}, P, { health: 'kidney', conds: ['diabetes', 'kidney'], meds: 'yes' }) }), async (p, h) => { await h.settle(800);
     const t = await p.textContent('#v-plate'); if (!/kidney condition/.test(t) || await p.$('#have')) throw new Error('diabetes with a kidney condition is not referred'); }],
-  ['setup-3-feet', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-none'); await p.click('#setup-next'); await h.settle(); await p.fill('#body-cm', '5.4'); await p.press('#body-cm', 'Tab'); await h.settle(300);
+  ['sheet-first-feet', NEW, async (p, h) => { await BODY(p, h); await p.fill('#body-cm', '5.4'); await p.press('#body-cm', 'Tab'); await h.settle(300);
     const m = await p.textContent('#body-cm-msg'); if (!/5\u00A0ft 4\u00A0in: 163\u00A0cm/.test(m)) throw new Error('5.4 is not read as feet and inches (' + m + ')'); }],
   ['plate-skipped-meds-no-body', seed({ p: Object.assign({}, P, { meds: 'yes', kg: 0, cm: 0, age: 0 }) }), async (p, h) => { await h.plate(p); await p.click('#log-skip'); await h.settle(900);
     const t = await p.textContent('#v-plate'); if (!/a skipped meal can drop your sugar/.test(t)) throw new Error('no low-sugar warning without height and weight'); }],
@@ -861,13 +867,13 @@ const STATES = [
     const a1 = await ats(); if (!a1.length || a1.some(t => a0.includes(t))) throw new Error('answers changed and the sheet closed without Done, but the old plates stay'); }],
   ['sheet-food-done-no-change', seed(), async (p, h) => { await h.plate(p); const ats = () => p.evaluate(() => Object.values((JSON.parse(localStorage.getItem('np6')) || {}).store.res || {}).map(r => r.at).join());
     const a0 = await ats(); await p.click('#myfood'); await h.settle(); await p.click('#sheet-done'); await h.settle(600); if (await ats() !== a0) throw new Error('Done with no change threw away the plates'); }],
-  ['setup-2-referred', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-diabetes'); await p.click('#health-kidney'); await h.settle();
-    if ((await p.textContent('#setup-next')).trim() !== 'Done' || !(await p.$('#setup-refer'))) throw new Error('a referred answer still leads to the body step'); }],
-  // R2-B1 008-1: the screens of setup-2-referred are step 2 before Done; Done itself is this state
-  ['setup-2-referred-done', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-diabetes'); await p.click('#health-kidney'); await h.settle();
+  ['setup-3-referred', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-diabetes'); await p.click('#health-kidney'); await h.settle();
+    if ((await p.textContent('#setup-next')).trim() !== 'I agree. Continue' || !(await p.$('#setup-refer'))) throw new Error('a referred answer still leads to the body step'); }],
+  // R2-B1 008-1: the screens of setup-3-referred are the last step before its button; the button itself is this state
+  ['setup-3-referred-done', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-diabetes'); await p.click('#health-kidney'); await h.settle();
     await p.click('#setup-next'); await h.settle(); if (await p.$('#body-age') || !/kidney condition/.test(await p.textContent('#v-plate'))) throw new Error('Done does not end set-up on the referral'); }],
   // round 11 (safety audit of f74d3f2, B1; fix a; owner, 29 Nov: "Use it for now (Recommended)" applied to set-up): the set-up's last write fails; the referral shows at once with the not-saved line above it
-  ['setup-not-saved', NEW, async (p, h) => { await p.click('#goal-lose'); await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#setup-next'); await p.click('#health-kidney'); await h.settle();
+  ['setup-not-saved', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-kidney'); await h.settle();
     await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'np6') throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; });
     await p.click('#setup-next'); await h.settle(600);
     const r = await p.evaluate(() => { const l = document.querySelector('#v-plate #not-saved'), v = document.getElementById('v-plate'), c = v && [...v.children].find(x => x.id !== 'not-saved' && x.offsetParent !== null);
@@ -1188,14 +1194,14 @@ const COVER = { sheet: { food: 'sheet-my-food', targets: 'sheet-how-numbers', lo
 function coverage() {
   const app = fs.readFileSync(path.join(ROOT, 'src/v6/app.js'), 'utf8'), names = new Set(STATES.map(s => s[0])), miss = [];
   for (const m of new Set([...app.matchAll(/openSheet\("([a-z]+)"\)/g)].map(m => m[1]))) if (!COVER.sheet[m] || (!ONLY.length && !names.has(COVER.sheet[m]))) miss.push('sheet "' + m + '" has no review state');
-  const markup = fs.readFileSync(path.join(ROOT, 'src/v5/markup.html'), 'utf8'), VIEW = { setup: 'setup-1-goal-food', plate: 'plate-hero', build: 'builder', rescue: 'rescue-entry' };
+  const markup = fs.readFileSync(path.join(ROOT, 'src/v5/markup.html'), 'utf8'), VIEW = { setup: 'setup-1-food', plate: 'plate-hero', build: 'builder', rescue: 'rescue-entry' };
   for (const v of new Set([...markup.matchAll(/id="v-([a-z]+)"/g)].map(m => m[1]))) if (!VIEW[v] || (!ONLY.length && !names.has(VIEW[v]))) miss.push('view "v-' + v + '" has no review state');
   for (const t of Object.keys(COVER.tab)) if (!ONLY.length && !names.has(COVER.tab[t])) miss.push('tab "' + t + '" has no review state');
   // a scripted reply shows only what the engine can write: a Rescue portion is grams only, "\u2248 300 g" (Critic round 39, finding 10)
   for (const m of fs.readFileSync(__filename, 'utf8').matchAll(/portion: '([^'(]*)'/g)) if (!/^(?:\\u2248|\u2248) \d+ g$/.test(m[1])) miss.push('a scripted portion the engine cannot write: "' + m[1] + '"');
   // and a menu place is never shown: the engine sets it to "" (safety round 5), so a scripted reply carries place '' (Critic round 40, finding 6)
   for (const m of fs.readFileSync(__filename, 'utf8').matchAll(new RegExp('\\bplace' + ": '([^']*)'", 'g'))) if (m[1] !== '') miss.push('a scripted menu place the engine cannot write: "' + m[1] + '"');
-  const steps = (app.match(/UI\.step<2/g) || []).length ? 3 : 0; if (!ONLY.length && steps && !['setup-1-goal-food', 'setup-2-health', 'setup-3-body'].every(n => names.has(n))) miss.push('a setup step has no review state');
+  const steps = (app.match(/setupGo\(2\)/g) || []).length ? 3 : 0; if (!steps) miss.push('the set-up steps moved: update this check'); if (!ONLY.length && steps && !['setup-1-food', 'setup-2-home', 'setup-3-health'].every(n => names.has(n))) miss.push('a setup step has no review state');
   return miss;
 }
 // feedback in view: the element exists, starts above the fixed bars (or the sheet bottom) and is not hidden under the masthead

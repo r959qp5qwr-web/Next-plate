@@ -61,12 +61,13 @@ PARAM.clinic={
   riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
 };
 /* The "I agree" step (F32, F33). DRAFT WORDS, on in the release candidate at the owner's request (26 Dec, "using a clear placeholder or existing studio contact hook that I can confirm in 1 minute").
-   The owner confirms the words and the contact line; a lawyer reads them. To name the studio, change "contact" only. v goes up when the words change, and everyone is asked again. Off while any of the four is empty. */
+   The owner confirms the words and the contact line; a lawyer reads them. To name the studio, change "contact" only. v goes up when the words change, and everyone is asked again. Off while any of these is empty. */
 PARAM.consent={v:1,words:[
   "For adults only. Next Plate plans everyday meals. It is not medical advice, and it does not replace your doctor.",
   "To plan a plate, your set-up answers (health answers too), your meals and the dishes shown to you in the last 7 days, and what you type go through our server to Google Gemini. Both may be outside India. Google keeps them for up to 55 days to check for misuse.",
   "We keep no copy of your answers. They stay on this phone. To stop and clear them, open My food and tap Remove my data."],
-  contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree"};
+  contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree",
+  short:"For adults. Your answers, health too, go to Google\u2019s AI to plan your plate. This is not medical advice."};   /* the line beside the set-up button; a summary, so it changes with the words above */
 function filled(x){return typeof x==="string"&&!!x.trim();}
 function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
 /* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */
@@ -78,7 +79,7 @@ function clinicAnswer(text,p){var A=PARAM.clinic.answers;if(!A.length||!filled(t
 function carbRange(p,meal){var c=PARAM.clinic.carbs;return figSet(c.min)&&figSet(c.max)&&c.min<c.max&&meal&&meal!=="snack"&&medsUsual(p,meal)?c:null;}
 function carbsOut(n,p,meal){var c=carbRange(p,meal);return !!c&&(n.carbs<c.min||n.carbs>c.max);}
 function skipLine(file,p){var s=PARAM.clinic.skips;return filled(s.line)&&figSet(s.after)&&medsUsual(p,"lunch")&&file.today.meals.filter(function(m){return m.kind==="skipped";}).length>=s.after?s.line:"";}
-function consentOn(){var c=PARAM.consent;return figSet(c.v)&&c.words.length>0&&c.words.every(filled)&&filled(c.contact)&&filled(c.agree);}
+function consentOn(){var c=PARAM.consent;return figSet(c.v)&&c.words.length>0&&c.words.every(filled)&&filled(c.contact)&&filled(c.agree)&&filled(c.short);}
 PARAM.lateDinnerHour=PARAM.bedtimeHour-PARAM.dinnerGapHours;
 OPT.meds=[["no","No"],["yes","Yes"],["unsure","Not sure"]];
 

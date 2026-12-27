@@ -66,7 +66,7 @@ const readFail = (W, name, mode) => { W.shared.readFail = mode ? (k, T) => k ===
 const bad = []; let cells = 0;
 const want = (tag, cond, what) => { cells++; if (!cond) bad.push(`${tag}: ${what}`); };
 async function setup(W, n, tick) { const T = () => W.tabs[n]; if (done(T()) || !T().shown('v-setup')) return 'not on set-up';
-  for (const id of ['goal-hold', 'diet-veg', 'region-n', 'setup-next', tick, 'setup-next', 'setup-next']) { if (!T().click(id)) return 'no ' + id; await W.settle(); }
+  for (const id of ['diet-veg', 'region-n', tick, 'setup-next']) { if (!T().click(id)) return 'no ' + id; await W.settle(); }
   return done(T()) ? '' : 'set-up did not finish'; }
 const WRITERS = [
   ['a plan (plates, shown, swaps)', false, async (W) => plan(W, 'A')],

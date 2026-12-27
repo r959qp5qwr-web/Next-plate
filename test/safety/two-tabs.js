@@ -113,8 +113,8 @@ const NAMES = Object.keys(ACTS), ALL = [].concat(...['A', 'B'].map(n => NAMES.ma
 //   setup: the first-run set-up tapped through (tab A ticks Kidney, tab B high BP, as in the auditor's u3);
 //   fail: the store fails (QuotaExceededError on np6) for every write the next action makes, and works again after it.
 const SETUPTICK = { A: 'health-kidney', B: 'health-bp' };
-async function setupTap(W, n, o) { const T = () => W.tabs[n]; if (isDone(T()) || !T().shown('v-setup') || !T().$('setup-next')) return false;
-  const tick = o.tick || 'health-bp', ids = ['goal-hold', 'diet-veg'].concat(o.dairy ? ['leave-dairy'] : [], ['region-n', 'setup-next', tick], tick === 'health-kidney' || tick === 'health-preg' ? [] : ['setup-next']);
+async function setupTap(W, n, o) { const T = () => W.tabs[n]; if (isDone(T()) || !T().shown('v-setup') || !T().$('diet-veg')) return false;
+  const tick = o.tick || 'health-bp', ids = ['diet-veg', 'region-n'].concat(o.dairy ? ['leave-dairy'] : [], [tick]);
   for (const id of ids) { if (!T().click(id)) return false; await W.settle(); }
   const last = async () => { if (o.failLast) W.shared.fail = (k) => k === 'np6'; const ok = T().click('setup-next'); await W.settle(); if (o.failLast) W.shared.fail = null; return ok; };
   if (!await last()) return false; return { setup: { conds: [tick.slice(7)].filter(c => c !== 'none'), leave: o.dairy ? ['dairy'] : [] } }; }
