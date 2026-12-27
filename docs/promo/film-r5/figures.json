@@ -1,0 +1,5 @@
+{ "asked": "2026-12-27, live app, one ask each. Answers can vary from ask to ask.",
+  "person": "made up: woman, 48, 158 cm, 68 kg, light activity, vegetarian, South Indian food, wants to lose weight",
+  "typed_for_lunch": "rice, sambar, beans palya",
+  "after_2_idli_with_sambar": { "breakfast_kcal": 213, "lunch_kcal": 612, "protein_g": 25, "rice_g": 150, "sambar_g": 420, "beans_palya_g": 200, "app_target": { "kcal": 620, "protein_g": 31 }, "app_score": 88 },
+  "after_5_pooris_with_saagu": { "breakfast_kcal": 780, "lunch_kcal": 322, "protein_g": 11, "rice_g": 80, "sambar_g": 250, "beans_palya_g": 220, "app_target": { "kcal": 320, "protein_g": 28 }, "app_score": 63 } }

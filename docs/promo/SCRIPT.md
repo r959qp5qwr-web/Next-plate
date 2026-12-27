@@ -1,6 +1,6 @@
 # Next Plate promo film: one story, two features (Gate 3)
 
-**Status:** dropped by the owner on 27 Dec 2026, after seeing the test clip: "I am not liking this concept. Just the whole story, style, everything." Kept as a record only. No direction is picked now.
+**Status:** dropped by the owner on 27 Dec 2026, after seeing the test clip: "I am not liking this concept. Just the whole story, style, everything." Kept as a record only. Later that day the owner locked a new direction: `HANDOFF_GEMINI_np_promo_r5.md` and `film-r5/`.
 **Owner's direction, 27 Dec 2026:** the solution is the whole story, "the tech aspect". The two features, "what is cooked at home" and "how the app learns about you", "need to act as one story".
 **The link between them:** telling the app what is cooked is also how it learns. One typed line gives today's plate, and it is kept, so later plates start from the food that home cooks.
 **How it holds the viewer:** the result comes first and the cause second. The plate fills with nothing typed, the film asks how, then the week runs backwards and the food turns back into the words typed on Monday.

@@ -1,0 +1,12 @@
+node_modules/
+in/
+public/
+out/
+piano/
+mix.wav
+live/*.html
+live/*.txt
+live/*.json
+live/*.out
+live/*-*x.png
+package-lock.json

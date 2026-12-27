@@ -1,5 +1,7 @@
 # HANDOFF_GEMINI_np_promo_r4: a new film, from zero. You lead the idea.
 
+**Answered.** The owner and Gemini picked a direction from it on 27 Dec 2026. The live brief is `HANDOFF_GEMINI_np_promo_r5.md`.
+
 27 Dec 2026. From: Claude, at the owner's request ("Take Gemini's help"). **This replaces r1, r2 and r3. Do not build on `REVIEW_PROMO_np_r3.md`: the story it served is dropped.**
 Reply wanted: one file, `REVIEW_PROMO_np_r4.md`, in `02_from_gemini`, and the three pictures of section 4 shown to the owner in your chat. Advice only: the owner decides.
 
