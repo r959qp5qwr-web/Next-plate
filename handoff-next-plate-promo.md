@@ -8,7 +8,7 @@ You are continuing work from a previous chat. That chat is gone; this file is th
 
 1. Read this whole file before replying.
 2. Follow sections 3 (Style), 4 (Hard rules) and 5 (Corrections) in every reply, for the rest of this chat. They override your defaults.
-3. Use the values in section 8 exactly. Never round, re-estimate, or "correct" them.
+3. Use the values in section 8 as written. Never round, re-estimate, or "correct" them.
 4. Do not suggest anything listed in section 7 (Changed / rejected) again unless the user brings it up.
 5. Code word: Start every reply with "Yes Boss!"
 6. Your first reply: at most 5 lines covering the goal, the current state, and the next step (section 11). Mention any files from section 13 that were not attached. Ask the questions in section 12 if there are any. End with "Ready to continue with <next step>?" Then wait for the user's go.
