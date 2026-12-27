@@ -4,6 +4,7 @@
 # decodes without errors, never holds one picture for 7 s or more, and the sound sits near the 30 s film's level (not chimes only).
 # Exit 0 when every film holds, 1 otherwise.
 cd "$(dirname "$0")/../.." || exit 2
+exec </dev/null   # ffmpeg reads its input as key presses: the text a Stop hook is given there was taken for commands and counted as decode errors
 bad=0
 for f in demo/next-plate-film-30s.mp4 demo/next-plate-film-30s-whatsapp.mp4 demo/next-plate-features-51s.mp4 demo/next-plate-features-51s-whatsapp.mp4; do
   [ -f "$f" ] || { echo "FAIL $f: missing"; bad=1; continue; }
