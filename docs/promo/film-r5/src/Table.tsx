@@ -35,12 +35,12 @@ const Air: React.FC<{ t: number }> = ({ t }) => {
   return <canvas ref={ref} width={1080} height={1920} style={full} />;
 };
 
-const Tag: React.FC<{ x: number; y: number; name: string; grams?: [number, number]; turn?: number; color: string; p: number; right?: boolean }> = ({ x, y, name, grams, turn = 0, color, p, right }) => p <= 0 ? null :
+const Tag: React.FC<{ x: number; y: number; name: string; grams?: [number, number]; off?: number; on?: number; color: string; p: number; right?: boolean }> = ({ x, y, name, grams, off = 0, on = 0, color, p, right }) => p <= 0 ? null :
   <div style={{ position: 'absolute', ...(right ? { right: 1080 - x } : { left: x }), top: y, opacity: p, transform: `translateY(${(1 - p) * 22}px)`, background: CARD, borderRadius: 6, padding: '6px 22px 10px', boxShadow: '0 1px 2px rgba(60,44,28,.18), 0 16px 30px -12px rgba(40,28,16,.55)', whiteSpace: 'nowrap', color: INK, font: '600 46px/1.15 G' }}>
-    {grams !== undefined && <span style={{ font: 'italic 500 62px/1 G', letterSpacing: '-.02em', display: 'block' }}><Swap a={grams[0]} b={grams[1]} p={turn} /><small style={{ fontSize: 40 }}>g</small></span>}{name}<div style={{ height: 5, borderRadius: 3, background: color, marginTop: 4 }} /></div>;
+    {grams !== undefined && <span style={{ font: 'italic 500 62px/1 G', letterSpacing: '-.02em', display: 'block' }}><Swap o={off} i={on} a={<>{grams[0]}<small style={{ fontSize: 43 }}>g</small></>} b={<>{grams[1]}<small style={{ fontSize: 43 }}>g</small></>} /></span>}{name}<div style={{ height: 5, borderRadius: 3, background: color, marginTop: 4 }} /></div>;
 
 /** the three slots: where each clip starts and stops in the film. A clip fades in over the still and out to it, so nothing jumps */
-export const SLOT = { act1: [T.act1, T.act1 + 7.6], act2: [T.act2 - 0.6, T.act3 + 0.1], act3: [T.hush, T.proof + 0.9] } as const;
+export const SLOT = { act1: [T.act1, T.act1 + 6.6], act2: [T.act2 - 0.6, T.act3 + 0.1], act3: [T.hush, T.proof + 0.9] } as const;
 const inSlot = (t: number, c: string | null, [a, b]: readonly [number, number]) => c !== null && t >= a + 0.3 && t < b - 0.3;
 const Clip: React.FC<{ t: number; src: string; at: readonly [number, number] }> = ({ t, src, at: [a, b] }) => <Sequence from={Math.round(a * FPS)} durationInFrames={Math.round((b - a) * FPS)} layout="none"><OffthreadVideo muted src={staticFile(src)} style={{ ...full, objectFit: 'cover', opacity: ramp(t, a, a + 0.3) * (1 - ramp(t, b - 0.3, b)) }} /></Sequence>;
 
@@ -55,6 +55,7 @@ export const Table: React.FC<{ t: number; clips: Clips }> = ({ t, clips }) => {
   // act 3: the light closes in for the hush, the rice becomes the smaller serving
   const dim = path(t, [[T.hush - 0.1, 0], [T.hush + 0.45, 1], [T.chime, 1], [T.chime + 2.2, 0]]), p = ramp(t, T.chime + 0.15, T.chime + 2.0), mix = (a: number, b: number) => a + (b - a) * p, size = Math.cbrt(mix(FIG.idli.rice, FIG.poori.rice) / FIG.idli.rice);
   const word = (d: number) => 1.02 + d * 4.6;                             // each tag comes back as its word is typed
+  const off3 = ramp(t, T.hush + 0.05, T.hush + 0.4), on3 = ramp(t, T.chime, T.chime + 0.45);                                    // empty through the silence, all four together on the chime
   const hookRing = ramp(t, 0.05, 1.7), hookOut = 1 - ramp(t, 4.6, 5.6), tags1 = (d: number) => ramp(t, 7.7 + d, 8.3 + d, 0, 1, settle) * (1 - ramp(t, T.bridge - 0.1, T.bridge + 0.3)) + ramp(t, T.bridge + word(d), T.bridge + word(d) + 0.35, 0, 1, settle) * (1 - ramp(t, T.act2 - 0.6, T.act2 - 0.3)), tags3 = (d: number) => ramp(t, T.act3 + 0.7 + d, T.act3 + 1.3 + d, 0, 1, settle);
   return <AbsoluteFill style={{ background: '#CDBFA9', overflow: 'hidden' }}><div style={{ ...full, transform: `translateY(${y}px)` }}>
     <div style={{ ...full, transform: `scale(${near})`, transformOrigin: `${CX}px ${CY}px` }}>
@@ -80,7 +81,7 @@ export const Table: React.FC<{ t: number; clips: Clips }> = ({ t, clips }) => {
       {three && <div style={{ ...full, top: -500, height: 2600, opacity: dim * 0.62, background: `radial-gradient(circle at ${CX}px ${CY + 500}px, rgba(24,15,8,0) 300px, rgba(24,15,8,.75) 560px, rgba(24,15,8,.95) 1000px)` }} />}
     </div>
     <Tag x={72} y={655} name="Rice" color={OCHRE} p={tags1(0)} /><Tag x={1008} y={706} name="Sambar" color={CLAY} p={tags1(0.14)} right /><Tag x={1008} y={1178} name="Beans palya" color={OLIVE} p={tags1(0.28)} right />
-    {three && <><Tag x={72} y={560} name="Rice" grams={[FIG.idli.rice, FIG.poori.rice]} turn={ramp(t, T.chime + 0.5, T.chime + 1.3)} color={OCHRE} p={tags3(0)} /><Tag x={1008} y={566} name="Sambar" grams={[FIG.idli.sambar, FIG.poori.sambar]} turn={ramp(t, T.chime + 0.75, T.chime + 1.55)} color={CLAY} p={tags3(0.12)} right /><Tag x={1008} y={1112} name="Beans palya" grams={[FIG.idli.palya, FIG.poori.palya]} turn={ramp(t, T.chime + 1, T.chime + 1.8)} color={OLIVE} p={tags3(0.24)} right /></>}
+    {three && <><Tag x={72} y={560} name="Rice" grams={[FIG.idli.rice, FIG.poori.rice]} off={off3} on={on3} color={OCHRE} p={tags3(0)} /><Tag x={1008} y={566} name="Sambar" grams={[FIG.idli.sambar, FIG.poori.sambar]} off={off3} on={on3} color={CLAY} p={tags3(0.12)} right /><Tag x={1008} y={1112} name="Beans palya" grams={[FIG.idli.palya, FIG.poori.palya]} off={off3} on={on3} color={OLIVE} p={tags3(0.24)} right /></>}
   </div></AbsoluteFill>;
 };
 export { LINE, PLATE };

@@ -1,6 +1,6 @@
 // Every word, figure and time mark in the film. Figures: the live app, 27 Dec 2026, one made-up person, one ask each (figures.json).
 export const FPS = 30, SECONDS = 38;
-export const T = { act1: 3, bridge: 10.4, act2: 15, act3: 21, hush: 24, chime: 25, proof: 29.2, end: 34 };
+export const T = { act1: 3, bridge: 9.4, act2: 15, act3: 20.4, hush: 24, chime: 25, proof: 29.2, end: 34 };
 export const PAPER = '#F2ECE1', CARD = '#FAF6EE', INK = '#1D1A16', INK2 = '#4A4238', CLAY = '#B0613D', CLAYT = '#9A4F2E', LINE = '#DCD1BF', OLIVE = '#6B7A3A', OCHRE = '#B8862D';
 export const W = {
   time: '1:15 PM.', hook: ['No chat essay.', 'Nothing typed.'],
