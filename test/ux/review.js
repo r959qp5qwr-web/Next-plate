@@ -225,7 +225,8 @@ const STATES = [
   // Critic round 48, F1: the second tap of a double tap never answers the page it lands on
   ['setup-double-tap', NEW, async (p, h) => { const twice = async (id) => { const b = await p.locator(id).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.click(x, y); await h.settle(120); await p.mouse.click(x, y); await h.settle(650); };
     await twice('#diet-nonveg'); if (!await p.$('#region-n') || await p.$('#v-setup [aria-checked=true]')) throw new Error('a double tap on the food answers the home food too');
-    await twice('#region-n'); if (!await p.$('#health-none') || await p.$('#v-setup [aria-checked=true]')) throw new Error('a double tap on the home food ticks a health answer'); }],
+    await twice('#region-n'); if (!await p.$('#health-none') || await p.$('#v-setup [aria-checked=true]')) throw new Error('a double tap on the home food ticks a health answer');
+    await p.click('#health-none'); await twice('#setup-next'); await h.plate(p); }],
   // F3: the last health tick taken off leaves the question open
   ['setup-3-untick', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-diabetes'); await p.click('#health-diabetes'); await h.settle(); if (await p.$('#v-setup [aria-checked=true]') || !await p.isDisabled('#setup-next')) throw new Error('taking the last tick off answers None for the person'); }],
   // F2: a first plate names the goal and opens My food at it

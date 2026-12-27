@@ -1,86 +1,64 @@
 VERDICT: FAIL
-BUILD: 9fd5c0ca3792c9faa565774b71b3b2de5cabd17a548f6ff9cab4fd25ec27cabc
+BUILD: ca5460f9756830496cc1f22760e6dfb0af88cbc37b8b0b123b3c87a1d8c8983f
 
-Critic round 48 on HEAD 77c70f1 (branch claude/hopeful-lovelace-2idl1r). UX verdict only.
+Critic round 49 on HEAD f84793d (branch claude/hopeful-lovelace-2idl1r). UX verdict only.
 - Same fingerprint before and after measuring. Only test/ux/CRITIC.md is changed; nothing committed.
-- Diff read: 7c80b93..HEAD for src/v6, src/v5/server.ts, test/ux, test/words/allow.json, docs/ux and docs/promo/SCRIPT.md.
-- The owner's choices in D16 (three pages, their words, what moved to My food) are taken as settled. The findings are about how they are carried out.
-- Two findings block (F1, F2). F3 is older than this change but is cheap to put right here. The rest are cosmetic.
+- Diff read: 77c70f1..HEAD for src/v6, test/ux/review.js and docs/ux. The owner's D16 choices are taken as settled.
+- F1, F2 and F3 of round 48 are closed as they were written. One finding blocks (F1 below): the same double tap, on the last button of set-up. It was already there
+  in round 48; my own run then ended with no plate and I did not report it. F2 and F3 are new with this change and small.
 
 ## Findings, most serious first
 
-F1. Set-up pages 1 and 2, every phone width: a double tap answers the next question too. BLOCKS.
-- What is wrong: a tap moves on at once, and the next page draws its answers under the same finger. A double tap on "Non-veg" also picks "North",
-  "Jain" picks "South", "Vegan" picks "West", and the health page opens. The home food question was never seen, and nothing says it was answered.
-  On page 2 a double tap on "North" ticks "High BP", "South" ticks "Kidney condition" and "West" ticks "Pregnant or breastfeeding".
-- Why it matters: these readers often double tap. A wrong home food plans the wrong cuisine from the first plate. A wrong health tick limits the
-  plates, or refers the person and gives none. The tick can be seen on page 3; the home food cannot be seen until "My food" on the plate.
-- Criteria: B5, B6; WCAG 3.3.4 (health answers) and 3.2.2. New with this change: the old steps moved on only by Next.
-- Evidence: touch taps at 320x568, 360x740 and 390x844, gaps of 60, 150 and 250 ms: 27 of 27 double taps on Non-veg, Jain and Vegan chose a home food;
-  9 of 9 on North, South and West ticked a condition. "Vegetarian" and "East" are spared by their place. At 400 ms (one try, 360) it still happens.
-  src/v6/app.js, setupGo() and the two tiles() calls in renderSetup().
-- Smallest correction: after setupGo() draws a page, take no tap on its answers for about 500 ms. Add a review state that taps twice.
+F1. Set-up page 3, "I agree. Show my plate", every phone width tried: a double tap stops the person's first plate, or leaves it. BLOCKS.
+- What is wrong: the button acts at once and the Plate page is drawn under the same finger. At 360x740 the second tap lands on Stop, and the person reads "Stopped. Plan plates when
+  you are ready." At 390x844 the same at 80 and 150 ms. At 320x568 it lands on the Builder tab, and the first thing they see is "Build the plate".
+- Why it matters: it is the same reader and the same slip as on pages 1 and 2, at the moment the app should show what it does. They pressed "Show my plate" and got no plate.
+  Nothing is lost and "Plan my plates" is there, but a new person does not know what they stopped.
+- Criteria: B5, B6; WCAG 3.2.2. Evidence: touch taps on a new phone, 8 of 9 went wrong (320, 360 and 390, gaps of 80, 150 and 300 ms; 390 at 300 ms was spared). The pages'
+  own clicks were: setup-next, then wait-stop (360, 390) or tab-build (320). src/v6/app.js, setupEnd(): the 500 ms rest in setupGo() covers only #v-setup.
+- Smallest correction: the same 500 ms rest in setupEnd(), on the whole app (page, ask box and tabs) and not only #v-setup. Extend the state setup-double-tap to this button:
+  after two taps the Plate tab is open and the plate comes.
 
-F2. First plate and My food, every width: the goal is set to "Hold steady" and the way offered to finish the answers never says so. BLOCKS.
-- What is wrong: the line on the first plate reads "Add your age, height, weight, sex and activity". It opens My food at the age box, with the goal tiles
-  scrolled away above (their lower edge is 729 px above the top of the screen at 360x740). The person fills in what was asked, taps Done, and the line goes.
-  The plate then has targets for a goal the person never chose. The only sign is a small "Hold steady" button about 2,490 px down the page.
-- Why it matters: most of these clients come to lose weight, and the old set-up would not go on without a goal. A woman of 46, 158 cm, 82 kg, mostly sitting, gets
-  "About 1840 kcal" a day this way. With "Lose weight gently" the same answers give "About 1340 kcal". She is not told that a choice was made for her.
-- Criteria: B6, B11, BD-93. The move to My food and the starting value stay as the owner decided; what is missing is the way there.
-- Evidence: src/v6/app.js:1016-1017 (line and button), bodyMissing(), openSheet() at :1251; my run of the whole route on a new phone.
-- Smallest correction: while the goal has never been chosen, let the line begin "Add your goal, age, ..." and open My food at the goal. Keep that fact with the answers.
+F2. Set-up page 3 and the first plate, screen reader: the referral words stay after the tick is taken off. MINOR, new.
+- What is wrong: ticking "Kidney condition" writes "With a kidney condition, ... Next Plate suggests none." into the spoken line. Taking the tick off, or tapping None, does not
+  clear it. It is still there on the first plate. Someone who swipes through the page meets a health statement about them that is not true, beside a plate.
+- Criteria: WCAG 4.1.3, B6. Evidence: #said read after the untick, after None and on the plate. src/v6/app.js, healthQs().
+- Smallest correction: with first set, write the referral or an empty text: $("said").textContent=rs?rs.textContent:"".
 
-F3. Set-up page 3 and My food: two taps on "Diabetes" end at "None of these", ticked, with the button on. MINOR, older than this change.
-- What is wrong: taking off the last tick writes "None of these" by itself. A double tap on "Diabetes" (3 of 3 widths) leaves a person with diabetes set as having nothing.
-- Why it matters: the tick is in view, but the button lights up as if all is done, and the medicine question goes away with it.
-- Criteria: B5, WCAG 3.3.4. Evidence: setCond() in src/v6/app.js.
-- Smallest correction: in set-up, leave the question open again (no tick, button off, the line "Tap what applies, or None of these, to go on." is already there).
+F3. Builder with no body figures, new phone: the link reads "Add your age, height and weight" and now opens My food at the goal. MINOR, new.
+- What is wrong: it uses the same place as the plate's line, which now starts at the goal, but its words did not change. The age box is far below: its top is at 1,398 px on a
+  568 px screen (320) and at 1,346 on 740 (360). Before this change it opened at Age.
+- Criteria: WCAG 2.4.4, B6. Evidence: src/v6/app.js:1114. Smallest correction: "Add your "+bodyMissing().text, as on the plate.
 
-c1. Set-up and My food, screen reader. The groups of answers have no name: food, home food, health, and the medicine question. Someone who moves by control
-  hears "No, Yes, Not sure" without the question about insulin. "Never give me" has its name. On page 3 the referral that comes with a kidney or pregnancy tick is not
-  spoken, and the button changes to "I agree. Continue" without a word. WCAG 1.3.1, 4.1.2, 4.1.3. Correction: aria-labelledby to the heading or question in tiles() and
-  choiceRow(); write the referral into the spoken line.
+c1. Set-up page 3 at 320 px with larger text: the box of "Pregnant or breastfeeding" is still outside its tile (tile ends at 156; box 151-173 at 130 %, 160-182 at 140 %).
+  The new rule waits for the class bigtext, which comes only above 135 %, and my simulation of 140 % does not set it, so the rule itself was not seen at work. At 130 % it
+  cannot help. A2, B2. Correction: put the rule on narrow tiles without the class, or let the words shrink before the box.
+c2. My food: two taps on "Diabetes" still end at "None of these" there. Older than this change, the tick is in view, and set-up is put right. B5.
+c3. My food: the nutrient group has no name for a screen reader, and Female and Male are named "For your targets". WCAG 1.3.1. Correction: name them "Want more of a nutrient?" and "Sex".
+c4. The plate's line now opens at the goal, with age, height and weight five questions further down, and "Give all three" still stands over a task of more than three. After the goal alone
+  the line comes back without the goal, which is right. B6. No change needed now; it was my own correction, and the owner may prefer the goal next to the figures.
+c5. Left as they are by choice, noted: the agree line under the button (the owner's picture; it is now tied to the button for a screen reader), and the phone's own Back
+  leaving the app from pages 2 and 3.
 
-c2. Set-up page 3, the yes. The line that says what is agreed to is under the button, as in the picture the owner chose. At 320x568 the button can stand whole at the foot of the
-  screen (512-568) with that line still out of sight (594-663). At 390 both show, unless the medicine question is open. B12. Correction: the same line above the button, if the
-  owner agrees; or tie it to the button with aria-describedby at least, so a screen reader says it with the button.
-
-c3. My food, the way from the first plate. The line asks for five things; the text over the boxes says "Give all three"; the cursor starts in Age, below Female and Male. With the
-  three figures in, Done is accepted and the plate comes back with the same card: "These portions are not yet sized for you. Add your sex and activity". A second round
-  for one task. B6, B7. Correction: start at Female and Male, and say on the sheet which answers are still missing.
-
-c4. Set-up page 3 at 320 px with 130 % text. The tick box of "Pregnant or breastfeeding" stands out of its tile (tile ends at 156, box 151-173). It is inside at 360. A2, B2.
-  Correction: let the tile's words shrink or break before the box does (min-width:0 on the text).
-
-c5. Set-up pages 2 and 3, the phone's own Back. It leaves the app (Back in the page works and keeps the answers), and coming back starts at page 1 with nothing kept. Not new,
-  but separate pages invite it. A3, IX-16. Correction: one history entry for each page, as the sheets already have.
-
-c6. Set-up, spacing and place. "Read more" and "Back" start 4 px to the right of the text above, with about 40 px of empty paper before each. At 320 "Soya" stands alone on a second row.
-  In Instagram's own browser the card stands between "What do you eat?" and its answers; at 320x568 it takes 200 px and cuts "Vegan". After "Read more" the
-  button says "Close", which does not say what closes. B2, B7. Correction: no side padding on these links, two by two at 320, the card above the heading, "Show less".
-
-c7. Carried from round 47: its c1 to c8 were not part of this change and I did not measure them again.
+## Round 48, each point, from my own measurement
+- F1 (double tap on pages 1 and 2): closed. 81 double taps by touch, on food, home food and Diabetes, at 320, 360 and 390, gaps of 100, 300 and 450 ms: none answered a page the person
+  had not seen, and two taps on Diabetes leave the question open with the button off. The keyboard answers at once; it does not wait.
+- F2 (the goal): closed. The first plate says "Add your goal, age, height, weight, sex and activity" and opens My food with the goal in view at 320 and 360. The whole way, with
+  "Lose weight gently" chosen, gives "About 1340 kcal". The same words stand in "Your day".
+- F3 (last tick off): closed in set-up. Button off, no tick, the reason under it.
+- c1 (names, spoken referral): done for food, home food, health and the medicine question, but see F2 and c3. c2: tied to the button. c3: see c4. c4: open, see c1.
+  c6: links stand on the left edge, "Soya" is on the row at 320, the browser card is above the question, and "Close" is spoken as "Close the full words".
+- The finished set-up page: emptied. No id stands twice in the document with My food open.
 
 ## What holds
-- Nothing is sent and no answer is kept before the yes. In 11 runs through page 3 (four widths, light, dark, 130 % text) with diabetes, kidney, None and Nuts tapped and "Read more"
-  open: no request, and the phone held only the code and default day settings. The yes is stored at the last button; kidney and pregnancy send nothing after it either.
-- An older phone without the yes sees the full words and sends nothing until "I agree". A phone that cannot store goes on for that visit and says "Not saved."
-- Kidney and pregnancy: "Never give me" and the medicine question go, the referral shows, the button reads "I agree. Continue", and the next page refers and offers "Change my answers".
-- Diabetes: the button stays off until the medicine question is answered and the page says why. Insulin or tablets reach the plate request.
-- First page: 11 words, nothing chosen beforehand. Back keeps the answers. "Read more" brings the full words into view and closes again.
-- Keyboard: every answer is reached in order with a visible ring; the focus goes to each new heading and stays on a tile after a tick.
-- Look: Raw Linen on every page, one clear question, 44 px targets or more, no sideways scroll at 320, 360, 390 and 820, dark mode on the same paper.
-- My food: one or two figures hold Done and name the missing one; 16 is refused with "For adults, 18 and over."
-- Grams and kcal only, no supplement, no banned word seen.
-
-## Measured (run by me)
-- Screen review, 22 set-up and first-sheet states, 9 runs of width and scheme, 198 checks: every state reached, no violation, planted faults caught. It has no double-tap state and
-  reads 130 % text only at 360, so F1 and c4 pass it unseen.
-- Rules: exit 0 on the three pages. Words: exit 0, 68 listed exceptions; the 24 new ones are quoted rules, quoted records or the name of an Act.
-- test/ux/wave1-screens.js, parts link, agree and browser: all passed. test/ux/allow.json is empty.
+- The three pages at 320 and 360: one question, one left edge, four short answers in a row, the button and its line clear. The first plate's line wraps to two lines at both
+  widths and leaves the plate below it. My food at the goal: the question first under the title, the chosen goal plain to see.
+- At 130 and 140 % text the four "Never give me" answers fit their shapes, though "Wheat" comes close to the edge at 140 %.
+- Nothing is sent before the yes. No page error on the whole way from set-up to a sized plate (one run at 360). No banned word seen.
 
 ## Not inspected
-- The whole screen review and test/safety/two-tabs.js: run by the coordinator and judged there. No film changed, so films were not run.
-- States outside set-up, the first plate and My food were not opened this round.
-- A phone in the hand, a screen reader by ear, the on-screen keyboard over the boxes, the phone turned sideways. 130 % text is simulated. Live Gemini text: the plates seen are the mock's.
+- The whole screen review and test/safety/two-tabs.js: run by the coordinator, judged there. I did not run the new review states apart; my own taps cover the same ground and more.
+- Drill, films: not run this round. Screens outside set-up, the first plate, Builder's link and My food.
+- 820 px and dark mode were looked at in round 48 and not again; the change to the look is spacing only.
+- A phone in the hand, a screen reader by ear, the on-screen keyboard. Larger text is simulated. Plates are the mock's, and it answers faster than Gemini, so Stop stays on screen
+  longer on a live phone than here.

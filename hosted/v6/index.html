@@ -1136,7 +1136,8 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app #agree-more{display:flex}
 #app #v-setup .linkbtn{padding:0}
 #app #v-setup .four .choice{padding-left:4px;padding-right:4px}
-#app.bigtext #v-setup .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#app #v-setup .grid2 .choice{min-width:0}
+#app #v-setup .grid2 .choice span{min-width:0;overflow-wrap:anywhere}
 
 </style>
 
@@ -5349,7 +5350,7 @@ function healthQs(host,after,first){
   var a=first?host:q(host,"Anything on the health side? Tick all that apply.");
   tiles(a,"health",function(v){return v==="none"?P.health==="none":has(v);},function(v){
     setCond(v);if(first&&v!=="none"&&!P.conds.length)P.health=null;after();   /* in set-up, the last tick taken off leaves the question open (Critic round 48, F3) */
-    var rs=first&&$("setup-refer");if(rs)$("said").textContent=rs.textContent;},true);
+    var rs=$("setup-refer");if(first)$("said").textContent=rs?rs.textContent:"";},true);
   var refer=has("kidney")||has("preg");   /* a referral asks nothing more on this step (second screen review, R2-B1 007-1) */
   if(refer){var rf=el("div","note refer");rf.id="setup-refer";rf.setAttribute("role","note");rf.appendChild(ic("shield"));rf.appendChild(el("p",null,"With "+(has("kidney")&&has("preg")?"a kidney condition and a pregnancy":has("kidney")?"a kidney condition":"a pregnancy or while breastfeeding")+", your meals are best planned with your coach and doctor, so Next Plate suggests none."));host.appendChild(rf);return;}
   if(has("diabetes")){var m=q(host,"Do you take insulin, or sugar tablets such as glimepiride or gliclazide?",true);m.appendChild(el("p","fine","These can cause low sugar when you eat less, so the plates stay steadier for you."));choiceRow(m,"meds",function(v){return P.meds===v;},function(v){P.meds=v;after();},3);}
@@ -5423,11 +5424,12 @@ function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;va
   c.appendChild(x);v.appendChild(c);}
 /* one question at a time (owner, 27 Dec, option survey "One question at a time (Recommended)"): a tap answers and moves on. Goal starts at "Hold steady"; goal, nutrient,
    age, height, weight and activity are in My food, and the first plate has a line that opens them */
-function setupGo(n){UI.step=n;linkOff();render();$("scroll").scrollTop=0;var h=$("setup-h"),v=$("v-setup");if(h)h.focus({preventScroll:true});
-  v.style.pointerEvents="none";clearTimeout(UI.tapT);UI.tapT=setTimeout(function(){v.style.pointerEvents="";},500);}   /* the second tap of a double tap never answers the next page (Critic round 48, F1) */
+function setupGo(n){UI.step=n;linkOff();render();$("scroll").scrollTop=0;var h=$("setup-h");if(h)h.focus({preventScroll:true});tapRest();}
+/* the second tap of a double tap never answers the next page, nor stops the first plate (Critic round 48 and 49, F1): for half a second after a set-up page changes the app takes no tap */
+function tapRest(){var a=$("app");a.style.pointerEvents="none";clearTimeout(UI.tapT);UI.tapT=setTimeout(function(){a.style.pointerEvents="";},500);}
 function setupEnd(){if(!setupOK())return;   /* read live at the tap (Critic r21 F1) */
   if(typeof consentOn==="function"&&consentOn())consentYes();if(!P.goal)P.goal="hold";P.done=true;
-  var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");}   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, owner, 29 Nov: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
+  var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");tapRest();}   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, owner, 29 Nov: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
 function renderSetup(){
   var v=$("v-setup"),s=UI.step,ask=typeof consentOn==="function"&&consentOn(),h=el("h1","setup-h",["What do you eat?","Where is your home food from?","Any of these?"][s]);v.textContent="";h.id="setup-h";h.tabIndex=-1;
   if(s===0&&REMOVED){var said=el("p","said-ok","Your data was removed from this phone.");said.id="setup-said";v.appendChild(said);}   /* screen review B1, B3 */
@@ -5811,7 +5813,7 @@ function renderBuild(){
   if(changed&&!held)v.appendChild(changedNote());
   if(!held){UI.slotH=0;UI.slotB=null;}
   if(t)v.appendChild(el("p","fine","Target for this "+mealName(C.meal).toLowerCase()+", after what you've eaten today: about "+t.kcal+"\u00A0kcal and "+t.protein+"\u00A0g protein. Gemini fills in the grams."));
-  else{var nb=el("p","tip");nb.id="build-no-body";nb.appendChild(el("b",null,"No calorie or protein target yet. "));var ab=btn("linkbtn","Add your age, height and weight",null,"build-add-body");ab.addEventListener("click",function(){openSheet("food",bodyMissing().at);});nb.appendChild(ab);v.appendChild(nb);}
+  else{var nb=el("p","tip");nb.id="build-no-body";nb.appendChild(el("b",null,"No calorie or protein target yet. "));var ab=btn("linkbtn",bodyMissing().text,null,"build-add-body");ab.addEventListener("click",function(){openSheet("food",bodyMissing().at);});nb.appendChild(ab);v.appendChild(nb);}
   if(held){var slot=el("div","held-note");slot.id="ratio-slot";if(UI.rbound)slot.appendChild(boundNote());else if(changed)slot.appendChild(changedNote());
     if(UI.slotH)slot.style.minHeight=UI.slotH+"px";if(UI.slotB!=null)slot.style.bottom=UI.slotB+"px";v.appendChild(slot);}
   var mk=btn("btn primary","Plan "+mealName(C.meal).toLowerCase()+" with this plate","spark","make-ratio");

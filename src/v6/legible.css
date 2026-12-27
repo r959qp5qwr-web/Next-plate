@@ -377,4 +377,5 @@
 #app #agree-more{display:flex}
 #app #v-setup .linkbtn{padding:0}
 #app #v-setup .four .choice{padding-left:4px;padding-right:4px}
-#app.bigtext #v-setup .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#app #v-setup .grid2 .choice{min-width:0}
+#app #v-setup .grid2 .choice span{min-width:0;overflow-wrap:anywhere}
