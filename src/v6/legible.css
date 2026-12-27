@@ -368,10 +368,13 @@
 /* set-up, one question at a time (owner, 27 Dec) */
 #app .setup-h{font-size:34px;line-height:40px;font-weight:500;margin:22px 0 18px;outline:none}
 #app #v-setup .tile{min-height:60px}
-#app .four{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+#app .four{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px}
 #app .btn.wide{width:100%;min-height:56px;margin-top:24px;font-size:20px}
 #app .agree-line{margin:12px 0 0}
 #app .words-full p{margin:0 0 12px}
 #app #v-setup .cap{margin:20px 0 8px}
 #app .linkbtn.setup-back{display:flex;margin-top:4px}
 #app #agree-more{display:flex}
+#app #v-setup .linkbtn{padding:0}
+#app #v-setup .four .choice{padding-left:4px;padding-right:4px}
+#app.bigtext #v-setup .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}

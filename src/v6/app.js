@@ -184,6 +184,7 @@ function lowGuard(){return onMeds()||typeof medsHeld==="function"&&medsHeld();}
 var MEDSWARN="On insulin or sugar tablets such as glimepiride or gliclazide, a skipped meal can drop your sugar. Follow your doctor's advice. If you feel shaky, sweaty or dizzy, have something sweet now, such as a glass of juice or 3 teaspoons of sugar in water, and call your doctor.";
 /* what the targets still need, in words, and where to type it (screen review B2) */
 function bodyMissing(){var m=[[!P.age,"age","body-age"],[!P.cm,"height","body-cm"],[!P.kg,"weight","body-kg"],[!P.sex,"sex","sex-f"],[!P.act,"activity","act-low"]].filter(function(x){return x[0];});
+  if(m.length===5&&P.goal==="hold")m.unshift([1,"goal","goal-lose"]);   /* set-up starts everyone at "Hold steady": the line that asks for the figures names the goal first and opens there (Critic round 48, F2) */
   var w=m.map(function(x){return x[1];});return {text:w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]||"details",at:m.length?m[0][2]:"body-age"};}
 /* The body step takes all three of age, height and weight, or none (owner, 22 Nov, option survey "Ask for the missing figure"). One or two given is a body the
    engine refuses (body_partial) and the phone never sends: the step cannot be finished, one line says what is missing, and a phone that holds a partial body
@@ -596,6 +597,7 @@ function render(){
   if(!P.done&&!KEYCODE){$("v-setup").hidden=false;renderNoCode();return;}
   if(!P.done){$("v-setup").hidden=false;renderSetup();return;}
   if(typeof consentNeed==="function"&&consentNeed()){var cv=$("v-setup");cv.textContent="";cv.hidden=false;consentCard(cv);return;}   /* set up before the words were there: the words and the yes first, then the plates */
+  $("v-setup").textContent="";   /* set-up is over: its tick boxes carry the same ids as My food's and must not stay behind it, hidden */
   var v=$("v-"+UI.view);v.hidden=false;
   if(UI.view==="plate")renderPlate();else if(UI.view==="build")renderBuild();else renderRescue();
   typeOn(tb);
@@ -610,15 +612,17 @@ function lineSync(ins){var h=heldNow(),v=P.done&&UI.view?$("v-"+UI.view):null,al
   return true;}
 
 /* ---------- setup: goal and food, health, body. Asked once, kept on this phone ---------- */
+/* the group takes its name from the question above it (Critic round 48, c1) */
+function nameOf(host,g){var h=host.querySelectorAll("h1,h2,.cap");if(h.length)g.setAttribute("aria-label",h[h.length-1].textContent);}
 function tiles(host,k,isOn,set,multi,iconOf,subs){
-  var g=el("div","grid2");g.setAttribute("role",multi?"group":"radiogroup");
+  var g=el("div","grid2");g.setAttribute("role",multi?"group":"radiogroup");nameOf(host,g);
   OPT[k].forEach(function(o){var b=el("button","tile");b.type="button";b.id=k+"-"+o[0];b.setAttribute("role",multi?"checkbox":"radio");b.setAttribute("aria-checked",isOn(o[0])?"true":"false");
     if(iconOf)b.appendChild(ic(iconOf[o[0]]));var tx=el("span",null,o[1]);if(subs&&subs[o[0]])tx.appendChild(el("small",null,subs[o[0]]));b.appendChild(tx);
     if(multi){var tk=el("span","tick");tk.setAttribute("aria-hidden","true");if(isOn(o[0]))tk.appendChild(ic("check"));b.appendChild(tk);}   /* tick-all-that-apply tiles carry a box, ticked when on (second screen review, R2-B1 004-1) */
     b.addEventListener("click",function(){set(o[0]);});g.appendChild(b);});host.appendChild(g);
 }
 function choiceRow(host,k,isOn,set,cols){
-  var g=el("div","choice-row");g.setAttribute("role","radiogroup");if(cols)g.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+  var g=el("div","choice-row");g.setAttribute("role","radiogroup");nameOf(host,g);if(cols)g.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
   OPT[k].forEach(function(o){var b=btn("choice",o[1],null,k+"-"+o[0]);b.setAttribute("role","radio");b.setAttribute("aria-checked",isOn(o[0])?"true":"false");b.addEventListener("click",function(){set(o[0]);});g.appendChild(b);});
   host.appendChild(g);
 }
@@ -644,7 +648,8 @@ function setCond(v){
 function healthQs(host,after,first){
   var a=first?host:q(host,"Anything on the health side? Tick all that apply.");
   tiles(a,"health",function(v){return v==="none"?P.health==="none":has(v);},function(v){
-    setCond(v);after();},true);
+    setCond(v);if(first&&v!=="none"&&!P.conds.length)P.health=null;after();   /* in set-up, the last tick taken off leaves the question open (Critic round 48, F3) */
+    var rs=first&&$("setup-refer");if(rs)$("said").textContent=rs.textContent;},true);
   var refer=has("kidney")||has("preg");   /* a referral asks nothing more on this step (second screen review, R2-B1 007-1) */
   if(refer){var rf=el("div","note refer");rf.id="setup-refer";rf.setAttribute("role","note");rf.appendChild(ic("shield"));rf.appendChild(el("p",null,"With "+(has("kidney")&&has("preg")?"a kidney condition and a pregnancy":has("kidney")?"a kidney condition":"a pregnancy or while breastfeeding")+", your meals are best planned with your coach and doctor, so Next Plate suggests none."));host.appendChild(rf);return;}
   if(has("diabetes")){var m=q(host,"Do you take insulin, or sugar tablets such as glimepiride or gliclazide?",true);m.appendChild(el("p","fine","These can cause low sugar when you eat less, so the plates stay steadier for you."));choiceRow(m,"meds",function(v){return P.meds===v;},function(v){P.meds=v;after();},3);}
@@ -718,23 +723,25 @@ function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;va
   c.appendChild(x);v.appendChild(c);}
 /* one question at a time (owner, 27 Dec, option survey "One question at a time (Recommended)"): a tap answers and moves on. Goal starts at "Hold steady"; goal, nutrient,
    age, height, weight and activity are in My food, and the first plate has a line that opens them */
-function setupGo(n){UI.step=n;linkOff();render();$("scroll").scrollTop=0;var h=$("setup-h");if(h)h.focus({preventScroll:true});}
+function setupGo(n){UI.step=n;linkOff();render();$("scroll").scrollTop=0;var h=$("setup-h"),v=$("v-setup");if(h)h.focus({preventScroll:true});
+  v.style.pointerEvents="none";clearTimeout(UI.tapT);UI.tapT=setTimeout(function(){v.style.pointerEvents="";},500);}   /* the second tap of a double tap never answers the next page (Critic round 48, F1) */
 function setupEnd(){if(!setupOK())return;   /* read live at the tap (Critic r21 F1) */
   if(typeof consentOn==="function"&&consentOn())consentYes();if(!P.goal)P.goal="hold";P.done=true;
   var sv=commit(null,{whole:true});if(sv===false){if(STOREGONE)return;UI.unsaved=true;}else UI.unsaved=false;show("plate");}   /* a set-up the phone could not store is used for this page's life, as a My food change is (round 11, owner, 29 Nov: "Use it for now (Recommended)" applied to set-up; safety audit of f74d3f2, B1) */
 function renderSetup(){
   var v=$("v-setup"),s=UI.step,ask=typeof consentOn==="function"&&consentOn(),h=el("h1","setup-h",["What do you eat?","Where is your home food from?","Any of these?"][s]);v.textContent="";h.id="setup-h";h.tabIndex=-1;
   if(s===0&&REMOVED){var said=el("p","said-ok","Your data was removed from this phone.");said.id="setup-said";v.appendChild(said);}   /* screen review B1, B3 */
+  if(s===0)browserCard(v);
   v.appendChild(h);
   function again(){var id=document.activeElement&&document.activeElement.id;render();var x=id&&$(id);if(x)x.focus({preventScroll:true});}
-  if(s===0){browserCard(v);tiles(v,"diet",function(x){return P.diet===x;},function(x){P.diet=x;setupGo(1);});return;}
+  if(s===0){tiles(v,"diet",function(x){return P.diet===x;},function(x){P.diet=x;setupGo(1);});return;}
   if(s===1)tiles(v,"region",function(x){return P.region===x;},function(x){P.region=x;setupGo(2);});
   else{
     healthQs(v,again,true);var refer=has("kidney")||has("preg"),ok=setupOK();if(!refer)leaveQs(v,again);
     var go=btn("btn primary wide",(ask?"I agree. ":"")+(refer?"Continue":"Show my plate"),null,"setup-next");if(!ok){go.disabled=true;go.style.opacity=".5";}
     go.addEventListener("click",setupEnd);v.appendChild(go);
     if(!ok)v.appendChild(el("p","fine",P.health?"Answer the medicine question to go on.":"Tap what applies, or None of these, to go on."));
-    if(ask){var p=el("p","fine disc agree-line",PARAM.consent.short),more=btn("linkbtn",UI.words?"Close":"Read more",null,"agree-more");more.setAttribute("aria-expanded",UI.words?"true":"false");
+    if(ask){var p=el("p","fine disc agree-line",PARAM.consent.short),more=btn("linkbtn",UI.words?"Close":"Read more",null,"agree-more");p.id="agree-line";go.setAttribute("aria-describedby","agree-line");if(UI.words)more.setAttribute("aria-label","Close the full words");more.setAttribute("aria-expanded",UI.words?"true":"false");
       more.addEventListener("click",function(){UI.words=!UI.words;again();if(UI.words)$("agree-more").scrollIntoView({block:"start",behavior:"auto"});});v.appendChild(p);v.appendChild(more);if(UI.words){var w=el("div","words-full");w.id="agree-words";consentWords(w);v.appendChild(w);}}}
   var bk=btn("linkbtn setup-back","Back",null,"setup-back");bk.addEventListener("click",function(){setupGo(UI.step-1);});v.appendChild(bk);
 }
