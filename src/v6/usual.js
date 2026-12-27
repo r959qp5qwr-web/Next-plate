@@ -71,5 +71,7 @@ function offAt(file,meal){return (file.off||[]).filter(function(x){return x.s===
 function isOff(food,off){var w=dishWords(food);return off.some(function(o){return dishWords(o).every(function(x){return w.indexOf(x)>=0;});});}
 function usualAt(file,c,p){if(c.text)return [];var off=offAt(file,c.meal);
   var l=(file.usual||[]).filter(function(x){return x.s===slotGroup(c.meal)&&!NOTUSUAL.test(x.food)&&!crosses(x.food,p)&&!isOff(x.food,off);}).map(function(x){return x.food;});return l.length>=2?l:[];}
+/* what the home has day after day is not a dish to have less of: "less rice this week" took the rice off a rice home's plate (test of 27 Dec with the AI) */
+function homeStaple(fam,own){return own.some(function(f){return mainFamily(f)===fam;});}
 /* a plate with a dish they keep passing over is not shown while another plate is left */
 function dropOff(out,off){if(!off.length)return out;var l=out.meals.filter(function(m){return !m.items.some(function(it){return isOff(it.food,off);})&&!isOff(m.title,off);});if(l.length)out.meals=l;return out;}

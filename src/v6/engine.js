@@ -107,7 +107,7 @@ function hooksFor(p,file,c,pl,par){
     if(gap>=par.hookProteinGap)add("protein_gap","protein to catch up","They are behind on protein today: "+pl.left.protein+" g still to go with "+pl.mealsLeft+" meal"+(pl.mealsLeft>1?"s":"")+" left. This meal should carry about "+pl.target.protein+" g.");
     if(pl.target.kcal<=pl.usual.kcal*par.hookLighter&&t.kcal>0)add("lighter_now","lighter after earlier meals","They have eaten more than planned so far today, so this meal is lighter than usual: about "+pl.target.kcal+" kcal. Keep volume with vegetables.");
   }
-  if(usualAt(file,c,p).length)add("home_usual","dishes you have often","Plate 1 is made from the dishes this home has often (listed under THEIR OWN FOOD).");
+  var own=usualAt(file,c,p);if(own.length)add("home_usual","dishes you have often","Plate 1 is made from the dishes this home has often (listed under THEIR OWN FOOD).");
   t.meals.forEach(function(m){if(m.meal===meal)return;var nm=lab("meal",m.meal).toLowerCase();
     if(m.kind==="skipped")add("skipped_"+m.meal,"skipped "+nm,"They skipped "+nm+" today. Do not make up for it with an oversized plate; a normal, protein-led meal.");
     else if(m.kind==="rescued"||m.kind==="ordered")add("ate_out","after eating out","They ate out earlier today ("+m.title+"). Balance it: a simple home plate, more vegetables, less oil and salt.");
@@ -117,7 +117,7 @@ function hooksFor(p,file,c,pl,par){
   file.patterns.forEach(function(x){
     if(x.id==="late_dinner"&&meal==="dinner"&&!lateNow)add("late_dinner","dinners run late","Their dinner was late on "+x.n+" of the last "+x.of+" dinners logged. Keep dinner lighter and easy to digest.");
     if(x.id==="skips_meal"&&x.meal===meal)add("easy_"+meal,"an easy "+mn,"They often skip "+mn+" ("+x.n+" of the last "+x.of+" days). Make it quick and simple enough to actually happen.");
-    if(x.id==="repeat"&&x.slot===slotGroup(meal)&&!crosses(x.food,p)&&!rep&&(rep=1))add("repeat_"+x.food.replace(/\s+/g,"_"),"less "+x.food+" this week",x.food+" was the main food "+x.n+" times in the last week. Choose a different main.");});
+    if(x.id==="repeat"&&x.slot===slotGroup(meal)&&!crosses(x.food,p)&&!homeStaple(x.food,own)&&!rep&&(rep=1))add("repeat_"+x.food.replace(/\s+/g,"_"),"less "+x.food+" this week",x.food+" was the main food "+x.n+" times in the last week. Choose a different main.");});
   if(lateNow)add("late_now","a late dinner","It is late for dinner. Keep it light and easy to digest, with a smaller grain portion"+(p.health==="diabetes"?" (but keep the grain)":"")+".");
   if(file.slotProtein){var low=null;SLOTS.forEach(function(m){var v=file.slotProtein[m];if(v!=null&&(low==null||v<file.slotProtein[low]))low=m;});
     if(low===meal&&Object.keys(file.slotProtein).length>=2)add("low_protein_meal","protein at "+mn,mn.charAt(0).toUpperCase()+mn.slice(1)+" has been their lowest-protein meal this week (about "+file.slotProtein[low]+" g). Lead with protein.");}
@@ -205,7 +205,7 @@ function briefText(p,c,file,pl,hooks,noVariety){
   if(noVariety)return L.join("\n");
   var an=anchorFor(p,file,c),us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
   if(us.length||off.length){L.push("");L.push("THEIR OWN FOOD");
-    if(us.length)L.push("- Dishes this home has often at this kind of meal: "+us.join("; ")+". Build plate 1 from two to four of these that go together as one ordinary plate, in cooked grams to the target above. They are at home already, so they may come back in another combination, but do not repeat yesterday's main dish when the list has another. If protein falls short, add one everyday protein food.");
+    if(us.length)L.push("- Dishes this home has often at this kind of meal: "+us.join("; ")+". Build plate 1 from two to four of these that go together as one ordinary plate, in cooked grams to the target above. They are at home already, so they may come back in another combination, but do not repeat yesterday's main dish when the list has another. When the list has a grain, plate 1 keeps that grain. If protein falls short, add one everyday protein food.");
     if(off.length)L.push("- They have passed these over at this kind of meal, so none of the plates has them: "+off.join("; ")+".");}
   L.push("");L.push("VARIETY");
   if(an&&us.length)L.push("- Plate 2 is built on "+an+" (today's turn in the rotation). Plate 3 uses another main ingredient.");

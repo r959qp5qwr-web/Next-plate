@@ -44,6 +44,9 @@ const q0 = ask('', F([])).prompt, q1 = ask('', F(week)).prompt, q2 = ask('', F(w
 is('nothing learned: no such lines', /THEIR OWN FOOD|home_usual/.test(q0), false);
 is('usual dishes lead plate 1, the rotation moves to plate 2', [/Build plate 1 from two to four of these/.test(q1), /Plate 2 is built on/.test(q1), /Plate 1 is built on/.test(q1), /home_usual/.test(q1)], [true, true, false, true]);
 is('the size of the meal is the same', (/about \d+ kcal and at least \d+ g protein/.exec(q1) || [])[0], (/about \d+ kcal and at least \d+ g protein/.exec(ask('', F(week.map(e => Object.assign({}, e, { foods: ['Samosa'], title: 'Samosa' })))).prompt) || [])[0]);
+const rice = [21, 22, 23, 24, 25, 26].map(d => had(d, ['Rice', d % 2 ? 'Sambar' : 'Rasam', 'Beans palya']));
+is('the home\'s own grain is not cut for being had daily', [/repeat_rice/.test(ask('', F(rice)).prompt), /keeps that grain/.test(ask('', F(rice)).prompt)], [false, true]);
+is('a family had often that is not a usual dish is still varied', /repeat_/.test(ask('', F([21, 22, 23].map(d => ev(d, 13, 'ordered', 'lunch', { title: 'Paneer tikka' })))).prompt), true);
 is('passed over dishes are named', /none of the plates has them: paneer bhurji\./.test(q2), true);
 is('a typed list wins over what was learned', [/made only of these dishes/.test(q3), /THEIR OWN FOOD/.test(q3)], [true, false]);
 is('a usual dish they now leave out is not used', /often at this kind of meal: [^.]*curd/.test(ask('', F([had(24, ['Rice', 'Curd', 'Dal']), had(25, ['Rice', 'Curd', 'Dal'])]), { leave: ['dairy'] }).prompt), false);
