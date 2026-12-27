@@ -1,26 +1,39 @@
-# Next Plate promo film: script and shot list (Gate 3)
+# Next Plate promo film: "What will you eat?" (Gate 3)
 
-**Status:** words approved by the owner, 27 Dec 2026 (Gate 3). Shot 6 waits for the test on the live app, which the owner is doing on their phone. Idea picked by the owner: "The message you keep rewriting". Food picked: poori and saagu, then rice, sambar and beans palya.
-**Length:** about 36 s. **Voice:** the owner's own, as the coach the message is meant for. **Music:** the soft piano from the approved 30 s film.
+**Status:** idea and words approved by the owner, 27 Dec 2026. Nothing has been produced. This replaces "The message you keep rewriting", which the owner dropped the same day because it "doesn't show why this app".
+**The one thought (owner's pick):** "I can eat what my family eats."
+**Length:** about 37 s, 1080 x 1920, hands only, no faces. Works with the sound off: the kitchen's words are written large on the screen by hand.
+**Your voice:** the owner's own, recorded on their phone, with soft piano. The kitchen's voice is not settled.
 
-| # | Time | Picture | Words on screen | Voice |
+| # | Time | Picture | Kitchen (heard and written) | The owner says |
 |---|---|---|---|---|
-| 1 | 0 to 4 s | A message being typed on linen paper. "Next Plate" small at the top. "a bit" is typed, then deleted. | Breakfast was ~~a bit~~ heavy. | You start a message to me. Breakfast was a bit heavy. |
-| 2 | 4 to 7 s | The message goes on. Five drawn pooris land beside it, one by one. | Five pooris. | All right. It was five pooris. |
-| 3 | 7 to 12 s | Three pots, lids lifted, steam. | Now there is rice, sambar and beans palya. | And now lunch is ready. Rice, sambar and beans palya, made for everyone. |
-| 4 | 12 to 15 s | The three pots and an empty plate. The cursor blinks. | How much do I take? | So how much do you take? |
-| 5 | 15 to 20 s | The same words move into Next Plate: first breakfast, then what is cooked. | Breakfast: 5 pooris with saagu. Then: Rice, sambar and beans palya are ready | Tell Next Plate what you had, and what is cooked. |
-| 6 | 20 to 27 s | The three dishes come onto the plate one at a time, each with its amount. Held long enough to read twice. | Rice [ ] g. Sambar [ ] g. Beans palya [ ] g. Small: Amounts are estimates. | It makes your plate from that food, and tells you how much of each to take. |
-| 7 | 27 to 31 s | The plate on the table, a hand begins to eat. The message is finished and sent. | Had lunch. | Then you sit down and eat with everyone. |
-| 8 | 31 to 36 s | Linen paper, the name, the end line. | Reply "plate". Next Plate. Made for you. | Reply "plate", and I'll send you the link. Next Plate. Made for you. |
+| 1 | 0 to 4 s | Steel plates laid out, hot rice and sambar. One place is empty. "Next Plate" small at the top. | Lunch is ready. What will you eat? | |
+| 2 | 4 to 8 s | Next day, dal and roti. The same empty place. | Shall I make something else for you? | |
+| 3 | 8 to 12 s | The day after, rice again. The same empty place. | No rice for you, right? | |
+| 4 | 12 to 16 s | The phone on the table. Three dishes are typed: rice, sambar, beans palya. | | Tell Next Plate what's already cooked. |
+| 5 | 16 to 19 s | Handwritten notes land around the empty plate, none of them typed now: vegetarian. no brinjal. idli this morning. | | |
+| 6 | 19 to 25 s | The three dishes come onto the plate, large grams beside each: [ ] g, [ ] g, [ ] g. Small: Amounts are estimates. | | It shows you how to serve your meal, in a way that fits your goal. |
+| 7 | 25 to 28 s | A hand serves the rice. Written: I'll have rice. | | |
+| 8 | 28 to 32 s | The table from above. Your plate is there with the others, and hands reach in. | Come, food is getting cold. | |
+| 9 | 32 to 37 s | Linen paper, the name, the end line. | | Reply "plate", and I'll send you the link. Next Plate. Made for you. |
 
-## The weak spot, and the fix
-The idea could look as if the coach does not answer. The coach is the voice of the film, so they are there from the first line, and the last message still goes to them.
+## Why this app (the owner's test for the story)
+You type three dishes, and that is all. The diet, the food left out and the goal come from the first questions, and the breakfast from that morning. The film shows it in shot 5 and does not say it.
 
 ## What must be true before this is final
-- Shot 6 needs a live answer from today's app to the words in shot 5. The amounts stay empty until then.
-- If the answer adds a dish, shot 6 shows it and the voice line changes to match, or the app is fixed first. The owner decides.
-- If the answer leaves out a dish that was cooked, the line in shot 6 is not used.
+- The grams in shot 6 come from one answer by the live app, never made up. They stay empty until then.
+- The three notes in shot 5 are the set-up of the made-up person used for that answer. The breakfast is on the plate only because it was entered that morning.
+- If the answer adds or leaves out a dish, the owner sees it first and decides.
+- No condition is named. No weight lost, and no other result.
 
-## WhatsApp words to go with it (draft)
-> Heavy breakfast, and lunch is already cooked? Tell Next Plate what you had and what is on the stove, and see how much of each dish to take. Reply "plate" and I'll send you the link.
+## The cringe meter (owner, 27 Dec: "Stay away from cringe. Use a cringe meter.")
+One point for each yes. A line with 2 or more is cut.
+1. Would nobody say it aloud at home?
+2. Is it trying to be clever, or to be a punchline?
+3. Does it tell the viewer what to feel?
+4. Does it sound like an advert?
+5. Would a client feel awkward forwarding it?
+
+## Dropped on 27 Dec, not to come back
+- The message you keep rewriting. "What do we cook today?", told as a week of learning. The two pots.
+- Lines: "The same as everyone." "Once you start watching what you eat, lunch comes with a question." "It already has the rest."

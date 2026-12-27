@@ -2,6 +2,8 @@
 
 **Handoff #5** · 2026-12-27 · Lineage: #1 (2026-11-11): built and put live, first narrated demo; #2 (2026-11-12): rebuilt AI-first, 80 s promo film; #3 (2026-11-12, file `handoff-next-plate.md`, kept up to date as the app's notes): five promo films rejected, a 30 s film approved; #4 (2026-12-27): app tested and released; promo to start again from the person's problem; #5 (2026-12-27, this file): film story and words approved, first draft rejected as too bare; owner asked "why not ChatGPT?" and had the app made stronger first; plain link, one-question first page and learning from what a home eats are all live; back to the film
 
+**Changed after this handoff was written (27 Dec 2026):** the message story and its eight lines are dropped. The approved idea and words are "What will you eat?", in `docs/promo/SCRIPT.md`. Sections 6, 10, 11 and 12 below are out of date where they differ.
+
 ## 0. Instructions for Claude (read first)
 
 You are continuing work from a previous chat. That chat is gone; this file is the complete context and the source of truth.
