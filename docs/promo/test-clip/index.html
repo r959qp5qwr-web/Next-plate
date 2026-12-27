@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Next Plate test clip</title>
+<style>
+@font-face{font-family:EBG;src:url(/eb-garamond.woff2);font-weight:400 800}
+@font-face{font-family:EBG;src:url(/eb-garamond-italic.woff2);font-style:italic;font-weight:400 800}
+@font-face{font-family:Cav;src:url(/caveat.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#F2ECE1}
+canvas{position:absolute;inset:0;width:1080px!important;height:1920px!important}
+#ui{position:absolute;inset:0;font-family:EBG,serif;color:#1D1A16}
+#mast{position:absolute;top:80px;left:70px;right:70px;text-align:center;border-bottom:3px solid #1D1A16;padding-bottom:14px;font-size:62px;letter-spacing:.17em;text-indent:.17em;font-weight:500;line-height:1}
+#day{position:absolute;top:172px;left:70px;right:70px;display:flex;justify-content:space-between;align-items:baseline;font-size:50px;font-variant:small-caps;letter-spacing:.04em;color:#4a443b}
+#day b{font-weight:600;font-size:88px;color:#B0613D;line-height:1.2}
+#cap{position:absolute;top:292px;left:60px;right:60px;text-align:center;font-size:74px;line-height:1.06;font-weight:500;letter-spacing:-.005em}
+#box{position:absolute;left:60px;right:60px;top:1722px;height:124px;border-radius:62px;background:#FAF6EE;border:2.5px solid #DCD1BF;box-shadow:0 14px 34px rgba(70,48,22,.16);font-size:48px;line-height:119px;padding-left:46px;white-space:nowrap}
+#box i{color:#8b8172}#cur{display:inline-block;width:3px;height:54px;background:#1D1A16;vertical-align:-10px;margin:0 3px}
+#go{position:absolute;right:11px;top:9px;width:101px;height:101px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#c0714b,#97482a)}
+#go svg{position:absolute;inset:27px}
+#end{position:absolute;inset:0;background:#F2ECE1;text-align:center;opacity:0}
+#end h1{margin-top:760px;font-size:118px;letter-spacing:.15em;text-indent:.15em;font-weight:500}
+#end p{font-size:76px;font-style:italic;margin-top:26px;color:#B0613D}
+#end div{margin:130px auto 0;font-size:52px;color:#1D1A16}
+</style></head><body><div id="ui"><div id="mast">NEXT PLATE</div><div id="day"><b id="d1"></b><span id="d2">Lunch</span></div><div id="cap"></div>
+<div id="box"><span id="typed"></span><div id="go"><svg viewBox="0 0 24 24" fill="none" stroke="#FAF6EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></div></div>
+<div id="end"><h1>NEXT PLATE</h1><p>Made for you.</p><div>Reply “plate” and I’ll send you the link.</div></div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module" src="/scene.js"></script></body></html>

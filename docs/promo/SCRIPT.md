@@ -1,17 +1,24 @@
 # Next Plate promo film: one story, two features (Gate 3)
 
-**Status:** draft, waiting for the owner. Nothing has been produced.
+**Status:** the owner has agreed the direction ("this is the right direction", 27 Dec 2026) and asked for it to be intriguing. The order below answers that. A test clip is in `test-clip/`. Not final, not sent to any client.
 **Owner's direction, 27 Dec 2026:** the solution is the whole story, "the tech aspect". The two features, "what is cooked at home" and "how the app learns about you", "need to act as one story".
 **The link between them:** telling the app what is cooked is also how it learns. One typed line gives today's plate, and it is kept, so later plates start from the food that home cooks.
-**Length:** about 40 s, 1080 x 1920. Works with the sound off. No family scene and no acted lines.
+**How it holds the viewer:** the result comes first and the cause second. The plate fills with nothing typed, the film asks how, then the week runs backwards and the food turns back into the words typed on Monday.
+**Length:** 37 s, 1080 x 1920. Works with the sound off. No family scene and no acted lines.
 
-| # | Time | Picture | Voice |
+| # | Time | Picture | Words on screen |
 |---|---|---|---|
-| 1 | 0 to 5 s | Three home dishes from above. Beside them a printed diet plan with other food on it. | Lunch at home is already cooked, and your diet plan doesn't know what it is. |
-| 2 | 5 to 14 s | "rice, sambar, beans palya" is typed. Each word becomes its dish on the plate, with its grams: [ ] g, [ ] g, [ ] g. | Type it into Next Plate: rice, sambar, beans palya. It works out how much of each to take, for your goal. |
-| 3 | 14 to 25 s | The same three words lift off the plate and stay at the side. The days turn. A second "sambar" lands on the first: 2 days. A dish passed over twice is crossed out. | It also remembers. Cook sambar twice in a week, and it knows sambar is food your home makes. Pass over a dish twice, and it stops offering it. |
-| 4 | 25 to 34 s | The app is opened at lunch and the box is empty. The kept dishes move onto the plate, with grams. | After a week, you open it at lunch and type nothing. The plate starts from your home's food, sized for your day. |
-| 5 | 34 to 40 s | Linen paper, the name. | Reply "plate", and I'll send you the link. Next Plate. Made for you. |
+| 1 | 0 to 4 s | Sunday lunch. An empty plate, an empty typing box. Food rises from the cloth and lands on the plate. | It's lunch time. You haven't typed a word. |
+| 2 | 4 to 7 s | The full plate, steam rising. | So how does it know what your home cooks? |
+| 3 | 7 to 10 s | Everything runs backwards, Sunday to Monday. Grain by grain the food becomes three written words. | Go back to Monday. |
+| 4 | 10 to 13 s | The three words go into the typing box: "rice, sambar, beans palya". Sent, they become food again. | You typed what was cooked. |
+| 5 | 14 to 19 s | The plate, and the three amounts in grams. The heaps are drawn to match the grams. | It gave you a plate, with how much to take. |
+| 6 | 19 to 21 s | The food and the grams go. The words stay, with one stroke each. | And it kept the words. |
+| 7 | 22 to 27 s | Wednesday. The same words are typed and sent again. A second stroke: 2 days. The days pass to Sunday. | On Wednesday, you typed them again. / After two days, it knows this is your home's food. |
+| 8 | 28 to 34 s | Sunday again. The box is empty and the kept words become the plate from the start. | So on Sunday, you type nothing. / It starts from what your home cooks. |
+| 9 | 34 to 37 s | Linen paper, the name. | Next Plate. Made for you. Reply "plate" and I'll send you the link. |
+
+Left out after an independent check: "Pass over a dish twice, and it stops offering it." It is true when the dish is passed over on two different days, but it brings in a dish the viewer has not seen and breaks the thread of the three words.
 
 ## Where each line stands in the app (`src/v6/usual.js`, `engine.js`; 59 of 59 checks pass)
 - A typed list makes the plate, and the same list goes into the food log that the learning reads.
@@ -20,9 +27,9 @@
 - A plate is planned when the app opens at a meal, with nothing typed. Its size counts what was entered earlier that day.
 
 ## What must be true before this is final
-- The grams and both plates come from the live app, never made up. They stay empty until then.
+- Monday's grams in the test clip (110, 300 and 220 g) are a recorded answer from the test copy of the app, for a made-up person after a heavy breakfast. For the final they come from the live app. Sunday's plate is a drawing: no answer is recorded for it, so it shows no figures. The app builds that plate from two to four of the home's dishes and may add a protein food, so the final picture must be drawn from a recorded answer.
 - Two of three made-up homes were clearly better on day 7. The film shows one home and does not say "always".
-- The words at the side in shot 3 are a drawing of what the app keeps, not one of its screens.
+- The kept words and strokes in shots 6 and 7 are a drawing of what the app keeps, not one of its screens.
 - No claim to beat any other AI. No condition named, no weight lost, no result.
 
 ## The cringe meter (owner, 27 Dec: "Stay away from cringe. Use a cringe meter.")
