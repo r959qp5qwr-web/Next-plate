@@ -1,15 +1,15 @@
 # Next Plate promo film: brief (Gate 1)
 
-**Status:** waiting for the owner's approval. 27 Dec 2026.
+**Status:** approved by the owner, 27 Dec 2026 (Gate 1).
 **Picked by the owner, 27 Dec:** the problem ("My day never follows the plan"), the audience (present clients), the form (one film, 30 to 40 s), the meal that goes off the plan (a heavy breakfast at home), the sound (the owner's voice and soft piano).
-**Added by the owner, 27 Dec:** the story uses what is cooked at home that day. Line 4, the one thought, is being reworded and is not approved yet.
+**Added by the owner, 27 Dec:** the story uses what is cooked at home that day. Line 4, the one thought, was picked by the owner the same day.
 
 | # | Line | Brief |
 |---|---|---|
 | 1 | Who is watching | A present client, on their phone, in WhatsApp, often with the sound off. The coach sent it. |
 | 2 | Their problem | "I have a diet plan, but my day never goes that way." Breakfast was heavier than the plan said. Now lunch is on the stove, cooked for everyone, and it is not on the plan either. Nobody has said how much of it to take. |
 | 3 | What solves it | You say what you had, and what is cooked. You get a plate made from that food, with how much of each dish to take. |
-| 4 | The one thought | **Proposed:** Eat what is cooked at home, and know how much to take. |
+| 4 | The one thought | Eat what is cooked at home, and know how much to take. |
 | 5 | The feeling | From "the day is spoiled" to "fine, lunch is sorted out". Relief. No guilt, no telling off. |
 | 6 | How the story is told | From the person's side, as "you". One day: a heavy breakfast at home, then the lunch already on the stove. The app comes in only when the person needs the answer, and shows only that answer. |
 | 7 | Why they can believe it | The next meal after a heavy breakfast was among the app's strongest cases in our own test (26 and 27 Dec). Grams and calories were on all 244 plates tested. None of the 244 broke the person's diet or left-out foods. |
