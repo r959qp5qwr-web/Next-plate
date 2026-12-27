@@ -1112,7 +1112,7 @@ function renderBuild(){
   if(changed&&!held)v.appendChild(changedNote());
   if(!held){UI.slotH=0;UI.slotB=null;}
   if(t)v.appendChild(el("p","fine","Target for this "+mealName(C.meal).toLowerCase()+", after what you've eaten today: about "+t.kcal+"\u00A0kcal and "+t.protein+"\u00A0g protein. Gemini fills in the grams."));
-  else{var nb=el("p","tip");nb.id="build-no-body";nb.appendChild(el("b",null,"No calorie or protein target yet. "));var ab=btn("linkbtn",bodyMissing().text,null,"build-add-body");ab.addEventListener("click",function(){openSheet("food",bodyMissing().at);});nb.appendChild(ab);v.appendChild(nb);}
+  else{var nb=el("p","tip");nb.id="build-no-body";nb.appendChild(el("b",null,"No calorie or protein target yet. "));var ab=btn("linkbtn","Add your "+bodyMissing().text,null,"build-add-body");ab.addEventListener("click",function(){openSheet("food",bodyMissing().at);});nb.appendChild(ab);v.appendChild(nb);}
   if(held){var slot=el("div","held-note");slot.id="ratio-slot";if(UI.rbound)slot.appendChild(boundNote());else if(changed)slot.appendChild(changedNote());
     if(UI.slotH)slot.style.minHeight=UI.slotH+"px";if(UI.slotB!=null)slot.style.bottom=UI.slotB+"px";v.appendChild(slot);}
   var mk=btn("btn primary","Plan "+mealName(C.meal).toLowerCase()+" with this plate","spark","make-ratio");
