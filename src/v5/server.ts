@@ -109,6 +109,7 @@ const PER_PHONE = Number(env("ASKS_PER_PHONE", "15"));
 const PER_NET = Number(env("ASKS_PER_NETWORK", "60"));
 const CODES = [env("ACCESS_CODE", ""), env("ACCESS_CODE_OLD", "")].filter(Boolean);
 if (!CODES.length) console.error("no ACCESS_CODE is set:", PAGE_FILE ? "a local run, let through" : "AI calls are refused");
+const OPEN = env("OPEN_LINK", "") === "on" && CODES.length > 0;
 const KEY = env("GEMINI_API_KEY", "");
 const PHOTOS = env("PHOTOS", "on") !== "off";
 const EVAL = env("EVAL_CODE", "");
@@ -221,6 +222,9 @@ Bun.serve({
     if (req.method === "GET" && url.pathname === "/sw.js" && SW) return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
     const font = req.method === "GET" && /^\/fonts\/([a-z-]+)\.woff2$/.exec(url.pathname);
     if (font && FONTS.has(font[1])) return new Response(FONTS.get(font[1])!, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
+    // OPEN_LINK=on: the plain address opens the app for anyone (owner, 27 Dec: "let's just use the normal link"). The limits still hold.
+    if (OPEN && PAGE && req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html") && url.searchParams.get("k") !== CODES[0] && /text\/html/.test(req.headers.get("accept") ?? ""))   // a page being opened, not the kept copy being fetched: a phone cannot open a kept copy that was redirected
+      return new Response(null, { status: 302, headers: { location: "/?k=" + encodeURIComponent(CODES[0]), "cache-control": "no-store" } });
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
       return PAGE ? new Response(PAGE, { headers: HEADERS }) : new Response(STARTING, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "60" } });
     return new Response("Not found", { status: 404 });

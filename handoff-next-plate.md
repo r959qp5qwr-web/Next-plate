@@ -114,6 +114,7 @@ You are continuing work from a previous chat. That chat is gone; this file is th
 | On scroll the date line and the food line scroll away; NEXT PLATE, the meal tabs and the ask bar stay; same look | owner, 14 Nov, option survey: fixed header on scroll |
 | Under 120 kcal left for the snack after a logged meal: offer the next main meal still open ("Plan dinner") with "Little is left for a snack today." | owner, 14 Nov, option survey: little left for a snack |
 | A phone with no code (no ?k=, none kept) sees the coach's-link message before set-up, on the plate's no-code card; a phone that opened the link once is unaffected | owner, 14 Nov, option survey: no code before set-up |
+| The plain address, www.nextplate.in, opens the app for anyone: server setting `OPEN_LINK=on` sends a page open to the link with the code, so the code is no longer private. The no-code card stays in the page for when it is off. The day, phone and connection limits hold. To close it: turn the setting off, set a new ACCESS_CODE and send the new link | owner, 27 Dec: "let's just use the normal link"; "Yes, put it live (Recommended)". Live 27 Dec, checked |
 | Builder: once a share is changed, "Plan <meal> with this plate" holds above the tab bar; otherwise it stays in the page | owner, 14 Nov, option survey: Builder plan button |
 | Rescue title "Eating out" (was "Eating out anyway") | owner, 14 Nov, option survey: Rescue title |
 | Error notes carry a thin clay rule on the left edge (class err); tips and info notes unchanged | owner, 14 Nov, option survey: error notes |
