@@ -61,9 +61,15 @@ const it = (food, grams, group) => ({ food, grams, group }), meal = (title, item
 const A = meal('Rice and rasam', [it('Steamed rice', 140, 'carbs'), it('Tomato rasam', 200, 'other'), it('Beans palya', 150, 'greens')], 400, 'Steamed rice'), B = meal('Rice and curd', [it('Steamed rice', 140, 'carbs'), it('Tomato rasam', 200, 'other'), it('Curd', 150, 'protein')], 450, 'Steamed rice');
 const N = ['rice', 'rasam', 'beans palya'], only = (ms, nm, p) => onlyNamed({ status: 'ok', read: '', meals: ms }, nm, p || {}, { target: { kcal: 450 } });
 is('the plate made only of the list is shown', [only([B, A], N).meals.map(m => m.title), only([B, A], N).read], [['Rice and rasam'], '']);
-is('an extra dish is said, not hidden', only([B], N).read, 'You did not name curd. Leave it out if you do not have it.');
-is('with diabetes the grain stays', only([A], ['rasam', 'beans palya'], { health: 'diabetes' }).read, 'You did not name steamed rice. With diabetes the grain stays, so it is on the plate.');
-is('on insulin or sugar tablets nothing says leave it out', only([B], N, { health: 'diabetes', medsUsual: 400 }).read, 'You did not name curd.');
+is('an extra dish is said, not hidden', only([B], ['rice', 'rasam']).read, 'This plate also has curd. Leave it out if you do not have it.');
+is('with diabetes the grain stays', only([A], ['rasam', 'beans palya'], { health: 'diabetes' }).read, 'With diabetes the grain stays, so steamed rice is on the plate.');
+is('on insulin or sugar tablets nothing says leave it out', only([B], ['rice', 'rasam'], { health: 'diabetes', medsUsual: 400 }).read, 'This plate also has curd.');
+const X = (foods, nm, p) => only([meal('x', foods.map(f => it(f, 100, 'other')), 450, 'Steamed rice')], nm, p).read;
+is('what a dish is cooked in is not called out', [X(['Dal', 'Steamed rice', 'Curd', 'Ghee'], ['dal', 'rice', 'curd']), X(['Dal', 'Steamed rice', 'Cold pressed groundnut oil'], ['dal', 'rice']), X(['Dal', 'Steamed rice', 'Mustard oil for tempering'], ['dal', 'rice'])], ['', '', '']);
+is('a dish with ghee is a dish', [isSeason('Rice with ghee'), isSeason('Dal tadka'), isSeason('Cow ghee')], [false, false, true]);
+is('a typed dish under another name is not called an extra', [X(['Kidney bean curry', 'Steamed rice', 'Cucumber and tomato'], ['rajma', 'rice', 'salad']), X(['Chickpea curry', 'Steamed rice'], ['chole', 'rice']), X(['Sardine curry', 'Steamed rice'], ['fish curry', 'rice']), X(['Jowar roti', 'Besan curry'], ['bhakri', 'pitla'])], ['', '', '', '']);
+is('three extras or more are counted', X(['Dal', 'Steamed rice', 'Curd', 'Papaya', 'Sprouts salad'], ['dal', 'rice']), 'This plate also has curd and 2 more foods. Leave them out if you do not have them.');
+is('oil is not a usual dish', F([had(24, ['Roti', 'Mustard oil']), had(25, ['Roti', 'Mustard oil'])]).usual.length, 1);
 is('no list: untouched', only([B, A], []).meals.length, 2);
 is('passed over plates go while another is left', [dropOff({ meals: [A, B] }, ['curd']).meals.length, dropOff({ meals: [B] }, ['curd']).meals.length], [1, 1]);
 console.log(page + ': ' + (n - bad) + ' of ' + n + (bad ? ' FAIL' : ' PASS')); process.exit(bad ? 1 : 0);

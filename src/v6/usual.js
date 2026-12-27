@@ -7,7 +7,7 @@
    None of it changes a size, a health rule or a food rule: the target and the checks are the same, and silence is never read as a yes. */
 var USUALMAX=8,USUALDAYS=2;
 var DISHSAME={chawal:"rice",bhaat:"rice",bhat:"rice",dahi:"curd",mosaru:"curd",yogurt:"curd",yoghurt:"curd",phulka:"roti",chapathi:"roti",chapati:"roti",chapatis:"roti",chappathi:"roti",chapatti:"roti",rotti:"roti",saaru:"rasam",saru:"rasam",chaaru:"rasam",huli:"sambar",sambhar:"sambar",daal:"dal",dhal:"dal",
-  anda:"egg",aloo:"potato",gobi:"cauliflower",gobhi:"cauliflower",palak:"spinach",bhindi:"okra",baingan:"brinjal",eggplant:"brinjal",idly:"idli",avalakki:"poha",aval:"poha",uppittu:"upma",kosambari:"kosambari"};
+  anda:"egg",aloo:"potato",gobi:"cauliflower",gobhi:"cauliflower",palak:"spinach",bhindi:"okra",baingan:"brinjal",eggplant:"brinjal",idly:"idli",avalakki:"poha",aval:"poha",uppittu:"upma",kidney:"rajma",chickpea:"chole",chickpeas:"chole",chholay:"chole",chhole:"chole",bhakri:"roti",bhakhri:"roti",raita:"curd",pitla:"besan",pithla:"besan",zunka:"besan",kosambari:"kosambari"};
 /* words that say how, not what: two dishes are not the same dish because both are a palya or both are steamed */
 var DISHHOW=/^(?:plain|steamed|boiled|cooked|homemade|home|made|style|hot|warm|fresh|leftover|some|a|an|the|of|little|bit|low|oil|less|light|simple|mixed|curry|sabzi|sabji|subzi|palya|poriyal|thoran|kura|bhaji|fry|stir|fried|gravy|masala|tadka|side|dish|whole|wheat|set|and|with|in|green|red|white|brown)$/;
 function dishWords(t){var a=String(t||"").toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).filter(Boolean).map(function(w){var b=DISHSAME[w]||w;if(b.length>3&&/[^s]s$/.test(b))b=b.slice(0,-1);return DISHSAME[b]||b;});
@@ -31,8 +31,10 @@ function potsNamed(text){
   l=l.filter(function(x,i){return l.map(dishKey).indexOf(dishKey(x))===i;});
   return l.length>=3||l.length===2&&(sure||l.some(function(x){return isGrain(x);}))?l:[];}
 /* is this item of the plate one of the dishes named: they share a word that says what it is ("Toor dal" for "dal"); a dish named only by its kind ("palya") takes any vegetable dish */
-var SEASON=/^(?:lemon|lime|lemon juice|coriander(?: leaves)?|curry leaves|salt|water|tempering)$/i;
-function isNamed(it,named){if(SEASON.test(String(it.food||"").trim()))return true;var w=dishWords(it.food);
+var SEASON=/^(?:lemon|lime|lemon juice|coriander(?: leaves)?|curry leaves|salt|water|tempering)$/i,
+  COOKFAT=/^(?!.*\b(?:with|in|and)\b)(?:[a-z\-]+\s+){0,3}(?:oil|ghee|tempering)(?:\s*\(.*\)|\s+(?:for|used)\b.*)?$/i;   /* what a dish is cooked in is not a dish of its own */
+function isSeason(f){f=String(f||"").trim();return SEASON.test(f)||COOKFAT.test(f);}
+function isNamed(it,named){if(isSeason(it.food))return true;var w=dishWords(it.food);
   return named.some(function(n){var k=dishWords(n);return k.every(function(x){return DISHHOW.test(x);})?it.group==="greens":k.some(function(x){return w.indexOf(x)>=0;});});}
 /* the plates of an ask that named its dishes: the one made only of them and closest to the size of the meal. If every plate brings something else, the one that brings least is
    shown, with a line that names it. With diabetes the grain stays, so a grain may join a list that has none, and the line says so. */
@@ -41,9 +43,13 @@ function onlyNamed(out,named,p,pl){
   var l=out.meals.map(function(m,i){var add=m.items.filter(function(it){return !isNamed(it,named);}),grain=p.health==="diabetes"&&noGrain?add.filter(function(it){return m.grain&&it.food===m.grain.food;}):[];
     return {m:m,i:i,add:add,bad:add.length-grain.length,grain:grain.length,left:named.filter(function(n){return !m.items.some(function(it){return isNamed(it,[n]);});}).length,off:T?Math.abs(m.kcal-T):0};});
   l.sort(function(a,b){return a.bad-b.bad||a.left-b.left||a.off-b.off||a.i-b.i;});var b=l[0];out.meals=[b.m];out.named=named;
-  if(b.add.length){var n=b.add.map(function(it){return it.food.toLowerCase();}),s=n.length>1?n.slice(0,-1).join(", ")+" and "+n[n.length-1]:n[0];
-    /* on insulin or sugar tablets nothing tells them to take food off the plate: the meal is never made smaller */
-    out.read="You did not name "+s+"."+(b.grain?" With diabetes the grain stays, so it is on the plate.":p.medsUsual?"":" Leave "+(n.length>1?"them":"it")+" out if you do not have "+(n.length>1?"them.":"it."));}
+  /* the line speaks only when it is sure: with every typed dish found on the plate, what is left over was not typed. If one is not found, the plate may call it by another name
+     ("kidney bean curry" for rajma), so nothing is said. On insulin or sugar tablets nothing tells them to take food off the plate: the meal is never made smaller */
+  var g=b.grain?b.add.filter(function(it){return it.food===b.m.grain.food;})[0].food.toLowerCase():"",x=b.left?[]:b.add.map(function(it){return it.food.toLowerCase();}).filter(function(f){return f!==g;}),s=[];
+  if(x.length){var more=x.length>2?x.length-1:0,w=more?x[0]+" and "+more+" more foods":x.join(" and ");
+    s.push("This plate also has "+w+"."+(p.medsUsual?"":" Leave "+(x.length>1?"them":"it")+" out if you do not have "+(x.length>1?"them.":"it.")));}
+  if(g)s.push("With diabetes the grain stays, so "+g+" is on the plate.");
+  if(s.length)out.read=s.join(" ");
   return out;}
 
 /* 2 and 3, from the log. byDay: the phone's events by its own day; last7: the seven days before today */
@@ -53,7 +59,7 @@ function learnHome(byDay,last7,meal2){
   last7.forEach(function(d){(byDay[d]||[]).forEach(function(e){if(SLOTS.indexOf(e.meal)<0)return;
     /* eaten at home as planned, eaten and told, or named as today's food. Eating out and rescues say nothing about the home's pots */
     var ate=e.type==="had"?(Array.isArray(e.foods)&&e.foods.length?e.foods:dishParts(e.title,true)):e.type==="other"?dishParts(e.title,true):e.type==="shown"&&Array.isArray(e.named)?e.named:[];
-    ate.forEach(function(f){var n=dishName(f);if(n&&!NOTUSUAL.test(n)&&!supp(n))put(seen,e,d,n);});
+    ate.forEach(function(f){var n=dishName(f);if(n&&!isSeason(n)&&!NOTUSUAL.test(n)&&!supp(n))put(seen,e,d,n);});
     /* passed over: the plate's own main dish; swapped away: the food itself. A bare grain at the head of a title is not what was passed over */
     var no=e.type==="next"?dishName(dishParts(e.title,true)[0]):e.type==="swapped"?dishName(e.from):"";
     if(no&&!(e.type==="next"&&isGrain(no)))put(pass,e,d,no);});});

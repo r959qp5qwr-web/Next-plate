@@ -233,7 +233,7 @@ carbRange(p,c.meal)?"- Carbohydrate for this meal, set by their doctor's rule: "
 homeText(p,file,c),
 "- "+lab("prep",c.prep)+", "+lab("oil",c.oil).toLowerCase()+".",
 c.ratio?"- Plate ratio by volume they asked for: protein "+c.ratio.protein+"%, vegetables and greens "+c.ratio.greens+"%, carbohydrate "+c.ratio.carbs+"%, fats "+c.ratio.fats+"%.":null,
-nm.length?"- They wrote: \""+c.text+"\". This is what is cooked at home now: "+nm.join("; ")+". Every plate is made only of these dishes, in cooked grams to the target above: no other dish, side, salad or drink. Leave out one that breaks a rule below."+(p.health==="diabetes"&&!nm.some(function(n){return isGrain(n);})?" No grain is named and with diabetes the grain stays: add one measured whole grain.":"")+" The 3 plates may hold the same dishes in different grams, and the lines on a different main ingredient do not apply. If the dishes fall short on protein, give the honest figure.":
+nm.length?"- They wrote: \""+c.text+"\". This is what is cooked at home now: "+nm.join("; ")+". Every plate is made only of these dishes, in cooked grams to the target above: no other dish, side, salad or drink. Name each dish in items with the words they used. Leave out one that breaks a rule below."+(p.health==="diabetes"&&!nm.some(function(n){return isGrain(n);})?" No grain is named and with diabetes the grain stays: add one measured whole grain.":"")+" The 3 plates may hold the same dishes in different grams, and the lines on a different main ingredient do not apply. If the dishes fall short on protein, give the honest figure.":
 c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a craving or a named dish, meal 1 is that food made to fit; meal 2 is a lighter cousin.":null,
 "",
 briefText(p,c,file,pl,hooks),
@@ -334,7 +334,7 @@ function checkReply6(r,p,hooks,pl,meal,o,us){
   out.meals.forEach(function(m){var src=raw[m.src]||{};delete m.src;   /* the raw plate by its place in the reply: the title shown is the engine's */
     var pa=Array.isArray(src.planned_around)?src.planned_around:[];   /* more than four: no hook is named (fix-r14, drop over the cap) */
     m.planned=(pa.length>4?[]:pa).filter(function(id,i,a){return ids[id]&&id!=="home_usual"&&a.indexOf(id)===i;});
-    if(ids.home_usual&&us&&us.length&&m.items.filter(function(it){return !SEASON.test(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
+    if(ids.home_usual&&us&&us.length&&m.items.filter(function(it){return !isSeason(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
       /* a hook that was not offered is dropped */
     m.forYou=reasonLine(m,m.planned.map(function(id){return byId[id];}),pl,p,lab("meal",meal||p.slot||"lunch").toLowerCase());   /* engine-written, never the model's sentence */
     m.taste=tasteWords(src.taste,p);

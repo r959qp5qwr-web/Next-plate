@@ -845,7 +845,7 @@ function waitLine(text){var p=el("p","ans-read wait"),k=text.lastIndexOf(" ");p.
 function waitCard(text,label,noHooks,more){
   var c=el("article","plate wait"),h=el("div","hero"),band=el("div","band");band.appendChild(vine(false));band.appendChild(vine(true));h.appendChild(band);
   var main=el("div","hero-main");main.appendChild(thali([],0,label||"Your plate is being planned",C.meal));var tx=el("div");tx.appendChild(waitLine(text));tx.appendChild(el("p","tsub","It can take a minute or so."+(more?" "+more:"")));
-  var ht=noHooks?[]:hooksSaid(HOOKS.map(function(h){return h.id;}),C.meal,HOOKS.reduce(function(a,h){a[h.id]=h.tag;return a;},{})).slice(0,3);
+  var ht=noHooks?[]:hooksSaid(HOOKS.map(function(h){return h.id;}).filter(function(id){return id!=="home_usual"||UI.busy!=="ask";}),C.meal,HOOKS.reduce(function(a,h){a[h.id]=h.tag;return a;},{})).slice(0,3);
   if(ht.length)tx.appendChild(el("p","planned","Planned around: "+ht.join("\u00A0· ")));main.appendChild(tx);h.appendChild(main);c.appendChild(h);return c;
 }
 function loggedCard(s){
