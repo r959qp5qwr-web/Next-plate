@@ -1,21 +1,15 @@
 VERDICT: PASS
-BUILD: 6978a522b701c0ecdad35a33d241027d18c64d5fb68b110d07670a0a50baf29e
+BUILD: 9e65a455c7499860b9ee5049838153e79c930175e51dc3f7462e8034047603b4
 
-Critic round 55 on HEAD c349c64 (branch claude/hopeful-lovelace-2idl1r). UX verdict only. A notes-only change after round 54.
+Critic round 56 on HEAD 6c263f4 (branch claude/hopeful-lovelace-2idl1r). UX verdict only. A notes-only change after round 55.
 - Same fingerprint before and after. Only test/ux/CRITIC.md is changed; nothing committed.
-- Nothing a client sees has changed: hosted/, src/, test/ (apart from this file), docs/, demo/, build6.js and package.json are the same as at f477270, which passed in round 54. The only other file changed is
-  handoff-next-plate.md, by three table rows.
-- No screen was drawn again. The findings and screen results below are those of round 54.
+- Nothing a client sees has changed: since c349c64 only handoff-next-plate.md differs, apart from this file. The app is the one passed in round 54.
+- No screen was drawn again and no check was run except the words check. The findings and screen results below are those of round 54.
 
-## Round 55: are the three rows true?
-- Live page: true. I fetched www.nextplate.in: 200, and sha256 e71f4f90...35e1c75, the same as hosted/v6/index.min.html at 667aeea.
-- 82 of 82 checks: true. The coordinator's log ends "82 of 82 passed" and holds 82 ok lines; the two gates list 21 and 61 checks. I read the log and did not run the gates.
-- 3015 screen checks, no violations: true. The report holds 3015 runs of 201 states with 0 violations and 0 errors. I read the report and did not run the review. The condition set in round 54 is met for the gates and the review.
-- Round 54 PASS, and the open cosmetic findings named in the last row: true, but only two of the five are named (c1 and c3 below).
-- Not checked: the Railway setting itself, the owner's words, "opened as a visitor with no errors, no plate made there", and the AI test figures.
-
-Cosmetic, in the notes only (c6): the way back is told in three ways. "Before that (roll back to this)" names a08157b, the next row "Live before this (roll back to it)" still names 7c80b93, and the Rollback row says "now 6febc1a".
-  The first two also still say www.nextplate.in "is" byte for byte that older file. In a hurry someone could put back the wrong page. Correction: leave "roll back to this" on a08157b only, change "is" to "was", and set the Rollback row to a08157b.
+## Round 56: c6 of round 55
+- Closed for the three rows it named. "Roll back to this" stands on a08157b only; the 7c80b93 row reads "Live before a08157b"; both rows say "was" byte for byte; the Rollback row names a08157b in full, and that commit exists.
+- Cosmetic, in the notes only, what is left of it (c6): two older instructions still name another page. The end of the 7c80b93 row says "Rollback: set PAGE_REF back to dd334c0 ... or 6febc1a", and hosted/v6/README.md line 12 says to
+  set it back to 6febc1a; the Rollback row sends the reader to that README. Correction, when the notes are next touched: name a08157b in the README and take the old sentence out of the 7c80b93 row.
 
 ## Findings of round 54, still open (all cosmetic)
 
