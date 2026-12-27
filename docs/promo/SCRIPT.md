@@ -1,6 +1,6 @@
 # Next Plate promo film: one story, two features (Gate 3)
 
-**Status:** the owner has agreed the direction ("this is the right direction", 27 Dec 2026) and asked for it to be intriguing. The order below answers that. A test clip is in `test-clip/`. Not final, not sent to any client.
+**Status:** dropped by the owner on 27 Dec 2026, after seeing the test clip: "I am not liking this concept. Just the whole story, style, everything." Kept as a record only. No direction is picked now.
 **Owner's direction, 27 Dec 2026:** the solution is the whole story, "the tech aspect". The two features, "what is cooked at home" and "how the app learns about you", "need to act as one story".
 **The link between them:** telling the app what is cooked is also how it learns. One typed line gives today's plate, and it is kept, so later plates start from the food that home cooks.
 **How it holds the viewer:** the result comes first and the cause second. The plate fills with nothing typed, the film asks how, then the week runs backwards and the food turns back into the words typed on Monday.
@@ -41,4 +41,4 @@ One point for each yes. A line with 2 or more is cut.
 5. Would a client feel awkward forwarding it?
 
 ## Dropped on 27 Dec, not to come back
-The message you keep rewriting. "What do we cook today?", told as a week with a first-day miss. The two pots. "What will you eat?" and every other family scene with acted lines.
+The message you keep rewriting. "What do we cook today?", told as a week with a first-day miss. The two pots. "What will you eat?" and every other family scene with acted lines. The week that runs backwards, from Sunday's plate to the words typed on Monday (this page and `test-clip/`), with its story and its style: computer-drawn food from above on linen, with lines of text.

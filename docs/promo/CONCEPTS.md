@@ -1,6 +1,6 @@
 # Next Plate promo film: three ideas (Gate 2)
 
-**Record only:** all three were dropped later on 27 Dec 2026. The current draft is `SCRIPT.md`.
+**Record only:** all three were dropped later on 27 Dec 2026. The draft in `SCRIPT.md` was dropped as well.
 
 **Status:** the owner picked idea 3 and the poori, rice and sambar food, 27 Dec 2026 (Gate 2). Brief: `docs/promo/BRIEF.md`.
 
