@@ -1,6 +1,6 @@
 # Next Plate promo film: script and shot list (Gate 3)
 
-**Status:** draft for the owner. 27 Dec 2026. Idea picked by the owner: "The message you keep rewriting". Food picked: poori and saagu, then rice, sambar and beans palya.
+**Status:** words approved by the owner, 27 Dec 2026 (Gate 3). Shot 6 waits for the test on the live app, which the owner is doing on their phone. Idea picked by the owner: "The message you keep rewriting". Food picked: poori and saagu, then rice, sambar and beans palya.
 **Length:** about 36 s. **Voice:** the owner's own, as the coach the message is meant for. **Music:** the soft piano from the approved 30 s film.
 
 | # | Time | Picture | Words on screen | Voice |
