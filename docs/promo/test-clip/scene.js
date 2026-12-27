@@ -82,7 +82,7 @@ const steam = Array.from({ length: 34 }, (_, i) => { const s = new THREE.Sprite(
 const T = { rise: [1.3, 4.5], back: [7.4, 10.0], box: 10.5, send: 12.9, again: [13.2, 15.8], eat: [19.1, 20.0], type2: [22.3, 23.6], send2: 24.3, sun: 27.8, last: [28.4, 31.4], end: 34.1 }; window.DUR = 37.5;
 const DAYAT = [[19.9, 0], [21.4, 1], [21.9, 2], [25.7, 3], [26.4, 4], [27.1, 5], [27.8, 6]];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const CAPS = [[-1, 4.2, 'It’s lunch time.<br>You haven’t typed a word.'], [4.7, 7.5, 'So how does it know<br>what your home cooks?'], [7.8, 10.2, 'Go back to Monday.'], [10.5, 13.4, 'You typed<br>what was cooked.'], [14.0, 19.0, 'It gave you a plate,<br>with how much to take.'], [19.4, 21.5, 'And it kept the words.'], [21.9, 24.6, 'On Wednesday,<br>you typed them again.'], [24.9, 27.6, 'After two days, it knows<br>this is your home’s food.'], [28.0, 30.9, 'So on Sunday,<br>you type nothing.'], [31.2, 34.1, 'It starts from<br>what your home cooks.']];
+const CAPS = [[-1, 4.2, 'It’s lunch time.<br>You haven’t typed a word.'], [4.7, 7.5, 'So how does it know<br>what your home cooks?'], [7.8, 10.2, 'Go back to Monday.'], [10.5, 13.4, 'You typed<br>what was cooked.'], [14.0, 19.0, 'It gave you a plate,<br>with how much to take.'], [19.4, 21.5, 'And it kept the words.'], [21.9, 24.6, 'On Wednesday,<br>you typed them again.'], [24.9, 27.6, 'Typed on two days, so it knows<br>this is your home’s food.'], [28.0, 30.9, 'So on Sunday,<br>you type nothing.'], [31.2, 34.1, 'It starts from<br>what your home cooks.']];
 const q = (t, w) => { const o = w * .32, seg = ([a, b]) => cl((t - a - o) / (b - a - .64)); if (t < T.back[0]) return seg(T.rise); if (t < T.send + .25) return 1 - cl((t - T.back[0] - (.64 - o)) / (T.back[1] - T.back[0] - .64)); if (t < T.eat[1] + .1) return seg(T.again); return seg(T.last); };
 const gone = t => t < T.eat[1] + .1 ? cl((t - T.eat[0]) / (T.eat[1] - T.eat[0])) : 0;
 /* days a dish was cooked again, by the time it is stamped */
@@ -121,5 +121,5 @@ window.frame = t => {
   if (t >= T.box && t < T.send) line = parts[Math.min(2, Math.floor((t - T.box - .25) / .3))] || ''; if (t >= T.type2[0] && t < T.send2) line = full.slice(0, Math.ceil(cl((t - T.type2[0]) / (T.type2[1] - T.type2[0])) * full.length));
   $('typed').innerHTML = line ? line + `<span id="cur" style="opacity:${blink ? 1 : 0}"></span>` : `<span id="cur" style="opacity:${blink ? 1 : 0}"></span><i>Type a craving or a dish</i>`;
   const press = a => sm(a - .16, a, t) * (1 - sm(a, a + .28, t)), tap = press(T.send) + press(T.send2); $('go').style.transform = `scale(${1 - .13 * tap})`;
-  $('end').style.opacity = sm(T.end, T.end + .4, t); document.querySelectorAll('#end > *').forEach((n, i) => { n.style.opacity = sm(T.end + .4 + i * .2, T.end + .8 + i * .2, t); }); return true; };
+  $('end').style.opacity = sm(T.end, T.end + .4, t); document.querySelectorAll('#end > *').forEach((n, i) => { n.style.opacity = sm(T.end + .2 + i * .2, T.end + .6 + i * .2, t); }); return true; };
 window.READY = true;

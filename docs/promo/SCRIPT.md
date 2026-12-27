@@ -14,7 +14,7 @@
 | 4 | 10 to 13 s | The three words go into the typing box: "rice, sambar, beans palya". Sent, they become food again. | You typed what was cooked. |
 | 5 | 14 to 19 s | The plate, and the three amounts in grams. The heaps are drawn to match the grams. | It gave you a plate, with how much to take. |
 | 6 | 19 to 21 s | The food and the grams go. The words stay, with one stroke each. | And it kept the words. |
-| 7 | 22 to 27 s | Wednesday. The same words are typed and sent again. A second stroke: 2 days. The days pass to Sunday. | On Wednesday, you typed them again. / After two days, it knows this is your home's food. |
+| 7 | 22 to 27 s | Wednesday. The same words are typed and sent again. A second stroke: 2 days. The days pass to Sunday. | On Wednesday, you typed them again. / Typed on two days, so it knows this is your home's food. |
 | 8 | 28 to 34 s | Sunday again. The box is empty and the kept words become the plate from the start. | So on Sunday, you type nothing. / It starts from what your home cooks. |
 | 9 | 34 to 37 s | Linen paper, the name. | Next Plate. Made for you. Reply "plate" and I'll send you the link. |
 
