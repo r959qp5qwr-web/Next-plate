@@ -1,13 +1,23 @@
 VERDICT: PASS
-BUILD: ad2c6e6e428343cd35cdaaaf943c37d3004fac883fd799bf1e20658bc41d2aac
+BUILD: 6978a522b701c0ecdad35a33d241027d18c64d5fb68b110d07670a0a50baf29e
 
-Critic round 54 on HEAD f477270 (branch claude/hopeful-lovelace-2idl1r). UX verdict only.
-- Same fingerprint before and after measuring. Only test/ux/CRITIC.md is changed; nothing committed.
-- Diff read: 7c07cb0..HEAD, and over rounds 52 to 54 the whole change a08157b..HEAD for src/v6 and test/usual. The owner's choice (learn from use, no new questions, buttons or screens) is taken as settled.
-- No finding above cosmetic is open. Five cosmetic points stand.
-- This verdict rests on my own runs, listed below. I did not run the drill or the whole screen review and have not seen their results. A red result in either on this fingerprint takes this PASS away.
+Critic round 55 on HEAD c349c64 (branch claude/hopeful-lovelace-2idl1r). UX verdict only. A notes-only change after round 54.
+- Same fingerprint before and after. Only test/ux/CRITIC.md is changed; nothing committed.
+- Nothing a client sees has changed: hosted/, src/, test/ (apart from this file), docs/, demo/, build6.js and package.json are the same as at f477270, which passed in round 54. The only other file changed is
+  handoff-next-plate.md, by three table rows.
+- No screen was drawn again. The findings and screen results below are those of round 54.
 
-## Findings, most serious first (all cosmetic)
+## Round 55: are the three rows true?
+- Live page: true. I fetched www.nextplate.in: 200, and sha256 e71f4f90...35e1c75, the same as hosted/v6/index.min.html at 667aeea.
+- 82 of 82 checks: true. The coordinator's log ends "82 of 82 passed" and holds 82 ok lines; the two gates list 21 and 61 checks. I read the log and did not run the gates.
+- 3015 screen checks, no violations: true. The report holds 3015 runs of 201 states with 0 violations and 0 errors. I read the report and did not run the review. The condition set in round 54 is met for the gates and the review.
+- Round 54 PASS, and the open cosmetic findings named in the last row: true, but only two of the five are named (c1 and c3 below).
+- Not checked: the Railway setting itself, the owner's words, "opened as a visitor with no errors, no plate made there", and the AI test figures.
+
+Cosmetic, in the notes only (c6): the way back is told in three ways. "Before that (roll back to this)" names a08157b, the next row "Live before this (roll back to it)" still names 7c80b93, and the Rollback row says "now 6febc1a".
+  The first two also still say www.nextplate.in "is" byte for byte that older file. In a hurry someone could put back the wrong page. Correction: leave "roll back to this" on a08157b only, change "is" to "was", and set the Rollback row to a08157b.
+
+## Findings of round 54, still open (all cosmetic)
 
 c1. Typed list with diabetes, after a grain swap: the line still says "so the plate has steamed rice" when the person has swapped it for jowar roti. Seen at 360. What to serve shows "80 g Jowar roti, swapped", so the
   food and grams are right, and the person made the swap. B copy. Correction: name the grain on the plate now, or hide the line while a grain swap is on.
@@ -18,7 +28,7 @@ c3. Typed grains the page does not know: choru, kali, sangati, anna, chitranna, 
 c4. A few made-up names are still read as cooking fat: "Mutton ghee", "Podi oil", "Rajma tadka", "Kadhi tadka", "Paneer butter". None is among the 2545 recorded food names. It only affects ranking and the usual list.
 c5. Carried, left by choice: a typed dish missing from the plate is not mentioned, and "New plates" drops the list (round 52, c6 and c7).
 
-## The questions asked
+## The questions asked in round 54
 - Is it right that an extra food goes unsaid? Yes. The line under the plate's name and What to serve name every food, with grams. The sentence could be wrong about the person's own kitchen, and silence cannot. The person can see
   curd in the list and leave it out.
 - Can the diabetes line be untrue? Not as the plate is first shown: it names a grain that is on it, and appears only when no typed dish is read as a grain. Bhakri, thepla, kanji, poha, upma and idli are all read as grains, as are dosa,
@@ -37,14 +47,14 @@ c5. Carried, left by choice: a typed dish missing from the plate is not mentione
 - With no line, the typed words, "Back to my plates" and the plate follow each other with no gap left behind.
 - On tablets nothing tells the person to take food off the plate. Look: Raw Linen, grams and kcal only, no banned word, no supplement.
 
-## Measured (run by me, this round)
+## Measured (run by me in round 54)
 - Own scripts on hosted/v6/index.html, the page's own engine checking made-up AI replies: 19 screens at 320, 360 and 390, and at 130 % text at 320 and 360, with 320 at 130 % and 360 in dark; a grain swap; 97 grain names; 2545 recorded food names
   through isSeason().
 - Rules: exit 0. Words: no banned word. test/usual/check.js: 59 of 59. test/ux/allow.json is empty.
 - Films: exit 0, all four files, with text sent to its input as a Stop hook does. -16.7 to -16.8 dB, no decode errors. The films did not change and I did not watch them again.
 
 ## Not inspected
-- The drill and the whole screen review, as said above.
+- The drill. The whole screen review was read from its report, not run by me.
 - Live AI text: every reply was made up by me.
 - Breakfast, snack and dinner with a typed list.
 - A phone in the hand, a screen reader by ear, the on-screen keyboard. Larger text is simulated.
