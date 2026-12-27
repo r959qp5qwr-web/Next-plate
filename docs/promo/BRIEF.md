@@ -1,6 +1,6 @@
 # Next Plate promo film: brief (Gate 1)
 
-**Changed later on 27 Dec 2026:** the one thought is now the owner's pick "I can eat what my family eats". The heavy breakfast is no longer the story. The approved words are in `SCRIPT.md`; where this page differs, that one stands.
+**Changed later on 27 Dec 2026:** the heavy breakfast is no longer the story. The owner wants the solution to be the whole story, with what is cooked at home and how the app learns told as one. The draft is in `SCRIPT.md`; where this page differs, that one stands.
 
 **Status:** approved by the owner, 27 Dec 2026 (Gate 1).
 **Picked by the owner, 27 Dec:** the problem ("My day never follows the plan"), the audience (present clients), the form (one film, 30 to 40 s), the meal that goes off the plan (a heavy breakfast at home), the sound (the owner's voice and soft piano).
