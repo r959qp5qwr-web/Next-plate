@@ -1,6 +1,6 @@
 # Next Plate promo film: three ideas (Gate 2)
 
-**Status:** waiting for the owner's pick. 27 Dec 2026. Brief: `docs/promo/BRIEF.md`.
+**Status:** the owner picked idea 3 and the poori, rice and sambar food, 27 Dec 2026 (Gate 2). Brief: `docs/promo/BRIEF.md`.
 
 **The same in all three:** a heavy breakfast at home, then lunch already cooked for everyone. Food used: poori and saagu, then rice, sambar and beans palya (the lunch is the owner's own example of 23 Nov). Told to "you", 30 to 40 s, the owner's voice, soft piano, Raw Linen. Drawn food and hands, no faces, no names. Amounts in grams, taken from a live answer by the app and never made up. The last words are: Reply "plate". Next Plate. Made for you.
 
