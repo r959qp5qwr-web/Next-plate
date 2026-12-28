@@ -2,7 +2,7 @@
 
 **Handoff #5** · 2026-12-27 · Lineage: #1 (2026-11-11): built and put live, first narrated demo; #2 (2026-11-12): rebuilt AI-first, 80 s promo film; #3 (2026-11-12, file `handoff-next-plate.md`, kept up to date as the app's notes): five promo films rejected, a 30 s film approved; #4 (2026-12-27): app tested and released; promo to start again from the person's problem; #5 (2026-12-27, this file): film story and words approved, first draft rejected as too bare; owner asked "why not ChatGPT?" and had the app made stronger first; plain link, one-question first page and learning from what a home eats are all live; back to the film
 
-**Changed after this handoff was written (27 Dec 2026):** the message story and its eight lines are dropped. The owner wants the solution to be the whole story, with what is cooked at home and how the app learns told as one. The draft in `docs/promo/SCRIPT.md` was dropped as well; no direction is picked now. Sections 6, 10, 11 and 12 below are out of date where they differ.
+**Changed after this handoff was written (27 Dec 2026):** the message story and its eight lines are dropped. The owner wants the solution to be the whole story, with what is cooked at home and how the app learns told as one. The draft in `docs/promo/SCRIPT.md` was dropped as well. Later that day the owner locked a new direction: `docs/promo/HANDOFF_GEMINI_np_promo_r5.md` and `docs/promo/film-r5/`, on the branch `claude/quirky-cerf-36q4gr`. Sections 6, 10, 11 and 12 below are out of date where they differ.
 
 ## 0. Instructions for Claude (read first)
 
@@ -226,7 +226,7 @@ You are continuing work from a previous chat. That chat is gone; this file is th
 | Film draft 1 (37 s, silent) | rejected | Drive, `01_to_gemini`: `DRAFT_1_np_promo_silent.mp4`, `SHEET_np_promo_draft1.png` | its source was in the old chat's temporary folder and is gone |
 | Gemini on the film | in | Drive, `02_from_gemini`: `REVIEW_PROMO_np_r3.md` (also r1) | read; not put to the owner in full, as they raised the ChatGPT question |
 | Gemini on the context engine | in, dealt with | `REVIEW_CONTEXT_ENGINE_np_r1.md` | three tests agreed as the way to judge, not measured; questions and shelf dropped; learning by kind of meal built |
-| Branch | pushed | `claude/hopeful-lovelace-2idl1r` of `r959qp5qwr-web/Next-plate` | not on the main branch. No pull request |
+| Branch | pushed | `claude/quirky-cerf-36q4gr` of `r959qp5qwr-web/Next-plate` (it holds everything on the older `claude/hopeful-lovelace-2idl1r`) | not on the main branch. No pull request |
 
 **The approved words (voice of the coach)**
 1. You start a message to me. Breakfast was a bit heavy.
@@ -258,8 +258,8 @@ Ask the first three as options to pick from. The others wait for their moment.
 
 ## 13. Re-attach checklist
 - [ ] This file, `handoff-next-plate-promo.md`
-- [ ] The `Next-plate` repository, chosen when the new chat is opened. Ask Claude to use the branch `claude/hopeful-lovelace-2idl1r`: the newest app code, the notes and the film papers are there, not on the main branch
-- [ ] Google Drive switched on: to read `REVIEW_PROMO_np_r3.md` with the Veo prompts. If it is off, attach that file
+- [ ] The `Next-plate` repository, chosen when the new chat is opened. Ask Claude to use the branch `claude/quirky-cerf-36q4gr`: the newest app code, the notes and the film papers are there, not on the main branch
+- [ ] Google Drive switched on: to read `REVIEW_PROMO_np_r5.md` when Gemini has written it, the three pictures and later the clips. If it is off, attach those files
 - [ ] Your lunch screenshot from the live app, if you have it
 
 ---
