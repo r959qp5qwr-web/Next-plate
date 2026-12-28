@@ -1,55 +1,42 @@
 VERDICT: PASS
-BUILD: 9e65a455c7499860b9ee5049838153e79c930175e51dc3f7462e8034047603b4
+BUILD: 34769412bad7eb72a5ce256a596c5f911ee303873cb74b25b5c988cf0436e00c
 
-Critic round 56 on HEAD 6c263f4 (branch claude/hopeful-lovelace-2idl1r). UX verdict only. A notes-only change after round 55.
+Critic round 58 on HEAD f8a857c (branch claude/quirky-cerf-36q4gr). Notes only: the correction of n1 and n2 of round 57.
 - Same fingerprint before and after. Only test/ux/CRITIC.md is changed; nothing committed.
-- Nothing a client sees has changed: since c349c64 only handoff-next-plate.md differs, apart from this file. The app is the one passed in round 54.
-- No screen was drawn again and no check was run except the words check. The findings and screen results below are those of round 54.
+- fe6622c to f8a857c changes two notes and nothing else: four lines of handoff-next-plate-promo.md and one line of docs/promo/film-r5/README.md. The app is the one passed in round 54; since round 56 no page, source, shipped film or check has changed.
+- No screen was drawn again and no check was run except the words check: exit 0, no banned word outside the 68 listed exceptions.
 
-## Round 56: c6 of round 55
-- Closed for the three rows it named. "Roll back to this" stands on a08157b only; the 7c80b93 row reads "Live before a08157b"; both rows say "was" byte for byte; the Rollback row names a08157b in full, and that commit exists.
-- Cosmetic, in the notes only, what is left of it (c6): two older instructions still name another page. The end of the 7c80b93 row says "Rollback: set PAGE_REF back to dd334c0 ... or 6febc1a", and hosted/v6/README.md line 12 says to
-  set it back to 6febc1a; the Rollback row sends the reader to that README. Correction, when the notes are next touched: name a08157b in the README and take the old sentence out of the 7c80b93 row.
+## Findings of round 57
+n1 (must fix): closed. All four changed lines of handoff-next-plate-promo.md were read.
+  - Line 5 now says the owner locked a new direction, and names the r5 brief, docs/promo/film-r5/ and the branch claude/quirky-cerf-36q4gr. Both paths exist, and it agrees with BRIEF.md, CONCEPTS.md, SCRIPT.md and the brief.
+  - The Branch row and section 13 name the same branch. It is pushed at f8a857c, it holds docs/promo/film-r5/, and it contains 7ca0fa3, the end of the older branch, so "it holds everything on the older" one is true.
+  - The Drive line of section 13 now asks for REVIEW_PROMO_np_r5.md, the file name the r5 brief asks Gemini for, and for the three pictures, which build.sh also places in the owner's Drive.
+n2 (cosmetic): closed. The README now says the lines, the figures and the start of each act are in src/copy.ts, and that the sound reads the act starts from it. Both are true.
 
-## Findings of round 54, still open (all cosmetic)
+## New, cosmetic, in a note only
+n3. handoff-next-plate-promo.md, sections 7 and 8, are not in line 5's list of out-of-date sections, and three sentences there are old. I should have named them in round 57. Line 169: "No plate has been made on the live app since the release" (two were,
+  on 27 Dec: docs/promo/film-r5/figures.json). Line 125: "look of the food is open again". Line 208: "Make clip 2 first", under a heading that already says the plan is not approved. Not a must-fix: line 5 now sends the reader to the r5 brief first, which has the
+  live figures and the clips, so nobody is led to a wrong step. Correction, when the note is next touched: in line 5, "Sections 6, 7, 8, 10, 11 and 12".
 
-c1. Typed list with diabetes, after a grain swap: the line still says "so the plate has steamed rice" when the person has swapped it for jowar roti. Seen at 360. What to serve shows "80 g Jowar roti, swapped", so the
-  food and grams are right, and the person made the swap. B copy. Correction: name the grain on the plate now, or hide the line while a grain swap is on.
-c2. Plate choice when the AI renames a typed dish: "chicken curry, rice, curd" with plate 1 as murgh masala, rice, curd and plate 2 as rice, curd shows plate 2, without the chicken. The renamed dish counts as an extra, and
-  extras are ranked before missing dishes. The names are mine; the prompt asks for the person's own words, so it should be rare. Correction: rank by extras plus missing dishes together.
-c3. Typed grains the page does not know: choru, kali, sangati, anna, chitranna, puliyodarai, pakhala, seeraga samba and some others. With "choru, sambar, thoran" and steamed rice on the plate the line says "With diabetes the grain
-  stays, so the plate has steamed rice." It is true, but reads as if they had not typed rice; the AI is also asked to add a grain. Correction: add these words to DISHSAME and read the list through it.
+## Findings of round 54, still open (all cosmetic, in the app, which has not changed)
+c1. Typed list with diabetes, after a grain swap: the line still says "so the plate has steamed rice" when the person has swapped it for jowar roti. The food and grams are right. Correction: name the grain on the plate now, or hide the line while a
+  grain swap is on.
+c2. Plate choice when the AI renames a typed dish: the renamed dish counts as an extra, and extras are ranked before missing dishes, so "chicken curry, rice, curd" can show a plate without the chicken. Should be rare. Correction: rank by extras plus
+  missing dishes together.
+c3. Typed grains the page does not know: choru, kali, sangati, anna, chitranna, puliyodarai, pakhala, seeraga samba and some others. The diabetes line then reads as if they had not typed rice. Correction: add these words to DISHSAME and read the list
+  through it.
 c4. A few made-up names are still read as cooking fat: "Mutton ghee", "Podi oil", "Rajma tadka", "Kadhi tadka", "Paneer butter". None is among the 2545 recorded food names. It only affects ranking and the usual list.
 c5. Carried, left by choice: a typed dish missing from the plate is not mentioned, and "New plates" drops the list (round 52, c6 and c7).
+c6 of round 56 was closed in round 57.
 
-## The questions asked in round 54
-- Is it right that an extra food goes unsaid? Yes. The line under the plate's name and What to serve name every food, with grams. The sentence could be wrong about the person's own kitchen, and silence cannot. The person can see
-  curd in the list and leave it out.
-- Can the diabetes line be untrue? Not as the plate is first shown: it names a grain that is on it, and appears only when no typed dish is read as a grain. Bhakri, thepla, kanji, poha, upma and idli are all read as grains, as are dosa,
-  mudde, puttu, appam, sadam, akki rotti and khichdi: no line. After a swap it is out of date (c1).
-- Plate choice with seasonings: right. Of three plates for "rice, fish curry, thoran", all with coconut oil, the one with the fish curry and no renamed dish is shown. Curd and papaya lose to a plate with a spoon of ghee.
-- The usual list: right. Oil, ghee, butter and tadka items are left out; "whole-wheat phulka without ghee", "dal tadka" and "butter chicken" are kept. No recorded roti, dal or curry name is taken for fat.
-- Ordinary use is unchanged from a08157b: with no history, and for "something light", 21 screens compared at 320 light, 360 dark and 390 light, 0 changed.
-
-## Round 53, each point
-- F1 (a seasoning switches the guard off), F2 (cooking fat called a food): closed. "rajma, rice, salad" with kidney bean curry and ghee has no line, on screen and in the code.
-- F3 (a roti taken for ghee): closed. "dal, palak, curd" now says "With diabetes the grain stays, so the plate has whole-wheat phulka without ghee."
-- c2 (plural grain): closed by the new wording. c1, c3, c4: gone with the sentence.
-
-## On screen
-- The diabetes line is two lines at 360 and 390, three at 320 with a long name, and at most 101 px tall at 130 % text. 19 px, ink on paper. No sideways scroll, no text past the edge, no page error.
-- With no line, the typed words, "Back to my plates" and the plate follow each other with no gap left behind.
-- On tablets nothing tells the person to take food off the plate. Look: Raw Linen, grams and kcal only, no banned word, no supplement.
-
-## Measured (run by me in round 54)
-- Own scripts on hosted/v6/index.html, the page's own engine checking made-up AI replies: 19 screens at 320, 360 and 390, and at 130 % text at 320 and 360, with 320 at 130 % and 360 in dark; a grain swap; 97 grain names; 2545 recorded food names
-  through isSeason().
-- Rules: exit 0. Words: no banned word. test/usual/check.js: 59 of 59. test/ux/allow.json is empty.
-- Films: exit 0, all four files, with text sent to its input as a Stop hook does. -16.7 to -16.8 dB, no decode errors. The films did not change and I did not watch them again.
+## Promo film preview (work in progress, not shipped): result of round 57, carried over
+RESULT: PASS as a preview. Not looked at again: film.mp4 (md5 2726be19...) and its source are the same as in round 57. This says nothing about the finished film, which still needs its three clips.
+- The two must-fix findings of the earlier look are closed: the Energy figure on the app card (0:29.2 to 0:34), and the idli figures under "5 pooris" (gone by 0:24.35; no figure until 0:25).
+- p1, advice: 0:20.4 to 0:24 is still the tightest scene. When the clips are cut, give it half a second more from the end card.
+- p2, with the owner already: the Act 1 line and the passed-over line.
 
 ## Not inspected
-- The drill. The whole screen review was read from its report, not run by me.
-- Live AI text: every reply was made up by me.
-- Breakfast, snack and dinner with a typed list.
-- A phone in the hand, a screen reader by ear, the on-screen keyboard. Larger text is simulated.
-- The cosmetic points carried from round 51 (set-up and My food) were not measured again.
+- The app's screens, the drill, the surface review, the safety checks, the rules check and the shipped films: not run or watched in this round, since their files have not changed. The Stop hook runs its own.
+- The rest of handoff-next-plate-promo.md was searched for statements about the direction, the branch and the clips, not read line by line.
+- The owner's Drive folder, Gemini's reply, and whether any video credits were spent.
+- The film by ear and in motion. A phone in the hand and a viewer over 50.
