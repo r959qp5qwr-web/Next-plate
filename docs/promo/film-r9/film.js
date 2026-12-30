@@ -40,7 +40,7 @@ const ROWS = [
   [24.0, 'What you ate this week.', ['Vegetable khichdi with curd', 'Palak dal with roti', 'Rajma with rice'], 1205],
 ];
 let PG = null;
-const GATHER = 26.6, CY = 1010;                      // the cards move together here and the plate comes up in their place
+const GATHER = 26.25, CY = 1010;                      // the cards move together here and the plate comes up in their place
 function rows(ctx, t) {
   if (t < 18.0 || t > 28.4) return;
   // the clear page covers the phone, so the plate is not seen before it is worked out
@@ -51,7 +51,7 @@ function rows(ctx, t) {
     const k = out(prog(t, a, a + 0.7)), o = 1 - prog(t, GATHER - 0.3, GATHER + 0.2);
     if (k > 0 && o > 0) lineMixed(ctx, `*${line}*`, W / 2, y + (1 - k) * 14, 60, k * o);
     cards.forEach((c, i) => {
-      const b = a + 0.35 + i * 0.4, q = out(prog(t, b, b + 0.7)), g = E.inOutCubic(prog(t, GATHER + n * 0.05, GATHER + 0.85 + n * 0.05)); n++;
+      const b = a + 0.35 + i * 0.3, q = out(prog(t, b, b + 0.7)), g = E.inOutCubic(prog(t, GATHER + n * 0.03, GATHER + 0.8 + n * 0.03)); n++;
       if (q <= 0 || g >= 1) return;
       const h = 130, cy = lerp(y + 108 + i * 154, CY, g) + (1 - q) * 24, z = lerp(1, 0.35, g), w = 820;
       ctx.save(); ctx.globalAlpha = q * (1 - E.inCubic(prog(g, 0.6, 1))); ctx.translate(W / 2, cy); ctx.scale(z, z);
@@ -104,7 +104,7 @@ const LIFTS = [
   ['s03', [16, 126, 358, 194], 1.3, 3.9, 960, 1150],
   ['s07', [6, 192, 378, 262], 5.9, 10.2, 980, 1130, [6, 192]],
   ['s05b', [16, 128, 358, 312], 13.2, 17.6, 960, 1160, [16, 600]],
-  ['lunchT', [16, 186, 358, 378], 27.1, 31.2, 900, 900, [16, 186]],
+  ['lunchT', [16, 186, 358, 378], 26.95, 31.2, 900, 900, [16, 186]],
   ['lunchT', [20, 616, 350, 56], 28.6, 31.2, 980, 1540, [20, 616]],
   ['s18', [20, 299, 352, 56], 18.6 + IN, 23.6 + IN, 980, 900, [20, 299]],
   ['s05', [20, 266, 352, 78], 19.9 + IN, 23.6 + IN, 980, 1230],
@@ -113,15 +113,15 @@ function lifts(ctx, t, IMG) {
   const c = camera(t), k = c.k; let veil = 0; const up = [];
   for (const [shot, r, a, b, tw, cy, from] of LIFTS) {
     const p = ease(prog(t, a, a + 1.0)) * (1 - ease(prog(t, b, b + 0.6))); if (p <= 0) continue;
-    veil = Math.max(veil, p); up.push([shot, r, p, tw, cy, from || r]);
+    veil = Math.max(veil, p); up.push([shot, r, p, tw, cy, from || r, shot === 'lunchT' ? prog(t, a, a + 0.3) : 1]);
   }
   if (veil <= 0) return;
   ctx.fillStyle = `rgba(242,236,225,${0.9 * veil})`; ctx.fillRect(0, 0, W, H);
-  for (const [shot, r, p, tw, cy, f] of up) {
+  for (const [shot, r, p, tw, cy, f, al] of up) {
     const sx = c.cx + (f[0] - c.fx) * k, sy = c.cy + (f[1] - c.fy) * k, sw = r[2] * k;
     const w = lerp(sw, tw, p), h = w * r[3] / r[2], x = lerp(sx, W / 2 - tw / 2, p), y = lerp(sy, cy - tw * r[3] / r[2] / 2, p), rad = 10 * w / r[2];
-    ctx.save(); ctx.shadowColor = `rgba(45,30,14,${0.3 * p})`; ctx.shadowBlur = 80; ctx.shadowOffsetY = 34 * p; ctx.fillStyle = C.surface; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.clip(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(IMG[shot], r[0] * 3, r[1] * 3, r[2] * 3, r[3] * 3, x, y, w, h);
+    ctx.save(); ctx.globalAlpha = al; ctx.shadowColor = `rgba(45,30,14,${0.3 * p})`; ctx.shadowBlur = 80; ctx.shadowOffsetY = 34 * p; ctx.fillStyle = C.surface; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = al; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.clip(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(IMG[shot], r[0] * 3, r[1] * 3, r[2] * 3, r[3] * 3, x, y, w, h);
     ctx.restore();
   }
 }
