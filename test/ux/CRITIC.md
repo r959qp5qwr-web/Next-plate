@@ -1,28 +1,30 @@
 VERDICT: PASS
-BUILD: d26a8ca50c81240325cf3535d4fc56d2cba6fc4f6b7b36cfb8c1d8078db8104b
+BUILD: 2fbc12188bbee159e577d32c6cdb03b12496ae28b5cf62b484b710647d0be256
 
-Critic round 64 on HEAD 7af3cdf (branch claude/quirky-cerf-36q4gr). Promo film r8, 45.5 s, judged as a cut whose new part has no voice yet: PASS. Round 63's must-fix m1 is corrected in both files. This pass does not cover the film once a voice is added.
+Critic round 65 on HEAD f9b6efb (branch claude/quirky-cerf-36q4gr). Promo film r8 with the new part voiced, 45.5 s: PASS. The sound is measured and machine-transcribed, not heard.
 
 ## Must fix
 None.
 
-## m1, checked again
-- 0:28.2 to 0:28.65 the cross-out is drawn. It is complete by about 0:28.7 and stays still and sharp until about 0:29.35, so about 0.65 s instead of 0.15 s.
-- The dish name stays dark and readable under the lines (fade 0.25, was 0.5).
-- The card drops away by about 0:29.75, and only then does the new plate lift. The plate holds from about 0:30.4 to 0:31.4.
-- Evidence: scratchpad check64/PROMO_np_r8-seq.png (10 frames a second), PROMO_np_r8_small-close.png, fine.png (15 frames a second).
-
 ## Cosmetic
-c1 (round 63) is gone: the two cards no longer overlap.
-c2. 0:27.2, 0:29.1 and 0:32.1: two pages show through each other for a few frames. At 0:29.1 it is very faint, behind the still card. It is the approved film's own page change.
-c3. 0:23.8 to 0:27.2: nothing in the picture shows the rajma at lunch; the line carries it alone. Left on purpose.
-c4. Lauki chana dal is on screen for a good part of the new section, first as the plate offered and then as the dish passed over. Left on purpose.
-c5. 0:29.55 to 0:29.75: the crossed-out card falls across the new plate and briefly covers its title. About 0.2 s, in motion, and the same card move as elsewhere. No change needed.
+c1. docs/promo/film-r8/README.md, last line: "the sound files are not in this repository" is no longer true of learns.mp3, which is. Smallest correction: "The saved answers and the mixed sound files are not in this repository; the new take, learns.mp3, is."
+c2. The same README says the piano is the first film's own. True, but it does not say that sound.sh now turns it down by 27 % (2.7 dB) from 0:18 to 0:32. Worth half a sentence.
+c3. "Dinner is something else" ends at 0:26.5 and the next phrase starts at 0:27.5: a 1.0 s pause, with the piano playing. It follows the picture. No change needed.
+c4. Round 64's c2 to c5 (page changes, rajma not pictured, lauki chana dal twice, the falling card) stand, as the picture is the same.
 
 ## Checked and good
-- The only change under docs/promo since 79adc20 is four lines of film.js: this timing and the fade.
-- Both files decode with no errors, 45.5 s: 1080 x 1920 at 60 frames a second, and 720 x 1280 at 30. The small copy is complete and shows the same picture as the large one (similarity 0.994 over the whole film).
-- Sound in both: -16.1 and -16.2 LUFS, peaks -3.3 and -3.2 dBFS, no gap of 0.7 s or more before the closing fade at 0:44.6.
-- One frame every 3 s through the small copy: every other scene is as in round 63, and it ends on NEXT PLATE / Made for you.
+- Picture: the video streams of both voiced files have the same MD5 as the files passed in round 64 (large f5e880d1..., small be2529ec...).
+- Both files decode with no errors, 45.5 s. Loudness -16.0 LUFS in both, peaks -3.3 and -3.2 dBFS. Both carry the current sound.wav.
+- Words: a speech recogniser read all seven phrases as in the script, none missing, repeated or clipped ("Dinners" came out as "Dinner's" or "dinner is", which sound alike). It was run on the take and on the finished film.
+- Placement (measured voice, against the caption and picture):
+  - It learns as you eat: 18.67 to 19.94, under the headline.
+  - Dinners running late? 20.54 to 21.48; It plans for that: 21.87 to 22.81. Caption 20.4 to 23.5; the "dinners run late" note is up at 22.0.
+  - Rajma at lunch? 23.97 to 24.82; Dinner is something else: 25.23 to 26.51. Caption 23.8 to 27.2; the palak toor dal plate is lifted during the second phrase.
+  - Passed over a dish on two days? 27.54 to 29.11; It leaves it out: 29.52 to 30.38. Caption 27.5 to 31.7; the cross-out (28.2 to 28.7) falls in the first, the new plate rises (29.7) in the second.
+- Voice over piano in the finished mix: 5.7 to 8.4 dB in the new part, 7.5 to 10.9 dB in the scenes before it, 1.2 to 7.2 dB after it. In the speech range (300 to 4000 Hz) 6.0 to 12.3 dB, against 4.3 to 9.6 dB before. So about level with the old scenes: slightly less over the whole range, slightly more where speech is.
+- Phrase edges: every cut falls in the gaps between phrases (at or below -43 dBFS), with 20 ms fades. The largest sample step at any edge is 0.0004, against 0.2 within speech: no click.
+- Pitch of the new phrases: 106 to 151 Hz; the old lines 114 to 153 Hz. This fits the same voice but does not prove it.
+- README table and handoff note agree with the script, the timings and the owner's two answers of 30 December, apart from c1.
+- Words check passes; the films check passes (it covers the four older films, not this one).
 
-Not inspected: app screens, and drill, review, rules, words and films checks (nothing they cover has changed since round 63); sound by ear; the new part with a voice; a phone in the hand; the live app.
+Not inspected: sound by ear (tone, warmth, stress, whether the new lines match the old in feeling); that the take came from voice "Mine" (the notes say so); app screens and drill, review and rules (no app file changed); a phone in the hand; the live app.
