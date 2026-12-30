@@ -1,0 +1,10 @@
+live/
+node_modules
+public/
+out/
+piano
+in
+mix.wav
+tsconfig.tsbuildinfo
+audio/
+*.wav

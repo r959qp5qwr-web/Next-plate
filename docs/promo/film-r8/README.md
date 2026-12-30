@@ -1,5 +1,7 @@
 # Next Plate promo film, version 8 (30 December 2026)
 
+Replaced by version 9 on the same day: the owner turned the new part down.
+
 45.5 seconds, 1080 x 1920, 60 frames a second. The approved 31.5 s film (`demo/reel/film4`) with one new part. In place of version 7, whose story the owner turned down.
 Chosen by the owner on 30 December 2026: keep the first film's format, word for word, and add "It learns how you eat".
 
