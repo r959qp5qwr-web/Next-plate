@@ -1,32 +1,26 @@
 VERDICT: PASS
 BUILD: 047c9a06bc46bfe8ed83d25cfeb30717918fb6bcc3e70a70be6472b514192c49
 
-Critic round 66 on HEAD bf3346d (branch claude/quirky-cerf-36q4gr). Promo film r9, 45.5 s, new part "Everything in one plate" (18 to 32 s): PASS. The sound is measured and machine-transcribed, not heard.
+Critic round 67 on HEAD edda0f4 (branch claude/quirky-cerf-36q4gr). Short re-check of promo film r9 after round 66's c1 was fixed: PASS. The sound is measured, not heard.
+Files judged (MD5): PROMO_np_r9.mp4 a3672d64cd7ba857efc1c63231bfb8f6; PROMO_np_r9_small.mp4 8f40cb66110d2631c436f83568621d3d. The BUILD line is the same as in round 66 although film.js changed, so it does not fingerprint this film; these two sums do.
 
 ## Must fix
 None.
 
-## Tell the owner when the film is handed over (choices the film cannot show)
-o1. The lunch in the film, paneer bhurji with roti, is a dish the made-up person also ate four days earlier. The film shows three of the week's six meals and that one is not among them. This does not make the film false: it says what the plate is worked out from, never that the dish is new; the three shown are the last three, and are the same three dish names the app was sent as recent (saved answer, file.recent). But a viewer may assume the lunch is something they had not eaten that week, and only the README says otherwise.
-o2. The approved picture said "a few of the week's dinners". Two are dinners; Rajma with rice was a lunch (lunch.js). The screen says "What you ate this week", which is true, and the README says "meals". The owner has not been asked about the change.
+## Tell the owner when the film is handed over (from round 66, unchanged)
+o1. The lunch, paneer bhurji with roti, is a dish the made-up person also ate four days earlier. The film shows three of the week's six meals and that one is not among them. The film never says the dish is new, and the three shown are the last three, the ones the app was sent as recent; but a viewer may assume it is new that week, and only the README says otherwise.
+o2. The approved picture said "a few of the week's dinners"; Rajma with rice was a lunch. "What you ate this week" on screen is true.
 
 ## Cosmetic
-c1. 27.1 s, all sizes: the cards do not finish coming together. The plate appears at full strength in one frame, over cards still spread out: "Poha", "khichdi", "Palak dal" and "Rajma" are still readable the frame before, and card edges stick out from behind the plate for a frame. It reads as a snap, not as the cards becoming the plate (criterion: motion; evidence: scratch check66/pop.png; film.js GATHER 26.6 with 0.85 s and 0.05 s stagger, lift at 27.1). Smallest correction: gather from 26.3 s, or fade the plate in over about 0.25 s. This is the one worth doing, as it is the idea of the scene.
-c2. 28.6 s: the "Planned around" strip also appears in one frame before it grows. It sits over its own faded copy, so it is mild, and the approved scenes use the same move.
-c3. The plate's own line says "protein to catch up, more iron, gentle weight loss". That shows health, goal and, through protein, breakfast. Nothing on the plate shows what the week changed; the voice alone carries that. True to the app (the week is sent), but the least proven of the four lines.
-c4. The four plate items and 574 kcal are not in the lifted card; it shows grams by food group (310, 120, 80 g). This meets "in grams". 310 g of protein foods is paneer bhurji 160 g and curd 150 g.
-c5. At 31.9 to 32.3 s the lunch page fades into the approved film's masoor dal page, so the plate changes with no word about it. Same as round 64.
+c1. Round 66's c1 and c2 are fixed. The cards draw into one small stack, fading, and the plate fades in over it from 26.95 s; for about 0.1 s the last card's name shows faintly through the plate. No change needed.
+c2. The last card (Rajma) is now fully up from about 25.65 s and starts to move at 26.4 s: about 0.75 s at full strength, about 1.2 s readable. Short for a slow reader, but it is the third of three examples. No change needed.
+c3. From round 66: nothing on the plate shows what the week changed (its line covers protein, iron and weight); the card gives grams by food group, not the four items or 574 kcal; the lunch page fades into the approved film's masoor dal page at about 32 s.
 
 ## Checked and good
-- Words on screen and spoken match the approved lines. A speech recogniser read all five phrases in the take and in the finished film, none missing, repeated or clipped.
-- Figures against live/lunch.json: paneer bhurji 160 + curd 150 = 310 g; spinach salad 120 g; roti 80 g; taste words, title, 25 min and "Planned around" agree. Low on iron = focus iron; lose weight = goal lose; poha 330 kcal, 9 g protein.
-- Reading: labels 60 px and cards 62 px on a 1080 px frame, about 20 px on a 360 px phone. The last card (Rajma) is fully up near 25.8 s and moves near 26.9 s, about 1 s; the first ones hold 6 s or more. The plate holds from 28.1 to 31.2 s, the "Planned around" strip from 29.6 to 31.2 s.
-- Placement (measured voice start against row): 18.67 / 18.6, 20.36 / 20.3, 22.09 / 22.0, 24.06 / 24.0, 27.24 / 27.2 s. The last phrase runs to 29.36 s.
-- Phrase edges: cuts fall at or below -40 dBFS with 20 ms fades; largest step at an edge 0.002, against 0.2 within speech: no click measured.
-- Voice over the rest of the mix: 5.3 to 11.7 dB in the new part, 7.4 to 10.9 dB before it; in the speech range 7.3 to 11.3 dB against 4.3 to 9.6 dB. Lowest over the whole range is the last phrase, 5.3 to 5.7 dB.
-- Both files decode with no errors, 45.5 s; -16.0 LUFS, peak -3.2 dBFS; the large file carries the current sound.wav.
-- Outside 18 to 32.3 s the picture matches r8 (compared at 360 px, 10 frames a second).
-- The return to the phone at 31.2 to 31.8 s is smooth.
-- README, film-r8 README and handoff notes agree with the script, saved answer, code and the owner's answers. Words check and films check pass (the films check covers the older films, not this one).
+- Frames 25.0 to 29.2 s from the finished large file: cards in, together, plate up, headline, "Planned around" strip fading in from 28.6 s. No snap, no card edges behind the plate.
+- vo.wav and music.wav are identical to round 66's, so the voice is on the same rows: 18.67, 20.36, 22.09, 24.06, 27.24 s. The plate is up as "One plate" is said.
+- The finished film carries the new mix. Voice over the rest: 5.4 to 11.7 dB in the new part, 7.3 to 11.3 dB in the speech range; the other scenes measure as before.
+- Both files decode with no errors, 45.5 s; -16.0 LUFS, peak -3.2 dBFS.
+- Outside 18 to 32.3 s the picture matches r8 (compared at 360 px, 10 frames a second). Words check passes.
 
-Not inspected: sound by ear (tone, stress, whether the new lines match the old); that the take came from voice "Mine" (the notes say so); drill, review and rules (no app file changed in this commit) and the app screens; the live app itself; a phone in the hand.
+Not inspected: sound by ear; that the take came from voice "Mine"; the small file frame by frame (decoded and measured only); drill, review and rules and the app screens (no app file changed); the live app; a phone in the hand. Round 66's checks of figures and script against the saved answer were not repeated, as those did not change.
