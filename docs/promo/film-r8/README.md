@@ -12,7 +12,7 @@ Chosen by the owner on 30 December 2026: keep the first film's format, word for 
 | 0:32 | Planned around your health. | Losing weight, low on iron, or managing diabetes, each plate is planned around it. |
 | 0:39 | NEXT PLATE / Made for you. | Next Plate. Made for you. |
 
-The new part has no voice yet: the owner records it. Until then its lines are on screen only.
+The new part is in the same voice as the rest (ElevenLabs, voice "Mine"), made on 30 December 2026: the owner allowed ElevenLabs once, for these lines only. The owner also chose to add no headline over the first scene.
 
 ## Two lines changed from the option the owner chose
 
@@ -24,7 +24,7 @@ The new part has no voice yet: the owner records it. Until then its lines are on
 - **Three dinners:** the live app, 30 December 2026, one ask each with nothing typed, one made-up person with three different weeks (`dinners.js`). Late dinners on three days: lauki chana dal with roti. Rajma at lunch: palak toor dal with phulka. Lauki chana dal passed over on two days: moong dal khichdi with paneer, and none of the three plates offered had lauki chana dal.
 - **The pages** are drawn again from the saved answers (`shots.js`), with the hand-written notes beside the plate left off. The clay line under "dinners run late" and the crossing-out are added by the film.
 - **The rules** are in `src/v6/usual.js` (passed over on two days of the last seven) and `src/v6/engine.js` (late dinners; a different main food from lunch).
-- **Voice, piano and chimes** are the first film's own, laid out again by `sound.sh`. Nothing new was generated.
+- **Voice, piano and chimes** are the first film's own, laid out again by `sound.sh`. Only the new part's lines were made new (`learns.mp3`, placed by `learns.py`).
 
 ## Build
 
