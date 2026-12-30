@@ -60,7 +60,7 @@ function camera(t) {
   const a = CAM[i], b = CAM[Math.min(i + 1, CAM.length - 1)], p = b === a ? 0 : ease(prog(t, a[0], b[0]));
   return { k: Math.exp(lerp(Math.log(a[1]), Math.log(b[1]), p)), fx: lerp(a[2], b[2], p), fy: lerp(a[3], b[3], p), cx: lerp(a[4], b[4], p), cy: lerp(a[5], b[5], p) };
 }
-const SCREENS = [[0, 's03', 0], [4.65, 's07', 0.4], [10.6, 's04', 0.5], [18.0, 'late', 0.5], [23.4, 'rajma', 0.5], [27.1, 'late', 0.4], [28.4, 'passed', 0.5], [17.9 + IN, 's05', 0.45]];
+const SCREENS = [[0, 's03', 0], [4.65, 's07', 0.4], [10.6, 's04', 0.5], [18.0, 'late', 0.5], [23.4, 'rajma', 0.5], [27.1, 'late', 0.4], [29.0, 'passed', 0.3], [17.9 + IN, 's05', 0.45]];
 const TAPS = [[4.45, 148, 276]];
 function phone(ctx, t, IMG) {
   const c = camera(t), k = c.k, X = (x) => c.cx + (x - c.fx) * k, Y = (y) => c.cy + (y - c.fy) * k;
@@ -87,8 +87,8 @@ const LIFTS = [
   ['lateT', [16, 186, 358, 416], 20.5, 23.0, 800, 930, [16, 186]],
   ['lateT', [20, 655, 352, 76], 21.2, 23.0, 980, 1560, [20, 655], [142.6, 704.4, 104.8, 23]],
   ['rajmaT', [16, 186, 358, 416], 24.9, 26.8, 900, 1100, [16, 186]],
-  ['lateT', [16, 489, 358, 112], 27.6, 28.9, 900, 800, [16, 489], null, 28.5],
-  ['passedT', [16, 186, 358, 406], 29.0, 31.4, 900, 1130, [16, 186]],
+  ['lateT', [16, 489, 358, 112], 27.4, 29.3, 900, 800, [16, 489], null, 28.2],
+  ['passedT', [16, 186, 358, 406], 29.7, 31.4, 900, 1130, [16, 186]],
   ['s18', [20, 299, 352, 56], 18.6 + IN, 23.6 + IN, 980, 900, [20, 299]],
   ['s05', [20, 266, 352, 78], 19.9 + IN, 23.6 + IN, 980, 1230],
 ];
@@ -107,7 +107,7 @@ function lifts(ctx, t, IMG) {
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.clip(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(IMG[shot], r[0] * 3, r[1] * 3, r[2] * 3, r[3] * 3, x, y, w, h);
     const z = w / r[2]; ctx.strokeStyle = C.clay; ctx.lineCap = 'round';
     if (mark) { const [[mx, my, mw, mh]] = mark, q = ease(prog(t, 22.0, 22.6)); if (q > 0) { const yy = y + (my + mh - 0.5 - r[1]) * z; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + (mx - r[0]) * z, yy); ctx.lineTo(x + (mx + mw * q - r[0]) * z, yy); ctx.stroke(); } }
-    if (cross) { const q = ease(prog(t, cross, cross + 0.45)); if (q > 0) { ctx.fillStyle = `rgba(250,246,238,${0.5 * q})`; ctx.fillRect(x, y, w, h); ctx.lineWidth = 7;
+    if (cross) { const q = ease(prog(t, cross, cross + 0.45)); if (q > 0) { ctx.fillStyle = `rgba(250,246,238,${0.25 * q})`; ctx.fillRect(x, y, w, h); ctx.lineWidth = 7;
       [[92, 40], [90, 82]].forEach(([l, yy], i) => { const v = Math.min(1, Math.max(0, q * 2 - i)); if (v > 0) { ctx.beginPath(); ctx.moveTo(x + l * z, y + yy * z); ctx.lineTo(x + (l + (358 - 2 * l) * v) * z, y + yy * z); ctx.stroke(); } }); } }
     ctx.restore();
   }
