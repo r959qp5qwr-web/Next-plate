@@ -1,30 +1,33 @@
 VERDICT: PASS
-BUILD: d9b4b6468e4640ba34ac866ae0d878d971085a329291007c3939ae23ccd2b423
+BUILD: b8059582fe6f560da1a9972c32371cbbc2f59e55c7f7e2e522d664e945a0e4b3
 
-Critic round 61 on HEAD 8ce90cf (branch claude/quirky-cerf-36q4gr). Part A, app and notes: PASS. Part B, promo film r7, rendered again: PASS as a cut without the voice.
+Critic round 62 on HEAD f680623 (branch claude/quirky-cerf-36q4gr). Part A, app and notes: PASS, with two small corrections to the notes. Part B, promo film r7, now 52 s: PASS as a cut without the voice. No must-fix finding.
 
 ## Part A, the app and the notes: PASS
-- 23da0ca to 8ce90cf changes only render.js, src/Film.tsx and src/copy.ts in docs/promo/film-r7/. No page, source, shipped film, check or note changed.
+- 8ce90cf to f680623 changes only files in docs/promo/film-r7/ and this file. No page, source, shipped film or check changed.
 - Words check: no banned words outside the 68 listed exceptions.
+Cosmetic, in the notes:
+n1. docs/promo/film-r7/README.md, "The lunch at 0:15 and 0:27": it says the 180 g and 140 g lines "belong to another lunch than the 612 one". They do come from another ask, but that lunch is also 612 kcal (learned.json), so the sentence misleads. The line left off also read "Protein foods 370 g", which is not named.
+  The list of what was left off also misses the pages at 0:08 and 0:30, where all but the masthead is covered. Correction: "the page's weight lines (370 g, 180 g and 140 g), from the ask of 30 December, whose grams differ from the typed lunch of 27 December", and one line on the two covered pages.
+n2. handoff-next-plate-promo.md, line 5, still says r7 is 50 s. Correction: 52 s.
 
 ## Part B, promo film r7 (docs/promo/film-r7/out/PROMO_np_r7.mp4): PASS
-Round 60, point by point:
-- m1, the clay line: fixed. It runs under all of "dishes you have often" and is clear of the line below. Evidence: check61/G.png.
-- m2, the send button: fixed, a full circle, centred on the field, also during the tap. Evidence: check61/G.png, AB.png.
-- f1, 612 after the pooris: eased, not gone (see f1 below).
-- f2, the page behind the breakfast card: fixed, only the masthead is left, no figure.
-- f3, the overlap of words at 0:36.1: fixed, card and page fade together and are gone by 0:36.5. Evidence: check61/Q.png.
-- f4, colour range: fixed. Both files are yuv420p, limited range, bt709. The paper matches the original film within 4 levels in 255 at three places on the end frame.
+The owner's list, point by point:
+- Clashing grams at 0:16: gone, also from the faded page behind. The gap left on the page looks like normal space.
+- "Paneer and curd added for protein": there from about 0:19.2 to 0:21.6, large and clear. True to the app: both foods are on its plate and its own reason is "protein to catch up".
+- Day names at 0:15: Monday, then Wednesday, over the home's plate, then Friday over the app. This makes "two days" clear with the sound off. All three days fit the seven-day rule in usual.js.
+- Friday at 0:27: only the dish name, up for about 3 s.
+- End card: the name appears at once at about 0:45.6, all lines are up by 0:46.8 and stay 5 s.
+- Small things: no words under the food at 0:08; the crossed-out grams have a clear space; the tap on Count it is darker and easy to see. The whooshes are set to less than half their level in sound.py; not judged by ear.
 
-Cosmetic, still there:
-f1. 0:37.1 to 0:38.6: 612 kcal still shows unlabelled for about a second and a half after the pooris are counted, before it leaves and 322 arrives; the three rows also still come in one after the other, about 0.4 s in all, not at once.
-  The struck-out 612 beside 322 then makes it clear, and the spoken line will too. Evidence: check61/P.png. Correction, if wanted: a small "Before" by the first figure.
-f2. 0:18.1 and 0:21.8, and 0:30.3: as the lunch card arrives or leaves, its words overlap the page behind for a few frames. Evidence: check61/AB.png, P.png. Correction: dim the page before the card arrives, and fade both together as in the poori step.
+Cosmetic:
+f1. 0:37.1 to 0:38.6: 612 kcal still shows unlabelled for about a second and a half after the pooris are counted (carried from round 61). Correction, if wanted: a small "Before".
+f2. 0:14.75, 0:17.75 and 0:21.75: words overlap what is behind them for a few frames as cards change; at 0:14.75 the fading "150 g Rice" lies over the rising food. Evidence: check62/b.png. Correction: start the food a little later, and dim the page before the card arrives.
 
 Checked and good:
-- One frame of every other scene, large and small copy: same content, no new fault. All kcal and gram figures shown are unchanged from round 60.
-- The turn at 0:39.1: figures leave, then 322, 250, 220 and 80 arrive; the pair of headlines then stays over 5 s. The rice shrinks after it, with no jump at four frames a second.
-- 50.0 s. Large file: -16.2 or -16.3 LUFS, small copy the same to 0.1; peaks -2.6 and -1.7 dBTP. The sound file was made again after the turn moved, and its script takes the time from copy.ts.
+- Kcal and gram figures are the same as in round 61, and match figures.json. Lunch at 0:15 matches learned.json.
+- One frame of every scene in the large and small copy: no new fault, nothing cut off.
+- Both files 52.0 s, yuv420p, limited range, bt709. Sound -16.1 LUFS on both, peaks -2.0 and -2.5 dBTP.
 
 ## Findings of round 54, still open (all cosmetic, in the app, which has not changed)
 c1. Typed list with diabetes, after a grain swap: the line still says "so the plate has steamed rice" when the person has swapped it for jowar roti. The food and grams are right. Correction: name the grain on the plate now, or hide the line while a
@@ -39,4 +42,5 @@ c5. Carried, left by choice: a typed dish missing from the plate is not mentione
 ## Not inspected
 - The app's screens, the drill, the surface review, the safety, rules and shipped film checks: not run, since their files have not changed.
 - The film by ear, in normal playback, or on a phone in the hand; judged from frames and measurements.
+- Gemini's review itself. The owner's approval of the list is taken from the task and the README.
 - The owner's voice, not recorded yet: timing against the scenes must be judged again.
