@@ -1,0 +1,10 @@
+// node render.js <out.mp4>   the whole film in parallel parts, joined, with the sound laid under
+const { bundle } = require('@remotion/bundler'), { renderMedia, selectComposition } = require('@remotion/renderer'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
+const has = (n) => fs.existsSync(path.join('public', n)) ? n : null, clip = has('clip1_clearing.mp4');
+(async () => { const out = process.argv[2] || 'out/film.mp4', PARTS = Number(process.env.PARTS || 4), exe = process.env.CHROME || '/opt/pw-browsers/chromium';
+  fs.mkdirSync('out/parts', { recursive: true }); const o = { browserExecutable: exe, chromeMode: 'chrome-for-testing', chromiumOptions: { gl: 'angle' } }, inputProps = { clip, sound: false }, serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
+  const composition = await selectComposition({ serveUrl, id: 'promo-r7', inputProps, ...o }), n = composition.durationInFrames, step = Math.ceil(n / PARTS); console.log('clip in use', clip, 'frames', n);
+  const files = await Promise.all(Array.from({ length: PARTS }, async (_, i) => { const f = path.resolve(`out/parts/p${i}.mp4`); await renderMedia({ composition, serveUrl, inputProps, ...o, codec: 'h264', crf: 16, pixelFormat: 'yuv420p', muted: true, concurrency: Math.max(1, Math.floor(4 / PARTS)), onProgress: ({ renderedFrames: k }) => { if (k && k % 60 === 0) fs.appendFileSync('out/parts/progress.txt', `${i + 1}:${k} `); }, frameRange: [i * step, Math.min(n, (i + 1) * step) - 1], outputLocation: f }); console.log('part', i + 1, 'done', Math.round(process.uptime()) + ' s'); return f; }));
+  fs.writeFileSync('out/parts/list.txt', files.map((f) => `file '${f}'`).join('\n'));
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'out/parts/list.txt', '-i', 'public/sound.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', '50', out]); console.log('written', out);
+})().catch((e) => { console.error(String(e.message).slice(0, 1500)); process.exit(1); });

@@ -1,6 +1,6 @@
 # Promo film r6: one plate, three tricks, 38 s
 
-**Status, 30 Dec 2026:** built to the owner's r6 direction. No stickers and no app tabs before the one app card at 0:29. Act 1 still uses vapour made here from the clean plates, because `clip1_clearing.mp4` had not reached the shared folder.
+**Replaced on 30 Dec 2026 by `../film-r7/`.** **Status before that:** built to the owner's r6 direction. No stickers and no app tabs before the one app card at 0:29. Act 1 still uses vapour made here from the clean plates, because `clip1_clearing.mp4` had not reached the shared folder.
 
 - **Run:** `bash build.sh`.
 - **The lines, the figures and the start of each act:** `src/copy.ts`. The sound reads the act starts from the same file.
