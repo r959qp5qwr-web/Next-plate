@@ -1,6 +1,6 @@
 # Promo film r5: three tricks on one table, 38 s
 
-**Status, 27 Dec 2026:** direction locked by the owner. This is the preview, with stand-in movement made from three still pictures. No paid clip has been made. The brief to Gemini is `../HANDOFF_GEMINI_np_promo_r5.md`.
+**Replaced on 30 Dec 2026 by `../film-r6/`.** Status, 27 Dec 2026: direction locked by the owner. This is the preview, with stand-in movement made from three still pictures. No paid clip has been made. The brief to Gemini is `../HANDOFF_GEMINI_np_promo_r5.md`.
 
 - **Run:** `bash build.sh`. About three minutes on four cores.
 - **The lines, the figures and the start of each act:** `src/copy.ts`. The sound reads the act starts from the same file.
