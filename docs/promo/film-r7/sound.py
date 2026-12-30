@@ -1,7 +1,7 @@
 # The sound of the film: sparse piano, soft taps, a chime when lunch changes. Time marks match src/copy.ts.
 import numpy as np, soundfile as sf, subprocess, sys, re
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
-SR = 48000; N = SR * 50; rng = np.random.default_rng(7)
+SR = 48000; N = SR * 52; rng = np.random.default_rng(7)
 T = {k: float(v) for k, v in re.findall(r'(\w+): ([\d.]+)', re.search(r'T = \{(.*?)\}', open('src/copy.ts').read()).group(1))}
 music = np.zeros((N + SR * 8, 2)); foley = np.zeros((N + SR * 8, 2))
 base = {'C': 0, 'D#': 3, 'F#': 6, 'A': 9}; cache = {}
@@ -35,18 +35,18 @@ high = [('A4', .4), ('F#5', 1.6), ('E5', 2.8), ('D5', 4.4), ('C#5', 5.6), ('D4',
 for n, t in high: note(n, t, .29)
 U = T['turn']; note('D3', U + .25, .4); note('A4', U + .5, .32); note('D5', U + 1.4, .3); note('F#5', U + 2.6, .3); note('E5', U + 3.9, .26)
 E = T['end']
-for n, d, g in [('D2', 0, .42), ('D3', 0, .4), ('A3', .15, .3), ('F#4', .3, .32), ('D5', 1.5, .34), ('A5', 2.4, .22)]: note(n, E + d, g, 5)
+for n, d, g in [('D2', 0, .42), ('D3', 0, .4), ('A3', .15, .3), ('F#4', .3, .32), ('D5', 1.5, .34), ('A5', 2.4, .22)]: note(n, E + d, g, 6.8)
 
 def keys(s, a, b):
     for i, c in enumerate(s): tap(a + (b - a) * (i + .5) / len(s), .075 * (.8 + .4 * rng.random()) * (1.25 if c == ' ' else 1), 1300 + 500 * rng.random(), rng.random() * .3 - .15)
-def lift(t): paper(t, .7, .05)
+def lift(t): paper(t, .7, .022)
 air(1.4, 3.6, .07, 300, 2600, -.2); air(2.2, 3.2, .04, 3000, 9000, .3)
 Y = T['type']; lift(Y - .2); keys('rice, sambar, beans palya', Y + 1, Y + 2.7); tap(Y + 2.95, .14, 620); lift(Y + 3.1)
 for i in range(3): tap(Y + 3.6 + i * .2, .05, 900)
-L = T['learn']; lift(L - .1); lift(L + 2.95); draw(L + 3.8, .7, .04)
+L = T['learn']; lift(L - .1); lift(L + 1.6); lift(L + 2.75); draw(L + 3.4, .6, .04)
 P = T['pass']; lift(P + .2); tap(P + 1.9, .15, 620); lift(P + 2.1); tap(P + 4.1, .15, 620); lift(P + 4.3)
 Q = T['poori']; lift(Q); keys('5 pooris with saagu', Q + 1.1, Q + 2.6); tap(Q + 3.6, .15, 620)
-lift(T['less']); air(U + .3, 2.4, .05, 400, 3000); draw(E + 1, .8, .03)
+lift(T['less']); air(U + .3, 2.4, .05, 400, 3000); draw(E + .5, .8, .03)
 
 def room(x, d=1.5, g=.16):
     n = int(d * SR); ir = rng.normal(0, 1, (n, 2)) * np.exp(-np.arange(n) / SR * 5.2)[:, None]; ir = np.stack([band(ir[:, k], 250, 5200, 1) for k in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0)); return x + g * np.stack([fftconvolve(x[:, k], ir[:, k])[:len(x)] for k in (0, 1)], 1)
