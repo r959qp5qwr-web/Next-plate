@@ -196,5 +196,32 @@ T0 = 'The plate is named after its home dish';
   const q = phone([had(3, 'lunch', ['Cabbage sabzi', 'Roti'])], 14, 'lunch'), rq = reply(q, [plate(['Cabbage sabzi', 'Paneer cubes', 'Roti'], { groups: ['greens', 'protein', 'carbs'], grain: 'Roti' })]).meals[0]; ok('through the check of a reply', !!rq && rq.title === 'Cabbage sabzi with roti' && rq.dish === 'Cabbage sabzi', rq && [rq.title, rq.dish]);
   const ty = reply(q, [plate(['Cabbage sabzi', 'Paneer cubes', 'Roti'], { groups: ['greens', 'protein', 'carbs'], grain: 'Roti' })], 'cabbage').meals[0]; ok('a typed ask keeps the name it had', !!ty && ty.title === 'Paneer cubes with roti' && !ty.dish, ty && ty.title); }
 
+T0 = 'Screen review, round 72';
+{ // 1. "dishes you have often": two days or more, and the plate's own dish on it, not one word in common
+  const base = [3, 5, 7].map(d => had(d, 'lunch', ['Toor dal', 'Roti'])), tag = (l, foods, o) => { const x = phone(l, 24, 'lunch', { diet: 'veg' }), q = x.ask(), r = reply(x, [plate(foods || [x.b.plate1Anchor, 'Roti', 'Salad'], o)]), m = r.meals[0]; return [/\[home_usual\]/.test(q.prompt), !!m && m.planned.indexOf('home_usual') >= 0]; };
+  const one = base.concat([had(9, 'lunch', ['Lauki sabzi', 'Roti'])]), two = one.concat([had(2, 'lunch', ['Lauki sabzi', 'Roti'])]).sort((a, b) => a.t - b.t);
+  ok('logged on one day: no tag, on the wait card or the plate', tag(one).join() === 'false,false', tag(one)); ok('logged on two days: the tag', tag(two).join() === 'true,true', tag(two));
+  const pd = base.concat([2, 9].map(d => had(d, 'lunch', ['Palak dal', 'Roti']))).sort((a, b) => a.t - b.t); ok('palak dal had often: khichdi with spinach is not it', tag(pd, ['Moong dal khichdi', 'Steamed spinach', 'Roti'], { groups: ['carbs', 'greens', 'carbs'], grain: 'Roti' }).join() === 'true,false', tag(pd, ['Moong dal khichdi', 'Steamed spinach', 'Roti'], { groups: ['carbs', 'greens', 'carbs'], grain: 'Roti' })); ok('palak dal itself is', tag(pd, ['Palak dal', 'Roti', 'Salad']).join() === 'true,true', tag(pd, ['Palak dal', 'Roti', 'Salad']));
+  // 2. each plate under its own dish, and no two under one name while they hold another
+  const x = phone([], 20, 'lunch'), nm = (b, ps) => { const L = Object.assign(J(x.L), { plateBriefs: { plate1Anchor: b[0] || null, plate2Anchor: b[1] || null, plate3Anchor: b[2] || null } }), out = { meals: ps.map(s => ({ title: 'before', items: s.split(', ').map(q => ({ group: { p: 'protein', c: 'carbs', g: 'greens', o: 'other' }[q[0]], food: q.slice(2) })) })) }; namedByDish(out, L); return out.meals.map(m => m.title + ' / ' + mainOfPlate(m)); };
+  const same = (name, got, want) => ok(name, got.join('; ') === want.join('; '), got);
+  same('a kadhi with the sabzi of plate 1', nm(['beans sabzi', 'rajma', 'vegetable kadhi with rice and beans sabzi'], ['g:Beans sabzi, p:Masoor dal, c:Roti', 'p:Rajma, g:Beans sabzi, c:Roti', 'p:Vegetable kadhi, c:Steamed rice, g:Beans sabzi']), ['Beans sabzi with roti / Beans sabzi', 'Rajma with roti / Rajma', 'Vegetable kadhi with steamed rice / Vegetable kadhi']);
+  same('plates in another order', nm(['beans sabzi', 'rajma', null], ['p:Rajma, g:Beans sabzi, c:Roti', 'g:Beans sabzi, p:Masoor dal, c:Roti']), ['Rajma with roti / Rajma', 'Beans sabzi with roti / Beans sabzi']);
+  same('two plates with one dal: the second by its sabzi', nm(['moong dal with roti and lauki sabzi', 'moong dal with rice and cabbage peas sabzi'], ['p:Moong dal, g:Lauki sabzi, c:Roti', 'p:Moong dal, g:Cabbage peas sabzi, c:Steamed rice']), ['Moong dal with roti / Lauki sabzi', 'Cabbage peas sabzi with steamed rice / Cabbage peas sabzi']);
+  same('a plate with no dish of the app beside one that has it', nm(['beans sabzi'], ['p:Masoor dal, g:Beans sabzi, c:Roti', 'g:Beans sabzi, p:Tofu bhurji, c:Roti']), ['Beans sabzi with roti / Beans sabzi', 'Tofu bhurji with roti / Tofu bhurji']);
+  // 3. none of the app's dishes on the plate: the name does not start with a side
+  for (const [s, w] of [['p:Curd, c:Vegetable poha', 'Vegetable poha with curd'], ['p:Buttermilk, c:Moong dal khichdi', 'Moong dal khichdi with buttermilk'], ['g:Kachumber, c:Steamed rice, p:Tofu bhurji', 'Tofu bhurji with steamed rice'], ['p:Low-fat curd, g:Cucumber raita, g:Lauki sabzi, c:Roti', 'Lauki sabzi with roti']]) ok(w, nm([], [s])[0].startsWith(w + ' / '), nm([], [s])); }
+
+T0 = 'The longer dish lists';
+{ // written on 31 Dec at the owner's word: 12 or more vegetarian home dishes at every meal, 11 or more without milk foods, each under its own name
+  const V = { diet: 'veg', leave: [] }, D = { diet: 'veg', leave: ['dairy'] };
+  for (const r of 'snwe') { const seen = {}; for (const m of ['breakfast', 'lunch', 'dinner', 'snack']) { const l = HOMEDISH[r][m], v = l.filter(d => !crosses(d, V)), g = slotGroup(m); seen[g] = seen[g] || {};
+    ok(r + ' ' + m + ': enough dishes', l.length === 15 && v.length >= 12 && v.filter(d => !crosses(d, D)).length >= 11 && v.filter(d => !soaked(d) && dishTier(mainOf(d)) === 2).length >= 11, [l.length, v.length]);
+    const twice = l.filter(d => { const k = learnKey(learnName(mainOf(d))), t = seen[g][k]; seen[g][k] = 1; return t || !learnName(mainOf(d)) || supp(d); }); ok(r + ' ' + m + ': no dish twice', twice.every(d => d === 'dalma with ruti and salad'), twice);
+    if (m === 'breakfast') ok(r + ': 6 or more quick breakfasts', v.filter(d => !slowBreakfast(d, false)).length >= 6); if (m === 'dinner') ok(r + ': 12 or more open after 9:30 pm', v.filter(d => !lateHeavy(d) && !soaked(d)).length >= 12); } }
+  // 30 days of three meals each, eating what is planned: no plate is left without a dish
+  let none = 0, asked = 0; for (const r of 'snwe') for (const leave of [[], ['dairy']]) { const evs = []; for (let d = 1; d <= 30; d++) for (const m of ['breakfast', 'lunch', 'dinner']) { const x = phone(evs, d, m, { region: r, diet: 'veg', leave }, m === 'dinner' && d % 5 === 0 ? 22 : null), b = x.briefs; asked++; if (b.some(q => !q)) none++; const e = b[d % 3] || b[0]; if (e) evs.push(had(d, m, parts1(e).concat(m === 'breakfast' ? [] : ['Roti']))); } }
+  ok('30 days, vegetarian and without milk foods: every plate has a dish', asked === 720 && none === 0, [none, asked]); }
+
 for (const k of Object.keys(per)) console.log(`${per[k][1] ? 'FAIL' : 'PASS'}  ${k}: ${per[k][0] - per[k][1]} of ${per[k][0]}`);
 console.log(`${page}: ${n - bad} of ${n} ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);

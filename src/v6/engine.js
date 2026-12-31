@@ -112,7 +112,7 @@ function hooksFor(p,file,c,pl,par){
     if(gap>=par.hookProteinGap)add("protein_gap","protein to catch up","They are behind on protein today: "+pl.left.protein+" g still to go with "+pl.mealsLeft+" meal"+(pl.mealsLeft>1?"s":"")+" left. This meal should carry about "+pl.target.protein+" g.");
     if(pl.target.kcal<=pl.usual.kcal*par.hookLighter&&t.kcal>0)add("lighter_now","lighter after earlier meals","They have eaten more than planned so far today, so this meal is lighter than usual: about "+pl.target.kcal+" kcal. Keep volume with vegetables.");
   }
-  var own=usualAt(file,c,p);if(own.length)add("home_usual","dishes you have often","Plate 1 is made from the dishes this home has often (listed under THEIR OWN FOOD).");
+  var own=usualAt(file,c,p),lh=learnAt(file,c);if(own.length&&(!lh||lh.often))add("home_usual","dishes you have often","Plate 1 is made from the dishes this home has often (listed under THEIR OWN FOOD).");
   t.meals.forEach(function(m){if(m.meal===meal)return;var nm=lab("meal",m.meal).toLowerCase();
     if(m.kind==="skipped")add("skipped_"+m.meal,"skipped "+nm,"They skipped "+nm+" today. Do not make up for it with an oversized plate; a normal, protein-led meal.");
     else if(m.kind==="rescued"||m.kind==="ordered")add("ate_out","after eating out","They ate out earlier today ("+m.title+"). Balance it: a simple home plate, more vegetables, less oil and salt.");
@@ -336,7 +336,7 @@ function checkReply6(r,p,hooks,pl,meal,o,us){
   out.meals.forEach(function(m){var src=raw[m.src]||{};delete m.src;   /* the raw plate by its place in the reply: the title shown is the engine's */
     var pa=Array.isArray(src.planned_around)?src.planned_around:[];   /* more than four: no hook is named (fix-r14, drop over the cap) */
     m.planned=(pa.length>4?[]:pa).filter(function(id,i,a){return ids[id]&&id!=="home_usual"&&a.indexOf(id)===i;});
-    if(ids.home_usual&&us&&us.length&&m.items.filter(function(it){return !isSeason(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
+    if(ids.home_usual&&us&&us.length&&us.some(function(u){return !isGrain(u)&&m.items.some(function(it){return isDish(it.food,mainOf(u));});})&&m.items.filter(function(it){return !isSeason(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
       /* a hook that was not offered is dropped */
     m.forYou=reasonLine(m,"",pl,p,lab("meal",meal||p.slot||"lunch").toLowerCase());   /* engine-written, never the model's sentence */
     m.taste=tasteWords(src.taste,p);

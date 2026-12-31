@@ -2741,24 +2741,41 @@ function tableCheck(items,n,p){var L=PARAM.table;if(!L||["kcalOff","proteinOff",
   return {n:t};}
 
 /* ===== Everyday home dishes by region and meal (release audit, F19), dish families for variety, and foods that need soaking (F48, F50).
-   The dishes are examples for the model and the turn in the rotation; the model still writes every plate (SPEC-v5 D1). Drafted with Gemini on 26 Dec, for the dietitian to check on Sheet B. ===== */
+   The dishes are examples for the model and the turn in the rotation; the model still writes every plate (SPEC-v5 D1). Drafted with Gemini on 26 Dec, for the dietitian to check on Sheet B.
+   The second line of each meal was written by Claude on 31 Dec at the owner's word ("You write them, Claude"): vegetarian, most without milk foods. Gemini and the dietitian have not checked it yet. ===== */
 var HOMEDISH={
-  s:{breakfast:["idli with vegetable sambar","dosa with vegetable sambar","vegetable upma with curd","lemon poha (avalakki) with roasted chana","pesarattu with coconut chutney","ragi rotti with greens"],
-    lunch:["vegetable sambar with rice, beans poriyal and curd","ragi mudde with greens and toor dal huli","moong dal kootu with rice and cabbage poriyal","fish curry (meen kuzhambu) with rice and beans poriyal","chicken saaru with rice and cucumber salad","kala chana huli with rice and gourd palya"],
-    snack:["moong dal and cucumber kosambari","kala chana sundal","spiced buttermilk with roasted chana","boiled egg with cucumber","roasted peanuts with cucumber"],
-    dinner:["chapati with vegetable kurma and moong dal","tomato rasam with rice, greens and curd","egg roast with chapati and cabbage poriyal","cowpea (alasande) curry with rice and ridge gourd palya","moong dal thovve with chapati and beans palya"]},
-  n:{breakfast:["methi paratha with curd","vegetable dalia","besan chilla with mint chutney","egg bhurji with roti","vegetable poha with curd"],
-    lunch:["toor dal tadka with rice, bhindi sabzi and salad","rajma with rice and cucumber salad","vegetable kadhi with rice and beans sabzi","chicken curry with roti and tori sabzi","egg curry with roti and lauki sabzi","moong dal with roti and palak sabzi"],
-    snack:["roasted chana with buttermilk","sprouted moong chaat","roasted makhana with buttermilk","guava with curd","boiled egg with cucumber"],
-    dinner:["palak dal with roti and cabbage sabzi","lauki chana dal with roti and salad","paneer bhurji with roti and cucumber salad","moong dal khichdi with curd","masoor dal with roti and beans sabzi"]},
-  w:{breakfast:["vegetable pohe with lemon","methi thepla with curd","jowar thalipeeth with curd","steamed besan dhokla with green chutney","moong chilla with green chutney"],
-    lunch:["toor dal with rotli, dudhi shaak and kachumber","matki usal with jowar bhakri and cucumber koshimbir","pithla with bhakri and bhendi bhaji","fish curry with rice and cabbage bhaji","chicken rassa with bhakri and salad","varan with rice and tondli bhaji"],
-    snack:["spiced buttermilk with roasted chana","steamed methi muthia","chawli usal","sprouted moong with lemon","boiled egg with cucumber"],
-    dinner:["moong dal khichdi with kadhi","masoor amti with jowar bhakri and vangi bhaji","whole moong shaak with rotli and salad","toor dal with bhakri and palak bhaji","egg curry with bhakri and cucumber koshimbir"]},
-  e:{breakfast:["ruti with cholar dal","vegetable chirer pulao (poha)","vegetable suji upma","boiled egg with ruti and cucumber","ruti with papaya and potol tarkari and curd"],
-    lunch:["masoor dal with rice and potol bhaja","macher jhol (light fish curry) with rice and greens","dalma with rice and greens","chhanar dalna with rice and greens","soya chunk tarkari with rice and beans","moong dal with rice and bhindi bhaja"],
-    snack:["muri with cucumber, tomato and roasted chana","kala chana ghugni","guava with plain curd","boiled egg with cucumber","sprouted moong with lemon"],
-    dinner:["moong dal with ruti and cabbage tarkari","chicken jhol with ruti and lau","moong dal khichuri with beans","egg curry with ruti and lau ghonto","dalma with ruti and salad"]}};
+  s:{breakfast:["idli with vegetable sambar","dosa with vegetable sambar","vegetable upma with curd","lemon poha (avalakki) with roasted chana","pesarattu with coconut chutney","ragi rotti with greens",
+      "broken wheat upma with peas and carrot","vermicelli (semiya) upma with peas and peanuts","foxtail millet upma with beans and carrot","puffed rice upma (mandakki oggarane) with roasted chana","oats upma with vegetables","ragi porridge (ambali) with roasted peanuts","akki rotti with vegetable sambar","rava dosa with vegetable sambar","ven pongal with vegetable sambar"],
+    lunch:["vegetable sambar with rice, beans poriyal and curd","ragi mudde with greens and toor dal huli","moong dal kootu with rice and cabbage poriyal","fish curry (meen kuzhambu) with rice and beans poriyal","chicken saaru with rice and cucumber salad","kala chana huli with rice and gourd palya",
+      "bottle gourd kootu with rice and cucumber salad","drumstick sambar with rice and carrot poriyal","spinach dal (palakura pappu) with rice and beetroot poriyal","tomato dal (tomato pappu) with rice and ivy gourd poriyal","ash gourd huli with rice and beans palya","bassaru with ragi mudde and greens palya","brinjal palya with jowar roti and toor dal thovve","parippu curry with rice and cabbage thoran","ridge gourd dal (beerakaya pappu) with rice and carrot poriyal"],
+    snack:["moong dal and cucumber kosambari","kala chana sundal","spiced buttermilk with roasted chana","boiled egg with cucumber","roasted peanuts with cucumber",
+      "cucumber and carrot salad with peanuts","puffed rice (mandakki) with tomato, cucumber and peanuts","papaya with roasted peanuts","guava with peanuts","steamed corn with cucumber salad","boiled peanuts with lemon","roasted makhana with orange","vegetable moong dal soup","steamed sweet potato with peanuts","apple with roasted peanuts"],
+    dinner:["chapati with vegetable kurma and moong dal","tomato rasam with rice, greens and curd","egg roast with chapati and cabbage poriyal","cowpea (alasande) curry with rice and ridge gourd palya","moong dal thovve with chapati and beans palya",
+      "amaranth palya with rice and toor dal rasam","moong dal with chapati and snake gourd poriyal","vegetable sagu with chapati and moong dal","broken wheat khichdi with moong dal and cucumber salad","toor dal with rice and bottle gourd palya","pumpkin kootu with rice and beans poriyal","masoor dal with rice and beetroot poriyal","methi palya with jowar roti and toor dal thovve","radish sambar with rice and cabbage palya","moong dal with chapati and carrot palya"]},
+  n:{breakfast:["methi paratha with curd","vegetable dalia","besan chilla with mint chutney","egg bhurji with roti","vegetable poha with curd",
+      "moong chilla with green chutney","vegetable suji upma with peas","vegetable oats with peas and carrot","oats chilla with tomato chutney","vermicelli (sevai) upma with peas and peanuts","vegetable sandwich with green chutney","soya bhurji with roti and tomato","sattu paratha with tomato chutney","gobi paratha with curd","matar poha with lemon and peanuts"],
+    lunch:["toor dal tadka with rice, bhindi sabzi and salad","rajma with rice and cucumber salad","vegetable kadhi with rice and beans sabzi","chicken curry with roti and tori sabzi","egg curry with roti and lauki sabzi","moong dal with roti and palak sabzi",
+      "masoor dal with rice and tori sabzi","panchmel dal with roti and gobi matar sabzi","toor dal with roti and baingan bharta","moong dal with roti and tinda sabzi","soya chunks curry with rice and cucumber salad","chana dal with roti and pumpkin (kaddu) sabzi","masoor dal with roti and gajar matar sabzi","toor dal with rice and karela sabzi","moong dal with rice and cabbage peas sabzi"],
+    snack:["roasted chana with buttermilk","sprouted moong chaat","roasted makhana with buttermilk","guava with curd","boiled egg with cucumber",
+      "cucumber and tomato chaat with peanuts","murmura (puffed rice) chaat with peanuts","fruit chaat with peanuts","corn chaat with cucumber salad","tomato and moong dal soup","papaya with roasted peanuts","apple with roasted peanuts","orange with roasted peanuts","sweet potato (shakarkandi) chaat with peanuts","sattu drink with lemon and peanuts"],
+    dinner:["palak dal with roti and cabbage sabzi","lauki chana dal with roti and salad","paneer bhurji with roti and cucumber salad","moong dal khichdi with curd","masoor dal with roti and beans sabzi",
+      "moong dal with roti and lauki sabzi","masoor dal with roti and methi sabzi","dalia khichdi with vegetables and cucumber salad","toor dal with roti and mixed vegetable sabzi","moong dal with roti and parwal sabzi","capsicum besan sabzi with roti and moong dal","masoor dal khichdi with cucumber salad","chaulai saag with roti and moong dal","toor dal with rice and mushroom matar sabzi","matar tofu with roti and salad"]},
+  w:{breakfast:["vegetable pohe with lemon","methi thepla with curd","jowar thalipeeth with curd","steamed besan dhokla with green chutney","moong chilla with green chutney",
+      "vegetable upma with peanuts","besan chilla (pudla) with green chutney","vermicelli (sevai) upma with peas","masala oats with peas and carrot","jowar pohe with peanuts","nachni (ragi) porridge with roasted peanuts","vegetable sandwich with green chutney","dudhi thepla with green chutney","vegetable dalia with peas and moong dal","dudhi muthia with green chutney"],
+    lunch:["toor dal with rotli, dudhi shaak and kachumber","matki usal with jowar bhakri and cucumber koshimbir","pithla with bhakri and bhendi bhaji","fish curry with rice and cabbage bhaji","chicken rassa with bhakri and salad","varan with rice and tondli bhaji",
+      "toor dal with rice and gavar bhaji","moong dal with bhakri and methi bhaji","ringan shaak with rotli and toor dal","chana dal amti with rice and cabbage bhaji","cauliflower rassa with bhakri and toor dal","dudhi chana dal with rotli and kachumber","radish (mula) bhaji with bhakri and toor dal","moong dal with rotli and padwal bhaji","turiya moong dal with rotli and kachumber"],
+    snack:["spiced buttermilk with roasted chana","steamed methi muthia","chawli usal","sprouted moong with lemon","boiled egg with cucumber",
+      "kurmura bhel with tomato, cucumber and peanuts","cucumber koshimbir with peanuts","roasted makhana with apple","guava with peanuts","papaya with roasted peanuts","corn with lemon and cucumber salad","boiled peanuts with lemon","vegetable moong dal soup","orange with roasted peanuts","sweet potato with peanuts"],
+    dinner:["moong dal khichdi with kadhi","masoor amti with jowar bhakri and vangi bhaji","whole moong shaak with rotli and salad","toor dal with bhakri and palak bhaji","egg curry with bhakri and cucumber koshimbir",
+      "toor dal with rice and dodka bhaji","pumpkin (lal bhopla) bhaji with bhakri and moong dal","masoor dal khichdi with kachumber","toor dal with rotli and cabbage peas bhaji","bajra khichdi with moong dal and cucumber koshimbir","mixed vegetable shaak with rotli and moong dal","shevga amti with rice and cucumber koshimbir","palak moong dal with rice and gajar koshimbir","tomato saar with rice, moong dal and beetroot koshimbir","moong dal with rotli and karela bhaji"]},
+  e:{breakfast:["ruti with cholar dal","vegetable chirer pulao (poha)","vegetable suji upma","boiled egg with ruti and cucumber","ruti with papaya and potol tarkari and curd",
+      "besan chilla with tomato chutney","moong chilla with cucumber","vegetable oats with peas and carrot","semai (vermicelli) upma with peas and peanuts","vegetable dalia with moong dal","vegetable sandwich with cucumber and peanuts","oats chilla with cucumber","sattu paratha with tomato chutney","ruti with kumro chokka and cholar dal","ruti with cabbage tarkari and cholar dal"],
+    lunch:["masoor dal with rice and potol bhaja","macher jhol (light fish curry) with rice and greens","dalma with rice and greens","chhanar dalna with rice and greens","soya chunk tarkari with rice and beans","moong dal with rice and bhindi bhaja",
+      "cholar dal with rice and kumro tarkari","masoor dal with rice and jhinge tarkari","toor dal with rice and potol tarkari","santula with rice and moong dal","lau moong dal with rice and greens","begun tarkari with rice and toor dal","phulkopi jhol with rice and masoor dal","moong dal with rice and beans gajar tarkari","masoor dal with rice and uchhe tarkari"],
+    snack:["muri with cucumber, tomato and roasted chana","kala chana ghugni","guava with plain curd","boiled egg with cucumber","sprouted moong with lemon",
+      "roasted makhana with cucumber","roasted chana with cucumber","papaya with roasted peanuts","corn with lemon and cucumber salad","boiled peanuts with lemon","vegetable moong dal soup","apple with roasted peanuts","orange with peanuts","sweet potato with peanuts","sattu drink with lemon and peanuts"],
+    dinner:["moong dal with ruti and cabbage tarkari","chicken jhol with ruti and lau","moong dal khichuri with beans","egg curry with ruti and lau ghonto","dalma with ruti and salad",
+      "masoor dal with ruti and papaya tarkari","mixed vegetable tarkari with ruti and moong dal","masoor dal khichuri with cauliflower","palak shaak with ruti and masoor dal","begun pora with ruti and masoor dal","lau chana dal with ruti and cucumber salad","beans tarkari with ruti and toor dal","phulkopi peas tarkari with ruti and moong dal","moong dal with ruti and kumro shaak","toor dal with ruti and mulo tarkari"]}};
 var HOMEKEY={north:"n",south:"s",west:"w",east:"e"};
 function homeRegion(c,p){return HOMEKEY[c&&c.cuisine]||(p&&HOMEDISH[p.region]?p.region:"n");}
 /* the dish family of a plate, by its main food: "Besan chilla", "Moong chilla" and "Oats chilla" are one family, and so are idli and dosa. The family name reads as itself, so a phone may send it back */
@@ -2917,14 +2934,22 @@ var mainOf=learnMemo(function(t){var hd=String(t).split(/\s+with\s+/i)[0],ps=[hd
   for(var i=0;i<ps.length;i++)if(ps[i]&&dishTier(ps[i])>1&&!isSeason(ps[i])&&!NOTMAIN.test(ps[i].trim()))return ps[i].trim();return hd.trim();});
 function mainOfPlate(m){if(m&&m.dish&&(m.items||[]).some(function(i){return i.food===m.dish;}))return m.dish;var l=(m&&m.items||[]).filter(function(i){return !isSeason(i.food)&&dishTier(i.food)>1&&!isGrain(i.food);}),x=l.filter(function(i){return i.group==="protein";})[0]||l.filter(function(i){return i.group==="greens";})[0]||l[0];return x?x.food:mainOf(m&&m.title||"");}
 /* The home dish a plate is built on (owner, 31 Dec, "Yes, home dish first (Recommended)"): the plate's name starts with it, and it is the dish the log keeps, not the paneer, egg or curd beside it.
-   It is the dish the app chose for the plate; when none of the three briefs is on it, the first dish the reply lists that is not plain rice, a bread or a salad. A typed ask has no brief and keeps the name it had */
-function nameByDish(m,L){var it=m.items.filter(function(i){return !isSeason(i.food);}),on=function(n){return it.filter(function(i){return isDish(i.food,n);})[0]||null;},B=L.plateBriefs,b="",t=null;
-  ["plate1Anchor","plate2Anchor","plate3Anchor"].forEach(function(k){var x=B[k]?on(String(B[k]).split(/\s+with\s+/i)[0]):null;if(!t&&x){t=x;b=B[k];}});
-  var d=b&&on(mainOf(b));
-  if(!t)t=it.filter(function(i){var c=carrierOf(i.food);return !(c&&!/idli|dosa|puttu|appam/.test(c))&&!/\bsalad\b/i.test(i.food)&&!NOTMAIN.test(i.food);})[0]||null;
-  if(!t)return m;if(!d&&dishTier(t.food)>1)d=t;if(d)m.dish=d.food;
+   It is the dish the app chose for the plate; when none of the three briefs is on it, the first dish the reply lists that is not plain rice, a bread or a salad. A typed ask has no brief and keeps the name it had.
+   Each plate is named after its own brief, and no two plates of a reply after the same dish while they hold another (screen review, round 72): the briefs are shared out so that most plates have one, each by its place first */
+var SIDEDISH=/^(?:(?:plain|fresh|low[- ]fat|skim(?:med)?(?: milk)?|spiced|homemade|thin|a bowl of) )*(?:curd|dahi|yogh?urt|buttermilk|chaas|chaach|majjige)\b|\b(?:salad|kachumber|koshimbir|raita|pachadi)\b/i;
+function briefItem(m,b){var it=m.items.filter(function(i){return !isSeason(i.food);}),on=function(n){return it.filter(function(i){return isDish(i.food,n);})[0]||null;},t=on(String(b).split(/\s+with\s+/i)[0]);return t?{head:t,main:on(mainOf(b))}:null;}
+function nameByDish(m,L,mine,used){used=used||{};if(mine===undefined)mine=shareBriefs([m],L)[0];
+  var it=m.items.filter(function(i){return !isSeason(i.food);}),free=function(i){return !used[learnKey(i.food)];},x=mine?briefItem(m,mine):null,t=x&&(free(x.head)?x.head:x.main&&free(x.main)?x.main:null),d=x&&x.main;
+  if(!t){var l=it.filter(function(i){var c=carrierOf(i.food);return !(c&&!/idli|dosa|puttu|appam/.test(c))&&!NOTMAIN.test(i.food);}),own=l.filter(function(i){return !SIDEDISH.test(i.food);});
+    t=own.filter(free)[0]||(x&&x.head)||own[0]||l.filter(function(i){return !/\bsalad\b/i.test(i.food);})[0]||null;}
+  if(!t)return m;used[learnKey(t.food)]=1;if(!d&&dishTier(t.food)>1)d=t;if(d)m.dish=d.food;
   var o=m.items.filter(function(i){return i!==t;}),g=function(k){return o.filter(function(i){return i.group===k;})[0];},w=(t.group==="carbs"?g("protein"):g("carbs")||g("other"))||o[0],s=t.food+(w?" with "+w.food.toLowerCase():"");
   m.title=s.length>70?t.food.slice(0,70):s;return m;}
+/* which brief each plate was built on: each brief once, as many plates as possible, a plate's own place first */
+function shareBriefs(ms,L){var B=L.plateBriefs,b=[B.plate1Anchor,B.plate2Anchor,B.plate3Anchor],best=[],top=-1;
+  (function go(i,got,n){if(i===ms.length){if(n>top){top=n;best=got;}return;}
+    b.forEach(function(x,k){if(x&&got.indexOf(x)<0&&briefItem(ms[i],x))go(i+1,got.concat([x]),n+10+(k===i?1:0));});go(i+1,got.concat([null]),n);})(0,[],0);
+  return best;}
 /* the grain a plate stands on, by one short name each */
 var carrierOf=learnMemo(function(t){var l=t.toLowerCase(),w=dishWords(t);if(dishTier(t)!==1)return "";
   if(w.indexOf("rice")>=0)return /\bbrown\b/.test(l)?"brown rice":/\bred\b/.test(l)?"red rice":"steamed rice";if(w.indexOf("mudde")>=0)return "ragi mudde";if(w.indexOf("millet")>=0)return "steamed millet";
@@ -3150,7 +3175,7 @@ function plateBreaks(m,L,off){var F=L.activeTimeFlags,mn=mainOfPlate(m),it=m.ite
 function swapBreaks(m,at,food,L,off){if(!L||!food)return false;var F=L.activeTimeFlags;if(F.lateDinnerTonight&&lateHeavy(food)||F.learnedVegWeekday&&animalOf(food)!=="none")return true;
   var it=m.items.map(function(i,n){return n===at?{food:food,group:i.group}:i;}),main=mainOfPlate({title:"",items:at<0?it.concat([{food:food,group:"other"}]):it})===food;
   return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?main&&learnKey(food)===learnKey(n):t===3||isOff(n,off||[])?isDish(food,n):main&&isDish(food,n);});}
-function namedByDish(out,L){out.meals.forEach(function(m){nameByDish(m,L);});return out;}
+function namedByDish(out,L){var own=shareBriefs(out.meals,L),used={};[true,false].forEach(function(has){out.meals.forEach(function(m,i){if(!!own[i]===has)nameByDish(m,L,own[i],used);});});return out;}
 function learnGuard(out,L,off){if(!L||out.status!=="ok"||!out.meals.length)return out;var F=L.activeTimeFlags,b2=L.recheck?L.plateBriefs.plate2Anchor:"",l=out.meals.filter(function(m){return !plateBreaks(m,L,off||[]);});
   if(!l.length){out.meals=[];out.status="empty";out.held=true;return out;}   /* held: dropped for today's gaps and time rules, so the page does not blame the food rules */
   var has=function(m,n){return m.items.some(function(i){return isDish(i.food,n);});},second=b2?l.filter(function(m){return has(m,b2);}).slice(0,1):[],rest=l.filter(function(m){return second.indexOf(m)<0;});
@@ -3312,7 +3337,7 @@ function hooksFor(p,file,c,pl,par){
     if(gap>=par.hookProteinGap)add("protein_gap","protein to catch up","They are behind on protein today: "+pl.left.protein+" g still to go with "+pl.mealsLeft+" meal"+(pl.mealsLeft>1?"s":"")+" left. This meal should carry about "+pl.target.protein+" g.");
     if(pl.target.kcal<=pl.usual.kcal*par.hookLighter&&t.kcal>0)add("lighter_now","lighter after earlier meals","They have eaten more than planned so far today, so this meal is lighter than usual: about "+pl.target.kcal+" kcal. Keep volume with vegetables.");
   }
-  var own=usualAt(file,c,p);if(own.length)add("home_usual","dishes you have often","Plate 1 is made from the dishes this home has often (listed under THEIR OWN FOOD).");
+  var own=usualAt(file,c,p),lh=learnAt(file,c);if(own.length&&(!lh||lh.often))add("home_usual","dishes you have often","Plate 1 is made from the dishes this home has often (listed under THEIR OWN FOOD).");
   t.meals.forEach(function(m){if(m.meal===meal)return;var nm=lab("meal",m.meal).toLowerCase();
     if(m.kind==="skipped")add("skipped_"+m.meal,"skipped "+nm,"They skipped "+nm+" today. Do not make up for it with an oversized plate; a normal, protein-led meal.");
     else if(m.kind==="rescued"||m.kind==="ordered")add("ate_out","after eating out","They ate out earlier today ("+m.title+"). Balance it: a simple home plate, more vegetables, less oil and salt.");
@@ -3536,7 +3561,7 @@ function checkReply6(r,p,hooks,pl,meal,o,us){
   out.meals.forEach(function(m){var src=raw[m.src]||{};delete m.src;   /* the raw plate by its place in the reply: the title shown is the engine's */
     var pa=Array.isArray(src.planned_around)?src.planned_around:[];   /* more than four: no hook is named (fix-r14, drop over the cap) */
     m.planned=(pa.length>4?[]:pa).filter(function(id,i,a){return ids[id]&&id!=="home_usual"&&a.indexOf(id)===i;});
-    if(ids.home_usual&&us&&us.length&&m.items.filter(function(it){return !isSeason(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
+    if(ids.home_usual&&us&&us.length&&us.some(function(u){return !isGrain(u)&&m.items.some(function(it){return isDish(it.food,mainOf(u));});})&&m.items.filter(function(it){return !isSeason(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
       /* a hook that was not offered is dropped */
     m.forYou=reasonLine(m,"",pl,p,lab("meal",meal||p.slot||"lunch").toLowerCase());   /* engine-written, never the model's sentence */
     m.taste=tasteWords(src.taste,p);

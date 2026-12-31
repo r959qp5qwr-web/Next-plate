@@ -38,14 +38,22 @@ var mainOf=learnMemo(function(t){var hd=String(t).split(/\s+with\s+/i)[0],ps=[hd
   for(var i=0;i<ps.length;i++)if(ps[i]&&dishTier(ps[i])>1&&!isSeason(ps[i])&&!NOTMAIN.test(ps[i].trim()))return ps[i].trim();return hd.trim();});
 function mainOfPlate(m){if(m&&m.dish&&(m.items||[]).some(function(i){return i.food===m.dish;}))return m.dish;var l=(m&&m.items||[]).filter(function(i){return !isSeason(i.food)&&dishTier(i.food)>1&&!isGrain(i.food);}),x=l.filter(function(i){return i.group==="protein";})[0]||l.filter(function(i){return i.group==="greens";})[0]||l[0];return x?x.food:mainOf(m&&m.title||"");}
 /* The home dish a plate is built on (owner, 31 Dec, "Yes, home dish first (Recommended)"): the plate's name starts with it, and it is the dish the log keeps, not the paneer, egg or curd beside it.
-   It is the dish the app chose for the plate; when none of the three briefs is on it, the first dish the reply lists that is not plain rice, a bread or a salad. A typed ask has no brief and keeps the name it had */
-function nameByDish(m,L){var it=m.items.filter(function(i){return !isSeason(i.food);}),on=function(n){return it.filter(function(i){return isDish(i.food,n);})[0]||null;},B=L.plateBriefs,b="",t=null;
-  ["plate1Anchor","plate2Anchor","plate3Anchor"].forEach(function(k){var x=B[k]?on(String(B[k]).split(/\s+with\s+/i)[0]):null;if(!t&&x){t=x;b=B[k];}});
-  var d=b&&on(mainOf(b));
-  if(!t)t=it.filter(function(i){var c=carrierOf(i.food);return !(c&&!/idli|dosa|puttu|appam/.test(c))&&!/\bsalad\b/i.test(i.food)&&!NOTMAIN.test(i.food);})[0]||null;
-  if(!t)return m;if(!d&&dishTier(t.food)>1)d=t;if(d)m.dish=d.food;
+   It is the dish the app chose for the plate; when none of the three briefs is on it, the first dish the reply lists that is not plain rice, a bread or a salad. A typed ask has no brief and keeps the name it had.
+   Each plate is named after its own brief, and no two plates of a reply after the same dish while they hold another (screen review, round 72): the briefs are shared out so that most plates have one, each by its place first */
+var SIDEDISH=/^(?:(?:plain|fresh|low[- ]fat|skim(?:med)?(?: milk)?|spiced|homemade|thin|a bowl of) )*(?:curd|dahi|yogh?urt|buttermilk|chaas|chaach|majjige)\b|\b(?:salad|kachumber|koshimbir|raita|pachadi)\b/i;
+function briefItem(m,b){var it=m.items.filter(function(i){return !isSeason(i.food);}),on=function(n){return it.filter(function(i){return isDish(i.food,n);})[0]||null;},t=on(String(b).split(/\s+with\s+/i)[0]);return t?{head:t,main:on(mainOf(b))}:null;}
+function nameByDish(m,L,mine,used){used=used||{};if(mine===undefined)mine=shareBriefs([m],L)[0];
+  var it=m.items.filter(function(i){return !isSeason(i.food);}),free=function(i){return !used[learnKey(i.food)];},x=mine?briefItem(m,mine):null,t=x&&(free(x.head)?x.head:x.main&&free(x.main)?x.main:null),d=x&&x.main;
+  if(!t){var l=it.filter(function(i){var c=carrierOf(i.food);return !(c&&!/idli|dosa|puttu|appam/.test(c))&&!NOTMAIN.test(i.food);}),own=l.filter(function(i){return !SIDEDISH.test(i.food);});
+    t=own.filter(free)[0]||(x&&x.head)||own[0]||l.filter(function(i){return !/\bsalad\b/i.test(i.food);})[0]||null;}
+  if(!t)return m;used[learnKey(t.food)]=1;if(!d&&dishTier(t.food)>1)d=t;if(d)m.dish=d.food;
   var o=m.items.filter(function(i){return i!==t;}),g=function(k){return o.filter(function(i){return i.group===k;})[0];},w=(t.group==="carbs"?g("protein"):g("carbs")||g("other"))||o[0],s=t.food+(w?" with "+w.food.toLowerCase():"");
   m.title=s.length>70?t.food.slice(0,70):s;return m;}
+/* which brief each plate was built on: each brief once, as many plates as possible, a plate's own place first */
+function shareBriefs(ms,L){var B=L.plateBriefs,b=[B.plate1Anchor,B.plate2Anchor,B.plate3Anchor],best=[],top=-1;
+  (function go(i,got,n){if(i===ms.length){if(n>top){top=n;best=got;}return;}
+    b.forEach(function(x,k){if(x&&got.indexOf(x)<0&&briefItem(ms[i],x))go(i+1,got.concat([x]),n+10+(k===i?1:0));});go(i+1,got.concat([null]),n);})(0,[],0);
+  return best;}
 /* the grain a plate stands on, by one short name each */
 var carrierOf=learnMemo(function(t){var l=t.toLowerCase(),w=dishWords(t);if(dishTier(t)!==1)return "";
   if(w.indexOf("rice")>=0)return /\bbrown\b/.test(l)?"brown rice":/\bred\b/.test(l)?"red rice":"steamed rice";if(w.indexOf("mudde")>=0)return "ragi mudde";if(w.indexOf("millet")>=0)return "steamed millet";
@@ -271,7 +279,7 @@ function plateBreaks(m,L,off){var F=L.activeTimeFlags,mn=mainOfPlate(m),it=m.ite
 function swapBreaks(m,at,food,L,off){if(!L||!food)return false;var F=L.activeTimeFlags;if(F.lateDinnerTonight&&lateHeavy(food)||F.learnedVegWeekday&&animalOf(food)!=="none")return true;
   var it=m.items.map(function(i,n){return n===at?{food:food,group:i.group}:i;}),main=mainOfPlate({title:"",items:at<0?it.concat([{food:food,group:"other"}]):it})===food;
   return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?main&&learnKey(food)===learnKey(n):t===3||isOff(n,off||[])?isDish(food,n):main&&isDish(food,n);});}
-function namedByDish(out,L){out.meals.forEach(function(m){nameByDish(m,L);});return out;}
+function namedByDish(out,L){var own=shareBriefs(out.meals,L),used={};[true,false].forEach(function(has){out.meals.forEach(function(m,i){if(!!own[i]===has)nameByDish(m,L,own[i],used);});});return out;}
 function learnGuard(out,L,off){if(!L||out.status!=="ok"||!out.meals.length)return out;var F=L.activeTimeFlags,b2=L.recheck?L.plateBriefs.plate2Anchor:"",l=out.meals.filter(function(m){return !plateBreaks(m,L,off||[]);});
   if(!l.length){out.meals=[];out.status="empty";out.held=true;return out;}   /* held: dropped for today's gaps and time rules, so the page does not blame the food rules */
   var has=function(m,n){return m.items.some(function(i){return isDish(i.food,n);});},second=b2?l.filter(function(m){return has(m,b2);}).slice(0,1):[],rest=l.filter(function(m){return second.indexOf(m)<0;});
