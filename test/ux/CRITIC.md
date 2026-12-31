@@ -1,38 +1,23 @@
 VERDICT: PASS
-BUILD: 3661c1b813135a0c02e8b804200eba5d8a3c95a836a2d2d84fe7481227da1f1c
+BUILD: fecd4b73cfd1360f070d6dc69eab4f9dd590501a06978f08b8a751bc750d2d29
 
-Critic round 69: re-check of round 68 on the changed, uncommitted tree against HEAD 2bfabd3 (learning engine). F1 to F5 and c1 are fixed. Renders are the built page with replies written by hand; no live AI request.
-
-## Correction to round 68
-Part of F3 was my mistake. I called 680 kcal the usual lunch; that was the day's target in another case. The usual lunch for that person is 630, so "A fuller plate" on a 653 kcal plate was true, and it is still shown. The "Smaller portion" half of F3 was right and is fixed.
+Critic round 71, narrow: the reworked allowance in test/safety/fail-diff.js on 6a1034e. Round 70's F1 and F2 are fixed. No page, source or screen changed since round 69's PASS on the screens, which stands.
 
 ## Must fix
 None.
 
-## Fixed, checked in the source and on screen
-- F1: after a swap, the vegetarian day, late dinner and lunch habit cards drop the reason and keep the figures. The code does the same for one-tap changes (read, not tapped). After moving the appetite dial and opening "Show my last plates", the two sentences I tried were still true of the plate.
-- F2: a 15-minute breakfast gives no "under 15 minutes"; a 12-minute one does.
-- F3: a 653 kcal plate after a heavy breakfast no longer says "Smaller portion"; a 363 kcal one does. The 2:45 pm snack sentence follows the same rule (called directly, not on screen).
-- F4: egg bhurji with palak, fish curry with pumpkin, and curd rice with lauki raita no longer get the "softer dal" sentence; moong dal with lauki sabzi does (called directly).
-- F5: the review has plate-reason and plate-reason-swapped, each failing if the sentence is wrong; seen at 320, 360 dark, 360 at 130 % text and 390. Learning test 229 of 229.
-- c1: when today's rules drop every plate, the page says "None of the plates made for you fit this meal today. Try again, or change a choice below." It reads well at 320 and 390.
+## Checked
+- Read the diff. orderOnly now takes out only phrases built from the fixed reply's two plates and compares the rest word for word. The swaps request compares the two plates whole. The learning summary has its own row.
+- Ran the sweep on the "Also for" and Reopen writers: 96 cell pairs, 79 differences, all allowed, 0 counter-examples.
+- Made 19 changes of my own to the 36 plate texts from that run, on either side. 18 were refused every time: the diabetes, doctor, grain, high BP and no-salt lines lost; the grain sentence with the other plate's grain or wrong grams; wrong kcal, score, sugar band, served grams or meal target; the grain off the serve list; a wrong or doubled "Also for" row; an added sentence; a lost diet mark.
+- Four changes to a swaps request were refused. A changed or missing lunch summary was refused.
+- The builder's round 70 faults are planted at the start of every run.
+- The builder's logs for the full page cover every profile: 588 cell pairs compared, 0 counter-examples, all 7 reasons used.
 
-## Checks on this tree
-- Review: exit 0, 9 runs, 203 states, 1,827 checks, no violations; drill caught every planted fault.
-- The builder's fast gate log shows 21 of 22: test/safety/intake.js failed on 10 saved results. Those were updated afterwards for the dropped sentences. I ran it again: 168 checks, 0 counter-examples. The long safety runs in the builder's log show no failure. Words pass.
-- The page was built before the review started and has not changed since.
+## Cosmetic, in the test only
+t1. The one change let through: the "Also for" row lost while the button still says "Next plate (1 of 2)". No safety line is involved. Fix if wanted: tie the row to the button's words.
+t2. The extra breakfast summary is allowed whatever it says inside. Only the arm that asks for breakfast sends it, so there is nothing to compare it with here.
 
-## Cosmetic
-c2. A client who agreed before sees the full words again with no line saying they changed. For the owner.
-c3. At 320 x 568 the "I agree" button on that card is cut by the bottom edge; it shows enough to invite a scroll.
-c4. The picture's headings are not in EB Garamond. That is the sheet, not the app.
+Round 69's cosmetic points (c2 to c4) and the owner notes (o1 to o4) stand.
 
-## The picture for the owner
-Good to show. It now has the habit, late dinner, diabetes and quick breakfast cards, and an ordinary lunch with figures only. It shows four of the eight sentences; the words match Decision 2.3 and layout 6A-1.
-
-## Tell the owner
-o1. "Dishes you usually have at lunch" needs the grain at 3 logged lunches, but the main dish only once in 90 days, at lunch or dinner. His spec allows this; the sentence promises more.
-o2. The small "Planned around" tags remain, so a habit plate says it twice: "Planned around: dishes you have often" and "Built around the dishes you usually have at lunch."
-o3. Swaps are not held to the new rules, so paneer can be offered after 9:30 pm and egg on a vegetarian day. The spec covers the automatic plates only.
-
-Not inspected: live AI replies and how well they follow the new briefs; most review screens by eye (the two new states and round 68's sample were opened, the rest are measured only); the snack sentence naming 2:45 pm on screen; the appetite dial's own suggestion after a late lunch or at night on screen; the builder's 80-day replay, and its claim that all 168 saved results match with the new test taken out; films this round (none changed; the check passed in round 68); a phone in the hand.
+Not inspected: the review, the long checks and the full sweep were not run again; the full sweep's result is from the builder's logs. Round 69's list of what was not inspected on the screens still applies.
