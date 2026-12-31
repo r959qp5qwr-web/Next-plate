@@ -150,7 +150,7 @@ T0 = 'The owner\'s answers of 31 December';
   const x = phone([look(10, 'Bhindi sabzi with roti')], 11, 'lunch'), y = phone([had(10, 'lunch', ['Bhindi sabzi', 'Roti'])], 11, 'lunch'), lk = learnLiked(rec(x, 'm', D), 'lunch'), ea = learnLiked(rec(y, 'm', D), 'lunch');
   ok('a look is a smaller sign than a meal eaten, and more than none', lk > 0.5 && lk < ea, [lk, ea]);
   ok('three looks do not make a favourite or a dish this home has', (z => { const h = rec(z, 'm', D); return !learnGap(h, z.R, 'a', LEARNING_PARAMS).fav && learnDays(h, 90) === 0 && !z.L.learned; })(phone([2, 5, 8].map(d => look(d, 'Bhindi sabzi with roti')), 11, 'lunch')));
-  ok('opened again after "Next plate": not passed over', rec(phone([pass(10, 'lunch', 'Bhindi sabzi with roti', 13), look(10, 'Bhindi sabzi with roti', 13.1)], 11, 'lunch'), 'm', D).state === 'normal');
+  ok('opened again after "Next plate" and not logged: the pass-over stands; logged, it is cleared', (l => rec(phone(l, 11, 'lunch'), 'm', D).state === 'pass1' && rec(phone(l.concat([had(10, 'lunch', ['Bhindi sabzi', 'Roti'], {}, 13.6)]), 11, 'lunch'), 'm', D).state === 'normal')([pass(10, 'lunch', 'Bhindi sabzi with roti', 13), look(10, 'Bhindi sabzi with roti', 13.1)]));
   // "Yes, same rules (Recommended)": swaps and one-tap changes hold back the foods the planned plates hold back
   const base = plate(['Moong dal', 'Rice', 'Lauki sabzi']), late = phone([], 20, 'dinner', {}, 22), early = phone([], 20, 'dinner', {}, 20), br = (z, f, at = 0) => swapBreaks(base, at, f, z.L, offAt(z.f, z.L.meal));
   ok('10 pm: no paneer, rajma or fried swap; soft dal stays', ['Paneer bhurji', 'Rajma curry', 'Fish fry'].every(f => br(late, f)) && !br(late, 'Masoor dal') && !br(late, 'Jowar roti', 1));
@@ -160,6 +160,41 @@ T0 = 'The owner\'s answers of 31 December';
   const rest = phone([had(18, 'lunch', ['Paneer bhurji', 'Roti']), had(19, 'lunch', ['Bhindi sabzi', 'Roti'])], 20, 'lunch');
   ok('a dish at rest is no swap', br(rest, 'Paneer bhurji') && swapBreaks(plate(['Lauki sabzi', 'Rice'], { groups: ['greens', 'carbs'] }), 0, 'Bhindi sabzi', rest.L, []) && !br(rest, 'Tofu bhurji'));
   ok('the plate under it is not judged, and with no summary nothing is held', !swapBreaks(plate(['Paneer bhurji', 'Rice', 'Salad']), 1, 'Jowar roti', late.L, []) && !swapBreaks(base, 0, 'Paneer bhurji', null, [])); }
+
+T0 = 'The build audit of 31 December';
+{ // fix 1: a chicken plate only opened on a Thursday does not end the vegetarian Thursday, and a dal plate only opened does not make one
+  const veg = [5, 12, 19].map(d => had(d, 'lunch', ['Masoor dal', 'Rice'])), other = [had(3, 'dinner', ['Egg curry', 'Roti']), had(7, 'lunch', ['Chicken curry', 'Rice']), had(17, 'dinner', ['Egg bhurji', 'Roti'])], look = (d, m, t, hr) => ev(d, m, 'chosen', { title: t, main: t.split(' with ')[0], containsAnimal: /chicken/i.test(t) ? 'meat_fish' : 'none' }, hr), thu = l => phone(l, 26, 'lunch').L.activeTimeFlags.learnedVegWeekday;
+  ok('a chicken plate only opened leaves the Thursday vegetarian', thu(veg.concat(other)) && thu(veg.concat(other, [look(12, 'dinner', 'Chicken curry with rice')])) && !thu(veg.concat(other, [had(12, 'dinner', ['Chicken curry', 'Rice'])])));
+  ok('three dal plates only opened do not make one', !thu(other.concat([5, 12, 19].map(d => look(d, 'lunch', 'Masoor dal with rice')))));
+  // fix 2: the vegetarian protein foods, under their regional names
+  ok('high protein: pulses, sprouts, thick dals, chilla and curd', ['sprouted moong chaat', 'matki usal with jowar bhakri', 'kala chana sundal', 'rajma with rice', 'chole with roti', 'cowpea (alasande) curry', 'chawli usal', 'toor dal tadka with rice', 'masoor amti with jowar bhakri', 'varan with rice', 'dalma with rice', 'palak dal with roti', 'besan chilla with mint chutney', 'moong chilla', 'dahi', 'vegetable dalia with curd'].every(highPro));
+  ok('and not every dish', ['bhindi sabzi with roti', 'tomato rasam with rice', 'vegetable poha', 'moong dal khichdi', 'idli with vegetable sambar', 'ragi rotti with greens', 'guava'].every(f => !highPro(f)));
+  ok('after 9:30 pm the heavy pulses still go', ['rajma with rice', 'chole with roti', 'chawli usal'].every(lateHeavy));
+  const low = [8, 9, 10, 11, 12, 13].flatMap(d => [had(d, 'lunch', ['Lauki sabzi', 'Roti'], { protein: 7 }), had(d, 'dinner', ['Palak paneer', 'Roti'], { protein: 26 })]), lp = phone(low, 14, 'lunch', { diet: 'veg' });
+  ok('a vegetarian whose lunch is low in protein: a plate is built on one of them, paneer at rest', lp.f.slotProtein.lunch < lp.f.slotProtein.dinner && lp.briefs.some(b => b && highPro(b) && !HIGHPRO.test(b)) && !/paneer/.test(lp.briefs.join()), [lp.f.slotProtein, lp.b]);
+  // fix 4: "the dishes you usually have" needs the plate's own dish on two days or more
+  const base = [3, 5, 7].map(d => had(d, 'lunch', ['Toor dal', 'Roti'])), say = l => { const x = phone(l, 24, 'lunch', { diet: 'veg' }), a = x.b.plate1Anchor, m = reply(x, [plate([a, 'Roti', 'Salad'])]).meals[0]; return [a, x.L.learned, x.L.often, !!m && m.forYou.startsWith('Built around the dishes you usually have at lunch.')]; };
+  const once = say(base.concat([had(9, 'lunch', ['Bhindi sabzi', 'Roti'])])), twice = say(base.concat([had(2, 'lunch', ['Bhindi sabzi', 'Roti']), had(9, 'lunch', ['Bhindi sabzi', 'Roti'])]));
+  ok('eaten on one day: planned, and not called usual', /bhindi/i.test(once[0]) && once[1] && !once[2] && !once[3], once); ok('eaten on two days: said', /bhindi/i.test(twice[0]) && twice[1] && twice[2] && twice[3], twice);
+  ok('an older page that does not say how often: not called usual', readLearn((L => { delete L.often; return L; })(J(phone(base, 24, 'lunch').L))).v.often === false); }
+
+T0 = 'The plate is named after its home dish';
+{ // "Yes, home dish first (Recommended)" (owner, 31 Dec). The foods are from the live test plates of that day
+  const x = phone([], 20, 'lunch'), L = (...b) => Object.assign(J(x.L), { plateBriefs: { plate1Anchor: b[0] || null, plate2Anchor: b[1] || null, plate3Anchor: b[2] || null } }), it = s => s.split(', ').map(q => ({ group: { p: 'protein', c: 'carbs', g: 'greens', o: 'other' }[q[0]], food: q.slice(2) })), nm = (b, s) => { const m = nameByDish({ title: 'before', items: it(s) }, L(b)); return [m.title, mainOfPlate(m)]; };
+  for (const [b, s, title, dish] of [
+    ['cabbage poriyal', 'g:Cabbage Poriyal, p:Boiled Eggs, c:Steamed Rice, p:Plain Curd, o:Tomato Rasam', 'Cabbage Poriyal with steamed rice', 'Cabbage Poriyal'],
+    ['moong dal khichdi', 'c:Moong Dal Khichdi, p:Curd, p:Boiled Soya Chunks, g:Cucumber Salad', 'Moong Dal Khichdi with curd', 'Moong Dal Khichdi'],
+    ['lemon poha (avalakki) with roasted chana', 'c:Lemon Poha, p:Roasted Bengal Gram, p:Plain Curd, o:Sliced Cucumber', 'Lemon Poha with roasted bengal gram', 'Lemon Poha'],
+    ['idli', 'c:Steamed Idli, p:Mixed Vegetable Sambar, p:Pan Sauteed Paneer', 'Steamed Idli with mixed vegetable sambar', 'Steamed Idli'],
+    ['begun bhaja', 'p:Soya chunks tarkari, c:Atta ruti, g:Tawa begun bhaja', 'Tawa begun bhaja with atta ruti', 'Tawa begun bhaja'],
+    // a plain dal has no rest of its own, so the name says the dal and the log keeps the sabzi the turn was given to
+    ['toor dal tadka with rice, bhindi sabzi and salad', 'p:Toor Dal Tadka, c:Steamed White Rice, g:Bhindi Sabzi, p:Tawa Paneer', 'Toor Dal Tadka with steamed white rice', 'Bhindi Sabzi'],
+    [null, 'c:Steamed Rice, g:Cucumber Salad, g:Lauki Sabzi, p:Tawa Paneer', 'Lauki Sabzi with steamed rice', 'Lauki Sabzi']]) { const r = nm(b, s); ok(title, r[0] === title && r[1] === dish, r); }
+  ok('a long name keeps the dish alone, within 70 letters', (r => r[0].length <= 70)(nm(null, 'g:' + 'Ridge Gourd And Bottle Gourd Palya With Fresh Coconut, c:Steamed Hand Pounded Red Rice')));
+  ok('the dish swapped off the plate is not the dish logged', mainOfPlate({ dish: 'Begun bhaja', items: it('p:Tofu bhurji, c:Ruti') }) === 'Tofu bhurji');
+  // "Next plate" on it passes over the home dish, and a second try of a dish passed over twice is seen as one
+  const q = phone([had(3, 'lunch', ['Cabbage sabzi', 'Roti'])], 14, 'lunch'), rq = reply(q, [plate(['Cabbage sabzi', 'Paneer cubes', 'Roti'], { groups: ['greens', 'protein', 'carbs'], grain: 'Roti' })]).meals[0]; ok('through the check of a reply', !!rq && rq.title === 'Cabbage sabzi with roti' && rq.dish === 'Cabbage sabzi', rq && [rq.title, rq.dish]);
+  const ty = reply(q, [plate(['Cabbage sabzi', 'Paneer cubes', 'Roti'], { groups: ['greens', 'protein', 'carbs'], grain: 'Roti' })], 'cabbage').meals[0]; ok('a typed ask keeps the name it had', !!ty && ty.title === 'Paneer cubes with roti' && !ty.dish, ty && ty.title); }
 
 for (const k of Object.keys(per)) console.log(`${per[k][1] ? 'FAIL' : 'PASS'}  ${k}: ${per[k][0] - per[k][1]} of ${per[k][0]}`);
 console.log(`${page}: ${n - bad} of ${n} ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);

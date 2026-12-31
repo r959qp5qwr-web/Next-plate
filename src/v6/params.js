@@ -89,6 +89,7 @@ var LEARNING_PARAMS=Object.freeze({
   TIER2_FAV_EATS_28D:3,TIER2_FAV_MIN_COOLDOWN_DAYS:4,TIER2_FAV_TARGET_GAP_DAYS:4.5,
   TIER3_MIN_COOLDOWN_DAYS:11,TIER3_TARGET_GAP_DAYS:13.5,TIER3_MAX_TARGET_DAYS:16,
   LOOK_WEIGHT:.25,   /* a plate opened from "Also for ..." and never logged: a small sign of liking, never a meal eaten (owner, 31 Dec, "Only when they eat it (Recommended)"). The smallest plus figure in the spec */
+  HABIT_MIN_DAYS:2,   /* "the dishes you usually have" is said of a dish logged on this many days or more (build audit of 31 Dec, fix 4) */
   PASS1_PAUSE_DAYS:3,PASS1_DECAY_DAYS:28,
   PASS2_WINDOW_DAYS:45,PASS2_REST_MIN_DAYS:19,PASS2_REST_MAX_DAYS:21,
   PASS2_RECHECK_MAX_EXPOSURES:2,PASS2_RECHECK_MIN_SPACING_DAYS:4,PASS3_REST_DAYS:60,

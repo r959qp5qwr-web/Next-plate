@@ -52,7 +52,7 @@ const OFF = r => r.abort('internetdisconnected');
 const CODE = 'REVIEWCODE', NEW = { p: {}, k: CODE };
 // owner, 14 Nov, option survey (R2-B5 068): what every surface says when meal planning is not switched on
 const NS = "Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so.";
-const REASONED = async (p) => { await p.route('**/api/meals', async r => { const a = await r.fetch().catch(() => null); if (!a) return; const j = await a.json(); (j.meals || []).forEach(m => { m.reason = 'habit:lunch'; }); await r.fulfill({ response: a, json: j }); }); };
+const REASONED = async (p) => { await p.route('**/api/meals', async r => { const a = await r.fetch().catch(() => null); if (!a) return; const j = await a.json(); (j.meals || []).forEach(m => { m.reason = 'habit:lunch'; m.planned = ['home_usual'].concat((m.planned || []).filter(k => k !== 'home_usual')).slice(0, 4); }); j.hooks = Object.assign({}, j.hooks, { home_usual: 'dishes you have often' }); await r.fulfill({ response: a, json: j }); }); };
 const seed = (o) => Object.assign({ p: P, c: {}, ev: week.concat([bf]), k: CODE }, o || {});
 
 // owner, 14 Nov: the score reads "Close to your target: N / 100", never "Fit N / 100" (plate and Rescue)
@@ -757,9 +757,11 @@ const STATES = [
   ['plate-tune-failed', seed(), async (p, h) => { await h.plate(p); await p.waitForSelector('#alc-off', { timeout: 20000 }); await h.settle(); await h.next(p, { hasNot: ['.tbtn[disabled]'] }, 'One-tap changes that are not offered'); }, (p) => p.route('**/api/tune', J(502, '{"code":"upstream_error"}'))],
   // the one reason sentence (31 Dec, layout 6A-1): said on the plate as planned, and gone once a swap changes the plate (Critic round 68, F1)
   ['plate-reason', seed(), async (p, h) => { await h.plate(p); await p.evaluate(() => document.querySelector('#why-line').scrollIntoView({ block: 'center' })); const t = await p.evaluate(() => document.querySelector('#why-line').textContent);
-    if (!t.startsWith('Built around the dishes you usually have at lunch. Your lunch should carry about')) throw new Error('the reason sentence is not first in the card: ' + t); }, REASONED],
+    if (!t.startsWith('Built around the dishes you usually have at lunch. Your lunch should carry about')) throw new Error('the reason sentence is not first in the card: ' + t);
+    if (/dishes you have often/.test(await p.evaluate(() => document.querySelector('#plate-card').textContent))) throw new Error('the same habit is said twice on one plate'); }, REASONED],
   ['plate-reason-swapped', seed(), async (p, h) => { await h.plate(p); await p.waitForSelector('#adjust', { timeout: 20000 }); await p.click('#adjust'); await p.click('#swp-1'); await h.settle(); const t = await p.evaluate(() => document.querySelector('#why-line').textContent);
-    if (/Built around/.test(t) || !/^Your lunch should carry about/.test(t)) throw new Error('after a swap the card still gives the reason of the plate before it: ' + t); await p.evaluate(() => document.querySelector('#why-line').scrollIntoView({ block: 'center' })); }, REASONED],
+    if (/Built around/.test(t) || !/^Your lunch should carry about/.test(t)) throw new Error('after a swap the card still gives the reason of the plate before it: ' + t);
+    if (!/dishes you have often/.test(await p.evaluate(() => (document.querySelector('#planned') || {}).textContent || ''))) throw new Error('with the sentence gone the tag is back'); await p.evaluate(() => document.querySelector('#why-line').scrollIntoView({ block: 'center' })); }, REASONED],
   // the same plate at 7:30 pm and at 10 pm: the paneer swap and the paneer change are on offer, then not; the dal swap stays, and the change is named as not offered
   ['plate-swaps-late', seed(), async (p, h) => { await h.plate(p); await p.clock.fastForward('06:20:00'); await p.click('#meal-dinner'); await h.plate(p); await p.click('#adjust'); await h.settle(); const a = await swapsOnScreen(p);
     if (!a.swaps.some(t => /Paneer bhurji/.test(t)) || !a.on.includes('More protein')) throw new Error('at 7:30 pm the paneer swap and change are not on offer: ' + JSON.stringify(a));

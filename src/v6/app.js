@@ -256,11 +256,11 @@ function composedWhy(n,base,o){o=o||{};var meal=o.meal||C.meal;
 function hookProf(meal){return {health:has("diabetes")?"diabetes":"none",medsUsual:medsUsual(guardOut(),meal)};}   /* "Block them": under the hold no lighter or late line (the usual size is set; the condition stays the saved one, so no diabetes wording is added) */
 /* the "Planned around" lines leave out the hooks the reason line leaves out, by the engine's one rule (final audit c1) */
 function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(function(id){return typeof hookSaid!=="function"||hookSaid(id,pp);}).map(function(id){return tags&&tags[id];}).filter(Boolean);}
+/* the reason sentence is about the plate as planned: with a swap or a one-tap change on, or once the size of this meal has moved, it is not said */
+function whyCode(m,vw){return !medsHeld()&&m.reason&&!vw.suffix&&!Object.keys(UI.alc||{}).some(function(k){return UI.alc[k];})&&reasonFits(m.reason,{items:vw.items,minutes:vw.minutes,kcal:vw.n.kcal},PL)?m.reason:"";}
 function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var gi=vw.grain;
   var pp=hookProf(C.meal);
-  /* the reason sentence is about the plate as planned: with a swap or a one-tap change on, or once the size of this meal has moved, it is not said */
-  var why=!medsHeld()&&m.reason&&!vw.suffix&&!Object.keys(UI.alc||{}).some(function(k){return UI.alc[k];})&&reasonFits(m.reason,{items:vw.items,minutes:vw.minutes,kcal:vw.n.kcal},PL)?m.reason:"";
-  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},why,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
+  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},whyCode(m,vw),medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
 function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";if(v.cutMiss)return "That food is already changed on this plate.";
   var gone=!!g&&!v.items.some(function(it){return sameName(it.food,g)||it.tag==="swapped"&&m.swaps.base.some(function(s){return s.food===it.food;});});
   return composedWhy(v.n,m,{meal:meal,grainGone:gone,plate:true});}
@@ -898,7 +898,8 @@ function heroCard(m,v,r){
   if(tastes.length){var ts=el("p","taste");ts.setAttribute("aria-label","Tastes "+tastes.join(", "));tastes.forEach(function(w){ts.appendChild(el("span",null,w));});txt.appendChild(ts);}
   txt.appendChild(el("h2",m.title.length>34?"long":null,m.title));if(v.suffix)txt.appendChild(el("p","suffix",v.suffix));
   txt.appendChild(el("p","sub",engineSub(v.items)));
-  var tags=hooksSaid(m.planned||[],r.meal||C.meal,r.hooks);
+  /* the habit is said once: with the sentence "Built around the dishes you usually have" below, the tag for it is left out (build audit of 31 Dec, fix 4) */
+  var tags=hooksSaid((m.planned||[]).filter(function(id){return id!=="home_usual"||whyCode(m,v).indexOf("habit:")!==0;}),r.meal||C.meal,r.hooks);
   if(tags.length){var pa=el("p","planned");pa.id="planned";pa.appendChild(document.createTextNode("Planned around: "));tags.forEach(function(t,i){if(i)pa.appendChild(document.createTextNode("\u00A0· "));pa.appendChild(el("span",null,t));});txt.appendChild(pa);}
   main.appendChild(txt);
   var rd=el("div","read4 six");
@@ -952,7 +953,7 @@ function heroCard(m,v,r){
   nx.addEventListener("click",act(null,function(){if(total>1){logEv("next",{title:m.title,action:"passed_next",main:mainOfPlate(m),plateIndex:UI.sel});UI.sel=(UI.sel+1)%total;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();}else makePlates("");}));
   var tr=btn("btn","Change the mix","lab","try");tr.addEventListener("click",function(){show("build");});
   var hv=btn("btn primary","I'll have this","check","have");
-  hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[],action:r.ask?"typed_log":UI.sel>0||altTaken()?"picked_alt":"kept_p1",main:mainOfPlate({title:v.title,items:v.items}),plateIndex:UI.sel,foods:v.items.slice(0,6).map(function(it){return String(it.food).slice(0,40);})});unAsk();render();$("scroll").scrollTop=0;toast(countedLine(C.meal));}));
+  hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[],action:r.ask?"typed_log":UI.sel>0||altTaken()?"picked_alt":"kept_p1",main:mainOfPlate({title:v.title,items:v.items,dish:m.dish}),plateIndex:UI.sel,foods:v.items.slice(0,6).map(function(it){return String(it.food).slice(0,40);})});unAsk();render();$("scroll").scrollTop=0;toast(countedLine(C.meal));}));
   add(acts,hv,nx,medsHeld()?null:tr);card.appendChild(acts);   /* under the hold the Builder shows the hold card: no "Change the mix" (Critic round 44, c1) */
   card.appendChild(logRow());
   return card;

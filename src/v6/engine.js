@@ -1733,7 +1733,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(ln?learnGuard(checkReply6(d,p,hooks,pl,c.meal,o,us),ln,off):dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(ln?learnGuard(namedByDish(checkReply6(d,p,hooks,pl,c.meal,o,us),ln),ln,off):dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);
       r.meals.forEach(function(m){m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){
     var pr=buildRescuePrompt(p,c);if(pl&&file.today.kcal>0)pr=pr.replace("\nHARD RULES","- Logged so far today: "+pl.eaten.kcal+" kcal, "+pl.eaten.protein+" g protein. Left for the day: about "+pl.left.kcal+" kcal, "+pl.left.protein+" g protein.\n\nHARD RULES");

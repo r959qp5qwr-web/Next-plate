@@ -36,7 +36,16 @@ var dishTier=learnMemo(function(t){if(T3PANEER.test(t))return 3;var w=dishWords(
 /* the dish a plate or a regional line is about: its first dish that is not a plain base, else its first */
 var mainOf=learnMemo(function(t){var hd=String(t).split(/\s+with\s+/i)[0],ps=[hd].concat(parts1(String(t).slice(hd.length).replace(/^\s*with\s+/i,"")));
   for(var i=0;i<ps.length;i++)if(ps[i]&&dishTier(ps[i])>1&&!isSeason(ps[i])&&!NOTMAIN.test(ps[i].trim()))return ps[i].trim();return hd.trim();});
-function mainOfPlate(m){var l=(m&&m.items||[]).filter(function(i){return !isSeason(i.food)&&dishTier(i.food)>1&&!isGrain(i.food);}),x=l.filter(function(i){return i.group==="protein";})[0]||l.filter(function(i){return i.group==="greens";})[0]||l[0];return x?x.food:mainOf(m&&m.title||"");}
+function mainOfPlate(m){if(m&&m.dish&&(m.items||[]).some(function(i){return i.food===m.dish;}))return m.dish;var l=(m&&m.items||[]).filter(function(i){return !isSeason(i.food)&&dishTier(i.food)>1&&!isGrain(i.food);}),x=l.filter(function(i){return i.group==="protein";})[0]||l.filter(function(i){return i.group==="greens";})[0]||l[0];return x?x.food:mainOf(m&&m.title||"");}
+/* The home dish a plate is built on (owner, 31 Dec, "Yes, home dish first (Recommended)"): the plate's name starts with it, and it is the dish the log keeps, not the paneer, egg or curd beside it.
+   It is the dish the app chose for the plate; when none of the three briefs is on it, the first dish the reply lists that is not plain rice, a bread or a salad. A typed ask has no brief and keeps the name it had */
+function nameByDish(m,L){var it=m.items.filter(function(i){return !isSeason(i.food);}),on=function(n){return it.filter(function(i){return isDish(i.food,n);})[0]||null;},B=L.plateBriefs,b="",t=null;
+  ["plate1Anchor","plate2Anchor","plate3Anchor"].forEach(function(k){var x=B[k]?on(String(B[k]).split(/\s+with\s+/i)[0]):null;if(!t&&x){t=x;b=B[k];}});
+  var d=b&&on(mainOf(b));
+  if(!t)t=it.filter(function(i){var c=carrierOf(i.food);return !(c&&!/idli|dosa|puttu|appam/.test(c))&&!/\bsalad\b/i.test(i.food)&&!NOTMAIN.test(i.food);})[0]||null;
+  if(!t)return m;if(!d&&dishTier(t.food)>1)d=t;if(d)m.dish=d.food;
+  var o=m.items.filter(function(i){return i!==t;}),g=function(k){return o.filter(function(i){return i.group===k;})[0];},w=(t.group==="carbs"?g("protein"):g("carbs")||g("other"))||o[0],s=t.food+(w?" with "+w.food.toLowerCase():"");
+  m.title=s.length>70?t.food.slice(0,70):s;return m;}
 /* the grain a plate stands on, by one short name each */
 var carrierOf=learnMemo(function(t){var l=t.toLowerCase(),w=dishWords(t);if(dishTier(t)!==1)return "";
   if(w.indexOf("rice")>=0)return /\bbrown\b/.test(l)?"brown rice":/\bred\b/.test(l)?"red rice":"steamed rice";if(w.indexOf("mudde")>=0)return "ragi mudde";if(w.indexOf("millet")>=0)return "steamed millet";
@@ -53,7 +62,10 @@ var subFamily=learnMemo(function(t){var a=animalOf(t);if(a==="egg")return "egg_h
   var f=mainFamily(t);if(/^(?:chilla|idli or dosa|poha or upma|paratha|dhokla|oats|dalia|makhana|peanuts|guava|muri|soya|tofu|biryani|pulao|curd rice)$/.test(f))return f;
   return dishTier(t)===1?"base":"dry_veg_sabzi";});
 /* a good source of protein by what it is made of; no gram figure is stored for a home dish, so none is claimed */
-var HIGHPRO=/\b(?:paneer|chhanar?|eggs?|chicken|fish|prawns?|mutton|meat|soya|tofu|macher|meen)\b/i;
+var HIGHPRO=/\b(?:paneer|chhanar?|eggs?|chicken|fish|prawns?|mutton|meat|soya|tofu|macher|meen)\b/i,
+  /* and the vegetarian home foods (build audit of 31 Dec, fix 2): sprouts, usal, sundal, the whole pulses, the thick dals under their regional names, besan and moong chilla, curd */
+  VEGPRO=/\b(?:sprouts?|sprouted|matki|usal|sundal|chana|ghugni|chole|chh?ola?y|rajma|lobia|cowpeas?|alasande|chawli|varan|dalma|(?:besan|moong) chilla|curd|dahi)\b|\b(?:toor|moong|masoor|urad|panchmel|palak|cholar) dal\b(?! (?:khichdi|khichuri))|\bmasoor amti\b/i;
+function highPro(t){return HIGHPRO.test(t)||VEGPRO.test(t);}
 /* late dinner (spec 5.1), weekday breakfast (5.2) and the snack after a late lunch (5.3), by the spec's own lists */
 var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|lau|bottle gourd|ridge gourd|tori|turai|heerekai|gourd|pumpkin|ash gourd|palak|greens)\b/i,
   LATEHEAVY=/\b(?:fry|fried|bhaja|pakoda|pakora|samosa|bonda|cream|creamy|malai|korma|kurma|butter masala)\b/i,
@@ -118,7 +130,8 @@ function learnState(h,today,L){
   var ps=[],from=null,ex=[],rest=L.PASS2_REST_MIN_DAYS+simpleHash(h.key)%(L.PASS2_REST_MAX_DAYS-L.PASS2_REST_MIN_DAYS+1),gap=function(a,b){return dayAge(a,b);};
   var two=function(){var n=ps.length;return n>1&&gap(ps[n-2],ps[n-1])<=L.PASS2_WINDOW_DAYS?ps[n-1]:null;};
   h.log.forEach(function(e){
-    if(e.k==="eat"||e.k==="look"){ps=[];from=null;ex=[];return;}   /* opened by choice: the pass-overs before it are cleared (spec 4.4), logged or not */
+    if(e.k==="eat"){ps=[];from=null;ex=[];return;}   /* only a dish that was logged clears the pass-overs before it (build audit of 31 Dec, fix 1) */
+    if(e.k==="look")return;
     if(e.k==="try"){if(ex.indexOf(e.d)<0)ex.push(e.d);return;}
     if(ps[ps.length-1]===e.d||from===e.d)return;
     if(two()!=null){ps=[];ex=[];from=e.d;return;}
@@ -152,7 +165,8 @@ function slotCarrierOf(R,meal,p){var W={},N={},all=0,logged=0;Object.keys(R.slot
   if(logged>=3&&l.length&&W[l[0]]/all>=.55){o.primary=l[0];o.confidenceDays=N[l[0]];if(l[1]&&W[l[1]]/all>=.25)o.secondary=l[1];}return o;}
 /* a weekday this home keeps vegetarian (spec 5.4): only for someone who eats egg, fish or meat on other days. Today counts only against it */
 function vegWeekday(R,p,L){if(p.diet!=="nonveg"&&p.diet!=="egg")return false;var other=0,days={},tot=0,non=0,brk=false;
-  Object.keys(R.slots).forEach(function(s){var x=R.slots[s];if(x.age>L.VEG_WEEKDAY_LOOKBACK_DAYS)return;var pick=null;x.evs.forEach(function(e){if(e.type==="chosen")pick=e;});var e=x.ate&&isMealEv(x.ate)?x.ate:x.ate?null:pick,an=false;
+  Object.keys(R.slots).forEach(function(s){var x=R.slots[s];if(x.age>L.VEG_WEEKDAY_LOOKBACK_DAYS)return;var e=x.ate&&isMealEv(x.ate)?x.ate:null,an=false;   /* what was logged, never a plate only opened (build audit of 31 Dec, fix 1) */
+    
     if(e)an=(e.containsAnimal||"none")!=="none"||(Array.isArray(e.foods)?e.foods:[]).concat([e.title||""]).some(function(f){return animalOf(f)!=="none";});
     if(x.wd!==R.wd){if(an)other++;return;}if(x.age===0){if(an)brk=true;return;}
     var act=!!e||x.evs.some(function(q){return q.type==="next"&&animalOf(q.title||"")!=="none";});if(!act)return;days[x.d]=days[x.d]||0;if(e){tot++;if(an){non++;days[x.d]=1;}}});
@@ -170,14 +184,14 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   var held=function(t){var mn=mainOf(t),ps=parts1(t);return rests.some(function(h){return h.tier===1?learnKey(mn)===h.key:ps.concat([mn]).some(function(x){return isDish(x,h.name);});})||cool.some(function(h){return h.tier===3?ps.some(function(x){return isDish(x,h.name);}):isDish(mn,h.name);});};
   var barred=function(t){return held(t)||F.lateDinnerTonight&&lateHeavy(t)||F.learnedVegWeekday&&animalOf(t)!=="none";};
   /* passed over earlier today: not put straight back while there is another dish */
-  var now0=hist.filter(function(h){return h.log.some(function(e){return e.k==="pass"&&e.age===0;})&&!h.log.some(function(e){return (e.k==="eat"||e.k==="look")&&e.age===0;});});
+  var now0=hist.filter(function(h){return h.log.some(function(e){return e.k==="pass"&&e.age===0;})&&!h.log.some(function(e){return e.k==="eat"&&e.age===0;});});
   /* the region's list for this meal; for lunch and dinner the other one's list stands in when this one has nothing left to give */
   function listed(cx){return homeDishes(cx,p).map(function(t,i){var m=learnName(mainOf(t))||mainOf(t),k=learnKey(m),h=R.H[g+":"+k];return {text:t,main:m,key:k,h:h,idx:i,learned:false,tier:h?Math.max(h.tier,dishTier(t)):dishTier(m)===1?1:Math.max(dishTier(m),T3PANEER.test(t)||T3WORDS.test(t)?3:0)};});}
   var reg=listed(c),more=g==="m"?listed(Object.assign({},c,{meal:meal==="lunch"?"dinner":"lunch"})):[];
   var own=hist.filter(function(h){return h.home&&!NOTUSUAL.test(h.name)&&!NOTMAIN.test(h.name)&&!(meal!=="snack"&&BITE.test(h.name))&&!crosses(h.name,p)&&(h.tier>1||meal==="breakfast"&&/idli|dosa|puttu|appam/.test(h.key)||meal==="snack"&&/curd|buttermilk/.test(h.key));}).map(function(h,i){return {text:h.name,main:h.name,key:h.key,h:h,idx:i,learned:true,tier:h.tier};});
   var low=null,sp=file.slotProtein||{};SLOTS.forEach(function(m){if(sp[m]!=null&&(low==null||sp[m]<sp[low]))low=m;});var lag=low===meal&&Object.keys(sp).length>=2;
   var yest=null;R.shown.forEach(function(x){if(x.age===1&&x.meal===meal)yest=x;});if(yest&&R.slots[yest.d+":"+meal].ate)yest=null;var yMain=yest?(yest.e.mains||[])[0]||mainOf((yest.e.titles||[])[0]||""):"";
-  function score(x){var h=x.h,a=h?h.like:.5,r=h?h.ready:.70,s=a*r;if(lag&&HIGHPRO.test(x.text))s+=.20;if(h&&learnDays(h,42,function(e){return e.wd===R.wd;})>=2)s+=.15;if(yMain&&isDish(x.main,yMain))s-=.25;if(F.habitualLateDinner&&meal==="snack"&&FULLSNACK.test(x.text))s+=.20;return s;}
+  function score(x){var h=x.h,a=h?h.like:.5,r=h?h.ready:.70,s=a*r;if(lag&&highPro(x.text))s+=.20;if(h&&learnDays(h,42,function(e){return e.wd===R.wd;})>=2)s+=.15;if(yMain&&isDish(x.main,yMain))s-=.25;if(F.habitualLateDinner&&meal==="snack"&&FULLSNACK.test(x.text))s+=.20;return s;}
   function slotN(x){return x.h?learnDays(x.h,90,function(e){return e.meal===meal;}):0;}
   function best(l){var n=l.length;return l.map(function(x,i){return {x:x,s:score(x),n:slotN(x),d:x.h&&x.h.gap.since!==Infinity?x.h.gap.since:0,r:(doy+i)%n};}).sort(function(a,b){return Math.abs(b.s-a.s)>1e-9?b.s-a.s:b.n-a.n||b.d-a.d||b.r-a.r;}).map(function(y){return y.x;})[0]||null;}
   function pref(l,fn){var k=l.filter(fn);return k.length?k:l;}
@@ -198,7 +212,7 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   var fresh=[],third=function(l,days){return l.filter(function(x){return open2(x)&&!soaked(x.text)&&!(x.h&&x.h.gap.since<days)&&!(P1&&x.key===P1.key)&&!(P2&&x.key===P2.key);});};
   [[reg,14],[more,14],[reg,0],[more,0]].forEach(function(q){if(!fresh.length)fresh=third(q[0],q[1]);});
   fresh=pref(fresh,function(x){var s=subFamily(x.main);return !(P1&&s===subFamily(P1.main))&&!(P2&&s===subFamily(P2.main));});fresh=pref(fresh,function(x){return !now0.some(function(h){return isDish(x.main,h.name);});});
-  if(lag)fresh=pref(fresh,function(x){return HIGHPRO.test(x.text);});var P3=fresh.length?fresh[(doy+simpleHash(salt||"")%97)%fresh.length]:null;
+  if(lag)fresh=pref(fresh,function(x){return highPro(x.text);});var P3=fresh.length?fresh[(doy+simpleHash(salt||"")%97)%fresh.length]:null;
   var car=slotCarrierOf(R,meal,p);if(car.primary&&rests.some(function(h){return h.tier===1&&learnKey(car.primary)===h.key;}))car={primary:car.secondary,secondary:null,confidenceDays:0};
   function say(x,withCar){return !x?null:x.learned?x.text:withCar&&car.primary&&dishTier(x.main)>1&&learnName(x.main)?learnName(x.main):x.text;}
   function names(l){var o=[];l.forEach(function(n){n=learnName(n);if(n&&!supp(n)&&o.indexOf(n)<0)o.push(n);});return o.slice(0,BLOCKMAX);}
@@ -207,7 +221,7 @@ function learnFor(events,nowMs,p,c,file,salt,par){
     hardBlockedMains:names(rests.concat(cool).map(function(h){return h.name;}).concat(known.filter(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)||F.learnedVegWeekday&&animalOf(x.text)!=="none";}).map(function(x){return x.main;}))),
     firstTwoBlocked:names(known.filter(function(x){return !firstTwo(x);}).map(function(x){return x.main;})),
     laterMains:names(hist.filter(function(h){return h.state==="after60"||h.state==="pass1"&&h.passAge<L.PASS1_PAUSE_DAYS;}).map(function(h){return h.name;})),
-    activeTimeFlags:F,lunchPast:meal==="snack"&&file.lateLunch==="late",learned:!!P1&&!cold,recheck:!!again,heldBack:F.fastWeekdayBreakfast&&hist.some(function(h){return h.home&&h.ready>0&&slowBreakfast(h.name,true);})};}
+    activeTimeFlags:F,lunchPast:meal==="snack"&&file.lateLunch==="late",learned:!!P1&&!cold,often:!!P1&&!cold&&learnDays(P1.h,L.HISTORY_WINDOW_DAYS)>=L.HABIT_MIN_DAYS,recheck:!!again,heldBack:F.fastWeekdayBreakfast&&hist.some(function(h){return h.home&&h.ready>0&&slowBreakfast(h.name,true);})};}
 function likeBefore(h,meal){return learnLiked({log:h.log.filter(function(e){return e.k!=="pass";})},meal);}
 /* dishes at rest, in the older short list the request has always carried */
 function restingDishes(events,nowMs,par){var R=learnLog(events,nowMs,par),l=Object.keys(R.H).map(function(k){return R.H[k];}).filter(function(h){return h.state==="rest21"||h.state==="rest60";});
@@ -223,7 +237,7 @@ function readLearn(x){if(x==null)return {v:null};if(typeof x!=="object"||Array.i
   var b=sub(x.plateBriefs);o.plateBriefs={};["plate1Anchor","plate2Anchor","plate3Anchor"].forEach(function(k){var v=b[k];o.plateBriefs[k]=typeof v==="string"&&REGIONAL.hasOwnProperty(v)?v:name(v)||null;});
   ["hardBlockedMains","firstTwoBlocked","laterMains"].forEach(function(k){o[k]=list(x[k]);});
   var f=sub(x.activeTimeFlags);o.activeTimeFlags={};["lateDinnerTonight","habitualLateDinner","fastWeekdayBreakfast","lateLunchLightSnack","learnedVegWeekday"].forEach(function(k){o.activeTimeFlags[k]=bool(f[k]);});
-  o.lunchPast=bool(x.lunchPast);o.learned=bool(x.learned);o.recheck=bool(x.recheck);o.heldBack=bool(x.heldBack);return bad?null:{v:o};}
+  o.lunchPast=bool(x.lunchPast);o.learned=bool(x.learned);o.often=bool(x.often);o.recheck=bool(x.recheck);o.heldBack=bool(x.heldBack);return bad?null:{v:o};}
 /* the summary for this meal; none when the client typed an ask, or an older page sent none */
 function learnAt(file,c){var l=file&&file.learn;return l&&c&&!c.text&&l.meal===c.meal?l:null;}
 /* a brief that breaks a food rule is not given; the phone filters too, but the profile the server reads decides */
@@ -257,6 +271,7 @@ function plateBreaks(m,L,off){var F=L.activeTimeFlags,mn=mainOfPlate(m),it=m.ite
 function swapBreaks(m,at,food,L,off){if(!L||!food)return false;var F=L.activeTimeFlags;if(F.lateDinnerTonight&&lateHeavy(food)||F.learnedVegWeekday&&animalOf(food)!=="none")return true;
   var it=m.items.map(function(i,n){return n===at?{food:food,group:i.group}:i;}),main=mainOfPlate({title:"",items:at<0?it.concat([{food:food,group:"other"}]):it})===food;
   return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?main&&learnKey(food)===learnKey(n):t===3||isOff(n,off||[])?isDish(food,n):main&&isDish(food,n);});}
+function namedByDish(out,L){out.meals.forEach(function(m){nameByDish(m,L);});return out;}
 function learnGuard(out,L,off){if(!L||out.status!=="ok"||!out.meals.length)return out;var F=L.activeTimeFlags,b2=L.recheck?L.plateBriefs.plate2Anchor:"",l=out.meals.filter(function(m){return !plateBreaks(m,L,off||[]);});
   if(!l.length){out.meals=[];out.status="empty";out.held=true;return out;}   /* held: dropped for today's gaps and time rules, so the page does not blame the food rules */
   var has=function(m,n){return m.items.some(function(i){return isDish(i.food,n);});},second=b2?l.filter(function(m){return has(m,b2);}).slice(0,1):[],rest=l.filter(function(m){return second.indexOf(m)<0;});
@@ -301,5 +316,5 @@ function selectReason(m,L,file,pl,p,meal,par){
   if(F.lateLunchLightSnack&&!m.items.some(function(i){return HEAVYSNACK.test(i.food);}))return !care&&L.lunchPast&&fit("snack_late")?"snack_late":"snack_easy";
   if(F.learnedVegWeekday&&fit("veg"))return "veg:"+L.weekday;
   if(F.fastWeekdayBreakfast&&L.heldBack&&fit("quick"))return "quick";
-  var k=L.slotCarrier,a=L.plateBriefs.plate1Anchor;if(meal!=="snack"&&L.learned&&a&&k.primary&&k.confidenceDays>=3&&m.items.some(function(i){return isDish(i.food,a);})&&m.items.some(function(i){return carrierOf(i.food)===k.primary;}))return "habit:"+meal;
+  var k=L.slotCarrier,a=L.plateBriefs.plate1Anchor;if(meal!=="snack"&&L.learned&&L.often&&a&&k.primary&&k.confidenceDays>=3&&m.items.some(function(i){return isDish(i.food,a);})&&m.items.some(function(i){return carrierOf(i.food)===k.primary;}))return "habit:"+meal;
   return "";}
