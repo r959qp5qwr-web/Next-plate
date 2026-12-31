@@ -62,9 +62,9 @@ PARAM.clinic={
 };
 /* The "I agree" step (F32, F33). DRAFT WORDS, on in the release candidate at the owner's request (26 Dec, "using a clear placeholder or existing studio contact hook that I can confirm in 1 minute").
    The owner confirms the words and the contact line; a lawyer reads them. To name the studio, change "contact" only. v goes up when the words change, and everyone is asked again. Off while any of these is empty. */
-PARAM.consent={v:1,words:[
+PARAM.consent={v:2,words:[
   "For adults only. Next Plate plans everyday meals. It is not medical advice, and it does not replace your doctor.",
-  "To plan a plate, your set-up answers (health answers too), your meals and the dishes shown to you in the last 7 days, and what you type go through our server to Google Gemini. Both may be outside India. Google keeps them for up to 55 days to check for misuse.",
+  "To plan a plate, your set-up answers (health answers too), a summary of your meals and the dishes shown to you in the last 90 days, and what you type go through our server to Google Gemini. Both may be outside India. Google keeps them for up to 55 days to check for misuse.",
   "We keep no copy of your answers. They stay on this phone. To stop and clear them, open My food and tap Remove my data."],
   contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree",
   short:"For adults. Your answers, health too, go to Google\u2019s AI to plan your plate. This is not medical advice."};   /* the line beside the set-up button; a summary, so it changes with the words above */
@@ -80,6 +80,22 @@ function carbRange(p,meal){var c=PARAM.clinic.carbs;return figSet(c.min)&&figSet
 function carbsOut(n,p,meal){var c=carbRange(p,meal);return !!c&&(n.carbs<c.min||n.carbs>c.max);}
 function skipLine(file,p){var s=PARAM.clinic.skips;return filled(s.line)&&figSet(s.after)&&medsUsual(p,"lunch")&&file.today.meals.filter(function(m){return m.kind==="skipped";}).length>=s.after?s.line:"";}
 function consentOn(){var c=PARAM.consent;return figSet(c.v)&&c.words.length>0&&c.words.every(filled)&&filled(c.contact)&&filled(c.agree)&&filled(c.short);}
+/* What the app learns from the food log and when a dish comes back (Gemini's build spec of 31 Dec 2026, Section 3.1, approved by the owner that day; used by src/v6/learn.js).
+   The three percentages stay empty until a dietitian signs a figure: while null, no meal is cut by them. */
+var LEARNING_PARAMS=Object.freeze({
+  HISTORY_WINDOW_DAYS:90,
+  TIER1_COOLDOWN_DAYS:0,
+  TIER2_MIN_COOLDOWN_DAYS:6,TIER2_TARGET_GAP_DAYS:8,TIER2_MAX_TARGET_DAYS:10,
+  TIER2_FAV_EATS_28D:3,TIER2_FAV_MIN_COOLDOWN_DAYS:4,TIER2_FAV_TARGET_GAP_DAYS:4.5,
+  TIER3_MIN_COOLDOWN_DAYS:11,TIER3_TARGET_GAP_DAYS:13.5,TIER3_MAX_TARGET_DAYS:16,
+  PASS1_PAUSE_DAYS:3,PASS1_DECAY_DAYS:28,
+  PASS2_WINDOW_DAYS:45,PASS2_REST_MIN_DAYS:19,PASS2_REST_MAX_DAYS:21,
+  PASS2_RECHECK_MAX_EXPOSURES:2,PASS2_RECHECK_MIN_SPACING_DAYS:4,PASS3_REST_DAYS:60,
+  LATE_DINNER_START_MIN:21*60+30,LATE_DINNER_END_MIN:4*60,
+  WEEKDAY_FAST_BF_END_MIN:9*60+30,WEEKDAY_FAST_BF_MAX_PREP_MIN:15,
+  LATE_LUNCH_START_MIN:14*60+45,LATE_LUNCH_SNACK_GAP_HOURS:3.0,
+  VEG_WEEKDAY_LOOKBACK_DAYS:42,VEG_WEEKDAY_MIN_WEEKS:3,VEG_WEEKDAY_MIN_OTHER_NONVEG:3,
+  LATE_DINNER_KCAL_TRIM_PCT:null,LATE_DINNER_NEXTDAY_SHIFT_PCT:null,LATE_LUNCH_SNACK_TRIM_PCT:null});
 PARAM.lateDinnerHour=PARAM.bedtimeHour-PARAM.dinnerGapHours;
 OPT.meds=[["no","No"],["yes","Yes"],["unsure","Not sure"]];
 

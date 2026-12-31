@@ -295,7 +295,7 @@ for (const h of ['kidney', 'preg']) for (const [bl, pv, extra] of [['a whole bod
 // queued timers and click handlers kept on its nodes. A reload is a second page on the same localStorage. Round 7 (safety audit of 41e8ac0, B1, m1, m2): the hold is a fact
 // stored outside the day's store; while it is stored, plates and Rescue send nothing unless the set-up says insulin, sugar tablets or not sure, or the client typed the ask or
 // dish (and it passed the net).
-{ const PFNS = ['has', 'healthOf', 'bodyStored', 'appKept', 'profileOut', 'save', 'appetite', 'refresh', 'clockMeal', 'rules', 'answers', 'bodyLive', 'bodyNeed', 'bodyHold', 'api', 'urgStore', 'slotOf', 'curKey',
+{ const PFNS = ['has', 'healthOf', 'bodyStored', 'appKept', 'profileOut', 'save', 'appetite', 'suggestNow', 'lateNow', 'learnNow', 'dayNo', 'refresh', 'clockMeal', 'rules', 'answers', 'bodyLive', 'bodyNeed', 'bodyHold', 'api', 'urgStore', 'slotOf', 'curKey',
     'medsFact', 'medsSetupOK', 'medsHeld', 'medsHoldOn', 'medsHoldOff', 'medsNamed', 'medsCard', 'medsNote', 'medsBtn', 'logRow', 'makePlates', 'rescue', 'renderPlate', 'renderBuild', 'renderRescue0', 'renderRescue',
     'askBlock', 'lockLine', 'errText', 'RETRY', 'curRes', 'lastForMeal', 'closeSheet', 'unAsk', 'onMeds',
     'composer', 'referCard', 'referCardR', 'referHead', 'medsOneAsk', 'boxAsk', 'boxDish', 'draftKeep', 'lowStepOf', 'storeOut', 'medsReferProfile',   // round 8 (safety audit of 3ee7b41)

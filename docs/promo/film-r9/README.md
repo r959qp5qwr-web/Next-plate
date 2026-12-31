@@ -1,5 +1,7 @@
 # Next Plate promo film, version 9 (30 December 2026)
 
+**Not the film that goes out.** On 30 December the owner turned down the new middle part. The original 31.5 s film (`demo/reel/film4`) is the final one, unchanged. This folder is a record.
+
 45.5 seconds, 1080 x 1920, 60 frames a second. The approved 31.5 s film (`demo/reel/film4`), word for word, with one new part. In place of version 8, whose new part the owner turned down: the app does not plan around time, and a skipped dish "is not bringing out what is special about this one".
 
 | Time | On screen | Spoken |

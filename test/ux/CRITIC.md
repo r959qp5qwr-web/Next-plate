@@ -1,26 +1,38 @@
 VERDICT: PASS
-BUILD: 047c9a06bc46bfe8ed83d25cfeb30717918fb6bcc3e70a70be6472b514192c49
+BUILD: 3661c1b813135a0c02e8b804200eba5d8a3c95a836a2d2d84fe7481227da1f1c
 
-Critic round 67 on HEAD edda0f4 (branch claude/quirky-cerf-36q4gr). Short re-check of promo film r9 after round 66's c1 was fixed: PASS. The sound is measured, not heard.
-Files judged (MD5): PROMO_np_r9.mp4 a3672d64cd7ba857efc1c63231bfb8f6; PROMO_np_r9_small.mp4 8f40cb66110d2631c436f83568621d3d. The BUILD line is the same as in round 66 although film.js changed, so it does not fingerprint this film; these two sums do.
+Critic round 69: re-check of round 68 on the changed, uncommitted tree against HEAD 2bfabd3 (learning engine). F1 to F5 and c1 are fixed. Renders are the built page with replies written by hand; no live AI request.
+
+## Correction to round 68
+Part of F3 was my mistake. I called 680 kcal the usual lunch; that was the day's target in another case. The usual lunch for that person is 630, so "A fuller plate" on a 653 kcal plate was true, and it is still shown. The "Smaller portion" half of F3 was right and is fixed.
 
 ## Must fix
 None.
 
-## Tell the owner when the film is handed over (from round 66, unchanged)
-o1. The lunch, paneer bhurji with roti, is a dish the made-up person also ate four days earlier. The film shows three of the week's six meals and that one is not among them. The film never says the dish is new, and the three shown are the last three, the ones the app was sent as recent; but a viewer may assume it is new that week, and only the README says otherwise.
-o2. The approved picture said "a few of the week's dinners"; Rajma with rice was a lunch. "What you ate this week" on screen is true.
+## Fixed, checked in the source and on screen
+- F1: after a swap, the vegetarian day, late dinner and lunch habit cards drop the reason and keep the figures. The code does the same for one-tap changes (read, not tapped). After moving the appetite dial and opening "Show my last plates", the two sentences I tried were still true of the plate.
+- F2: a 15-minute breakfast gives no "under 15 minutes"; a 12-minute one does.
+- F3: a 653 kcal plate after a heavy breakfast no longer says "Smaller portion"; a 363 kcal one does. The 2:45 pm snack sentence follows the same rule (called directly, not on screen).
+- F4: egg bhurji with palak, fish curry with pumpkin, and curd rice with lauki raita no longer get the "softer dal" sentence; moong dal with lauki sabzi does (called directly).
+- F5: the review has plate-reason and plate-reason-swapped, each failing if the sentence is wrong; seen at 320, 360 dark, 360 at 130 % text and 390. Learning test 229 of 229.
+- c1: when today's rules drop every plate, the page says "None of the plates made for you fit this meal today. Try again, or change a choice below." It reads well at 320 and 390.
+
+## Checks on this tree
+- Review: exit 0, 9 runs, 203 states, 1,827 checks, no violations; drill caught every planted fault.
+- The builder's fast gate log shows 21 of 22: test/safety/intake.js failed on 10 saved results. Those were updated afterwards for the dropped sentences. I ran it again: 168 checks, 0 counter-examples. The long safety runs in the builder's log show no failure. Words pass.
+- The page was built before the review started and has not changed since.
 
 ## Cosmetic
-c1. Round 66's c1 and c2 are fixed. The cards draw into one small stack, fading, and the plate fades in over it from 26.95 s; for about 0.1 s the last card's name shows faintly through the plate. No change needed.
-c2. The last card (Rajma) is now fully up from about 25.65 s and starts to move at 26.4 s: about 0.75 s at full strength, about 1.2 s readable. Short for a slow reader, but it is the third of three examples. No change needed.
-c3. From round 66: nothing on the plate shows what the week changed (its line covers protein, iron and weight); the card gives grams by food group, not the four items or 574 kcal; the lunch page fades into the approved film's masoor dal page at about 32 s.
+c2. A client who agreed before sees the full words again with no line saying they changed. For the owner.
+c3. At 320 x 568 the "I agree" button on that card is cut by the bottom edge; it shows enough to invite a scroll.
+c4. The picture's headings are not in EB Garamond. That is the sheet, not the app.
 
-## Checked and good
-- Frames 25.0 to 29.2 s from the finished large file: cards in, together, plate up, headline, "Planned around" strip fading in from 28.6 s. No snap, no card edges behind the plate.
-- vo.wav and music.wav are identical to round 66's, so the voice is on the same rows: 18.67, 20.36, 22.09, 24.06, 27.24 s. The plate is up as "One plate" is said.
-- The finished film carries the new mix. Voice over the rest: 5.4 to 11.7 dB in the new part, 7.3 to 11.3 dB in the speech range; the other scenes measure as before.
-- Both files decode with no errors, 45.5 s; -16.0 LUFS, peak -3.2 dBFS.
-- Outside 18 to 32.3 s the picture matches r8 (compared at 360 px, 10 frames a second). Words check passes.
+## The picture for the owner
+Good to show. It now has the habit, late dinner, diabetes and quick breakfast cards, and an ordinary lunch with figures only. It shows four of the eight sentences; the words match Decision 2.3 and layout 6A-1.
 
-Not inspected: sound by ear; that the take came from voice "Mine"; the small file frame by frame (decoded and measured only); drill, review and rules and the app screens (no app file changed); the live app; a phone in the hand. Round 66's checks of figures and script against the saved answer were not repeated, as those did not change.
+## Tell the owner
+o1. "Dishes you usually have at lunch" needs the grain at 3 logged lunches, but the main dish only once in 90 days, at lunch or dinner. His spec allows this; the sentence promises more.
+o2. The small "Planned around" tags remain, so a habit plate says it twice: "Planned around: dishes you have often" and "Built around the dishes you usually have at lunch."
+o3. Swaps are not held to the new rules, so paneer can be offered after 9:30 pm and egg on a vegetarian day. The spec covers the automatic plates only.
+
+Not inspected: live AI replies and how well they follow the new briefs; most review screens by eye (the two new states and round 68's sample were opened, the rest are measured only); the snack sentence naming 2:45 pm on screen; the appetite dial's own suggestion after a late lunch or at night on screen; the builder's 80-day replay, and its claim that all 168 saved results match with the new test taken out; films this round (none changed; the check passed in round 68); a phone in the hand.

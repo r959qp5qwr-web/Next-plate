@@ -1,0 +1,144 @@
+// The six replay tests of the learning build (Gemini's spec of 31 Dec 2026, section 7): a food log is replayed through the page's own np-core, from the phone's
+// summary to the request, the check of a reply and the reason sentence. No AI call; the replies are written here.
+//   node test/learning_v6.test.js hosted/v6/index.min.html
+const fs = require('fs'), page = process.argv[2] || 'hosted/v6/index.min.html';
+(0, eval)(fs.readFileSync(page, 'utf8').match(/<script[^>]*id="np-core"[^>]*>([\s\S]*?)<\/script>/)[1]);
+let n = 0, bad = 0, T0 = '', per = {};
+const ok = (name, c, why) => { n++; per[T0] = per[T0] || [0, 0]; per[T0][0]++; if (!c) { bad++; per[T0][1]++; console.log(`FAIL ${T0}: ${name}${why === undefined ? '' : '\n       ' + (typeof why === 'string' ? why : JSON.stringify(why))}`); } };
+const J = x => JSON.parse(JSON.stringify(x));
+const at = (d, hr) => new Date(2026, 10, d, Math.floor(hr), Math.round(hr % 1 * 60)).getTime();   // day 1 is Sunday 1 Nov 2026; days past 30 run on into December
+const CLOCK = { breakfast: 8.5, lunch: 13.2, snack: 17.25, dinner: 20 };
+const ev = (d, meal, type, o, hr) => Object.assign({ t: at(d, hr == null ? CLOCK[meal] : hr), type, meal }, o);
+const had = (d, meal, foods, o, hr) => ev(d, meal, 'had', Object.assign({ title: foods.join(' with '), foods, kcal: 450, protein: 16, carbs: 60, fats: 12, fiber: 8 }, o), hr);
+const typed = (d, meal, foods, o, hr) => Object.assign(had(d, meal, foods, o, hr), { type: 'other' });
+const pass = (d, meal, title, hr) => ev(d, meal, 'next', { title }, hr);
+const shown = (d, meal, titles, o) => ev(d, meal, 'shown', Object.assign({ titles }, o), CLOCK[meal] - 0.2);
+const prof = o => Object.assign({ goal: 'hold', focus: 'none', diet: 'nonveg', health: 'none', meds: 'no', region: 'n', leave: [], sex: 'f', age: 48, cm: 158, kg: 68, act: 'low' }, o);
+const SALTS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'];
+const salt0 = (key, h) => { for (let i = 0; i < 999; i++) if (simpleHash('s' + i + ':' + key) % 4 === h) return 's' + i; };
+// the phone at a moment: its file with the summary for the meal, sent and read again by the server
+function phone(evs, d, meal, o = {}, hr, salt = 'a') {
+  const p = prof(o), t = at(d, hr == null ? CLOCK[meal] : hr), hour = hr == null ? CLOCK[meal] : hr, past = evs.filter(e => e.t <= t).sort((a, b) => a.t - b.t), f = buildFile(past, t), c = { meal, hour, dayNo: 300 + d, cuisine: 'any', prep: 'home' };
+  f.learn = learnFor(past, t, p, c, f, salt);
+  const meds = p.health === 'diabetes' && p.meds !== 'no', late = lateNowAt(meal, hour), sg = suggestAppetite(f, meal, { late, meds }), ctx = Object.assign({ lite: true, mode: 'desk', mood: 'any', cuisine: 'any', prep: 'home', oil: 'min', time: '', text: '', unwell: 'ask', appetite: sg.v }, { meal, hour, dayNo: 300 + d });
+  const ask = (text) => plan('meals', { profile: p, ctx: Object.assign({}, ctx, { text: text || '' }), file: J(f) });
+  return { p, f, L: f.learn, b: f.learn.plateBriefs, briefs: Object.values(f.learn.plateBriefs), sg, late, pl: planDay(p, f, meal, sg.v, null, late), ask, R: learnLog(past, t), salt };
+}
+const rec = (x, g, name) => x.R.H[g + ':' + learnKey(name)], ready = (x, g, name, salt) => learnReady(learnGap(rec(x, g, name), x.R, salt || x.salt, LEARNING_PARAMS));
+const blocked = (x, name) => x.L.hardBlockedMains.some(b => isDish(name, b)), inBrief = (x, name) => x.briefs.some(b => b && parts1(b).some(q => isDish(q, name)));
+// a reply plate whose figures add up
+function plate(foods, o = {}) { const g = ['protein', 'carbs', 'greens'], tags = f => /egg/i.test(f) ? ['egg'] : /chicken/i.test(f) ? ['meat'] : /paneer|curd/i.test(f) ? ['dairy'] : /roti|rice|idli|dosa|poha|upma/i.test(f) ? ['grain'] : ['plain'];
+  const k = o.kcal || 460, pr = 20, fa = 12, items = foods.map((f, i) => ({ food: f, grams: 100, group: (o.groups || g)[i] || 'other', contains: tags(f), made_with: f }));
+  return { title: foods.slice(0, 2).join(' with '), subtitle: foods.join(', '), cuisine: 'Indian', prepMinutes: o.min || 15, items, grain: { food: o.grain || foods[1], made_of: o.of || 'wheat', grams: 100 }, contains: [...new Set(items.flatMap(i => i.contains))], kcal: k, protein: pr, carbs: Math.round((k - pr * 4 - fa * 9) / 4), fats: fa, fiber: 8, why: [], swaps: { protein: [], base: [] }, alchemy: {}, planned_around: [], for_you: '', taste: [] }; }
+const reply = (x, plates, text) => { const q = x.ask(text); if (!q.check) return { status: 'none:' + JSON.stringify(q).slice(0, 80), meals: [] }; return q.check({ status: 'ok', refer_reason: 'none', meals: plates }); };
+const heads = r => r.meals.map(m => m.title);
+
+T0 = 'Test 1, paneer bhurji eaten once';
+{ // Monday 9 Nov dinner; Friday 13 Nov lunch, protein lowest at lunch
+  const evs = [had(9, 'lunch', ['Toor dal', 'Roti'], { protein: 8 }), had(9, 'dinner', ['Paneer bhurji', 'Roti'], { protein: 26 }), had(10, 'lunch', ['Bhindi sabzi', 'Roti'], { protein: 8 }), had(10, 'dinner', ['Palak dal', 'Rice'], { protein: 20 }), had(11, 'lunch', ['Cabbage sabzi', 'Roti'], { protein: 8 }), had(12, 'dinner', ['Moong dal', 'Rice'], { protein: 20 })];
+  const x = phone(evs, 13, 'lunch'), h = rec(x, 'm', 'paneer bhurji');
+  ok('it is a feature dish, 4 days ago', h.tier === 3 && learnGap(h, x.R, 'a', LEARNING_PARAMS).since === 4, h);
+  ok('protein is lowest at lunch', x.f.slotProtein.lunch < x.f.slotProtein.dinner, x.f.slotProtein);
+  for (const s of SALTS) { const y = phone(evs, 13, 'lunch', {}, null, s); ok('it is held back and in no brief', blocked(y, 'Paneer bhurji') && !inBrief(y, 'paneer bhurji') && y.briefs.every(Boolean), y.L); }
+  const r = reply(x, [plate(['Paneer bhurji', 'Roti', 'Salad']), plate(['Masoor dal', 'Rice', 'Beans sabzi']), plate(['Egg curry', 'Rice', 'Salad'])]);
+  ok('a reply that brings it back loses that plate', r.meals.length === 2 && !/paneer/i.test(JSON.stringify(heads(r))), heads(r).concat(r.status));
+  ok('the request says so', /None of the plates has: [^\n]*paneer bhurji/.test(x.ask().prompt));
+  const y = phone(evs, 9 + 13, 'lunch'); ok('day 13: eligible on every phone', SALTS.every(s => ready(y, 'm', 'paneer bhurji', s) > 0) && !blocked(y, 'Paneer bhurji'));
+  ok('day 13: fully due (R 1.0) on a phone whose own gap is 11 days', ready(y, 'm', 'paneer bhurji', salt0('bhurji_paneer', 0)) >= 1, ready(y, 'm', 'paneer bhurji', salt0('bhurji_paneer', 0)));
+  ok('day 17: fully due on every phone', SALTS.every(s => ready(phone(evs, 9 + 17, 'lunch'), 'm', 'paneer bhurji', s) >= 1)); }
+
+T0 = 'Test 2, plates never opened';
+{ const evs = [shown(9, 'lunch', ['Beans palya with roti', 'Palak dal with rice', 'Bhindi sabzi with roti']), had(9, 'lunch', ['Beans palya', 'Roti'])];
+  for (const d of [10, 11]) { const x = phone(evs, d, 'lunch');
+    ok('the plate eaten rests', ready(x, 'm', 'beans palya') === 0 && blocked(x, 'Beans palya') && x.briefs.every(b => !isDish(mainOf(b), 'beans palya')), x.L);
+    for (const q of ['palak dal', 'bhindi sabzi']) { const h = rec(x, 'm', q); ok(q + ': no pass, not held back', !(h && h.log.some(e => e.k === 'pass')) && !blocked(x, q) && !(x.f.recent || []).some(t => isDish(t, q)) && learnReady({ since: Infinity }) > 0, [h, x.f.recent]); }
+    const r = reply(x, [plate(['Palak dal', 'Rice', 'Salad']), plate(['Bhindi sabzi', 'Roti', 'Curd'])]); ok('both may be served the next day', r.meals.length === 2, heads(r)); } }
+
+T0 = 'Test 3, an everyday sabzi and a favourite';
+{ const A1 = [had(1, 'lunch', ['Bhindi sabzi', 'Roti'])], B = [1, 7, 13].map(d => typed(d, 'lunch', ['Beans palya', 'Rice']));
+  for (const d of [2, 3, 4, 5, 6]) { const x = phone(A1, d, 'lunch'); ok('held back day ' + d, ready(x, 'm', 'bhindi sabzi') === 0 && blocked(x, 'Bhindi sabzi')); }
+  for (const s of SALTS) { ok('allowed from day 7', ready(phone(A1, 7, 'lunch'), 'm', 'bhindi sabzi', s) > 0); ok('due by day 10', ready(phone(A1, 10, 'lunch'), 'm', 'bhindi sabzi', s) >= 1); ok('day 18: over 1.1, never sent away for 28 days', ready(phone(A1, 18, 'lunch'), 'm', 'bhindi sabzi', s) > 1.1, ready(phone(A1, 18, 'lunch'), 'm', 'bhindi sabzi', s)); }
+  const x = phone(B, 17, 'lunch'), g = learnGap(rec(x, 'm', 'beans palya'), x.R, 'a', LEARNING_PARAMS); ok('the favourite comes back after 4 days', g.fav && g.min === 4 && ready(phone(B, 16, 'lunch'), 'm', 'beans palya') === 0, g);
+  for (const s of SALTS) ok('due on day 17 or 18', ready(phone(B, 18, 'lunch'), 'm', 'beans palya', s) >= 1 && ready(x, 'm', 'beans palya', s) > 0);
+  ok('and plate 1 is built on it', isDish(x.b.plate1Anchor, 'beans palya'), x.b); }
+
+T0 = 'Test 4, dinner at 7:35 and at 10:10 pm';
+{ const d = 26, late3 = [22, 23, 24].map(k => had(k, 'dinner', ['Palak dal', 'Rice'], {}, 22)), day = [had(d, 'breakfast', ['Idli', 'Sambar'], { kcal: 310, protein: 10 }, 8.5), had(d, 'lunch', ['Rice', 'Sambar'], { kcal: 580, protein: 16 }, 13.5), had(d, 'snack', ['Roasted chana'], { kcal: 130, protein: 6 }, 17.25)], evs = late3.concat(day);
+  for (const [name, o, k] of [['no condition', {}, 290], ['diabetes, no tablets', { health: 'diabetes' }, 290], ['diabetes, insulin or sugar tablets', { health: 'diabetes', meds: 'yes' }, 560]]) { const who = Object.assign({ goal: 'lose', diet: 'veg', region: 's', age: 54 }, o), early = phone(evs, d, 'dinner', who, 19 + 35 / 60), late = phone(evs, d, 'dinner', who, 22 + 10 / 60), care = !!o.health;
+    ok(name + ': 7:35 pm is the usual target', early.pl.target.kcal === k, early.pl.target);
+    ok(name + ': 7:35 pm says nothing about late', !/late/i.test(JSON.stringify(early.ask().hooks || [])) && !/dinners run late|past 9:30|was late/i.test(early.ask().prompt) && !early.L.activeTimeFlags.lateDinnerTonight && early.L.activeTimeFlags.habitualLateDinner);
+    ok(name + ': 10:10 pm never rises', k === 560 ? late.pl.target.kcal === 560 : late.pl.target.kcal <= 290, late.pl.target);
+    ok(name + ': 10:10 pm holds back rajma, chole and paneer', late.L.activeTimeFlags.lateDinnerTonight && late.briefs.every(b => !b || !lateHeavy(b)) && ['Rajma', 'Chole', 'Paneer bhurji', 'Cowpea curry'].every(f => reply(late, [plate([f, 'Rice', 'Salad'], { kcal: k })]).meals.length === 0), late.L);
+    const r = reply(late, [plate(['Moong dal', 'Rice', 'Ash gourd'], { kcal: k, of: 'rice' })]), m = r.meals[0] || {}, line = m.forYou || '';
+    ok(name + ': the soft plate is served, with the grain', !!m.title && /rice/i.test(m.grain && m.grain.food), r);
+    ok(name + ': the reason line', care ? line.startsWith('Easy-settling home dishes tonight, with your usual grain.') && !/\b(?:late|lighter|less|smaller|9:30)\b/i.test(line) : line.startsWith('Past 9:30 pm \u2014 softer dal and vegetables tonight.'), line);
+    const e2 = reply(early, [plate(['Moong dal', 'Rice', 'Ash gourd'], { kcal: k, of: 'rice' })]).meals[0]; ok(name + ': no late sentence at 7:35 pm', !!e2 && !/9:30|tonight/.test(e2.forYou), e2 && e2.forYou);
+    // the cut, with a test figure only: the app's own three figures are empty
+    const par = Object.assign({}, PARAM, { learning: Object.assign({}, LEARNING_PARAMS, { LATE_DINNER_KCAL_TRIM_PCT: 10 }) }), cut = planDay(late.p, late.f, 'dinner', late.sg.v, par, true);
+    ok(name + ': a test cut lowers the target, and never on tablets', k === 560 ? cut.target.kcal === 560 : cut.target.kcal < late.pl.target.kcal && cut.target.kcal >= late.pl.target.kcal * 0.89 - 10, [late.pl.target.kcal, cut.target.kcal]); }
+  ok('the three percentages are empty', ['LATE_DINNER_KCAL_TRIM_PCT', 'LATE_DINNER_NEXTDAY_SHIFT_PCT', 'LATE_LUNCH_SNACK_TRIM_PCT'].every(k => LEARNING_PARAMS[k] === null)); }
+
+T0 = 'Test 5, a dish passed over';
+{ const D = 'lauki chana dal', T = 'Lauki chana dal with roti', two = [pass(2, 'lunch', T), pass(5, 'lunch', T)], st = (evs, d) => rec(phone(evs, d, 'lunch'), 'm', D).state;
+  ok('one pass: off plate 1 for 3 days only', st(two.slice(0, 1), 4) === 'pass1' && phone(two.slice(0, 1), 4, 'lunch').L.laterMains.some(b => isDish(D, b)) && !phone(two.slice(0, 1), 6, 'lunch').L.laterMains.length);
+  for (let d = 6; d <= 23; d++) { const x = phone(two, d, 'lunch'); ok('two passes: held back on day ' + d, blocked(x, D) && !inBrief(x, D) && reply(x, [plate(['Lauki chana dal', 'Roti', 'Salad'])]).meals.length === 0, x.L); }
+  const x = phone(two, 26, 'lunch'); ok('day 26: tried again, on plate 2 and never plate 1', x.L.recheck && isDish(x.b.plate2Anchor, D) && !isDish(x.b.plate1Anchor, D) && !blocked(x, D), x.L);
+  const r = reply(x, [plate(['Lauki chana dal', 'Roti', 'Salad']), plate(['Masoor dal', 'Rice', 'Beans sabzi']), plate(['Bhindi sabzi', 'Roti', 'Curd'])]); ok('a reply with it first is reordered', r.meals.length === 3 && /lauki/i.test(r.meals[1].title), heads(r));
+  const three = two.concat([shown(26, 'lunch', ['a', T, 'c'], { recheck: D }), pass(26, 'lunch', T)]);
+  for (let d = 27; d <= 85; d++) { const y = phone(three, d, 'lunch'); ok('a third pass: held back on day ' + d, blocked(y, D) && !inBrief(y, D)); }
+  ok('allowed again on day 86', !blocked(phone(three, 86, 'lunch'), D));
+  const y = phone(three, 40, 'lunch'), t = reply(y, [plate(['Lauki chana dal', 'Roti', 'Salad'])], D); ok('typed on day 40: served at once', t.meals.length === 1 && !/None of the plates has/.test(y.ask(D).prompt), t.status);
+  ok('and eaten after typing: the slate is clean', st(three.concat([typed(40, 'lunch', ['Lauki chana dal', 'Roti'])]), 47) === 'normal'); }
+
+T0 = 'Test 6, the weekday and the clock';
+{ // Tuesday 24 Nov 8:15 am, Sunday 22 Nov 9:45 am
+  const bf = [had(12, 'breakfast', ['Methi paratha', 'Curd']), had(5, 'breakfast', ['Methi paratha', 'Curd']), had(3, 'breakfast', ['Poha', 'Curd'])], tue = phone(bf, 24, 'breakfast', {}, 8.25), sun = phone(bf, 22, 'breakfast', {}, 9.75), slow = x => x.L.firstTwoBlocked.some(b => /paratha/.test(b));
+  ok('Tuesday 8:15 am holds the slow breakfast off plates 1 and 2', tue.L.activeTimeFlags.fastWeekdayBreakfast && slow(tue) && !/paratha/.test(tue.b.plate1Anchor + tue.b.plate2Anchor), tue.L);
+  ok('Sunday 9:45 am allows it', !sun.L.activeTimeFlags.fastWeekdayBreakfast && !slow(sun) && /paratha|poha/.test(sun.b.plate1Anchor), sun.L);
+  ok('Tuesday 9:45 am is past the rush', !phone(bf, 24, 'breakfast', {}, 9.75).L.activeTimeFlags.fastWeekdayBreakfast);
+  const rq = reply(tue, [plate(['Methi paratha', 'Curd', 'Salad'], { min: 30, grain: 'Methi paratha', groups: ['carbs', 'protein', 'greens'] }), plate(['Egg bhurji', 'Roti', 'Salad'], { min: 12 }), plate(['Besan chilla', 'Roti', 'Curd'], { min: 15 })]);
+  ok('a reply with the 30-minute plate first: it goes last', rq.meals.length === 3 && rq.meals[2].minutes === 30 && rq.meals[0].minutes <= 15, heads(rq)); ok('quick breakfast sentence', rq.meals[0].forYou.startsWith('Quick weekday breakfast \u2014 under 15 minutes.'), rq.meals[0].forYou);
+  // lunch at 3:05 pm, snack at 5:15 pm
+  const live = [had(24, 'breakfast', ['Poha'], { kcal: 740 }), had(24, 'lunch', ['Toor dal', 'Rice'], { kcal: 980 }, 15 + 5 / 60)], big = { sex: 'm', cm: 178, kg: 78, act: 'mod' }, sn = phone(live, 24, 'snack', big, 17.25), sm = phone(live, 24, 'snack', { health: 'diabetes', meds: 'yes' }, 17.25), norm = planDay(sn.p, sn.f, 'snack', 5), usual = medsUsual(sm.p, 'snack');
+  ok('a late lunch sets the snack to 3', sn.sg.v === 3 && sn.L.activeTimeFlags.lateLunchLightSnack && sn.pl.target.kcal < norm.target.kcal, [sn.sg, sn.pl.target, norm.target]);
+  ok('0.94 of the size, to the nearest 10 kcal', Math.abs(sn.pl.target.kcal - norm.target.kcal * 0.94) <= 10, sn.pl.target.kcal / norm.target.kcal);
+  ok('light bites on plates 1 and 2', [sn.b.plate1Anchor, sn.b.plate2Anchor].every(b => b && !HEAVYSNACK.test(b)), sn.b);
+  ok('on insulin or sugar tablets the snack keeps its size', sm.sg.v >= 5 && sm.pl.target.kcal >= usual && sm.L.activeTimeFlags.lateLunchLightSnack, [sm.sg, sm.pl.target, usual]);
+  const s1 = selectReason({ items: [{ food: 'Roasted chana' }], minutes: 5, kcal: 110 }, sn.L, sn.f, sn.pl, sn.p, 'snack'), s2 = selectReason({ items: [{ food: 'Roasted chana' }], minutes: 5 }, sm.L, sm.f, sm.pl, Object.assign({ medsUsual: usual }, sm.p), 'snack');
+  ok('snack sentences', reasonWords(s1) === 'Lunch ran past 2:45 pm \u2014 a smaller snack before dinner.' && reasonWords(s2) === 'Easy-settling snack before dinner.', [s1, s2]);
+  const back = [had(24, 'dinner', ['Moong dal', 'Rice'], {}, 20.5), had(24, 'lunch', ['Toor dal', 'Rice'], { kcal: 520 }, 21.5)], bk = phone(back, 24, 'snack', {}, 21.75);
+  ok('a lunch filled in at 9:30 pm after dinner is no late lunch', !bk.L.activeTimeFlags.lateLunchLightSnack && !bk.f.lateLunch, bk.f.lateLunch);
+  ok('a dinner filled in next morning is no late dinner', !phone([1, 2, 3].map(k => had(k + 14, 'dinner', ['Palak dal', 'Rice'], {}, 10)), 20, 'dinner').L.activeTimeFlags.habitualLateDinner);
+  // Thursdays 5, 12, 19 Nov vegetarian, egg and chicken on other days; Thursday 26 and Friday 27
+  const veg = [5, 12, 19].map(d => had(d, 'lunch', ['Masoor dal', 'Rice'])), other = [had(3, 'dinner', ['Egg curry', 'Roti']), had(7, 'lunch', ['Chicken curry', 'Rice']), had(17, 'dinner', ['Egg bhurji', 'Roti'])], thu = phone(veg.concat(other), 26, 'lunch'), fri = phone(veg.concat(other), 27, 'lunch');
+  ok('Thursday: all three briefs vegetarian', thu.L.activeTimeFlags.learnedVegWeekday && thu.briefs.every(b => b && animalOf(b) === 'none'), thu.L);
+  const rt = reply(thu, [plate(['Egg curry', 'Rice', 'Salad'], { of: 'rice' }), plate(['Palak dal', 'Rice', 'Salad'], { of: 'rice' })]); ok('Thursday: an egg plate goes, and the line says why', rt.meals.length === 1 && rt.meals[0].forYou.startsWith('Kept vegetarian, like your usual Thursdays.'), rt.meals.map(m => m.forYou));
+  ok('Thursday: chicken typed is served', reply(thu, [plate(['Chicken curry', 'Rice', 'Salad'], { of: 'rice' })], 'chicken curry').meals.length === 1);
+  const rf = reply(fri, [plate(['Egg curry', 'Rice', 'Salad'], { of: 'rice' })]); ok('Friday: egg and chicken as usual', !fri.L.activeTimeFlags.learnedVegWeekday && rf.meals.length === 1 && !/Kept vegetarian/.test(rf.meals[0].forYou), heads(rf));
+  const all = []; for (let d = 1; d < 26; d++) all.push(had(d, 'lunch', ['Masoor dal', 'Rice'])); const vv = phone(all, 26, 'lunch', { diet: 'veg' }); ok('a vegetarian profile never sees the Thursday line', !vv.L.activeTimeFlags.learnedVegWeekday && !/usual Thursdays/.test(JSON.stringify(reply(vv, [plate(['Palak dal', 'Rice', 'Salad'], { of: 'rice' })])))); }
+
+T0 = 'The summary and the reason line';
+{ // each sentence is true of the plate on screen (Critic round 68, F2 to F4)
+  const it = (...f) => f.map(([food, group]) => ({ food, group })), pls = (t, u) => ({ target: { kcal: t }, usual: { kcal: u } }), dal = it(['Moong dal', 'protein'], ['Rice', 'carbs'], ['Lauki sabzi', 'greens']);
+  ok('"under 15 minutes" is not said at 15', reasonFits('quick', { items: dal, minutes: 14, kcal: 300 }) && !reasonFits('quick', { items: dal, minutes: 15, kcal: 300 }));
+  ok('"smaller" and "fuller" need the plate itself to be so', reasonFits('smaller:breakfast', { items: dal, kcal: 400 }, pls(380, 680)) && !reasonFits('smaller:breakfast', { items: dal, kcal: 690 }, pls(380, 680)) && reasonFits('fuller:breakfast', { items: dal, kcal: 760 }, pls(790, 680)) && !reasonFits('fuller:breakfast', { items: dal, kcal: 653 }, pls(790, 680)));
+  ok('and go when the size of the meal is moved back', !reasonFits('smaller:breakfast', { items: dal, kcal: 400 }, pls(640, 680)));
+  ok('"a smaller snack" needs a smaller snack', reasonFits('snack_late', { items: dal, kcal: 90 }, pls(120, 130)) && !reasonFits('snack_late', { items: dal, kcal: 150 }, pls(120, 130)));
+  ok('"softer dal and vegetables" needs both', reasonFits('late', { items: dal }) && [it(['Egg bhurji', 'protein'], ['Roti', 'carbs'], ['Palak sabzi', 'greens']), it(['Fish curry', 'protein'], ['Rice', 'carbs'], ['Pumpkin sabzi', 'greens']), it(['Curd rice', 'carbs'], ['Lauki raita', 'greens']), it(['Moong dal', 'protein'], ['Rice', 'carbs'])].every(x => !reasonFits('late', { items: x })));
+  ok('"kept vegetarian" goes with an egg on the plate', reasonFits('veg:4', { items: dal }) && !reasonFits('veg:4', { items: it(['Egg curry', 'protein']) }));
+  ok('a reply with nothing left says it was held back', reply(phone([had(9, 'dinner', ['Paneer bhurji', 'Roti'])], 13, 'lunch'), [plate(['Paneer bhurji', 'Roti', 'Salad'])]).held === true);
+  const evs = [3, 5, 9].map(d => had(d, 'lunch', ['Beans sabzi', 'Roti'])).concat([had(12, 'lunch', ['Palak dal', 'Roti'])]), x = phone(evs, 20, 'lunch'), m = f => plate([f, 'Roti', 'Salad']);
+  const anchor = x.b.plate1Anchor, r = reply(x, [m(anchor)]).meals[0], r2 = reply(x, [plate(['Masoor dal', 'Rice', 'Salad'], { of: 'rice' })]).meals[0]; ok('usual dishes at lunch', r && r.forYou.startsWith('Built around the dishes you usually have at lunch.'), [x.b, x.L.slotCarrier, r && r.forYou]); ok('an ordinary plate has figures only', r2 && /^Your lunch should carry about/.test(r2.forYou), r2 && r2.forYou);
+  const L = J(x.L); ok('the server reads the summary back unchanged', JSON.stringify(readLearn(L).v) === JSON.stringify(readLearn(readLearn(L).v).v) && ['plateBriefs', 'hardBlockedMains', 'activeTimeFlags', 'slotCarrier'].every(k => JSON.stringify(readLearn(L).v[k]) === JSON.stringify(L[k])), [readLearn(L), L]);
+  for (const [why, y] of [['a list too long', { hardBlockedMains: Array(41).fill('dal') }], ['a flag that is text', { activeTimeFlags: { lateDinnerTonight: 'yes' } }], ['a weekday of 9', { weekday: 9 }], ['a list that is text', { laterMains: 'dal' }], ['another meal', { meal: 'brunch' }]]) ok('refused: ' + why, readLearn(Object.assign(J(L), y)) === null);
+  ok('a supplement is not a brief', readLearn(Object.assign(J(L), { plateBriefs: { plate1Anchor: 'whey protein' } })).v.plateBriefs.plate1Anchor === null);
+  ok('a brief outside the food rules is not given', !/egg/i.test((plan('meals', { profile: prof({ diet: 'veg' }), ctx: { lite: true, meal: 'lunch', hour: 13, dayNo: 5, appetite: 5, text: '' }, file: Object.assign(J(x.f), { learn: Object.assign(J(L), { plateBriefs: { plate1Anchor: 'egg curry' } }) }) }).prompt.match(/THE THREE PLATES[\s\S]*?\n\n/) || [''])[0]));
+  // the log itself never leaves the phone: the summary holds dish names, flags and counts, no time stamp and no more than 40 names a list
+  const big = []; for (let d = -58; d < 20; d++) for (const s of ['breakfast', 'lunch', 'snack', 'dinner']) big.push(had(d, s, [['Beans', 'Lauki', 'Tori', 'Cabbage', 'Methi', 'Gobi', 'Carrot'][(d + 63) % 7] + ' ' + ['sabzi', 'curry', 'bhaji'][(d + 63) % 3], 'Roti'])); const t0 = Date.now(), bg = phone(big, 20, 'dinner'), ms = Date.now() - t0;
+  ok('no time stamp and no dates in the summary', !/\d{6,}/.test(JSON.stringify(bg.L)) && JSON.stringify(bg.L).length < 9000, JSON.stringify(bg.L).length); ok('90 full days are read in under a second', ms < 1000, ms + ' ms'); ok('and the server takes it', !!bg.ask().prompt, bg.ask().error);
+  // moved by an earlier meal: only when it was in fact heavier or lighter, and never with diabetes
+  const hv = [had(20, 'breakfast', ['Poha'], { kcal: 900 })], hh = phone(hv, 20, 'lunch'), h2 = phone(hv, 20, 'lunch', { health: 'diabetes' }), k = hh.pl.target.kcal; const l1 = reply(hh, [plate(['Masoor dal', 'Rice', 'Salad'], { of: 'rice', kcal: k })]).meals[0], l2 = reply(h2, [plate(['Masoor dal', 'Rice', 'Salad'], { of: 'rice', kcal: h2.pl.target.kcal })]).meals[0];
+  ok('after a heavy breakfast', (hh.pl.usual.kcal - k) / hh.pl.usual.kcal < 0.15 || l1 && l1.forYou.startsWith('Smaller portion after a heavier breakfast.'), [hh.pl, l1 && l1.forYou]); ok('never with diabetes', !!l2 && !/smaller|heavier|lighter/i.test(l2.forYou), l2 && l2.forYou); }
+
+for (const k of Object.keys(per)) console.log(`${per[k][1] ? 'FAIL' : 'PASS'}  ${k}: ${per[k][0] - per[k][1]} of ${per[k][0]}`);
+console.log(`${page}: ${n - bad} of ${n} ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);

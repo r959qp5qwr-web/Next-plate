@@ -33,23 +33,22 @@ function buildFile(events,nowMs,par){
     if(isMealEv(e)){["kcal","protein","carbs","fats","fiber"].forEach(function(k){f.today[k]+=e[k]||0;});if(e.t>lastT){lastT=e.t;f.today.lastKcal=e.kcal||0;}}});
   if(lastT)f.today.lastHoursAgo=Math.max(0,Math.round((nowMs-lastT)/36e5*10)/10);
   /* the last seven days before today */
-  var lateN=0,dinN=0,skip={},words={},slotP={},slotN={},logged=0;
+  var skip={},words={},slotP={},slotN={},logged=0;
   last7.forEach(function(d){var evs=byDay[d]||[],s={},any=false;
     evs.forEach(function(e){if(isMealEv(e)||e.type==="skipped")s[e.meal]=e;});
     SLOTS.forEach(function(m){var e=s[m];if(!e)return;any=true;
       if(e.type==="skipped"){skip[m]=(skip[m]||0)+1;return;}
       slotP[m]=(slotP[m]||0)+(e.protein||0);slotN[m]=(slotN[m]||0)+1;
       var w=mainFamily(e.title);if(w){var gk=slotGroup(m)+":"+w;words[gk]=(words[gk]||0)+1;}
-      if(m==="dinner"){dinN++;if(hourOf(e.t)>=par.lateDinnerHour||hourOf(e.t)<4)lateN++;}});
+      });
     if(any)logged++;});
-  f.days=logged;
-  if(lateN>=par.patternMin)f.patterns.push({id:"late_dinner",n:lateN,of:dinN});
+  f.days=logged;   /* late dinners are no longer a pattern said on the plate: src/v6/learn.js counts them, and before 9:30 pm nothing is said (spec 5.1) */
   SLOTS.forEach(function(m){if((skip[m]||0)>=par.patternMin)f.patterns.push({id:"skips_meal",meal:m,n:skip[m],of:logged});});
   Object.keys(words).sort(function(a,b){return words[b]-words[a];}).forEach(function(k){if(words[k]>=par.patternMin)f.patterns.push({id:"repeat",slot:k.charAt(0),food:k.slice(2),n:words[k]});});
   f.twice=Object.keys(words).filter(function(k){return words[k]>=2;}).slice(0,16);   /* a dish family is not the day's turn a third time in seven days (F19) */
-  var rec=[],seen={};events.slice().reverse().forEach(function(e){if(nowMs-e.t>3*864e5||rec.length>=10)return;var ts=e.type==="shown"?(e.titles||[]):(isMealEv(e)||e.type==="next")?[e.title]:[];
+  var rec=[],seen={};events.slice().reverse().forEach(function(e){if(nowMs-e.t>3*864e5||rec.length>=10)return;var ts=isMealEv(e)||e.type==="next"?[e.title]:[];   /* a plate shown and never opened is not held back (spec 4.2) */
     ts.forEach(function(t){if(t&&!seen[t]&&rec.length<10){seen[t]=1;rec.push(String(t).slice(0,60));}});});f.recent=rec;
-  var hm=learnHome(byDay,last7,slotGroup);f.usual=hm.usual;f.off=hm.off;   /* the home's own dishes, and the ones passed over (src/v6/usual.js) */
+  var hm=learnHome(byDay,last7,slotGroup);f.usual=hm.usual;f.off=restingDishes(events,nowMs,par);f.lateLunch=lateLunchAt(slot,byDay[today]||[],nowMs,par);   /* the home's own dishes, and the ones passed over (src/v6/usual.js) */
   f.slotProtein={};SLOTS.forEach(function(m){if(slotN[m]>=par.patternMin)f.slotProtein[m]=Math.round(slotP[m]/slotN[m]);});
   return f;
 }
@@ -57,7 +56,7 @@ function buildFile(events,nowMs,par){
 /* ---------- the day planner ---------- */
 /* What each remaining meal should carry, given what has been eaten. A missed meal is spread over the rest of the day,
    but no meal grows beyond catchUp x its usual size: the app never asks anyone to "make up" a meal in one sitting. */
-function planDay(p,file,meal,appetite,par){
+function planDay(p,file,meal,appetite,par,late){
   par=par||PARAM;var day=dayTargets6(p,par);if(!day)return null;
   var by={};file.today.meals.forEach(function(m){by[m.meal]=m;});
   var idx=SLOTS.indexOf(meal),ek=0,ep=0,ak=0,apr=0;                       /* e = logged, a = assumed for earlier meals nobody logged */
@@ -72,14 +71,20 @@ function planDay(p,file,meal,appetite,par){
   k=Math.max(usualK*par.mealFloor,Math.min(k,usualK*par.catchUp));
   pr=Math.max(usualP*par.mealFloor,Math.min(pr,usualP*par.catchUpProtein,Math.max(usualP,par.mealProteinMax*day.refKg)));
   pr=Math.min(pr,Math.max(usualP*par.mealFloor,k*par.mealProteinEnergyMax/4));   /* a meal's protein stays within what whole food at that energy can carry (R2-B3 043-1) */
+  /* the late-dinner and late-lunch cuts (spec 5.1, 5.3): off while their figures are empty, and never on insulin or sugar tablets */
+  var LP=learnParams(par),cut=function(q){return typeof q==="number"&&q>0?q:0;},c1=late&&meal==="dinner"&&ek>=.55*day.kcal?cut(LP.LATE_DINNER_KCAL_TRIM_PCT):0,c2=meal==="snack"&&(file.lateLunch||file.learn&&file.learn.activeTimeFlags.lateLunchLightSnack)?cut(LP.LATE_LUNCH_SNACK_TRIM_PCT):0;
+  if(!day.meds&&(c1||c2))k=Math.max(usualK*par.mealFloor,Math.min(k,Math.max(0,par.floor[p.sex==="m"?"m":"f"]-ek-ak)),k*(1-(c1||c2)/100));
   if(day.meds)k=Math.max(k,usualK);   /* on insulin or sugar tablets a home meal never falls below its usual size (owner decision, 15 Nov; safety invariant S6) */
   var t=file.today,mine=by[meal]&&by[meal].kind!=="skipped"?by[meal]:null;
   return {day:day,eaten:{kcal:Math.round(ek+(mine?mine.kcal:0)),protein:Math.round(ep+(mine?mine.protein:0)),fiber:Math.round(t.fiber)},left:{kcal:Math.round(remK),protein:Math.round(remP)},
     target:{kcal:Math.round(k/10)*10,protein:Math.round(pr)},usual:{kcal:Math.round(usualK/10)*10,protein:Math.round(usualP)},mealsLeft:left.length,assumed:ak>0};
 }
 /* Appetite, suggested from the day so far instead of asked ([S] "zero-input"): the person can always move it. */
-function suggestAppetite(file,meal){
+/* o.late: dinner past 9:30 pm, when hours without food no longer raise the meal (spec 5.1); o.meds: on insulin or sugar tablets, whose snack is not made smaller after a late lunch (5.3) */
+function suggestAppetite(file,meal,o){
   var h=file.today.lastHoursAgo;if(h==null)return {v:5,why:""};
+  if(meal==="snack"&&file.lateLunch&&!(o&&o.meds))return {v:3,why:h<3?"you ate not long ago":""};
+  if(o&&o.late&&h>=4)return {v:5,why:""};
   if(h>=6)return {v:8,why:Math.round(h)+" hours since you last ate"};   /* hours in words (R2-B1 016-2) */
   if(h>=4)return {v:6,why:Math.round(h)+" hours since you last ate"};
   if(h<2&&file.today.lastKcal>=400)return {v:3,why:"you ate not long ago"};
@@ -113,11 +118,11 @@ function hooksFor(p,file,c,pl,par){
     else if(m.kind==="rescued"||m.kind==="ordered")add("ate_out","after eating out","They ate out earlier today ("+m.title+"). Balance it: a simple home plate, more vegetables, less oil and salt.");
     else if(m.title)add("had_"+m.meal,"different from "+nm,"For "+nm+" they had "+m.title+". Lead with a different main ingredient now.");});
   if(t.lastHoursAgo!=null&&t.lastHoursAgo>=par.hookLongGap)add("long_gap",Math.round(t.lastHoursAgo)+" hours since the last meal","It is "+Math.round(t.lastHoursAgo)+" hours since they last ate. Expect strong hunger: give volume from vegetables and protein, not extra grain.");
-  var rep=0,lateNow=meal==="dinner"&&c.hour!=null&&(c.hour>=par.lateDinnerHour||c.hour<4);
+  var rep=0,lateNow=lateNowAt(meal,c.hour,par),learnt=learnAt(file,c);   /* with the 90-day summary each dish has its own gap, so a whole family is not turned down */
   file.patterns.forEach(function(x){
-    if(x.id==="late_dinner"&&meal==="dinner"&&!lateNow)add("late_dinner","dinners run late","Their dinner was late on "+x.n+" of the last "+x.of+" dinners logged. Keep dinner lighter and easy to digest.");
     if(x.id==="skips_meal"&&x.meal===meal)add("easy_"+meal,"an easy "+mn,"They often skip "+mn+" ("+x.n+" of the last "+x.of+" days). Make it quick and simple enough to actually happen.");
-    if(x.id==="repeat"&&x.slot===slotGroup(meal)&&!crosses(x.food,p)&&!homeStaple(x.food,own)&&!rep&&(rep=1))add("repeat_"+x.food.replace(/\s+/g,"_"),"less "+x.food+" this week",x.food+" was the main food "+x.n+" times in the last week. Choose a different main.");});
+    if(x.id==="late_dinner"&&meal==="dinner"&&!lateNow)add("late_dinner","dinners run late","Their dinner was late on "+x.n+" of the last "+x.of+" dinners logged. Keep dinner lighter and easy to digest.");   /* only from a phone still holding an older page: today's page no longer sends it (spec 5.1) */
+    if(x.id==="repeat"&&!learnt&&x.slot===slotGroup(meal)&&!crosses(x.food,p)&&!homeStaple(x.food,own)&&!rep&&(rep=1))add("repeat_"+x.food.replace(/\s+/g,"_"),"less "+x.food+" this week",x.food+" was the main food "+x.n+" times in the last week. Choose a different main.");});
   if(lateNow)add("late_now","a late dinner","It is late for dinner. Keep it light and easy to digest, with a smaller grain portion"+(p.health==="diabetes"?" (but keep the grain)":"")+".");
   if(file.slotProtein){var low=null;SLOTS.forEach(function(m){var v=file.slotProtein[m];if(v!=null&&(low==null||v<file.slotProtein[low]))low=m;});
     if(low===meal&&Object.keys(file.slotProtein).length>=2)add("low_protein_meal","protein at "+mn,mn.charAt(0).toUpperCase()+mn.slice(1)+" has been their lowest-protein meal this week (about "+file.slotProtein[low]+" g). Lead with protein.");}
@@ -184,6 +189,7 @@ function readFile(x,par){
   var rc=Array.isArray(x.recent)?x.recent:[];if(rc.length>FILEB.recent)bad=true;
   f.recent=rc.slice(0,FILEB.recent).map(function(t){return plainText(t,60);}).filter(Boolean);
   var hm=readHome(x);if(hm){f.usual=hm.usual;f.off=hm.off;}else bad=true;
+  var ln=readLearn(x.learn);if(ln){if(ln.v)f.learn=ln.v;}else bad=true;
   return bad?null:f;
 }
 readProfile=(function(base){return function(x){var p=base(x);if(!p)return p;p.goal=okOpt("goal",x.goal)?x.goal:"hold";p.focus=okOpt("focus",x.focus)?x.focus:"none";p.meds=okOpt("meds",x.meds)?x.meds:"unsure";return p;};})(readProfile);   /* the old line "an age under 18 reads as 0" is the set-up's bound now (BODYB): 16 and 17 cannot be entered, and a request that sends one is refused */
@@ -203,6 +209,7 @@ function briefText(p,c,file,pl,hooks,noVariety){
   hooks.forEach(function(h){L.push("- ["+h.id+"] "+h.brief);});
   if(!hooks.length)L.push("- [plain_day] Nothing unusual today: a balanced plate at the target.");
   if(noVariety)return L.join("\n");
+  var ln=learnAt(file,c);if(ln)return L.concat(learnBrief(ln,c,p),["- Vary the cooking style across the three plates (not three bhurjis or three curries)."]).join("\n");
   var an=anchorFor(p,file,c),us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
   if(us.length||off.length){L.push("");L.push("THEIR OWN FOOD");
     if(us.length)L.push("- Dishes this home has often at this kind of meal: "+us.join("; ")+". Build plate 1 from two to four of these that go together as one ordinary plate, in cooked grams to the target above. They are at home already, so they may come back in another combination, but do not repeat yesterday's main dish when the list has another. When the list has a grain, plate 1 keeps that grain. If protein falls short, add one everyday protein food.");
@@ -307,36 +314,31 @@ SCH.log={type:"OBJECT",properties:{status:{type:"STRING",enum:["ok","refer"]},re
   propertyOrdering:["status","refer_reason","items","kcal","protein","carbs","fats","fiber"]};
 
 /* ---------- checks ---------- */
-/* "Why this plate, today" (usefulness brief, 15 Nov): one line, written by the engine, never by the model. It names the hooks of the day the
-   plate was planned around, then states its figures against what this meal should carry (so a plain day has a reason too), the grain it
-   keeps with diabetes, and protein caught up only when the figures show it. Nothing in it is a claim the figures do not carry. With diabetes
-   or on medicines it never says lighter, less or skip: those hooks are not named in the line. */
+/* "Why this plate, today" (usefulness brief, 15 Nov): one line, written by the engine, never by the model. Since 31 Dec (layout 6A-1, owner) it opens
+   with at most one fixed reason sentence (selectReason in learn.js), and with none on an ordinary meal; it no longer lists the hooks. Then it states its figures
+   against what this meal should carry, and the grain it keeps with diabetes. Nothing in it is a claim the figures do not carry. With diabetes
+   or on medicines it never says lighter, less or skip. */
 var REASONOFF=/^(?:lighter_now|skipped_|repeat_|late_now|late_dinner|easy_)/;
 /* whether a hook may be named to this client: with diabetes or on medicines, not one that says lighter, less, late or skip. The reason line
    and the app's "Planned around" lines both use this one rule (final audit c1) */
 function hookSaid(id,p){return !((p.health==="diabetes"||p.medsUsual)&&REASONOFF.test(id));}
-function reasonLine(m,cited,pl,p,mn){
-  var T=pl&&pl.target,caught=cited.some(function(h){return h.id==="protein_gap";})&&T&&m.protein>=T.protein*0.9;
-  /* the grain hooks: the line says the grain in a sentence of its own; protein to catch up is said once, by the sentence when the figures
-     show it caught up, else as a hook (Critic round 38, finding 8) */
-  var tg=cited.filter(function(h){return hookSaid(h.id,p)&&h.id!=="diabetes_grain"&&h.id!=="steady_carbs"&&!(caught&&h.id==="protein_gap");}).map(function(h){return h.tag;}),s=[];
-  if(tg.length)s.push("Planned around "+(tg.length>1?tg.slice(0,-1).join(", ")+" and "+tg[tg.length-1]:tg[0])+".");
+function reasonLine(m,code,pl,p,mn){
+  var T=pl&&pl.target,s=[],w=reasonWords(code);if(w)s.push(w);
   if(T&&T.kcal)s.push("Your "+mn+" should carry about "+T.kcal+"\u00A0kcal and "+T.protein+"\u00A0g protein; this plate gives about "+m.kcal+"\u00A0kcal and "+m.protein+"\u00A0g.");
   else s.push("About "+m.kcal+"\u00A0kcal and "+m.protein+"\u00A0g protein.");
-  if(caught)s.push("It helps you catch up on protein today.");
   if(p.health==="diabetes"&&m.grain&&m.grain.grams)s.push("The grain stays: about "+m.grain.grams+"\u00A0g of "+m.grain.food.toLowerCase()+".");
   return s.join(" ");}
 function checkReply6(r,p,hooks,pl,meal,o,us){
   /* a live reply names what every item is made of (made_with, F04): a plate without it is not offered. The server says so; recorded replies from before the field are read as they were */
   if(o&&o.live&&r&&Array.isArray(r.meals))r=Object.assign({},r,{meals:r.meals.map(function(m){return m&&Array.isArray(m.items)&&m.items.every(function(i){return i&&typeof i.made_with==="string";})?m:null;})});
-  var out=checkReply(r,p),ids={},tags={},byId={};hooks.forEach(function(h){ids[h.id]=1;tags[h.id]=h.tag;byId[h.id]=h;});
+  var out=checkReply(r,p),ids={},tags={};hooks.forEach(function(h){ids[h.id]=1;tags[h.id]=h.tag;});
   var raw=(r&&Array.isArray(r.meals))?r.meals:[];
   out.meals.forEach(function(m){var src=raw[m.src]||{};delete m.src;   /* the raw plate by its place in the reply: the title shown is the engine's */
     var pa=Array.isArray(src.planned_around)?src.planned_around:[];   /* more than four: no hook is named (fix-r14, drop over the cap) */
     m.planned=(pa.length>4?[]:pa).filter(function(id,i,a){return ids[id]&&id!=="home_usual"&&a.indexOf(id)===i;});
     if(ids.home_usual&&us&&us.length&&m.items.filter(function(it){return !isSeason(it.food)&&isNamed(it,us);}).length>=2)m.planned=["home_usual"].concat(m.planned).slice(0,4);   /* read off the plate, never on the model's word */
       /* a hook that was not offered is dropped */
-    m.forYou=reasonLine(m,m.planned.map(function(id){return byId[id];}),pl,p,lab("meal",meal||p.slot||"lunch").toLowerCase());   /* engine-written, never the model's sentence */
+    m.forYou=reasonLine(m,"",pl,p,lab("meal",meal||p.slot||"lunch").toLowerCase());   /* engine-written, never the model's sentence */
     m.taste=tasteWords(src.taste,p);
     m.why=m.why.filter(function(w){return !FIGTXT.test(w.effect)&&!/\d/.test(w.pair)&&!crosses(w.pair+" "+w.effect,p);});   /* pairing tips: no figures, nothing the person leaves out */
     m.tuned=Object.keys(m.alchemy).length>0||m.swaps.protein.length>0;});
@@ -1728,10 +1730,11 @@ plan=function(kind,body){
     return {prompt:buildTunePrompt(p,cm.meal),schema:SCH.tune,image:false,weight:.25,check:function(d){return checkTune(d,p,cm.meal);}};}
   var c=readCtx(body&&body.ctx,kind);if(!c)return {error:"bad_request"};
   var file=readFile(body&&body.file);if(!file)return {error:"bad_request"};
-  var pl=planDay(p,file,c.meal,c.appetite||5);
+  var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){return onlyNamed(dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);}};}
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(ln?learnGuard(checkReply6(d,p,hooks,pl,c.meal,o,us),ln,off):dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);
+      r.meals.forEach(function(m){m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){
     var pr=buildRescuePrompt(p,c);if(pl&&file.today.kcal>0)pr=pr.replace("\nHARD RULES","- Logged so far today: "+pl.eaten.kcal+" kcal, "+pl.eaten.protein+" g protein. Left for the day: about "+pl.left.kcal+" kcal, "+pl.left.protein+" g protein.\n\nHARD RULES");
     return {prompt:pr,schema:SCH.rescue,image:false,weight:1,check:function(d){var o=checkRescue(d,p,c);if(o.status==="ok"){o.hacks=rescueMoves(o.dish,pl,p);pruneMoves(o.dish,o.hacks);}return o;}};}

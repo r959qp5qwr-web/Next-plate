@@ -169,7 +169,10 @@ try{var qk=new URLSearchParams(location.search).get("k")||new URLSearchParams(lo
 function linkOff(){try{if(location.hash)history.replaceState(null,"",location.pathname);}catch(e){}}
 /* after "Remove my data" the page reloads on set-up; it says once that the data went (screen review B3) */
 try{if(sessionStorage.getItem("np-removed")){REMOVED=true;sessionStorage.removeItem("np-removed");}}catch(e){}
-function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];return commit(function(){EV.push(e);EVPEND.push(bg?{e:e,bg:true}:{e:e});},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
+/* had after another plate was opened or passed at this meal today: a choice, not the first plate kept */
+function altTaken(){return EV.some(function(e){return e.meal===C.meal&&(e.type==="chosen"||e.type==="next")&&dayOf(e.t)===DAY;});}
+function logEv(type,o,meal,bg){var e={t:Date.now(),type:type,meal:meal||C.meal};if(o)for(var k in o)e[k]=o[k];
+  if(/^(?:had|other|rescued|ordered|shown|chosen|next|swapped)$/.test(type)){var x=learnFields(e,{action:e.action||(type==="shown"?"shown":"typed_log"),main:e.main||(e.mains||[])[0]||(e.title?mainOf(e.title):""),plateIndex:e.plateIndex,foods:e.foods,title:e.title||e.from});for(var q in x)e[q]=x[q];}return commit(function(){EV.push(e);EVPEND.push(bg?{e:e,bg:true}:{e:e});},{bg:!!bg});}   /* bg: a write the page makes by itself (a plate shown), which raises no "Not saved" line */
 var UI={open:"",view:"plate",sel:0,alc:{},swp:0,swb:0,adj:false,busy:"",err:"",step:0,fresh:true,hab:{veg:false,walk:false,lemon:false},ratio:null,preset:"mode",
   rtext:"",rres:null,rbusy:false,rerr:"",rmoves:{},sheet:"",ltext:"",lres:null,lbusy:false,lerr:""};
 var FILE=null,PL=null,HOOKS=[],DRAFTKEY="np6draft";
@@ -209,7 +212,13 @@ function blocked(){return P.done&&(has("kidney")||has("preg"));}
 function clockText(){var h=now.getHours(),m=now.getMinutes();return ((h%12)||12)+":"+(m<10?"0":"")+m+(h<12?" am":" pm");}
 function mealName(k){return lab("meal",k);}
 function profileOut(){return {goal:P.goal,focus:P.focus,meds:has("diabetes")?(P.meds||"unsure"):"no",diet:P.diet,health:P.health,bp:has("bp"),region:P.region,leave:P.leave,sex:P.sex,age:P.age,cm:P.cm,kg:P.kg,act:P.act};}
-function appetite(){return APP[C.meal]!=null?APP[C.meal]:suggestAppetite(FILE,C.meal).v;}
+function appetite(){return APP[C.meal]!=null?APP[C.meal]:suggestNow().v;}
+/* what the clock asks of this meal: dinner past 9:30 pm, and only for the meal of the hour (src/v6/learn.js) */
+function lateNow(meal){return lateNowAt(meal,meal===CLOCK?hr:null);}
+function suggestNow(meal){meal=meal||C.meal;return suggestAppetite(FILE,meal,{late:lateNow(meal),meds:onMeds()});}
+/* the summary of the 90-day log for the meal on screen: which dish is due on each plate, what rests, what the clock changes. None before the set-up is done, or for a client who is referred */
+function learnNow(){if(!P.done||blocked())return null;var salt="";try{salt=localStorage.getItem("np6id")||"";}catch(e){}
+  return learnFor(EV,now.getTime(),profileOut(),{meal:C.meal,hour:C.meal===CLOCK?hr:null,dayNo:dayNo(),cuisine:C.cuisine,prep:C.prep},FILE,salt);}
 /* kept plates (Show my last plates, a plate kept for later) are checked against the current rules and body figures: one that fails is
    not offered (audit B9); a tap state that no longer holds is cleared */
 function pruneKept(){Object.keys(STORE.res).forEach(function(k){var r=STORE.res[k];if(!r)return;
@@ -224,7 +233,7 @@ function refresh(){storeCheck();now=new Date();hr=now.getHours()+now.getMinutes(
     UI.rres=null;UI.rmoves={};UI.rtext="";UI.rerr="";UI.lres=null;UI.ltext="";UI.lerr="";UI.unwell=null;UI.lask=null;
     /* the store as stored for the new day (round 21; safety audit of 4acaf3a, m20): storeCheck() above took it in under yesterday's day, which read today's day store as
        another day's; read it again now, so this tab's next write carries today's plates and flag, not an empty day */
-    var cur=STOREGONE?null:storeRead();if(cur)storeTake(cur,keepNow(),true);}   /* a tab open past the day's start starts the new day (S12) */FILE=buildFile(EV,now.getTime());PL=planDay(profileOut(),FILE,C.meal,appetite());pruneKept();
+    var cur=STOREGONE?null:storeRead();if(cur)storeTake(cur,keepNow(),true);}   /* a tab open past the day's start starts the new day (S12) */FILE=buildFile(EV,now.getTime());FILE.learn=learnNow();PL=planDay(profileOut(),FILE,C.meal,appetite(),null,lateNow(C.meal));pruneKept();
   HOOKS=hooksFor(profileOut(),FILE,{meal:C.meal,hour:C.meal===CLOCK?hr:null,mode:C.mode},PL);}
 /* a tap that logs or clears first checks the day: after the day changes, the screen is drawn for the new day instead (S12) */
 function dayMoved(){if(dayOf(Date.now())===DAY)return false;refresh();render();try{$("scroll").scrollTop=0;}catch(e){}return true;}
@@ -249,8 +258,9 @@ function hookProf(meal){return {health:has("diabetes")?"diabetes":"none",medsUsu
 function hooksSaid(ids,meal,tags){var pp=hookProf(meal);return ids.filter(function(id){return typeof hookSaid!=="function"||hookSaid(id,pp);}).map(function(id){return tags&&tags[id];}).filter(Boolean);}
 function whyLine(m,vw,r){if(typeof reasonLine!=="function")return m.forYou||"";var gi=vw.grain;
   var pp=hookProf(C.meal);
-  var cited=(m.planned||[]).map(function(id){return {id:id,tag:r.hooks&&r.hooks[id]};}).filter(function(h){return !!h.tag;});
-  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},cited,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
+  /* the reason sentence is about the plate as planned: with a swap or a one-tap change on, or once the size of this meal has moved, it is not said */
+  var why=!medsHeld()&&m.reason&&!vw.suffix&&!Object.keys(UI.alc||{}).some(function(k){return UI.alc[k];})&&reasonFits(m.reason,{items:vw.items,minutes:vw.minutes,kcal:vw.n.kcal},PL)?m.reason:"";
+  return reasonLine({kcal:vw.n.kcal,protein:vw.n.protein,grain:gi&&gi.grams?{food:gi.food,grams:gi.grams}:{food:"",grams:0}},why,medsHeld()?null:PL,pp,mealName(C.meal).toLowerCase())+(P.goal==="lose"&&PL&&PL.day.holdWhy&&!medsHeld()?" "+PL.day.holdWhy:"");}   /* under the hold the line leaves out the meal's figure; the plate's own kcal and grams stay (owner, 24 Nov, "Hide it (Recommended)") */
 function plateWhy(m,meal){var v=viewOf(m),g=m.grain&&m.grain.food;if(v.grainMiss)return "This change works on the planned grain, so it does not go with a grain swap.";if(v.cutMiss)return "That food is already changed on this plate.";
   var gone=!!g&&!v.items.some(function(it){return sameName(it.food,g)||it.tag==="swapped"&&m.swaps.base.some(function(s){return s.food===it.food;});});
   return composedWhy(v.n,m,{meal:meal,grainGone:gone,plate:true});}
@@ -302,7 +312,7 @@ function curKey(){return STORE.shown[C.meal]||ctxKey();}
 function curRes(){return STORE.res[curKey()]||null;}
 function lastForMeal(){var best=null;Object.keys(STORE.res).forEach(function(k){var r=STORE.res[k];if(r.meal===C.meal&&r.meals&&r.meals.length&&(!best||r.at>best.at))best=r;});return best;}
 /* a title travels cut at 70 characters, which is where the engine cuts it, so the engine reads the title the phone sends (fix-r18) */
-function fileOut(){var t=FILE.today;return {today:Object.assign({},t,{meals:t.meals.map(function(m){return Object.assign({},m,{title:String(m.title||"").slice(0,70)});})}),patterns:FILE.patterns,slotProtein:FILE.slotProtein,days:FILE.days,recent:FILE.recent,twice:FILE.twice||[],usual:FILE.usual||[],off:FILE.off||[]};}
+function fileOut(){var t=FILE.today;return {today:Object.assign({},t,{meals:t.meals.map(function(m){return Object.assign({},m,{title:String(m.title||"").slice(0,70)});})}),patterns:FILE.patterns,slotProtein:FILE.slotProtein,days:FILE.days,recent:FILE.recent,twice:FILE.twice||[],usual:FILE.usual||[],off:FILE.off||[],learn:FILE.learn||null};}
 function dayNo(){return Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);}
 function ctxOut(text,unwell){var c={lite:true,dayNo:dayNo(),meal:C.meal,time:clockText(),hour:C.meal===CLOCK?Math.round(hr*100)/100:null,mode:C.mode,mood:C.mood,cuisine:C.cuisine,prep:C.prep,oil:C.oil,appetite:appetite(),text:text||""};if(C.ratio)c.ratio=C.ratio;c.unwell=unwell||"ask";return c;}   /* this phone can ask the one-tap question (round 18) */
 
@@ -478,7 +488,7 @@ function askedFor(){return JSON.stringify([profileOut(),C.mode,C.mood,C.cuisine,
 function makePlates(text,again,typed,unwell){
   if(UI.busy)return;refresh();UI.empty=false;UI.unwell=null;var meal=C.meal,key=text?"ask|"+meal+"|"+text.toLowerCase():ctxKey(),sent=askedFor(),rs=rules();
   var hn=UI.mholdN,lg0=!!slotOf(meal),no=UI.askNo=(UI.askNo||0)+1;UI.busyMeal=meal;UI.busyAt=Date.now();UI.ctl=null;if(UI.stopped===meal)UI.stopped="";
-  sayCard("plate","");UI.busy=text?"ask":"plates";UI.err="";UI.ecode="";UI.eretry=true;UI.lastAsk=text||"";render();if(text&&!again)logEv("asked",{text:text.slice(0,120)});
+  var ln=text?null:FILE.learn;sayCard("plate","");UI.busy=text?"ask":"plates";UI.err="";UI.ecode="";UI.eretry=true;UI.lastAsk=text||"";render();if(text&&!again)logEv("asked",{text:text.slice(0,120)});
   api("/api/meals",{profile:profileOut(),ctx:ctxOut(text,unwell),file:fileOut()},function(s,j){
     if(no!==UI.askNo)return;   /* stopped by the client (F60): nothing it brings is shown */
     UI.busy="";var here=C.meal===meal;   /* the client may have opened another meal, whose plate stays on screen, while this one was planned (F60) */
@@ -491,8 +501,8 @@ function makePlates(text,again,typed,unwell){
     if(s===200&&j.status==="ask_unwell"&&text){UI.unwell={text:text,meal:meal,typed:typed===true&&!again||typed==="answer"};UI.lastAsk="";UI.lock="";}   /* the one-tap question: drawn for this meal until it is answered (round 18) */
     else if(s===200&&(j.status==="ok"||j.status==="refer")){
       STORE.res[key]={meal:meal,once:!!j.once,status:j.status,read:j.read||"",urgent:j.urgent?URGENTLINE:"",kp:j.status==="refer"&&j.kp||"",meals:j.meals||[],hooks:j.hooks||{},ask:text||"",at:Date.now(),rules:rs};   /* stamped with the rules it was asked under (second audit B4) */STORE.shown[meal]=key;
-      if(here){UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.moved="";}UI.lastAsk="";UI.lock="";if(j.meals&&j.meals.length)logEv("shown",Object.assign({titles:j.meals.map(function(m){return m.title;})},Array.isArray(j.named)&&j.named.length?{named:j.named}:{}),meal,true);commit(null,{bg:true});tune(key,0);
-    }else if(s===200&&j.status==="empty"){UI.err="None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text&&!UI.askDraft)boxAsk(text);}
+      if(here){UI.sel=0;UI.alc={};UI.swp=0;UI.swb=0;UI.fresh=true;UI.moved="";}UI.lastAsk="";UI.lock="";if(j.meals&&j.meals.length)logEv("shown",Object.assign({titles:j.meals.map(function(m){return m.title;}),mains:j.meals.map(function(m){return learnName(mainOfPlate(m));})},ln&&ln.recheck&&j.meals[1]&&isDish(mainOfPlate(j.meals[1]),ln.plateBriefs.plate2Anchor)?{recheck:ln.plateBriefs.plate2Anchor}:{},Array.isArray(j.named)&&j.named.length?{named:j.named}:{}),meal,true);commit(null,{bg:true});tune(key,0);
+    }else if(s===200&&j.status==="empty"){UI.err=j.held?"None of the plates made for you fit this meal today. Try again, or change a choice below.":"None of the plates made for you fit your food rules (what you eat and leave out). Try again, or change a choice below.";UI.empty=true;if(text&&!UI.askDraft)boxAsk(text);}
     else{UI.err=errText(j.code,"plate");UI.ecode=j.code;UI.eretry=RETRY(j.code);if(text&&!UI.askDraft)boxAsk(text);lockOn(j.code);}
     UI.errAsk=UI.err?text||"":"";
     render();if(!here&&j.status!=="refer")return;if(UI.view==="plate")$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});if(UI.err)sayErr("plate",UI.err);else sayCard("plate",s===200&&j.status==="refer"?referSaid(j)+(kpHeld()?" "+KPQ:""):UI.unwell?UNWELLQ:"");
@@ -569,7 +579,7 @@ function countedLine(meal){return "Counted for "+mealName(meal).toLowerCase()+".
    What is left for the snack is the day's kcal left after the meals eaten, less what the main meals still open after it usually take; the
    snack's own target is small by design, so it is not the test (second screen review, R2-B2 021-1). After a skipped meal on insulin or sugar
    tablets the snack is not passed over (the low-sugar safeguard). */
-function planFor(meal){return planDay(profileOut(),FILE,meal,APP[meal]!=null?APP[meal]:suggestAppetite(FILE,meal).v);}
+function planFor(meal){return planDay(profileOut(),FILE,meal,APP[meal]!=null?APP[meal]:suggestNow(meal).v,null,lateNow(meal));}
 function snackRoom(){var sp=planFor("snack");if(!sp)return null;var r=sp.left.kcal;for(var j=SLOTS.indexOf("snack")+1;j<4;j++)if(!slotOf(SLOTS[j]))r-=planFor(SLOTS[j]).usual.kcal;return r;}
 function nextOffer(){var nx=nextOpen();if(nx!=="snack"||!PL)return {meal:nx,low:false};
   /* "My rule" (owner, 17 Nov, option survey; docs/ux/UX-CRITERIA.md D10): the 14 Nov rule restored for everyone. Under 120 kcal left, the snack is
@@ -801,7 +811,7 @@ function ctxBlock(host){
   tl.appendChild(tile("Energy today",tw("t-k",Math.round(t.kcal)),dt?" / "+dt.kcal+"\u00A0kcal":" kcal",dt?t.kcal/dt.kcal:null,"ink"));
   tl.appendChild(tile("Fibre today",tw("t-f",Math.round(t.fiber)),dt&&dt.fiber?" / "+dt.fiber+" g":" g",dt&&dt.fiber?t.fiber/dt.fiber:null,"veg"));
   host.appendChild(tl);
-  var rail=el("div","rail"),sg=suggestAppetite(FILE,C.meal),ap=appetite();
+  var rail=el("div","rail"),sg=suggestNow(),ap=appetite();
   function pill(key,icon,label,value){var b=el("button","pillsel");b.type="button";b.id="dial-"+key;b.setAttribute("aria-expanded",UI.open===key?"true":"false");b.appendChild(ic(icon));if(label)b.appendChild(el("span",null,label));b.appendChild(el("b",null,value));b.appendChild(ic("chevd"));
     b.addEventListener("click",function(){UI.open=UI.open===key?"":key;render();});return b;}
   add(rail,pill("goal",GOALICON[P.goal],"",lab("goal",P.goal)),pill("mode",MODEICON[C.mode],"",lab("mode",C.mode)),pill("appetite","flame","Appetite",ap+"/10"),pill("cuisine","thali","",lab("cuisine",C.cuisine)),
@@ -923,7 +933,7 @@ function heroCard(m,v,r){
       var onPlate=m.items[at];   /* the label names the item the swap replaces (S10) */
       list.forEach(function(s,i){var lbl=i?s.food+swapDelta(s,x[0]):(onPlate?onPlate.food:s.food)+" (on\u00A0your\u00A0plate)";var b=btn("choice",lbl,null,x[2]+"-"+i);b.setAttribute("role","radio");b.setAttribute("aria-checked",UI[x[2]]===i?"true":"false");
         b.addEventListener("click",act(null,function(){var snap={alc:JSON.parse(JSON.stringify(UI.alc)),v:UI[x[2]]};UI[x[2]]=i;if(i&&x[2]==="swb"){var off=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.grainAfter!=null){UI.alc[k]=false;off.push(ALCHLABEL[k]);}});if(off.length)$("said").textContent=off.join(", ")+" is turned off: it changes the planned grain.";}
-          if(i&&x[2]==="swp"&&onPlate){var o2=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.cutItem===onPlate.food){UI.alc[k]=false;o2.push(ALCHLABEL[k]);}});if(o2.length)toast(o2.join(", ")+(o2.length>1?" are":" is")+" turned off: only one change at a time for "+onPlate.food.toLowerCase()+".");}   /* S10 */var why=plateWhy(m);if(why){UI.alc=snap.alc;UI[x[2]]=snap.v;refuse(why);render();return;}if(i)logEv("swapped",{from:list[0].food,to:s.food});render();}));w.appendChild(b);});g.appendChild(w);d.appendChild(g);});
+          if(i&&x[2]==="swp"&&onPlate){var o2=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.cutItem===onPlate.food){UI.alc[k]=false;o2.push(ALCHLABEL[k]);}});if(o2.length)toast(o2.join(", ")+(o2.length>1?" are":" is")+" turned off: only one change at a time for "+onPlate.food.toLowerCase()+".");}   /* S10 */var why=plateWhy(m);if(why){UI.alc=snap.alc;UI[x[2]]=snap.v;refuse(why);render();return;}if(i)logEv("swapped",{from:list[0].food,to:s.food,action:"swapped_out",main:list[0].food});render();}));w.appendChild(b);});g.appendChild(w);d.appendChild(g);});
     sv.appendChild(d);}
   var ul=el("ul","measures");
   v.items.forEach(function(it){var li=el("li"),qy=el("span","qty g"+(it.tag?" chg":""));qy.style.setProperty("--dot",RINGC[{greens:"veg",protein:"pro",carbs:"grain"}[it.group]||"side"]);
@@ -936,10 +946,10 @@ function heroCard(m,v,r){
     pr.appendChild(pu);card.appendChild(pr);}
   var acts=el("div","acts two");
   var total=r.meals.length,nx=btn("btn",total>1?"Next\u00A0plate ("+(UI.sel+1)+"\u00A0of\u00A0"+total+")":"New plates","refresh","next");
-  nx.addEventListener("click",act(null,function(){if(total>1){logEv("next",{title:m.title});UI.sel=(UI.sel+1)%total;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();}else makePlates("");}));
+  nx.addEventListener("click",act(null,function(){if(total>1){logEv("next",{title:m.title,action:"passed_next",main:mainOfPlate(m),plateIndex:UI.sel});UI.sel=(UI.sel+1)%total;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();}else makePlates("");}));
   var tr=btn("btn","Change the mix","lab","try");tr.addEventListener("click",function(){show("build");});
   var hv=btn("btn primary","I'll have this","check","have");
-  hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[],foods:v.items.slice(0,6).map(function(it){return String(it.food).slice(0,40);})});unAsk();render();$("scroll").scrollTop=0;toast(countedLine(C.meal));}));
+  hv.addEventListener("click",act(function(){return plateWhy(m);},function(){clearSlot(C.meal);logEv("had",{title:v.title,kcal:n.kcal,protein:n.protein,carbs:n.carbs,fats:n.fats,fiber:n.fiber,planned:m.planned||[],action:r.ask?"typed_log":UI.sel>0||altTaken()?"picked_alt":"kept_p1",main:mainOfPlate({title:v.title,items:v.items}),plateIndex:UI.sel,foods:v.items.slice(0,6).map(function(it){return String(it.food).slice(0,40);})});unAsk();render();$("scroll").scrollTop=0;toast(countedLine(C.meal));}));
   add(acts,hv,nx,medsHeld()?null:tr);card.appendChild(acts);   /* under the hold the Builder shows the hold card: no "Change the mix" (Critic round 44, c1) */
   card.appendChild(logRow());
   return card;
@@ -1031,7 +1041,7 @@ function renderPlate(){
     if(r.meals.length>1){var hh=el("div","sec-h");hh.appendChild(el("h3",null,"Also for "+mealName(C.meal).toLowerCase()));v.appendChild(hh);
       var wrap=el("div","alts");r.meals.forEach(function(x,i){if(i===UI.sel)return;var b=el("button","alt");b.type="button";b.id="alt-"+i;
         var tx=el("span");tx.appendChild(el("b",null,x.title));tx.appendChild(el("small",null,"≈\u00A0"+x.protein+"\u00A0g protein · "+x.kcal+"\u00A0kcal"+(x.minutes?" · "+x.minutes+"\u00A0min":"")));
-        add(b,thali(x.items,56,"Plate"),tx,ic("chev"));b.addEventListener("click",act(null,function(){logEv("chosen",{title:x.title});UI.sel=i;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});}));wrap.appendChild(b);});
+        add(b,thali(x.items,56,"Plate"),tx,ic("chev"));b.addEventListener("click",act(null,function(){logEv("chosen",{title:x.title,action:"picked_alt",main:mainOfPlate(x),plateIndex:i});UI.sel=i;UI.alc={};UI.swp=0;UI.swb=0;UI.adj=false;UI.fresh=true;render();$("scroll").scrollTo({top:0,behavior:RM?"auto":"smooth"});}));wrap.appendChild(b);});
       v.appendChild(wrap);}
   }
   }

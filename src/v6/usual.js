@@ -1,9 +1,10 @@
 /* What this home eats, learned from what the person already does in the app (owner, 27 Dec: no new questions, buttons or screens).
+   Since 31 Dec the dishes, gaps and plates are decided in src/v6/learn.js over 90 days; lists 2 and 3 here still answer a request from an older page, which sends no summary.
    Three things, all worked out on the phone from its own food log:
      1. a list of dishes typed in the ask box ("rice, rasam, beans palya") is what the plate is made of, and nothing else goes on it;
      2. a dish typed or eaten on two days of the last seven, at that kind of meal, is a usual dish: plate 1 is built from those;
      3. a dish passed over or swapped away on two days of the last seven, and not eaten since, is not offered at that kind of meal.
-   Seven days and no longer: the "I agree" words (PARAM.consent) say what is sent covers the last 7 days.
+   List 2 looks back seven days; the "I agree" words (PARAM.consent) cover a summary of 90.
    None of it changes a size, a health rule or a food rule: the target and the checks are the same, and silence is never read as a yes. */
 var USUALMAX=8,USUALDAYS=2;
 var DISHSAME={chawal:"rice",bhaat:"rice",bhat:"rice",dahi:"curd",mosaru:"curd",yogurt:"curd",yoghurt:"curd",phulka:"roti",chapathi:"roti",chapati:"roti",chapatis:"roti",chappathi:"roti",chapatti:"roti",rotti:"roti",saaru:"rasam",saru:"rasam",chaaru:"rasam",huli:"sambar",sambhar:"sambar",daal:"dal",dhal:"dal",
@@ -71,7 +72,8 @@ function readHome(x){var bad=false,rd=function(a,max,cnt){a=Array.isArray(a)?a:[
 function offAt(file,meal){return (file.off||[]).filter(function(x){return x.s===slotGroup(meal);}).map(function(x){return x.food;});}
 /* a dish is the one passed over when it holds every word that says what that one was ("Paneer bhurji" is off, "Palak paneer" is not) */
 function isOff(food,off){var w=dishWords(food);return off.some(function(o){return dishWords(o).every(function(x){return w.indexOf(x)>=0;});});}
-function usualAt(file,c,p){if(c.text)return [];var off=offAt(file,c.meal);
+function usualAt(file,c,p){if(c.text)return [];var ln=learnAt(file,c),own=ln&&ln.learned?briefOf(ln,"plate1Anchor",p):"",cr=ln&&ln.slotCarrier.primary;if(ln)return own&&cr&&!crosses(cr,p)?[own,cr]:[];
+  var off=offAt(file,c.meal);
   var l=(file.usual||[]).filter(function(x){return x.s===slotGroup(c.meal)&&!NOTUSUAL.test(x.food)&&!crosses(x.food,p)&&!isOff(x.food,off);}).map(function(x){return x.food;});return l.length>=2?l:[];}
 /* what the home has day after day is not a dish to have less of: "less rice this week" took the rice off a rice home's plate (test of 27 Dec with the AI) */
 function homeStaple(fam,own){return own.some(function(f){return mainFamily(f)===fam;});}

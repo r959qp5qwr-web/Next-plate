@@ -19,7 +19,7 @@ const B = require(path.join(ROOT, 'eval/v6/bodies.js')), J = (x) => JSON.parse(J
 const res = {}; const add = (id, ok, ex) => { const r = res[id] = res[id] || { n: 0, bad: [] }; r.n++; if (!ok) r.bad.push(ex); };
 
 // ---------- the phone, with its own load ----------
-const FNS = ['has', 'healthOf', 'bodyStored', 'appKept', 'profileOut', 'fileOut', 'appetite', 'dayNo', 'clockText', 'ctxOut', 'rules', 'bodyLive', 'bodyNeed', 'bodyHold', 'api', 'urgStore', 'medsFact', 'medsSetupOK', 'medsHeld', 'medsHoldOn', 'medsHoldOff', 'medsNamed', 'medsOneAsk', 'medsReferProfile',
+const FNS = ['has', 'healthOf', 'bodyStored', 'appKept', 'profileOut', 'fileOut', 'appetite', 'suggestNow', 'lateNow', 'onMeds', 'dayNo', 'clockText', 'ctxOut', 'rules', 'bodyLive', 'bodyNeed', 'bodyHold', 'api', 'urgStore', 'medsFact', 'medsSetupOK', 'medsHeld', 'medsHoldOn', 'medsHoldOff', 'medsNamed', 'medsOneAsk', 'medsReferProfile',
   'stampOf', 'storeRead', 'pruneStale', 'adopt', 'keepNow', 'storeLost', 'storeTake', 'storeCheck', 'storeOut', 'commit', 'feetRead', 'bodyRead', 'kpFact', 'kpHeld', 'kpHoldOn', 'kpOff', 'blocked', 'phoneNo', 'bodyBad'];   // round 9: load() reads the store through adopt(), and api() reads it again before a send
 const missing = FNS.filter(n => !grab(n)); add('the phone\'s functions are in src/v6/app.js', missing.length === 0, 'not found: ' + missing.join(', '));
 const P0 = (/^var P=\{[^\n]*\};$/m.exec(appSrc) || [''])[0], li = appSrc.indexOf('(function load(){try{'), le = appSrc.indexOf('})();', li) + 5, LOAD = li < 0 ? '' : appSrc.slice(li, le);
@@ -92,7 +92,7 @@ for (let n = 0; n < 4000; n++) { const e = [], W = ['rajma', 'paneer', 'dal', 'e
     e.push(ev('had', late ? NOW0 - d * DAYMS + 1.2 * 36e5 : t, meal, { title: title + ' bowl', kcal: 400, protein: 15, carbs: 50, fats: 12, fiber: 5 })); }
   const f = A.buildFile(e, NOW0); if (f.patterns.length > bestPat) { bestPat = f.patterns.length; bestEv = e; } }
 const patternMax = bestPat; console.log(`most patterns the phone's own buildFile made in the search: ${patternMax} (the engine reads up to ${A.FILEB ? A.FILEB.patterns : '?'})`);
-add('the search found a day log with at least 8 patterns (the old bound of the engine)', patternMax >= 8, 'only ' + patternMax);
+add('the search found a day log with at least 7 patterns, the most the phone can make now that late dinners are counted in learn.js (it was 8)', patternMax >= 7, 'only ' + patternMax);
 add('the engine reads at least as many patterns as the phone makes', !!A.FILEB && A.FILEB.patterns >= patternMax, 'engine ' + (A.FILEB && A.FILEB.patterns) + ' against ' + patternMax);
 
 // ---------- 1. long, heavy logging ----------

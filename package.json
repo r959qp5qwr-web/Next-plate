@@ -19,6 +19,7 @@
     "fast-gate": [
       "node test/words/check.js",
       "node test/usual/check.js hosted/v6/index.min.html",
+      "node test/learning_v6.test.js hosted/v6/index.min.html",
       "node test/rules/check.js hosted/v6/index.min.html",
       "node test/safety/wave1.js hosted/v6/index.min.html",
       "node test/safety/wave2.js hosted/v6/index.min.html",

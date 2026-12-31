@@ -52,6 +52,7 @@ const OFF = r => r.abort('internetdisconnected');
 const CODE = 'REVIEWCODE', NEW = { p: {}, k: CODE };
 // owner, 14 Nov, option survey (R2-B5 068): what every surface says when meal planning is not switched on
 const NS = "Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so.";
+const REASONED = async (p) => { await p.route('**/api/meals', async r => { const a = await r.fetch().catch(() => null); if (!a) return; const j = await a.json(); (j.meals || []).forEach(m => { m.reason = 'habit:lunch'; }); await r.fulfill({ response: a, json: j }); }); };
 const seed = (o) => Object.assign({ p: P, c: {}, ev: week.concat([bf]), k: CODE }, o || {});
 
 // owner, 14 Nov: the score reads "Close to your target: N / 100", never "Fit N / 100" (plate and Rescue)
@@ -746,6 +747,11 @@ const STATES = [
   ['plate-goal-toast', seed(), async (p, h) => { await h.plate(p); await p.click('#dial-goal'); await p.click('#goal-hold'); await h.settle(250); }],
   ['plate-tune-wait', seed(), async (p, h) => { await h.plate(p); }, (p) => p.route('**/api/tune', SLOW)],
   ['plate-tune-failed', seed(), async (p, h) => { await h.plate(p); await p.waitForSelector('#alc-off', { timeout: 20000 }); await h.settle(); await h.next(p, { hasNot: ['.tbtn[disabled]'] }, 'One-tap changes that are not offered'); }, (p) => p.route('**/api/tune', J(502, '{"code":"upstream_error"}'))],
+  // the one reason sentence (31 Dec, layout 6A-1): said on the plate as planned, and gone once a swap changes the plate (Critic round 68, F1)
+  ['plate-reason', seed(), async (p, h) => { await h.plate(p); await p.evaluate(() => document.querySelector('#why-line').scrollIntoView({ block: 'center' })); const t = await p.evaluate(() => document.querySelector('#why-line').textContent);
+    if (!t.startsWith('Built around the dishes you usually have at lunch. Your lunch should carry about')) throw new Error('the reason sentence is not first in the card: ' + t); }, REASONED],
+  ['plate-reason-swapped', seed(), async (p, h) => { await h.plate(p); await p.waitForSelector('#adjust', { timeout: 20000 }); await p.click('#adjust'); await p.click('#swp-1'); await h.settle(); const t = await p.evaluate(() => document.querySelector('#why-line').textContent);
+    if (/Built around/.test(t) || !/^Your lunch should carry about/.test(t)) throw new Error('after a swap the card still gives the reason of the plate before it: ' + t); await p.evaluate(() => document.querySelector('#why-line').scrollIntoView({ block: 'center' })); }, REASONED],
   ['plate-swapped', seed(), async (p, h) => { await h.plate(p); await p.waitForSelector('#adjust', { timeout: 20000 }); await p.click('#adjust'); await p.click('#swp-1'); await h.settle();
     // second screen review, R2-B2 025-1: the swap is named under the title, and no taste or pairing line speaks of the food swapped off
     const r = await p.evaluate(() => ({ suf: (document.querySelector('#plate-card .suffix') || {}).textContent || '', taste: !!document.querySelector('#plate-card .taste'), pairs: [...document.querySelectorAll('#plate-card .pairs li')].map(l => l.textContent).join(' | ') }));

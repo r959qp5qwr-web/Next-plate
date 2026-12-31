@@ -670,26 +670,29 @@ add('S9 brackets are read', !plateOffered({}, withItem('Oats porridge (with prot
 // ---------- the reason line (usefulness brief): engine-written, true to the figures, and on diabetes or medicines never "lighter", "less" or "skip" ----------
 { const HK = [['lighter_now', 'lighter after earlier meals'], ['skipped_breakfast', 'skipped breakfast'], ['repeat_rajma', 'less rajma this week'], ['late_now', 'a late dinner'], ['late_dinner', 'dinners run late'],
     ['easy_lunch', 'an easy lunch'], ['goal_lose', 'gentle weight loss'], ['protein_gap', 'protein to catch up'], ['ate_out', 'after eating out'], ['diabetes_grain', 'the grain stays (diabetes)']].map(([id, tag]) => ({ id, tag }));
-  const has = typeof reasonLine === 'function';
+  const has = typeof reasonLine === 'function', CODES = ['late_grain', 'snack_easy', 'quick', 'veg:4', 'habit:lunch'], ALLC = CODES.concat(['smaller:lunch', 'smaller:breakfast', 'fuller:breakfast', 'fuller:lunch', 'late', 'late_trim', 'snack_late']);
   add('reason line exists', has, 'no engine-written reason line on this page');
   for (const o of [{ health: 'diabetes', meds: 'no' }, { health: 'diabetes', meds: 'yes' }, { health: 'diabetes', meds: 'unsure' }]) { const pp = prof(o); pp.medsUsual = medsUsual(pp, 'lunch');
     const pl = planDay(pp, readFile({}), 'lunch', 5); const m = Object.assign({}, platePlain(), { grain: { food: 'Jowar roti', made_of: 'jowar', grams: 90 } });
-    for (let k = 1; k <= HK.length; k++) { const line = has ? reasonLine(m, HK.slice(0, k), pl, pp, 'lunch') : '';
+    for (const code of [''].concat(CODES)) { const line = has ? reasonLine(m, code, pl, pp, 'lunch') : '';
+      add('reason line: one fixed sentence, or none', !code || line.startsWith(reasonWords(code)) && reasonWords(code).length > 20, `${code}: "${line}"`);
       add('reason line: no lighter, less or skip on diabetes or medicines', !/\b(?:lighter|light|less|lower|smaller|skip\w*|cut|reduce\w*|drop)\b/i.test(line), `${JSON.stringify(o)}: "${line}"`);
       add('reason line: true to the figures', !has || line.includes(m.kcal + ' kcal') && line.includes('90 g'), `${JSON.stringify(o)}: "${line}" does not carry the plate's figures or its grain`); } }
   // c1 (final audit): the app's "Planned around" lines use the engine's hookSaid, the rule the reason line uses; with diabetes or on medicines
   // no "lighter", "skip", "late" or "less" hook is said, and the others are
   const hs = typeof hookSaid === 'function', appSrc = fs.readFileSync(process.env.NP_APP || path.join(__dirname, '../../src/v6/app.js'), 'utf8');
   add('c1 one rule for the reason line and Planned around', hs && (appSrc.match(/Planned around: /g) || []).length === (appSrc.match(/=hooksSaid\(|=noHooks\?\[\]:hooksSaid\(/g) || []).length, hs ? 'a "Planned around" line in app.js does not go through hooksSaid' : 'no hookSaid on this page');
-  for (const o of [{ health: 'diabetes', meds: 'no' }, { health: 'diabetes', meds: 'yes' }, { health: 'none' }]) { const pp = prof(o); pp.medsUsual = medsUsual(pp, 'lunch'); const pl = planDay(pp, readFile({}), 'lunch', 5);
-    for (const h of HK) { if (/^(diabetes_grain|steady_carbs)$/.test(h.id)) continue; const said = hs && hookSaid(h.id, pp), line1 = reasonLine(platePlain(), [h], pl, pp, 'lunch'), inLine = line1.includes(h.tag) || h.id === 'protein_gap' && line1.includes('catch up on protein');
-      add('c1 Planned around says what the reason line says', hs && said === inLine && (o.health === 'none' || !said || !/lighter|skip|late|less/.test(h.tag)), `${JSON.stringify(o)} ${h.id}: hookSaid ${said}, in the reason line ${inLine}`); } }
+  for (const o of [{ health: 'diabetes', meds: 'no' }, { health: 'diabetes', meds: 'yes' }, { health: 'none' }]) { const pp = prof(o); pp.medsUsual = medsUsual(pp, 'lunch'); 
+    for (const h of HK) { if (/^(diabetes_grain|steady_carbs)$/.test(h.id)) continue; const said = hs && hookSaid(h.id, pp);
+      add('c1 Planned around: with diabetes or medicines no lighter, skip, late or less', hs && (o.health === 'none' || !said || !/lighter|skip|late|less/.test(h.tag)), `${JSON.stringify(o)} ${h.id}: hookSaid ${said}`); } }
   // Critic round 38, finding 7: the subtitle joins its items with one "and" ("..., buckwheat soba, bok choy and edamame")
   { const sub = safe(() => engineSub([{ food: 'Miso glazed tofu' }, { food: 'Buckwheat soba' }, { food: 'Bok choy and edamame' }]), '');
     add('subtitle: no "and ... and"', sub === 'Miso glazed tofu, buckwheat soba, bok choy and edamame' && engineSub([{ food: 'Dal' }, { food: 'Rice' }, { food: 'Salad' }]) === 'Dal, rice and salad', sub); }
-  // Critic round 38, finding 8: protein to catch up is said once, as a hook or as the sentence, never both
-  for (const prot of [5, 60]) { const pp = prof({}), pl = planDay(pp, readFile({}), 'lunch', 5), line = reasonLine(Object.assign(platePlain(), { protein: prot }), HK.filter(h => h.id === 'protein_gap' || h.id === 'goal_lose'), pl, pp, 'lunch');
-    add('reason line: catching up on protein is said once', (line.match(/catch up/g) || []).length === 1, `protein ${prot} g: "${line}"`); }
+  // Critic round 38, finding 8 (protein to catch up said once): since 31 Dec the line no longer says it at all
+  for (const prot of [5, 60]) { const pp = prof({}), pl = planDay(pp, readFile({}), 'lunch', 5), line = reasonLine(Object.assign(platePlain(), { protein: prot }), '', pl, pp, 'lunch');
+    add('reason line: no catching up on protein, and figures only on an ordinary plate', !/catch up/.test(line) && /^Your lunch should carry/.test(line), `protein ${prot} g: "${line}"`); }
+  // 31 Dec (spec 6.2): nothing outside the fixed set is ever turned into words
+  add('reason line: a code outside the fixed set says nothing', ['lighter_now', 'habit:snack', 'veg:9', 'smaller:dinner', '<b>', null, {}, ['late']].every(c => reasonWords(c) === '') && ALLC.every(c => reasonWords(c)), 'a code was read loosely');
   // on a whole reply: every shown plate has a line, and it is the engine's, never the model's for_you
   const r = safe(() => plan('meals', { profile: BASE, ctx: { meal: 'lunch' } }).check(mealsReply(Object.assign(platePlain(), { for_you: 'Zqxjvoq says eat less rice.' }))), {});
   add('reason line on every shown plate', (r.meals || []).length > 0 && (r.meals || []).every(x => x.forYou && !/zqxjvoq|less rice/i.test(x.forYou)), `reason lines: ${JSON.stringify((r.meals || []).map(x => x.forYou))}`); }
@@ -937,7 +940,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
       add('m3 app S12: act() does not run a tap made after the day changed', !!a3 && ranAfter === 0, a3 ? `ran ${ranAfter}` : 'act not found'); }
     // m3, A11: a tab open past 4 am drops yesterday's Rescue and log answers
     { const UI = { rres: { status: 'ok' }, rmoves: { 0: true }, rtext: 'x', lres: { status: 'ok' }, ltext: 'x', lerr: 'x' };
-      const ctx = { now: null, hr: 0, CLOCK: '', DAY: 'yesterday', dayOf: () => 'today', clockMeal: () => 'breakfast', C: { meal: 'dinner' }, STORE: {}, APP: {}, UI, FILE: null, buildFile: () => ({}), EV: [], PL: null, planDay: () => ({}), profileOut: () => ({}), appetite: () => 5, pruneKept: () => {}, HOOKS: null, hooksFor: () => ({}) };
+      const ctx = { now: null, hr: 0, CLOCK: '', DAY: 'yesterday', dayOf: () => 'today', clockMeal: () => 'breakfast', C: { meal: 'dinner' }, STORE: {}, APP: {}, UI, FILE: null, buildFile: () => ({}), EV: [], PL: null, planDay: () => ({}), profileOut: () => ({}), appetite: () => 5, learnNow: () => null, lateNow: () => false, pruneKept: () => {}, HOOKS: null, hooksFor: () => ({}) };
       const f = run(['refresh'], ctx, 'refresh'); if (f) safe(() => f(), null);
       add('m3 app S12: a new day drops yesterday\'s Rescue and log answers', !!f && UI.rres === null && UI.lres === null && UI.rtext === '' && UI.ltext === '', f ? JSON.stringify(UI) : 'refresh not found'); }
     // m3, A7 and A10: a Rescue or tune reply made for answers that changed during the wait is not shown
@@ -972,7 +975,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
     { const f = run(['has', 'profileOut'], { P: appP({ conds: ['diabetes', 'bp'], health: 'diabetes', meds: 'no' }) }, 'profileOut()'), pr = f && safe(() => plan('meals', { profile: f, ctx: { meal: 'lunch' } }).prompt, '');
       add('m6 app: high BP ticked beside diabetes is sent and read (S3)', !!f && f.bp === true && /High blood pressure: no pickle/.test(pr || ''), JSON.stringify(f && f.bp)); }
     // the wait guards: a second tap during a wait sends nothing (plates and the log)
-    { let sentP = 0; const UIp = { busy: '' }; const cp = { UI: UIp, refresh: () => {}, render: () => {}, logEv: () => {}, C: { meal: 'lunch' }, ctxKey: () => 'k', askedFor: () => 's', api: () => { sentP++; }, profileOut: () => ({}), ctxOut: () => ({}), fileOut: () => ({}), $: () => ({}) };
+    { let sentP = 0; const UIp = { busy: '' }; const cp = { FILE: {}, UI: UIp, refresh: () => {}, render: () => {}, logEv: () => {}, C: { meal: 'lunch' }, ctxKey: () => 'k', askedFor: () => 's', api: () => { sentP++; }, profileOut: () => ({}), ctxOut: () => ({}), fileOut: () => ({}), $: () => ({}) };
       const mp = run(['makePlates', 'medsHeld', 'medsHoldOff', 'medsHoldOn', 'boxAsk'], cp, 'makePlates'); if (mp) { mp(''); mp(''); }
       add('m6 app: a second plates request during a wait sends nothing (the wait guard)', !!mp && sentP === 1, mp ? `${sentP} requests` : 'makePlates not found');
       let sentL = 0; const UIl = { lbusy: false, lock: '' }; const cl = { UI: UIl, DAY: 'today', dayOf: () => 'today', refresh: () => {}, C: { meal: 'lunch' }, renderSheet: () => {}, profileOut: () => ({}), clockText: () => '', askedFor: () => 's', api: () => { sentL++; }, $: () => ({}) };
@@ -1075,13 +1078,16 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
         ['lunch skipped', { today: Object.assign({}, T0, { meals: [ml('lunch', 'skipped')] }), patterns: [] }], ['ate out', { today: Object.assign({}, T0, { kcal: 1200, protein: 30, meals: [ml('lunch', 'rescued', 1200)] }), patterns: [] }],
         ['a long gap', { today: Object.assign({}, T0, { kcal: 350, protein: 10, lastHoursAgo: 8, lastKcal: 350, meals: [ml('breakfast', 'had', 350)] }), patterns: [] }],
         ['late dinners, a skipped meal and a repeated food this week', { today: T0, patterns: [{ id: 'late_dinner', n: 5, of: 6 }, { id: 'skips_meal', meal: 'breakfast', n: 4, of: 7 }, { id: 'skips_meal', meal: 'dinner', n: 4, of: 7 }, { id: 'repeat', slot: 'm', food: 'dal', n: 6 }, { id: 'repeat', slot: 'b', food: 'poha', n: 6 }] }]];
+      // the learning summary with each of its time rules on (spec 5), so every reason sentence this client can be shown is read here
+      const LFLAGS = ['', 'lateDinnerTonight', 'fastWeekdayBreakfast', 'lateLunchLightSnack', 'learnedVegWeekday'], SAIDR = {}, LRN = (F, meal) => F === null ? null : { meal, weekday: 4, slotCarrier: { primary: 'jowar roti', secondary: null, confidenceDays: 5 }, plateBriefs: { plate1Anchor: 'moong dal', plate2Anchor: null, plate3Anchor: null }, hardBlockedMains: [], firstTwoBlocked: [], laterMains: [], activeTimeFlags: F ? { [F]: true } : {}, learned: true, recheck: false, heldBack: true, lunchPast: true };
       let cells = 0, FLOOR = false; const hit = (t) => { t = String(t || ''); const x = t.replace(/\b\d+\u00A0?\s*kcal\s+less\b/g, ''); return ADV.test(x) && !NOTEOK.some(([r, , only]) => r.test(t) && !(only === 'nofloor' && FLOOR)); };
       for (const [pn, o] of PROFS) { const p = readProfile(Object.assign({}, BASE, o)), floor = p.meds === 'yes' || p.meds === 'unsure'; FLOOR = floor;
         for (const [sn, fileIn] of STATES) { const file = readFile(fileIn);
           for (const meal of SLOTS) { const pl = planDay(p, file, meal, 5), hp = { health: p.health, medsUsual: medsUsual(p, meal) };
             for (let h = 0; h < 24; h += 0.5) { const hooks = hooksFor(p, file, { meal, hour: h, mode: 'desk' }, pl); cells++;
-              const lines = [['the directive', directive(p, pl, hooks, meal, false)], ['the directive (day done)', directive(p, pl, hooks, meal, true)],
-                ['the reason line', reasonLine({ kcal: pl ? pl.target.kcal : 600, protein: pl ? pl.target.protein : 20, grain: { food: 'Jowar roti', grams: 80 } }, hooks, pl, hp, meal)]].concat(hooks.filter(x => hookSaid(x.id, hp)).map(x => ['a "Planned around" tag', x.tag]));
+              const lines = [['the directive', directive(p, pl, hooks, meal, false)], ['the directive (day done)', directive(p, pl, hooks, meal, true)]]
+                .concat(LFLAGS.map(F => { const m = { items: [{ food: 'Moong dal' }, { food: 'Jowar roti' }, { food: 'Lauki sabzi' }], minutes: 10, kcal: pl ? pl.target.kcal : 600, protein: pl ? pl.target.protein : 20, grain: { food: 'Jowar roti', grams: 80 } }, code = selectReason(m, LRN(F, meal), file, pl, hp, meal);
+                  if (reasonWords(code)) SAIDR[code.split(':')[0]] = 1; return ['the reason line', reasonLine(m, code, pl, hp, meal)]; })).concat(hooks.filter(x => hookSaid(x.id, hp)).map(x => ['a "Planned around" tag', x.tag]));
               for (const [where, t] of lines) if (hit(t)) add('m1 as a class: no engine sentence advises eating less, lighter or skipping, with diabetes or on medicines', false, `${pn}, ${sn}, ${meal} at ${h}: ${where}: "${t}"`); } } }
         const dt = dayTargets6(p); for (const [lab0, t] of dt ? dt.notes : []) add('m1 as a class: the day\'s notes', !hit(lab0) && !hit(t), `${pn}: "${lab0} ${t}"`);
         if (floor) { // one-tap change notes and Rescue moves on medicines: the figure statements keep the usual size
@@ -1094,6 +1100,7 @@ add('Rescue: a supplement is not helped (S9)', rescueOut({},'Protein shake with 
             add('m1 as a class: a change notes were read on medicines (non-vacuous)', Object.keys(t.alchemy || {}).length >= 1, `${pn}: ${JSON.stringify(t)}`);
             for (const f of [1.2, 2, 3]) { const k = Math.round(u * f / 10) * 10, d = { name: 'Veg thali', kcal: k, protein: Math.round(k * 0.15 / 4), carbs: Math.round(k * 0.55 / 4), fats: Math.round(k * 0.30 / 9), fiber: 8, contains: ['grain'] }, r = rescueOut(o, 'Veg thali', d, []);
               for (const mv of r.hacks || []) add('m1 as a class: a Rescue move on medicines keeps the usual size', mv.kind === 'portion' ? d.kcal + mv.deltaKcal >= u : !hit(mv.title), `${pn}: "${mv.title}" on a ${k} kcal dish, usual ${u}`); } } } }
+      add('m1 as a class: every reason sentence for this client was read (control)', ['late_grain', 'snack_easy', 'quick', 'veg', 'habit'].every(k => SAIDR[k]) && !['smaller', 'fuller', 'late', 'late_trim', 'snack_late'].some(k => SAIDR[k]), JSON.stringify(Object.keys(SAIDR)));
       // controls: the directive's late line is still said with no condition, so the scan is not reading empty lines
       { const p = readProfile(Object.assign({}, BASE, { health: 'none' })), file = readFile({ today: T0, patterns: [] }), pl = planDay(p, file, 'dinner', 5);
         add('m1 as a class: with no condition the late line is still said (control)', /keep it light/.test(directive(p, pl, hooksFor(p, file, { meal: 'dinner', hour: 22.5, mode: 'desk' }, pl), 'dinner', false)), 'the late line was not said with no condition'); }
