@@ -1,4 +1,4 @@
-// The six replay tests of the learning build (Gemini's spec of 31 Dec 2026, section 7): a food log is replayed through the page's own np-core, from the phone's
+// The six replay tests of the learning build (Gemini's spec of 31 Dec 2026, section 7) and the owner's answers of the same day: a food log is replayed through the page's own np-core, from the phone's
 // summary to the request, the check of a reply and the reason sentence. No AI call; the replies are written here.
 //   node test/learning_v6.test.js hosted/v6/index.min.html
 const fs = require('fs'), page = process.argv[2] || 'hosted/v6/index.min.html';
@@ -139,6 +139,27 @@ T0 = 'The summary and the reason line';
   // moved by an earlier meal: only when it was in fact heavier or lighter, and never with diabetes
   const hv = [had(20, 'breakfast', ['Poha'], { kcal: 900 })], hh = phone(hv, 20, 'lunch'), h2 = phone(hv, 20, 'lunch', { health: 'diabetes' }), k = hh.pl.target.kcal; const l1 = reply(hh, [plate(['Masoor dal', 'Rice', 'Salad'], { of: 'rice', kcal: k })]).meals[0], l2 = reply(h2, [plate(['Masoor dal', 'Rice', 'Salad'], { of: 'rice', kcal: h2.pl.target.kcal })]).meals[0];
   ok('after a heavy breakfast', (hh.pl.usual.kcal - k) / hh.pl.usual.kcal < 0.15 || l1 && l1.forYou.startsWith('Smaller portion after a heavier breakfast.'), [hh.pl, l1 && l1.forYou]); ok('never with diabetes', !!l2 && !/smaller|heavier|lighter/i.test(l2.forYou), l2 && l2.forYou); }
+
+T0 = 'The owner\'s answers of 31 December';
+{ // "Only when they eat it (Recommended)": a plate opened from "Also for lunch" and never logged starts no rest, and is a small sign of liking
+  const look = (d, title, hr) => ev(d, 'lunch', 'chosen', { title, main: title.split(' with ')[0] }, hr), D = 'bhindi sabzi', P = 'paneer bhurji';
+  for (const [dish, T] of [[D, 'Bhindi sabzi with roti'], [P, 'Paneer bhurji with roti']]) { const l = [look(10, T)], a = l.concat([had(10, 'lunch', T.split(' with '), {}, 13.6)]), key = rec(phone(l, 11, 'lunch'), 'm', dish);
+    ok(dish + ': only looked at, it does not rest', [10.9, 11, 12, 14].every(d => !blocked(phone(l, Math.floor(d), 'lunch'), dish)) && learnGap(key, phone(l, 11, 'lunch').R, 'a', LEARNING_PARAMS).since === Infinity, key);
+    ok(dish + ': and it may come back the next day', reply(phone(l, 11, 'lunch'), [plate(T.split(' with ').concat('Salad'))]).meals.length === 1);
+    ok(dish + ': looked at and then eaten, it rests', blocked(phone(a, 11, 'lunch'), dish) && reply(phone(a, 11, 'lunch'), [plate(T.split(' with ').concat('Salad'))]).meals.length === 0); }
+  const x = phone([look(10, 'Bhindi sabzi with roti')], 11, 'lunch'), y = phone([had(10, 'lunch', ['Bhindi sabzi', 'Roti'])], 11, 'lunch'), lk = learnLiked(rec(x, 'm', D), 'lunch'), ea = learnLiked(rec(y, 'm', D), 'lunch');
+  ok('a look is a smaller sign than a meal eaten, and more than none', lk > 0.5 && lk < ea, [lk, ea]);
+  ok('three looks do not make a favourite or a dish this home has', (z => { const h = rec(z, 'm', D); return !learnGap(h, z.R, 'a', LEARNING_PARAMS).fav && learnDays(h, 90) === 0 && !z.L.learned; })(phone([2, 5, 8].map(d => look(d, 'Bhindi sabzi with roti')), 11, 'lunch')));
+  ok('opened again after "Next plate": not passed over', rec(phone([pass(10, 'lunch', 'Bhindi sabzi with roti', 13), look(10, 'Bhindi sabzi with roti', 13.1)], 11, 'lunch'), 'm', D).state === 'normal');
+  // "Yes, same rules (Recommended)": swaps and one-tap changes hold back the foods the planned plates hold back
+  const base = plate(['Moong dal', 'Rice', 'Lauki sabzi']), late = phone([], 20, 'dinner', {}, 22), early = phone([], 20, 'dinner', {}, 20), br = (z, f, at = 0) => swapBreaks(base, at, f, z.L, offAt(z.f, z.L.meal));
+  ok('10 pm: no paneer, rajma or fried swap; soft dal stays', ['Paneer bhurji', 'Rajma curry', 'Fish fry'].every(f => br(late, f)) && !br(late, 'Masoor dal') && !br(late, 'Jowar roti', 1));
+  ok('10 pm: nor added by a one-tap change', br(late, 'Paneer cubes', -1) && !br(late, 'Curd', -1)); ok('8 pm: all of them open', ['Paneer bhurji', 'Rajma curry', 'Fish fry', 'Masoor dal'].every(f => !br(early, f)));
+  const thu = phone([5, 12, 19].map(d => had(d, 'lunch', ['Masoor dal', 'Rice'])).concat([had(3, 'dinner', ['Egg curry', 'Roti']), had(7, 'lunch', ['Chicken curry', 'Rice']), had(17, 'dinner', ['Egg bhurji', 'Roti'])]), 26, 'lunch');
+  ok('a vegetarian Thursday: no egg or chicken, as a swap or added', thu.L.activeTimeFlags.learnedVegWeekday && br(thu, 'Egg bhurji') && br(thu, 'Chicken curry') && br(thu, 'Boiled egg', -1) && !br(thu, 'Tofu bhurji'));
+  const rest = phone([had(18, 'lunch', ['Paneer bhurji', 'Roti']), had(19, 'lunch', ['Bhindi sabzi', 'Roti'])], 20, 'lunch');
+  ok('a dish at rest is no swap', br(rest, 'Paneer bhurji') && swapBreaks(plate(['Lauki sabzi', 'Rice'], { groups: ['greens', 'carbs'] }), 0, 'Bhindi sabzi', rest.L, []) && !br(rest, 'Tofu bhurji'));
+  ok('the plate under it is not judged, and with no summary nothing is held', !swapBreaks(plate(['Paneer bhurji', 'Rice', 'Salad']), 1, 'Jowar roti', late.L, []) && !swapBreaks(base, 0, 'Paneer bhurji', null, [])); }
 
 for (const k of Object.keys(per)) console.log(`${per[k][1] ? 'FAIL' : 'PASS'}  ${k}: ${per[k][0] - per[k][1]} of ${per[k][0]}`);
 console.log(`${page}: ${n - bad} of ${n} ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);

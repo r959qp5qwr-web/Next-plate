@@ -565,6 +565,9 @@ function swapAt(m,kind){var g=m.grain&&m.grain.food,at=-1;for(var i=0;i<m.items.
   /* a protein swap never takes the place of the declared grain item, also on a plate kept from an older build: two swaps on one item would
      log a plate that is not the one shown (S10; final audit M1) */
   return kind==="protein"&&at>=0&&at===swapAt(m,"base")?-1:at;}
+/* what may be offered on this plate at this moment. The food on the plate and a choice already made stay; a food held back today is left out (src/v6/learn.js, swapBreaks) */
+function heldFood(m,at,food){return swapBreaks(m,at,food,FILE&&FILE.learn,FILE?offAt(FILE,C.meal):[]);}
+function openSwaps(m,kind,sel){var at=swapAt(m,kind);return at<0?[]:m.swaps[kind].map(function(s,i){return i;}).filter(function(i){return !i||i===sel||!heldFood(m,at,m.swaps[kind][i].food);});}
 function curMeal(){var r=curRes();if(!r||!r.meals||!r.meals.length)return null;if(UI.sel>=r.meals.length)UI.sel=0;return r.meals[UI.sel];}
 function clearSlot(meal){var d=DAY;commit(function(){var gone=[];EV=EV.filter(function(e){var x=dayOf(e.t)===d&&e.meal===meal&&(isMealEv(e)||e.type==="skipped");if(x)gone.push(evKey(e));return !x;});if(gone.length)EVPEND.push({gone:gone});});}   /* a clear the phone could not store is kept in EVPEND */
 /* an asked plate, once the meal is logged, gives way so the logged card shows (screen review B2) */
@@ -905,7 +908,7 @@ function heroCard(m,v,r){
   var heldT=medsHeld(),waitT=!heldT&&!m.tuned&&!m.tuneFailed;if(waitT)tune(curKey(),UI.sel);   /* under the hold no one-tap change, swap or Try again is drawn and nothing is sent for them (owner, 24 Nov, "Hide them (Recommended)") */
   var tn=el("div","tune alc");tn.appendChild(el("p","cap",waitT?"One-tap changes and swaps: ready in a few seconds":"One-tap changes"));
   var off=[];[["protein","dumbbell"],["glucose","lab"],["express","bolt"],["gut","leaf"]].forEach(function(x){
-    var a=m.alchemy[x[0]];var b=btn("tbtn",ALCHLABEL[x[0]],UI.alc[x[0]]?"check":x[1],"alc-"+x[0]);   /* on shows a tick, off is outlined (screen review B1) */setPressed(b,!!UI.alc[x[0]]);if(!a)off.push(ALCHLABEL[x[0]]);
+    var a=m.alchemy[x[0]];if(a&&a.item&&!UI.alc[x[0]]&&heldFood(m,-1,a.item))a=null;var b=btn("tbtn",ALCHLABEL[x[0]],UI.alc[x[0]]?"check":x[1],"alc-"+x[0]);   /* on shows a tick, off is outlined (screen review B1) */setPressed(b,!!UI.alc[x[0]]);if(!a)off.push(ALCHLABEL[x[0]]);
     if(!a){b.disabled=true;b.title=waitT?"Getting ready":"Not offered for this plate";}
     b.addEventListener("click",act(null,function(){if(!a)return;var snap={alc:JSON.parse(JSON.stringify(UI.alc)),swb:UI.swb,swp:UI.swp};UI.alc[x[0]]=!UI.alc[x[0]];if(UI.alc[x[0]]&&a.grainAfter!=null&&UI.swb){UI.swb=0;$("said").textContent="The grain swap is undone: this change works on the planned grain.";}   /* S10 */
       /* a change that takes off or trims a food works on that food as planned: another change on the same food goes off, and so does a swap that took its place (S10) */
@@ -924,14 +927,14 @@ function heroCard(m,v,r){
   if(v.notes.length){var ml=el("ul","modlog");v.notes.forEach(function(x){ml.appendChild(el("li",null,x));});h.appendChild(ml);h.appendChild(el("p","fine undo","Tap a change again to undo it."));}
   card.appendChild(h);
   var sv=el("div","serve"),sh2=el("div","serve-h");sh2.appendChild(el("p","cap","What to serve"));
-  var hasSw=!heldT&&(m.swaps.protein.length>1&&swapAt(m,"protein")>=0||m.swaps.base.length>1&&swapAt(m,"base")>=0);
+  var hasSw=!heldT&&(openSwaps(m,"protein",UI.swp).length>1||openSwaps(m,"base",UI.swb).length>1);
   if(hasSw){var adj=el("button","linkbtn");adj.type="button";adj.id="adjust";adj.setAttribute("aria-expanded",UI.adj?"true":"false");adj.appendChild(ic(UI.adj?"check":"sliders"));adj.appendChild(el("span",null,UI.adj?"Done":"Swap"));
     adj.addEventListener("click",function(){UI.adj=!UI.adj;render();});sh2.appendChild(adj);}
   sv.appendChild(sh2);
   if(UI.adj&&hasSw){var d=el("div","drawer");
-    [["protein","Main protein","swp","protein"],["base","Grains and starch","swb","carbs"]].forEach(function(x){var list=m.swaps[x[0]],at=swapAt(m,x[0]);if(list.length<2||at<0)return;var g=el("div");g.appendChild(el("p","cap",x[1]));var w=el("div","lows");
+    [["protein","Main protein","swp","protein"],["base","Grains and starch","swb","carbs"]].forEach(function(x){var list=m.swaps[x[0]],at=swapAt(m,x[0]),open=openSwaps(m,x[0],UI[x[2]]);if(open.length<2)return;var g=el("div");g.appendChild(el("p","cap",x[1]));var w=el("div","lows");
       var onPlate=m.items[at];   /* the label names the item the swap replaces (S10) */
-      list.forEach(function(s,i){var lbl=i?s.food+swapDelta(s,x[0]):(onPlate?onPlate.food:s.food)+" (on\u00A0your\u00A0plate)";var b=btn("choice",lbl,null,x[2]+"-"+i);b.setAttribute("role","radio");b.setAttribute("aria-checked",UI[x[2]]===i?"true":"false");
+      list.forEach(function(s,i){if(open.indexOf(i)<0)return;var lbl=i?s.food+swapDelta(s,x[0]):(onPlate?onPlate.food:s.food)+" (on\u00A0your\u00A0plate)";var b=btn("choice",lbl,null,x[2]+"-"+i);b.setAttribute("role","radio");b.setAttribute("aria-checked",UI[x[2]]===i?"true":"false");
         b.addEventListener("click",act(null,function(){var snap={alc:JSON.parse(JSON.stringify(UI.alc)),v:UI[x[2]]};UI[x[2]]=i;if(i&&x[2]==="swb"){var off=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.grainAfter!=null){UI.alc[k]=false;off.push(ALCHLABEL[k]);}});if(off.length)$("said").textContent=off.join(", ")+" is turned off: it changes the planned grain.";}
           if(i&&x[2]==="swp"&&onPlate){var o2=[];ALCH.forEach(function(k){var a2=m.alchemy&&m.alchemy[k];if(UI.alc[k]&&a2&&a2.cutItem===onPlate.food){UI.alc[k]=false;o2.push(ALCHLABEL[k]);}});if(o2.length)toast(o2.join(", ")+(o2.length>1?" are":" is")+" turned off: only one change at a time for "+onPlate.food.toLowerCase()+".");}   /* S10 */var why=plateWhy(m);if(why){UI.alc=snap.alc;UI[x[2]]=snap.v;refuse(why);render();return;}if(i)logEv("swapped",{from:list[0].food,to:s.food,action:"swapped_out",main:list[0].food});render();}));w.appendChild(b);});g.appendChild(w);d.appendChild(g);});
     sv.appendChild(d);}
