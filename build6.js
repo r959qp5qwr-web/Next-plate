@@ -23,7 +23,7 @@ const core = [rd('src/v5/core.js'), rd('src/v6/params.js'), rd('src/v6/foods.js'
 // drawing helpers are taken from the v5 app as they are: everything before its state block, and the helper block after it
 const a5 = rd('src/v5/app.js'), s0 = a5.indexOf('/* ---------- state ---------- */'), s1 = a5.indexOf('/* ---------- motion helpers (from v4) ---------- */'), s2 = a5.indexOf('/* ---------- the meal after the person');
 if (s0 < 0 || s1 < 0 || s2 < 0) throw new Error('v5 app markers moved');
-const js = a5.slice(0, s0) + a5.slice(s1, s2) + rd('src/v6/plate.js') + '\n' + rd('src/v6/app.js');
+const js = a5.slice(0, s0) + a5.slice(s1, s2) + rd('src/v6/plate.js') + '\n' + rd('src/v6/policy.js') + '\n' + rd('src/v6/app.js');
 // The v6 masthead has no tagline (owner, 14 Nov, option survey): the date line keeps the date and the issue number.
 const markup = rd('src/v5/markup.html'), TAG = '<em>your daily plate, journalled</em>';
 if (!markup.includes(TAG)) throw new Error('masthead tagline moved in src/v5/markup.html');

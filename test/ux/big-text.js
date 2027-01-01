@@ -2,7 +2,7 @@
 // cut: words outside the screen or outside a box that hides what does not fit. ink, next: contrast of the words made darker (release audit, F86).
 exports.zoom=f=>{const R=s=>s.replace(/(font(?:-size)?\s*:\s*)([^;}]+)/g,(m,p,v)=>p+v.replace(/([\d.]+)(px|vw)/g,(q,n,u)=>(+n*f).toFixed(2)+u)).replace(/(line-height\s*:\s*)([\d.]+)px/g,(m,p,n)=>p+(+n*f).toFixed(2)+'px');
   document.querySelectorAll('style').forEach(s=>{if(!s.dataset.z&&s.textContent.length<4e5&&!/@font-face/.test(s.textContent.slice(0,200))){s.dataset.z=1;s.textContent=R(s.textContent);}});document.documentElement.style.fontSize=16*f+'px';};
-exports.cut=()=>{const sheet=document.querySelector('#sheet:not([hidden])'),root=sheet||document.querySelector('#app'),sc=document.querySelector('#scroll'),out=[],W=innerWidth;
+exports.cut=()=>{const sheet=document.querySelector('#policy')||document.querySelector('#sheet:not([hidden])'),root=sheet||document.querySelector('#app'),sc=document.querySelector('#scroll'),out=[],W=innerWidth;
   const vis=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false;}return true;};
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(tw.nextNode()){const n=tw.currentNode,e=n.parentElement;if(!n.nodeValue.trim()||e.closest('svg,#said,.said,style,script,#toast')||!vis(e))continue;
     const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects()){if(q.width<2||q.height<2)continue;let why='';

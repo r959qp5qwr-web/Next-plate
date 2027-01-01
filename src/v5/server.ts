@@ -19,8 +19,10 @@
                       PAGE_FILE loads a local file instead (testing)
      OFFLINE_SHELL    "off" takes the page kept on phones for no signal (/sw.js) off again (default on)
      PAGE_SHA256      optional; the page's SHA-256. Only a page that matches is served, from GitHub or, when it cannot be reached, from a public mirror. Change it with PAGE_REF
-     OWNER_NAME, OWNER_ADDRESS, OWNER_OFFICER, OWNER_EMAIL, OWNER_POLICY
-                      the owner's details in the "I agree" words: legal name, postal address, grievance officer, email, privacy policy link (https). /health says when all five are there
+     LEGAL_NAME, POSTAL_ADDRESS, GRIEVANCE_OFFICER, PRIVACY_EMAIL
+                      the owner's details in the "I agree" words and the Privacy Policy. None of them is in this public repository
+     PRIVACY_POLICY_URL  optional: another https address for the Privacy Policy. Left out, the app's own page at /privacy is the one linked
+     REQUIRE_LEGAL_CONFIG  "1" on the live service: with one of these details missing, or a stand-in such as "[NAME]" or "TBD" in it, the app does not open, no plate is planned and /health names the settings (NODE_ENV=production does the same)
    Counters live in memory, so a restart resets them. A try that brings the client nothing is given back.
    Sent to Google: meal, time, mode, mood, cuisine, appetite, cooking/ordering, oil, plate ratio, meals eaten today, typed words,
    a menu photo when given, diet, region, leave-outs, age, sex, weight, activity, diabetes or high BP if set.
@@ -66,8 +68,13 @@ const UNSHELL = `self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("np-")).map(x=>caches.delete(x)))).then(()=>self.registration.unregister())));
 `;
 const FONTS = new Map<string, Uint8Array>();            // the page's own type files, from hosted/v6/fonts at the same commit
-const OWNER = Object.fromEntries(["name", "address", "officer", "email", "policy"].map(k => [k, env("OWNER_" + k.toUpperCase(), "")]));
-const owned = () => { const ok = (globalThis as any).ownerOK; return typeof ok === "function" && Object.entries(OWNER).every(([k, v]) => ok(k, v)); };   // the page's own test: a stand-in such as "[NAME]" or "TBD" is no detail
+const LEGAL: Record<string, string> = { name: "LEGAL_NAME", address: "POSTAL_ADDRESS", officer: "GRIEVANCE_OFFICER", email: "PRIVACY_EMAIL", policy: "PRIVACY_POLICY_URL" };
+const OWNER = Object.fromEntries(Object.entries(LEGAL).map(([k, v]) => [k, env(v, "")]));
+/* the settings still to fill in, by name: read with the page's own test (an older page, on a rollback, has none: then filled in and no bracket). The policy address may be left out, never wrong */
+const fit = (k: string, x: string) => { const ok = (globalThis as any).ownerOK; return typeof ok === "function" ? !!ok(k, x) : !!x && !/[[\]{}<>]/.test(x); };
+const lacks = () => Object.keys(LEGAL).filter(k => !(k === "policy" && !OWNER[k]) && !fit(k, OWNER[k])).map(k => LEGAL[k]);
+const GATED = env("NODE_ENV", "") === "production" || env("REQUIRE_LEGAL_CONFIG", "") === "1";   // Gemini's second check, 1 Jan 2027: the live app does not open without the owner's details
+const shut = () => GATED && !!PAGE && lacks().length > 0;
 function openPage(t: string) {
   if (Object.values(OWNER).some(Boolean)) t = t.replace('<script id="np-core">', () => `<script>var NPOWNER=${JSON.stringify(OWNER).replace(/</g, "\\u003c")}</script><script id="np-core">`);
   const open = '<script id="np-core">', a = t.indexOf(open) + open.length;
@@ -82,6 +89,7 @@ function openPage(t: string) {
   };
   PAGE = t; SW = OFFLINE ? shell(sha(t, "hex").slice(0, 12), fontsOf(t)) : UNSHELL;
   console.log("page loaded", PAGE_FILE || PAGE_REF, t.length, "bytes");
+  if (shut()) console.error("NOT OPEN: fill in these settings:", lacks().join(", "));
 }
 async function loadFonts() {
   const names = fontsOf(PAGE);
@@ -136,10 +144,12 @@ function netOf(req: Request, own: string): string {
   return [...a, ...(x.includes("::") ? Array(Math.max(0, 8 - a.length - b.length)).fill("0") : []), ...b].slice(0, 4).join(":");
 }
 function roll() { const d = new Date().toISOString().slice(0, 10); if (ledger.day !== d) { ledger.day = d; ledger.asks = 0; ledger.byIp.clear(); } }
-/* A phone number or an email a person typed does not go to Google (Gemini's notice check, 1 Jan 2027): an Indian mobile number as it is written, ten digits together, five and five, three-three-four with hyphens, or any spacing
-   after +91. Grams, calories, sugar and pressure readings are never that long. The core has already read the typed words for danger signs when this runs */
-const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, "(removed)")
-  .replace(/(?<![\d.])(?:\+91(?:[\s-]?\d){10}|(?:91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}|[6-9]\d\d-\d{3}-\d{4})(?!\d)/g, "(removed)");
+/* A phone number or an email a person typed does not go to Google (Gemini's notice check and second check, 1 Jan 2027): an email, an Indian mobile number as it is written, and any run of 8 to 14 digits with spaces, hyphens, dots
+   or brackets between them, such as 987 654 3210 or 080-2345 6789, unless a unit follows it (g, kcal, ml, pm, minutes). The core has already read the typed words for danger signs when this runs */
+const UNIT = /^\s*(?:g|gms?|grams?|kgs?|ml|l|kcals?|cals?|am|pm|mins?|hrs?)(?![a-z])/i, GONE = "[redacted]";
+const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, GONE)
+  .replace(/(?<![\d.])(?:\+91(?:[\s-]?\d){10}|(?:91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}|[6-9]\d\d-\d{3}-\d{4})(?!\d)/g, GONE)
+  .replace(/(?<!\w)\+?\(?\d(?:[ \t\u00A0().-]{0,3}\d)+/g, (run, at, all) => { const n = run.replace(/\D/g, "").length; return n < 8 || n > 14 || UNIT.test(all.slice(at + run.length, at + run.length + 12)) ? run : GONE; });
 /* Google's own short code for an error, such as INVALID_ARGUMENT. Its message can hold words a person typed, so it is never written to the log */
 const codeOf = (body: string) => /"status":\s*"([A-Z_]{3,40})"/.exec(body)?.[1] ?? "no code";
 const json = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -162,7 +172,7 @@ async function gemini(prompt: string, schema: any, image: string | null, signal:
       console.error("gemini busy:", up.status, m); up = new Response(why, { status: up.status });
       await wait(1200);
     }
-  } catch (e) { console.error("gemini fetch failed:", String(e)); return { ok: false, code: "upstream_error", status: 502, free: false }; }
+  } catch (e) { console.error("gemini fetch failed:", (e as Error)?.name || "error"); return { ok: false, code: "upstream_error", status: 502, free: false }; }
   const body = await up.text().catch(() => "");
   if (!up.ok) {
     console.error("gemini error:", up.status, codeOf(body));
@@ -178,6 +188,7 @@ async function gemini(prompt: string, schema: any, image: string | null, signal:
 
 async function handle(kind: string, req: Request, ip: string) {
   if (!PAGE) return json(503, { code: "busy" });
+  if (shut()) return json(503, { code: "not_set_up" });
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return json(413, { code: "bad_request" });
   let body: any;
   try { const raw = await req.text(); if (raw.length > MAX_BODY) return json(413, { code: "bad_request" }); body = JSON.parse(raw); } catch { return json(400, { code: "bad_request" }); }
@@ -217,10 +228,12 @@ async function handle(kind: string, req: Request, ip: string) {
     return json(r.status, { code: r.code });
   }
   const out = pl.check(r.data, { live: true });
-  console.log(kind, out.status, out.meals ? out.meals.length : "", JSON.stringify(out.dropped || {}), Date.now() - t0, "ms");
+  const gone = Object.values(out.dropped || {}).reduce((a: number, x: any) => a + (Number(x) || 0), 0);   // how many plates were left out, never why: a reason can name a condition
+  console.log(kind, out.status, out.meals ? out.meals.length : "", gone ? gone + " left out" : "", Date.now() - t0, "ms");
   return json(200, isEval ? { ...out, raw: r.data, prompt, ms: Date.now() - t0 } : out);
 }
 
+const NOTOPEN = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Next Plate</title><body style="margin:0;padding:40px 24px;background:#F2ECE1;color:#1D1A16;font:18px/27px Georgia,serif"><p>Next Plate is not open yet.</p></body></html>';
 const STARTING = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60"><title>Next Plate</title><body style="margin:0;padding:40px 24px;background:#F2ECE1;color:#1D1A16;font:18px/27px Georgia,serif"><p>Next Plate is starting. This page opens by itself in a minute or two.</p></body></html>';
 Bun.serve({
   port: Number(env("PORT", "3000")),
@@ -229,14 +242,18 @@ Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname.startsWith("/api/")) { const kind = url.pathname.slice(5); if (!PAGE || KINDS.includes(kind)) return handle(kind, req, netOf(req, srv.requestIP(req)?.address || "?")); }
-    if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, owner: owned(), page: PAGE_FILE ? "file" : PAGE_REF });
+    if (req.method === "GET" && url.pathname === "/health") return json(PAGE && !shut() ? 200 : 503, { ok: !!PAGE && !shut(), model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, owner: !!PAGE && !lacks().length, gate: GATED, ...(PAGE && lacks().length ? { missing: lacks() } : {}), page: PAGE_FILE ? "file" : PAGE_REF });
     if (req.method === "GET" && url.pathname === "/sw.js" && SW) return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
     const font = req.method === "GET" && /^\/fonts\/([a-z-]+)\.woff2$/.exec(url.pathname);
     if (font && FONTS.has(font[1])) return new Response(FONTS.get(font[1])!, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
+    const home = req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"), policy = req.method === "GET" && url.pathname === "/privacy";
+    if ((home || policy) && shut()) return new Response(NOTOPEN, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    // the Privacy Policy, for anyone, with no code: the page itself, which opens on it (src/v6/policy.js). While the owner's details are missing there is none to show
+    if (policy && PAGE) return lacks().length ? new Response(null, { status: 302, headers: { location: "/", "cache-control": "no-store" } }) : new Response(PAGE, { headers: HEADERS });
     // OPEN_LINK=on: the plain address opens the app for anyone (owner, 27 Dec: "let's just use the normal link"). The limits still hold.
-    if (OPEN && PAGE && req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html") && url.searchParams.get("k") !== CODES[0] && /text\/html/.test(req.headers.get("accept") ?? ""))   // a page being opened, not the kept copy being fetched: a phone cannot open a kept copy that was redirected
+    if (OPEN && PAGE && home && url.searchParams.get("k") !== CODES[0] && /text\/html/.test(req.headers.get("accept") ?? ""))   // a page being opened, not the kept copy being fetched: a phone cannot open a kept copy that was redirected
       return new Response(null, { status: 302, headers: { location: "/?k=" + encodeURIComponent(CODES[0]), "cache-control": "no-store" } });
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
+    if (home || policy)
       return PAGE ? new Response(PAGE, { headers: HEADERS }) : new Response(STARTING, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "60" } });
     return new Response("Not found", { status: 404 });
   },

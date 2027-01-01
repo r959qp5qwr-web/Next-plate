@@ -1077,7 +1077,7 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app .tile .tick svg.i{width:16px;height:16px}
 #app .meal svg.skipx{display:inline-block;width:13px;height:13px;margin-left:4px;vertical-align:-1px}   /* a skipped meal's tab (R2-B2 021-2) */
 #app .bpcook{margin:8px 0 0}
-#app #sheet .sheet-h h2{font-weight:700;font-size:24px}                                               /* the sheet's title leads its questions (R2-B3 046-2) */
+#app #sheet .sheet-h h2,#app #policy .sheet-h h2{font-weight:700;font-size:24px}                                               /* the sheet's title leads its questions (R2-B3 046-2) */
 #app #sheet .qs{scroll-margin-top:76px}                                                               /* a question the sheet opens on clears the sticky header (R2-B8 122-1) */
 #app .rin-row input{font-style:normal}                                                               /* typed words upright, the hint italic (R2-B6 082-2) */
 #app .send.send-off{background:transparent;color:var(--clay-t);box-shadow:inset 0 0 0 1.5px var(--clay-t)}   /* Try again is the one strong control (R2-B6 082-1) */
@@ -1091,7 +1091,7 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app #v-build .card.bigplate:has(~ .stick){padding-bottom:64px}                                          /* the held button never sits on the last stepper row (R2-B5 074-2) */
 #app .meal{flex-direction:row;gap:0}   /* the skipped mark stays beside its meal (Critic round 36) */
 #app .dateline>*{text-align:center}                                         /* the date line sits under the centred name at 340-379 px (Critic round 36) */
-#app #sheet .sheet-h{background:inherit}                                     /* the sticky sheet header takes the sheet's own paper (Critic round 36) */
+#app #sheet .sheet-h,#app #policy .sheet-h{background:inherit}                                     /* the sticky sheet header takes the sheet's own paper (Critic round 36) */
 /* the question after a typed kidney condition or pregnancy (release audit, F05): one answer per row, each at thumb height */
 #app .kp .kp-q{margin:14px 0 0;font:600 19px/25px var(--text);color:var(--ink)}
 #app .kp .kp-acts{display:grid;gap:8px;width:100%;margin:8px 0 4px}#app .kp .kp-acts .btn{min-height:48px;width:100%;white-space:normal}
@@ -1130,7 +1130,7 @@ input[type=range]::-moz-range-thumb{background:#B0613D;border:0}input[type=range
 #app .four{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px}
 #app .btn.wide{width:100%;min-height:56px;margin-top:24px;font-size:20px}
 #app .agree-line{margin:12px 0 0}
-#app .words-full{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}#app .words-full p{margin:0 0 12px}#app .words-full p,#app #agree-card p,#app .qs.data p{overflow-wrap:anywhere}#app #v-setup #wipe,#app #v-setup #agree-card+.confirm{margin-top:16px}#app #v-setup #agree-card+.confirm #wipe-q{margin-top:0}#app .policy-link{text-decoration:underline;text-underline-offset:3px}#app #agree-card #agree-changed{font-weight:700}
+#app .words-full{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}#app .words-full p{margin:0 0 12px}#app .words-full p,#app #agree-card p,#app .qs.data p{overflow-wrap:anywhere}#app #v-setup #wipe,#app #v-setup #agree-card+.confirm{margin-top:16px}#app #v-setup #agree-card+.confirm #wipe-q{margin-top:0}#app .policy-link{color:var(--clay-t);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:12px 4px;margin:0 -4px}#app #policy .why-list,#app #policy .sheet-card>.qs p{overflow-wrap:anywhere}#app #policy .sheet-card>.qs:nth-of-type(3){border-top:0;padding-top:0;margin-top:0}#app #agree-card #agree-changed{font-weight:700}
 #app #v-setup .cap{margin:20px 0 8px}
 #app .linkbtn.setup-back{display:flex;margin-top:4px}
 #app #v-setup .linkbtn{padding:0}
@@ -1868,7 +1868,11 @@ var NOTFOOD=[nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|
   nbRead(/\b(?:rice|ragi|millet|glass|jowar|konjac|shirataki)\s+(?:noodles?|vermicelli|pasta|sevai)\b/g,NOODPRE,NOODPOST,function(m){return m.split(/\s+/)[0]+" strands";}),
   nbRead(/\b(?:jowar|bajra|ragi|millet|rice|gluten[\s-]free)\s+(?:bread|breads|toast)\b/g,LOAFPRE,LOAFPOST,function(m){return m.replace(/\s+(?:bread|breads|toast)$/,"")+" loaf";}),
   nbRead(/\brice\s+cakes?\b/g,RCAKEPRE,RCAKEPOST,function(){return "rice rounds";}),
-  nbRead(/\bsugar\s+snap\b/g,SNAPPRE,SNAPPOST,function(){return "snap";})];
+  nbRead(/\bsugar\s+snap\b/g,SNAPPRE,SNAPPOST,function(){return "snap";}),
+  /* an upma named after another grain is made of that grain, so it is no wheat dish (Gemini, 1 Jan 2027): "Foxtail millet upma", "Barnyard millet (sama) upma", "Oats upma", "Chirer (flattened rice) upma". An upma with no grain in
+     its name is semolina, so "Vegetable upma" stays wheat, as does one with rava, suji, sevai, bread or broken wheat in it (their own words), and any other word between the grain and the upma keeps the wheat word */
+  function(t){return t.replace(UPMAOF,"$1 tiffin");}];
+var UPMAOF=/\b((?:foxtail|barnyard|little|kodo|proso|browntop|finger|pearl|sama|samak|samai|varai|thinai|varagu|kuthiraivali|navane|millets?|oats?|ragi|nachni|jowar|bajra|quinoa|amaranth|rajgira|poha|pohe|avalakki|aval|chirer|flattened rice|sabudana)(?: millets?)?(?: \((?:sama|samak|samai|varai|thinai|navane|flattened rice|poha|ragi|nachni|jowar|bajra|millet)\))?(?: (?:vegetable|veg|masala|matar|peas?|carrot|tomato))?) (?:upma|uppittu)s?\b/g;
 function notFood(t){return NOTFOOD.reduce(function(x,f){return f(x);},t);}
 /* lemon, lime, nimbu or amla juice is a dressing, not a drink, only with nothing, "fresh", "tangy", a spoon measure or "with" before it, and
    nothing, "and", "with", "squeeze", "squeezed" or "dressing" after it: "Watermelon lime juice", "Orange and lemon juice", "Sweet-lime juice"
@@ -2382,7 +2386,8 @@ function rulesText(p){
 "HARD RULES",
 "- Diet is absolute: "+lab("diet",p.diet)+(p.diet==="jain"?" (no egg, meat, fish, onion, garlic, ginger or root vegetables)":p.diet==="vegan"?" (no dairy, egg, meat or fish)":p.diet==="veg"?" (no egg, meat or fish)":p.diet==="egg"?" (eggs allowed; no meat or fish)":"")+".",
 "- Never use: "+((p.leave||[]).length?p.leave.map(function(k){return lab("leave",k).toLowerCase();}).join(", "):"(no extra exclusions)")+".",
-p.health==="diabetes"?"- Diabetes: every breakfast, lunch and dinner lists a measured whole-grain or millet item of its own (roti, rice, millet, dalia, oats, poha, idli or dosa), paired with protein and fibre. If the targets pull against each other, the grain stays and protein may fall a few grams short. No sweets, juice, sugar, honey or jaggery."+(typeof PARAM==="object"&&PARAM.clinic.riceDiabetes?" "+PARAM.clinic.riceDiabetes:""):null,
+(p.leave||[]).indexOf("nut")>=0?"- No peanuts or crushed peanut powder in any salad or bhaji.":null,
+p.health==="diabetes"?"- Diabetes: every breakfast, lunch and dinner lists a measured whole-grain or millet item of its own (roti, rice, millet, dalia, oats, poha, idli or dosa), paired with protein and fibre. If the targets pull against each other, the grain stays and protein may fall a few grams short. No sweets, juice, sugar, honey or jaggery, and no added sugar or jaggery in any dish."+(typeof PARAM==="object"&&PARAM.clinic.riceDiabetes?" "+PARAM.clinic.riceDiabetes:""):null,
 p.bp?"- High blood pressure: no pickle, papad, namkeen, chips or added salt.":null,
 "- No supplements, powders, capsules, tablets or doses of any kind (no whey, protein powder, psyllium, collagen, creatine, magnesium). Whole food only.",
 "- No percentages, no blood-sugar numbers, no mg/dL, no medical or treatment claims, no promised weight change. Do not mention mTOR, leucine, insulin, cortisol or inflammation.",
@@ -2578,25 +2583,30 @@ PARAM.clinic={
   soakedMin:null,                  /* Sheet B row 10: the least cooking minutes for a pulse that is soaked overnight */
   riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
 };
-/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer.
+/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, second check, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer. **bold** is drawn bold.
    v goes up when the words change, and everyone is asked again; "changed" is the line on top for a phone that said yes to that earlier version. Off while v, the words, the contact, the button or the short line is empty.
+   {below} is " or below" where "Remove my data" stands under the words, and nothing in set-up, where there is no such button yet.
    owner: the legal name, the postal address in India, the grievance officer's name, the email and the privacy policy link. Only the owner gives these and none is made up. They are typed in the server's settings
-   (OWNER_NAME, OWNER_ADDRESS, OWNER_OFFICER, OWNER_EMAIL, OWNER_POLICY), so they stay out of this public repository. Until all of the first four are there, the last line is the coach line below, and no empty bracket shows.
-   When they come after the page went live without them, v goes up too: the words a person reads have changed */
-PARAM.consent={v:3,words:[
-  "For adults (18+) only. Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Giving answers is optional, though plates need them.",
-  "Your age, sex, height, weight, diet, foods left out, health and diabetes-medicine answers, and meal log stay on this phone. To plan a plate, they\u2014plus a 90-day summary of meals and dishes shown, and words you type (do not type names or phone numbers)\u2014go via our server (Railway) to Google Gemini, both outside India. We keep no answers (only brief technical stats and Railway IP logs). Google keeps requests up to 55 days for misuse and legal checks; staff may read flagged ones.",
-  "Open My food and tap Remove my data anytime to clear this phone and stop new sends (past Google requests expire in 55 days)."],
+   (LEGAL_NAME, POSTAL_ADDRESS, GRIEVANCE_OFFICER, PRIVACY_EMAIL, PRIVACY_POLICY_URL), so they stay out of this public repository. With the first four there, the words end on them and the app's own Privacy Policy
+   (src/v6/policy.js) can be opened; until then they end on the coach line, and no empty bracket shows. When they come after the page went live without them, v goes up too: the words a person reads have changed */
+PARAM.consent={v:4,words:[
+  "**Adults 18+ only.** Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Sharing answers is optional, though needed to plan plates.",
+  "Your set-up (age, sex, height, weight, activity, region, diet, foods left out, health and diabetes medicines, calorie/protein and nutrient targets), meal taps (meal, time, mood, appetite, active/desk day, home/out), meal log, and typed words are saved on this phone\u2014not on our server. When you plan a plate, they and a 90-day meal summary go via our cloud host to Google Gemini, both outside India. Do not type names or phone numbers.",
+  "Our host logs your internet address, a random daily request count, and error codes. Google keeps requests up to 55 days for misuse and legal checks; Google\u2019s reviewers may read flagged ones.",
+  "Tap **Remove my data** anytime (in **My food**{below}) to clear this phone and stop new sends; past Google requests expire in 55 days."],
   owner:{name:"",address:"",officer:"",email:"",policy:""},
   contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree (18+)",
-  changed:{1:"Updated: meal summaries sent now cover up to 90 days (was 7)."},
-  short:"Adults 18+. Your set-up, health, and 90-day meal summary go via our server to Google\u2019s AI (outside India) to plan everyday meals. Not medical advice."};
+  changed:{1:"Updated: Meal summaries now cover up to 90 days (was 7). Our cloud host and Google Gemini run outside India, keep brief connection logs, and let Google\u2019s reviewers read flagged requests."},
+  short:"Adults 18+. Set-up, health, meal taps, and a 90-day meal summary go via our cloud host to Google\u2019s AI (outside India). Not medical advice."};
 if(typeof NPOWNER==="object"&&NPOWNER)Object.keys(PARAM.consent.owner).forEach(function(k){if(ownerOK(k,NPOWNER[k]))PARAM.consent.owner[k]=NPOWNER[k].trim();});
 /* an owner's detail fit to show a client: no bracket or "TBD" left in it, an email with an @, a policy link that is https (Critic round 76, F2). The server asks the same for /health */
 function ownerOK(k,x){return filled(x)&&!/[[\]{}<>]|\b(?:tbd|tbc|todo|n\/a|x{3,})\b/i.test(x)&&(k!=="email"||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim()))&&(k!=="policy"||/^https:\/\/[^\s"']+$/.test(x.trim()));}
+/* the four details that name who runs the app are all there */
+function consentOwner(){var o=PARAM.consent.owner;return ["officer","name","address","email"].every(function(k){return ownerOK(k,o[k]);});}
 /* the last line of the words: who to write to, once the owner's details are there, else the coach line */
-function consentContact(){var o=PARAM.consent.owner;return ["officer","name","address","email"].every(function(k){return ownerOK(k,o[k]);})?"Data rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
-function consentPolicy(){var u=PARAM.consent.owner.policy;return ownerOK("policy",u)?u:"";}
+function consentContact(){var o=PARAM.consent.owner;return consentOwner()?"Rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
+/* where the Privacy Policy is: an https address the owner gave, else the app's own page at /privacy; none while the owner's details are missing */
+function consentPolicy(){var u=PARAM.consent.owner.policy;return !consentOwner()?"":ownerOK("policy",u)?u:"/privacy";}
 function filled(x){return typeof x==="string"&&!!x.trim();}
 function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
 /* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */
@@ -2752,42 +2762,42 @@ function tableCheck(items,n,p){var L=PARAM.table;if(!L||["kcalOff","proteinOff",
 
 /* ===== Everyday home dishes by region and meal (release audit, F19), dish families for variety, and foods that need soaking (F48, F50).
    The dishes are examples for the model and the turn in the rotation; the model still writes every plate (SPEC-v5 D1). Drafted with Gemini on 26 Dec.
-   155 lines were written by Claude on 31 Dec at the owner's word ("You write them, Claude"). All 240 were checked by Gemini on 1 Jan 2027, in the dietitian's place (owner: "There is no dietician, use Gemini"); 92 lines are its wording.
+   155 lines were written by Claude on 31 Dec at the owner's word ("You write them, Claude"). All 240 were checked by Gemini on 1 Jan 2027, in the dietitian's place (owner: "There is no dietician, use Gemini"); 92 lines were its wording then, and 21 more it swapped in with its second check the same day.
    No dietitian has checked them. No line says koshimbir or ambali: both are often made with curd, and the name alone does not tell a client who leaves out milk (screen review, round 73). ===== */
 var HOMEDISH={
   s:{breakfast:["idli with vegetable sambar","dosa with vegetable sambar","wheat rava (suji) upma with curd","lemon poha (avalakki) with roasted chana","pesarattu (soaked green gram dosa) with coconut chutney",
       "ragi rotti with greens","broken wheat upma with peas and carrot","steamed rice puttu with kala chana curry","foxtail millet upma with beans and carrot","ragi dosa with vegetable sambar",
-      "oats upma with vegetables","onion and tomato uttapam with vegetable sambar","akki rotti with vegetable sambar","rava dosa with vegetable sambar","ven pongal with vegetable sambar"],
+      "oats upma with vegetables","onion and tomato uttapam with vegetable sambar","akki rotti with vegetable sambar","ragi idli with vegetable sambar","ven pongal with vegetable sambar"],
     lunch:["vegetable sambar with rice, beans poriyal and curd","ragi mudde with greens and toor dal huli","moong dal kootu with rice and cabbage poriyal","fish curry (meen kuzhambu) with rice and beans poriyal","chicken saaru with rice and cucumber salad",
       "kala chana huli with rice and gourd palya","bottle gourd moong dal kootu with rice and cucumber salad","drumstick sambar with rice and carrot poriyal","spinach toor dal (palakura pappu) with rice and beetroot poriyal","tomato toor dal (tomato pappu) with rice and ivy gourd poriyal",
       "ash gourd huli with rice and beans palya","toor dal bassaru with ragi mudde and greens palya","brinjal palya with jowar roti and toor dal thovve","moong dal (parippu) curry with rice and cabbage thoran","ridge gourd toor dal (beerakaya pappu) with rice and carrot poriyal"],
     snack:["soaked moong dal and cucumber kosambari with lemon","kala chana sundal","spiced buttermilk with roasted chana","boiled egg with cucumber","roasted peanuts with cucumber",
-      "cucumber and carrot salad with roasted chana","puffed rice (mandakki) with tomato, cucumber and peanuts","green gram (pachai payaru) sundal with grated coconut","guava slices with roasted chana","steamed corn with cucumber salad",
-      "boiled peanuts with lemon","white peas (pattani) sundal with cucumber and coconut","vegetable moong dal soup","steamed sweet potato with peanuts","horse gram (kollu) sundal with onion and cucumber"],
+      "cucumber and carrot salad with roasted chana","steamed banana stem (vazhaithandu) poriyal with grated coconut","green gram (pachai payaru) sundal with grated coconut","guava slices with lemon and roasted pumpkin seeds","besan and spinach chilla strips with tomato chutney",
+      "boiled peanuts with lemon","raw mango, cucumber and carrot salad with roasted sesame","vegetable moong dal soup","warm tomato and toor dal rasam soup with cucumber","horse gram (kollu) sundal with onion and cucumber"],
     dinner:["chapati with vegetable kurma and moong dal","tomato rasam with rice, greens and curd","egg roast with chapati and cabbage poriyal","cowpea (alasande) curry with rice and ridge gourd palya","moong dal thovve with chapati and beans palya",
       "amaranth palya with rice and tomato rasam","moong dal with chapati and snake gourd poriyal","idli with moong dal sambar and carrot poriyal","broken wheat khichdi with moong dal and cucumber salad","toor dal with rice and bottle gourd palya",
       "pumpkin moong dal kootu with rice and beans poriyal","masoor dal with rice and beetroot poriyal","methi palya with jowar roti and toor dal thovve","radish sambar with rice and cabbage palya","ragi dosa with vegetable sambar and cucumber salad"]},
-  n:{breakfast:["methi paratha with curd","broken wheat (dalia) upma with peas and roasted chana","besan chilla with mint chutney","egg bhurji with roti","vegetable poha with curd",
+  n:{breakfast:["jowar and methi rotti with tomato chutney","broken wheat (dalia) upma with peas and roasted chana","besan chilla with mint chutney","egg bhurji with roti","vegetable poha with curd",
       "moong dal chilla with coriander mint chutney","barnyard millet (sama) upma with peas and carrot","vegetable oats with peas and carrot","oats chilla with tomato chutney","besan and palak chilla with tomato chutney",
-      "bajra and besan chilla with tomato chutney","soya bhurji with roti and tomato","whole wheat chana sattu paratha with tomato chutney","moong dal and methi chilla with tomato chutney","matar poha with lemon and peanuts"],
+      "bajra and besan chilla with tomato chutney","soya bhurji with roti and tomato","whole wheat chana sattu paratha with tomato chutney","moong dal and methi chilla with tomato chutney","grated lauki and besan chilla with coriander mint chutney"],
     lunch:["toor dal tadka with rice, bhindi sabzi and salad","rajma with rice and cucumber salad","vegetable curd kadhi with rice and beans sabzi","chicken curry with roti and tori sabzi","egg curry with roti and lauki sabzi",
       "moong dal with roti and palak sabzi","masoor dal with rice and tori sabzi","panchmel dal with roti and gobi matar sabzi","toor dal with roti and baingan bharta","moong dal with jowar roti and tinda sabzi",
       "soya chunks curry with rice and cucumber salad","lobia (rongi) curry with rice and pumpkin (kaddu) sabzi","masoor dal with bajra roti and gajar matar sabzi","toor dal with rice and karela sabzi","moong dal with rice and cabbage peas sabzi"],
     snack:["roasted chana with buttermilk","sprouted moong salad with onion, tomato and lemon","roasted makhana with buttermilk","guava with curd","boiled egg with cucumber",
-      "cucumber and tomato salad with roasted chana","murmura (puffed rice) chaat with peanuts","kala chana salad with cucumber, tomato and lemon","corn chaat with cucumber salad","tomato and moong dal soup",
-      "boiled lobia (black-eyed pea) salad with cucumber and lemon","roasted makhana with spiced roasted chana","boiled kabuli chana salad with cucumber, tomato and lemon","sweet potato (shakarkandi) chaat with peanuts","salted chana sattu drink with lemon and cucumber"],
+      "cucumber and tomato salad with roasted chana","besan and coriander chilla strips with coriander mint chutney","kala chana salad with cucumber, tomato and lemon","warm spinach and masoor dal soup with lemon","tomato and moong dal soup",
+      "boiled lobia (black-eyed pea) salad with cucumber and lemon","pan-toasted soya tofu cubes with cucumber and lemon","boiled kabuli chana salad with cucumber, tomato and lemon","guava and cucumber salad with roasted pumpkin seeds","salted chana sattu drink with lemon and cucumber"],
     dinner:["palak moong dal with rice and cabbage sabzi","lauki chana dal with roti and salad","paneer bhurji with roti and cucumber salad","moong dal khichdi with curd","masoor dal with rice and beans sabzi",
       "moong dal with jowar roti and lauki sabzi","masoor dal with roti and methi sabzi","broken wheat (dalia) and moong dal khichdi with cucumber salad","toor dal with roti and mixed vegetable sabzi","moong dal with roti and parwal sabzi",
       "capsicum besan sabzi with bajra roti and moong dal","masoor dal khichdi with cucumber salad","moong dal with rice and chaulai saag","toor dal with rice and mushroom matar sabzi","soya tofu and matar sabzi with rice and cucumber salad"]},
   w:{breakfast:["vegetable pohe with roasted chana and lemon","whole wheat methi thepla with curd","jowar and besan thalipeeth with curd","steamed besan dhokla with green chutney","moong dal chilla with coriander mint chutney",
       "wheat rava (suji) upma with vegetables and peanuts","rice ghavan (instant rice crepe) with coconut chutney","vermicelli (sevai) upma with peas","masala oats with peas and carrot","jowar pohe with peanuts",
-      "nachni (ragi) and besan chilla with tomato chutney","sprouted matki pohe with lemon and coriander","dudhi thepla with green chutney","broken wheat (dalia) khichdi with peas and moong dal","dudhi muthia with green chutney"],
+      "nachni (ragi) and besan chilla with tomato chutney","sprouted matki pohe with lemon and coriander","bajra and methi rotti with tomato chutney","broken wheat (dalia) khichdi with peas and moong dal","dudhi muthia with green chutney"],
     lunch:["toor dal with rotli, dudhi shaak and kachumber","matki usal with jowar bhakri and kachumber","besan pithla with jowar bhakri and bhendi bhaji","fish curry with rice and cabbage bhaji","chicken rassa with jowar bhakri and cucumber salad",
       "varan with rice and tondli bhaji","toor dal with rice and gavar peanut bhaji","moong dal with bajra bhakri and methi bhaji","ringan shaak with rotli and toor dal","chana dal amti with rice and cabbage bhaji",
       "toor dal with jowar bhakri and cauliflower peas bhaji","dudhi chana dal with rotli and kachumber","radish (mula) bhaji with jowar bhakri and toor dal","moong dal with rotli and padwal bhaji","turiya moong dal with rotli and kachumber"],
     snack:["spiced buttermilk with roasted chana","steamed whole wheat and besan methi muthia with tomato chutney","chawli (black-eyed pea) usal with cucumber and lemon","sprouted moong with lemon","boiled egg with cucumber",
-      "kurmura bhel with tomato, cucumber and peanuts","cucumber and tomato kachumber with roasted chana","roasted chana (futana) with cucumber and tomato","boiled kala chana usal with onion and lemon","green peas (vatana) usal with cucumber and lemon",
-      "corn with lemon and cucumber salad","boiled peanuts with lemon","vegetable moong dal soup","roasted makhana with spiced roasted chana","sweet potato with peanuts"],
+      "besan and coriander pudla strips with coriander mint chutney","cucumber and tomato kachumber with roasted chana","pan-toasted soya tofu cubes with cucumber and lemon","boiled kala chana usal with onion and lemon","green peas (vatana) usal with cucumber and lemon",
+      "warm tomato and masoor dal saar with cucumber","boiled peanuts with lemon","vegetable moong dal soup","roasted makhana with cucumber and tomato","guava slices with lemon and roasted sesame"],
     dinner:["moong dal khichdi with curd kadhi","masoor amti with jowar bhakri and vangi peanut bhaji","whole moong shaak with rotli and salad","toor dal with jowar bhakri and palak bhaji","egg curry with jowar bhakri and kachumber",
       "toor dal with rice and dodka bhaji","pumpkin (lal bhopla) bhaji with jowar bhakri and moong dal","masoor dal khichdi with kachumber","toor dal with rotli and cabbage peas bhaji","bajra khichdi with moong dal and kachumber",
       "mixed vegetable shaak with rotli and moong dal","shevga amti with rice and kachumber","palak moong dal with rice and carrot kachumber","tomato saar with rice, moong dal and beetroot kachumber","moong dal with rotli and karela bhaji"]},
@@ -2797,38 +2807,25 @@ var HOMEDISH={
     lunch:["masoor dal with rice and potol bhaja","macher jhol (light fish curry) with rice and greens","dalma with rice and greens","chhana (milk cottage cheese) dalna with rice and greens","soya chunk tarkari with rice and beans",
       "moong dal with rice and bhindi bhaja","cholar dal with rice and kumro tarkari","masoor dal with rice and jhinge tarkari","toor dal with rice and potol tarkari","santula with rice and moong dal",
       "lau moong dal with rice and greens","begun tarkari with rice and toor dal","phulkopi jhol with rice and masoor dal","moong dal with rice and beans gajar tarkari","masoor dal with rice and uchhe tarkari"],
-    snack:["muri with cucumber, tomato and roasted chana","kala chana ghugni with cucumber, onion and lemon","guava with plain curd","boiled egg with cucumber","sprouted moong with lemon",
-      "roasted makhana with cucumber","roasted chana with cucumber","yellow peas (matar) ghugni with cucumber and lemon","corn with lemon and cucumber salad","boiled peanuts with lemon",
-      "vegetable moong dal soup","boiled chhola (kala chana) makha with cucumber, tomato and lemon","cucumber, tomato and onion salad with roasted chana","sweet potato with peanuts","salted chana sattu drink with lemon and cucumber"],
+    snack:["besan and onion chilla strips with cucumber","kala chana ghugni with cucumber, onion and lemon","guava with plain curd","boiled egg with cucumber","sprouted moong with lemon",
+      "roasted makhana with cucumber","roasted chana with cucumber","yellow peas (matar) ghugni with cucumber and lemon","warm masoor dal and tomato soup with lemon","boiled peanuts with lemon",
+      "vegetable moong dal soup","boiled chhola (kala chana) makha with cucumber, tomato and lemon","cucumber, tomato and onion salad with roasted chana","guava slices with lemon and roasted pumpkin seeds","salted chana sattu drink with lemon and cucumber"],
     dinner:["moong dal with ruti and cabbage tarkari","chicken jhol with ruti and lau","moong dal khichuri with beans","egg curry with ruti and lau ghonto","dalma with ruti and salad",
       "masoor dal with rice and green papaya (pepe) tarkari","mixed vegetable tarkari with ruti and moong dal","masoor dal khichuri with cauliflower","palak shaak with rice and masoor dal","begun pora with rice and masoor dal",
       "lau chana dal with ruti and cucumber salad","beans tarkari with ruti and toor dal","phulkopi peas tarkari with rice and moong dal","moong dal with ruti and kumro shaak","toor dal with rice and mulo tarkari"]}};
 /* Who a dish on the lists is not offered to (Gemini in the dietitian's place, 1 Jan 2027, line by line): the name does not say that homes often make it with that food, or it is not for a client with diabetes.
-   The last five are not in its table: the reason it gave for the same dish on another line covers them, so they are held back until it says otherwise */
+   The last four it confirmed in its second check, and it let the chicken rassa go out to clients with no nuts */
 var NOTFOR={
   "lemon poha (avalakki) with roasted chana":["nut"],
-  "rava dosa with vegetable sambar":["diabetes","dairy","nut","wheat"],
   "ven pongal with vegetable sambar":["dairy","nut"],
-  "puffed rice (mandakki) with tomato, cucumber and peanuts":["diabetes"],
-  "steamed corn with cucumber salad":["diabetes"],
-  "steamed sweet potato with peanuts":["diabetes"],
   "chapati with vegetable kurma and moong dal":["dairy","nut","wheat"],
-  "methi paratha with curd":["dairy","wheat"],
   "vegetable poha with curd":["dairy","nut"],
-  "matar poha with lemon and peanuts":["diabetes","nut"],
   "panchmel dal with roti and gobi matar sabzi":["dairy","wheat"],
-  "murmura (puffed rice) chaat with peanuts":["diabetes","nut","wheat"],
-  "corn chaat with cucumber salad":["diabetes"],
-  "sweet potato (shakarkandi) chaat with peanuts":["diabetes","nut"],
   "steamed besan dhokla with green chutney":["dairy","nut"],
   "vermicelli (sevai) upma with peas":["diabetes","wheat"],
-  "dudhi thepla with green chutney":["dairy","nut","wheat"],
   "dudhi muthia with green chutney":["dairy","nut","wheat"],
   "varan with rice and tondli bhaji":["dairy","nut"],
   "ringan shaak with rotli and toor dal":["nut","wheat"],
-  "kurmura bhel with tomato, cucumber and peanuts":["diabetes","nut","wheat"],
-  "corn with lemon and cucumber salad":["diabetes"],
-  "sweet potato with peanuts":["diabetes"],
   "toor dal with rice and dodka bhaji":["nut"],
   "bajra khichdi with moong dal and kachumber":["dairy"],
   "ruti with cholar dal":["diabetes","dairy","nut","wheat"],
@@ -2836,13 +2833,11 @@ var NOTFOR={
   "dalma with rice and greens":["dairy"],
   "cholar dal with rice and kumro tarkari":["diabetes","dairy","nut"],
   "santula with rice and moong dal":["dairy"],
-  "muri with cucumber, tomato and roasted chana":["diabetes"],
   "dalma with ruti and salad":["dairy","wheat"],
   "steamed whole wheat and besan methi muthia with tomato chutney":["dairy"],
   "chakuli pitha (rice and urad dal crepe) with vegetable dalma":["dairy"],
   "vegetable pohe with roasted chana and lemon":["nut"],
-  "sprouted matki pohe with lemon and coriander":["nut"],
-  "chicken rassa with jowar bhakri and cucumber salad":["nut"]};
+  "sprouted matki pohe with lemon and coriander":["nut"]};
 function dishNotFor(d,p){var l=NOTFOR.hasOwnProperty(d)?NOTFOR[d]:[];return l.some(function(k){return k==="diabetes"?p.health==="diabetes":(p.leave||[]).indexOf(k)>=0||k==="dairy"&&p.diet==="vegan";});}
 var HOMEKEY={north:"n",south:"s",west:"w",east:"e"};
 function homeRegion(c,p){return HOMEKEY[c&&c.cuisine]||(p&&HOMEDISH[p.region]?p.region:"n");}
@@ -2851,7 +2846,7 @@ var DISHFAM=[["chilla",/\b(?:chilla|cheela|chila|pudla)s?\b/],["idli or dosa",/\
   ["paratha",/\b(?:paratha|parantha|thepla|thalipeeth|rotti)s?\b/],["khichdi",/\b(?:khichdi|khichuri|pongal)\b/],["dhokla",/\b(?:dhokla|khaman|muthia|muthiya)\b/],["sprouts",/\b(?:sprouted|kosambari)\b/],["lobia",/\b(?:cowpea|chawli|alasande|lobia)s?\b/],["paneer",/\bchhanar? /],
   /* the names homes in each region use (with Gemini's dish list of 26 Dec): fish, chicken and egg dishes count as those, whatever they are called */
   ["fish",/\b(?:meen|macher|machher|machli|rui|rohu|katla|bangda|surmai|pomfret|ilish|hilsa|sardine|prawn|prawns|chingri)\b/],["chicken",/\b(?:koli|kozhi|murgh|murgir|kombdi)\b/],["egg",/\b(?:motte|mutta|anda|dimer|dim(?! sum)|omelette|omelet)\b/],
-  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug|hesaru)\b/]],
+  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug|hesaru)\b/],["banana stem",/\b(?:banana stem|vazhaithandu)\b/]],
   FAMSAME={rajma:"rajma or chana",chole:"rajma or chana",chana:"rajma or chana",usal:"rajma or chana",sundal:"rajma or chana",ghugni:"rajma or chana",matki:"rajma or chana",kootu:"dal",huli:"dal",varan:"dal",amti:"dal",dalma:"dal",eggs:"egg",moong:"moong",peanuts:"peanuts"};
 function mainFamily(title){
   var t=String(title||"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," "),one=function(x){
@@ -2978,6 +2973,9 @@ var learnWords=learnMemo(function(t){var s=dishWords(t);if(!s.some(function(w){r
 function learnKey(t){return learnWords(t).slice().sort().join("_");}
 /* a food is the named dish when it holds every word of its name */
 function isDish(food,name){var w=learnWords(food),k=learnWords(name);return k.length>0&&k.every(function(x){return w.indexOf(x)>=0;});}
+/* whether a food rests because that dish does. As above, but a chilla with another vegetable or flour in its name is a dish of its own (Gemini, 1 Jan 2027): a besan chilla at rest does not hold back a besan and palak chilla */
+var CHILLA=/\b(?:chilla|cheela|chila|pudla)s?\b/i,CHILLAPLAIN=/^(?:strip|plain|small|thin|mini|soft|crisp|savoury|warm|vegetable|veg|dal)$/;
+function restsWith(food,name){if(!isDish(food,name))return false;if(!CHILLA.test(food)||!CHILLA.test(name))return true;var k=learnWords(name);return learnWords(food).every(function(x){return k.indexOf(x)>=0||CHILLAPLAIN.test(x);});}
 /* a name short enough to send: long ones keep the words that say what the dish is */
 var learnName=learnMemo(function(t){return dishName(t)||dishName(dishWords(t).slice(0,4).join(" "));});
 var parts1=learnMemo(function(t){return dishParts(t,true);});
@@ -2997,8 +2995,10 @@ var T1SETS=[[/^(?:rice)$/,/^(?:rice|sonamasuri|sona|masoori|masuri|ponni|parboil
 var dishTier=learnMemo(function(t){if(T3PANEER.test(t))return 3;var w=dishWords(t);
   if(w.length&&!/\bmasala dosa\b/i.test(t)&&T1SETS.some(function(s){return w.some(function(x){return s[0].test(x);})&&w.every(function(x){return s[1].test(x);});}))return 1;
   if(T2SURE.test(t))return 2;return T3WORDS.test(t)||T3MEAT.test(t)?3:2;});
-/* the dish a plate or a regional line is about: its first dish that is not a plain base, else its first */
-var mainOf=learnMemo(function(t){var hd=String(t).split(/\s+with\s+/i)[0],ps=[hd].concat(parts1(String(t).slice(hd.length).replace(/^\s*with\s+/i,"")));
+/* the dish a plate or a regional line is about, and the key its rest is counted on: what stands before "with" (Gemini, 1 Jan 2027). "Spiced buttermilk with roasted chana" is the buttermilk and "Cucumber and carrot salad with
+   roasted chana" the salad, so one handful of chana no longer rests three snacks. A plain base in front (rice, a bread, idli, a plain dal, sambar or rasam) is no dish of its own: there it is the first dish that is not one */
+var OWNHEAD=/\b(?:buttermilk|chaas|chaach|majjige|salad|cucumber|kachumber|koshimbir)\b/i;
+var mainOf=learnMemo(function(t){var hd=String(t).split(/\s+with\s+/i)[0];if(OWNHEAD.test(hd)&&dishTier(hd)===1)return hd.trim();var ps=[hd].concat(parts1(String(t).slice(hd.length).replace(/^\s*with\s+/i,"")));
   for(var i=0;i<ps.length;i++)if(ps[i]&&dishTier(ps[i])>1&&!isSeason(ps[i])&&!NOTMAIN.test(ps[i].trim()))return ps[i].trim();return hd.trim();});
 function mainOfPlate(m){if(m&&m.dish&&(m.items||[]).some(function(i){return i.food===m.dish;}))return m.dish;var l=(m&&m.items||[]).filter(function(i){return !isSeason(i.food)&&dishTier(i.food)>1&&!isGrain(i.food);}),x=l.filter(function(i){return i.group==="protein";})[0]||l.filter(function(i){return i.group==="greens";})[0]||l[0];return x?x.food:mainOf(m&&m.title||"");}
 /* The home dish a plate is built on (owner, 31 Dec, "Yes, home dish first (Recommended)"): the plate's name starts with it, and it is the dish the log keeps, not the paneer, egg or curd beside it.
@@ -3042,11 +3042,13 @@ function highPro(t){return HIGHPRO.test(t)||VEGPRO.test(t);}
 /* late dinner (spec 5.1), weekday breakfast (5.2) and the snack after a late lunch (5.3), by the spec's own lists */
 var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|lau|bottle gourd|ridge gourd|tori|turai|heerekai|gourd|pumpkin|ash gourd|palak|greens)\b/i,
   LATEHEAVY=/\b(?:fry|fried|bhaja|pakoda|pakora|samosa|bonda|cream|creamy|malai|korma|kurma|butter masala)\b/i,
-  /* and the home dishes Gemini's check of 1 Jan 2027 puts before 9:30 pm: too long on the stove, or they sit heavy */
-  LATEDISH=/\b(?:egg (?:roast|curry)|(?:chana|cholar) dal|dalma|bajra khichdi|besan sabzi|vangi(?: peanut)? bhaji|tofu and matar)\b/i,
+  /* and the home dishes Gemini's checks of 1 Jan 2027 put before 9:30 pm: too long on the stove, or they sit heavy, as sprouts do raw or steamed */
+  LATEDISH=/\b(?:sprout(?:s|ed)?|egg (?:roast|curry)|(?:chana|cholar) dal|dalma|bajra khichdi|besan sabzi|vangi(?: peanut)? bhaji|tofu and matar)\b/i,
   /* a short soak (30 minutes to a few hours) that the plate's own line does not name; foxtail millet is not a 15 minute breakfast */
   SHORTSOAK=/\b(?:(?:chana|cholar|panchmel) dal|pesarattu|kosambari|bajra khichdi)\b/i,SLOWMILLET=/\bfoxtail millet\b/i,
   QUICKBF=/\b(?:poha|pohe|avalakki|aval|chirer|upma|porridge|kanji|oats|chilla|cheela|eggs?|omelette|omelet|thalipeeth|ghavan)\b/i,SLOWBF=/\b(?:paratha|parantha|thepla|dhokla|muthia|pongal|khichdi|dalia|rotti|bisi bele)s?\b/i,
+  /* marked quick by Gemini (1 Jan 2027): the methi rottis, and where the batter is made ahead for the week, as in homes of the South, idli, dosa and uttapam */
+  QUICKROTTI=/\b(?:jowar|bajra) and methi rotti\b/i,STOCKED=/^(?:(?:ragi )?(?:idli|dosa)|onion and tomato uttapam)\b/i,
   LIGHTSNACK=/\b(?:buttermilk|chaas|majjige|fruit|guava|apple|papaya|orange|cucumber|roasted chana|makhana)\b/i,HEAVYSNACK=/\b(?:upma|poha|pohe|parathas?|thepla|dosa|idli|muthia|dhokla|sandwich|noodles|pakodas?|pakoras?|samosas?|vadas?|fried|paneer|cheese)\b/i,
   FULLSNACK=/\b(?:roasted chana|boiled eggs?|sprouted moong|sundal|curd|buttermilk)\b/i,
   /* a fruit, a nut or a drink eaten with a meal is not the dish a meal is built on */
@@ -3059,7 +3061,7 @@ function lateHeavy(t){return dishTier(t)===3||WHOLEPULSE.test(t)||LATEHEAVY.test
 /* the part of a line that is too heavy for a late dinner: its main dish, or the one beside it */
 function heavyPart(x){return lateHeavy(x.main)?x.main:parts1(x.text).filter(lateHeavy)[0]||x.main;}
 function soaked(t){return /night|sprouts|hours/.test(soakKind(t))||SHORTSOAK.test(t);}
-function slowBreakfast(t,learned){return dishTier(t)===3||soaked(t)||SLOWMILLET.test(t)||(soakKind(t)==="batter"?!learned:learned?SLOWBF.test(t):!QUICKBF.test(t));}
+function slowBreakfast(t,learned,south){if(QUICKROTTI.test(t)||south&&STOCKED.test(t))return false;return dishTier(t)===3||soaked(t)||SLOWMILLET.test(t)||(soakKind(t)==="batter"?!learned:learned?SLOWBF.test(t):!QUICKBF.test(t));}
 
 /* ---------- the clock ---------- */
 function simpleHash(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
@@ -3160,8 +3162,9 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   var hist=Object.keys(R.H).map(function(k){return R.H[k];}).filter(function(h){return h.g===g;}),liked=hist.filter(function(h){return h.tier===2;}).map(function(h){return learnLiked(h,meal);});
   hist.forEach(function(h){var like=learnLiked(h,meal);h.like=like;h.gap=learnGap(h,R,salt||"",L,liked.filter(function(x){return x>like;}).length>=5);h.ready=learnReady(h.gap);h.home=h.log.some(function(e){return e.k==="eat"&&e.home;});});
   var rests=hist.filter(function(h){return h.state==="rest21"||h.state==="rest60";}),cool=hist.filter(function(h){return h.tier>1&&h.ready===0;}).sort(function(a,b){return a.gap.since-b.gap.since;});
-  var held=function(t){var mn=mainOf(t),ps=parts1(t);return rests.some(function(h){return h.tier===1?learnKey(mn)===h.key:ps.concat([mn]).some(function(x){return isDish(x,h.name);});})||cool.some(function(h){return h.tier===3?ps.some(function(x){return isDish(x,h.name);}):isDish(mn,h.name);});};
+  var held=function(t){var mn=mainOf(t),ps=parts1(t);return rests.some(function(h){return h.tier===1?learnKey(mn)===h.key:ps.concat([mn]).some(function(x){return restsWith(x,h.name);});})||cool.some(function(h){return h.tier===3?ps.some(function(x){return restsWith(x,h.name);}):restsWith(mn,h.name);});};
   var barred=function(t){return held(t)||F.lateDinnerTonight&&lateHeavy(t)||F.learnedVegWeekday&&animalOf(t)!=="none";};
+  var south=homeRegion(c,p)==="s";
   /* passed over earlier today: not put straight back while there is another dish */
   var now0=hist.filter(function(h){return h.log.some(function(e){return e.k==="pass"&&e.age===0;})&&!h.log.some(function(e){return e.k==="eat"&&e.age===0;});});
   /* the region's list for this meal; for lunch and dinner the other one's list stands in when this one has nothing left to give */
@@ -3176,20 +3179,22 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   function pref(l,fn){var k=l.filter(fn);return k.length?k:l;}
   function open1(x){var s=x.h?x.h.state:"normal";return !barred(x.text)&&(!x.h||x.h.ready>0||x.tier===1)&&s!=="rest21"&&s!=="rest60"&&s!=="recheck"&&s!=="after60"&&!(s==="pass1"&&x.h.passAge<L.PASS1_PAUSE_DAYS);}
   function open2(x){var s=x.h?x.h.state:"normal";return !barred(x.text)&&(!x.h||x.h.ready>0||x.tier===1)&&s!=="rest21"&&s!=="rest60"&&s!=="recheck";}
-  function firstTwo(x){return !(F.fastWeekdayBreakfast&&slowBreakfast(x.learned?x.main:x.text,x.learned||!!(x.h&&x.h.home)))&&!(F.lateLunchLightSnack&&HEAVYSNACK.test(x.text));}
+  function firstTwo(x){return !(F.fastWeekdayBreakfast&&slowBreakfast(x.learned?x.main:x.text,x.learned||!!(x.h&&x.h.home),south))&&!(F.lateLunchLightSnack&&HEAVYSNACK.test(x.text));}
   var fits=function(l){return F.lateDinnerTonight?pref(l,function(x){return GENTLE.test(x.text);}):F.lateLunchLightSnack?pref(l,function(x){return LIGHTSNACK.test(x.text);}):l;};
   /* a plain breakfast dish such as idli or dosa has no gap of its own; the one eaten yesterday gives way when there is another */
   var notYest=function(l){return pref(l,function(x){return !(x.tier===1&&x.h&&x.h.gap.since<=1);});};
+  /* two different chillas are two dishes, with a day between them when there is another dish (Gemini, 1 Jan 2027: at most 1 to 2 days, never the 6 to 10 of the same dish) */
+  var chYest=hist.some(function(h){return CHILLA.test(h.name)&&h.gap.since<=1;}),spaced=function(l){return chYest?pref(l,function(x){return !CHILLA.test(x.main);}):l;};
   var due=function(l){return l.filter(function(x){return open1(x)&&firstTwo(x)&&!soaked(x.text);});};
-  var P1=best(fits(notYest(due(own)).filter(function(x){return !(x.tier===1&&x.h&&x.h.gap.since<=1&&due(reg).some(function(y){return y.tier===2;}));}))),cold=!P1;
-  [reg,more].forEach(function(l){if(!P1)P1=best(fits(due(l).filter(function(x){return x.tier===2;})))||best(fits(due(l).filter(function(x){return x.tier<3;})));});
+  var P1=best(fits(spaced(notYest(due(own))).filter(function(x){return !(x.tier===1&&x.h&&x.h.gap.since<=1&&due(reg).some(function(y){return y.tier===2;}));}))),cold=!P1;
+  [reg,more].forEach(function(l){if(!P1)P1=best(fits(spaced(due(l).filter(function(x){return x.tier===2;}))))||best(fits(due(l).filter(function(x){return x.tier<3;})));});
   var again=null;if(!R.shown.some(function(x){return x.e.recheck&&x.meal===meal&&x.age>=1&&x.age<=3;}))hist.filter(function(h){return h.state==="recheck"&&(h.lastTry==null||h.lastTry===0||h.lastTry>=L.PASS2_RECHECK_MIN_SPACING_DAYS)&&!crosses(h.name,p)&&!barred(h.name)&&firstTwo({text:h.name,main:h.name,learned:h.home});}).forEach(function(h){var a=likeBefore(h,meal);if(!again||a>again.a)again={a:a,h:h};});
   var P2=null;if(again)P2={text:again.h.name,main:again.h.name,key:again.h.key,h:again.h,learned:true,tier:again.h.tier};
   else{var pool=own.concat(reg.filter(function(x){return !own.some(function(o){return o.key===x.key;});})).filter(function(x){return open2(x)&&firstTwo(x)&&!(P1&&x.key===P1.key);});
-    pool=pref(pool,function(x){return !P1||subFamily(x.main)!==subFamily(P1.main);});pool=pref(pool,function(x){return !now0.some(function(h){return isDish(x.main,h.name);});});P2=best(fits(notYest(pool)));if(!P2)P2=best(fits(more.filter(function(x){return open2(x)&&firstTwo(x)&&!(P1&&x.key===P1.key);})));}
+    pool=pref(pool,function(x){return !P1||subFamily(x.main)!==subFamily(P1.main);});pool=pref(pool,function(x){return !now0.some(function(h){return isDish(x.main,h.name);});});P2=best(fits(spaced(notYest(pool))));if(!P2)P2=best(fits(more.filter(function(x){return open2(x)&&firstTwo(x)&&!(P1&&x.key===P1.key);})));}
   /* not eaten in 14 days; when the list has none such, any that is not held back */
   var fresh=[],third=function(l,days){return l.filter(function(x){return open2(x)&&!soaked(x.text)&&!(x.h&&x.h.gap.since<days)&&!(P1&&x.key===P1.key)&&!(P2&&x.key===P2.key);});};
-  [[reg,14],[more,14],[reg,0],[more,0]].forEach(function(q){if(!fresh.length)fresh=third(q[0],q[1]);});
+  [[reg,14],[more,14],[reg,0],[more,0]].forEach(function(q){if(!fresh.length)fresh=third(q[0],q[1]);});fresh=spaced(fresh);
   fresh=pref(fresh,function(x){var s=subFamily(x.main);return !(P1&&s===subFamily(P1.main))&&!(P2&&s===subFamily(P2.main));});fresh=pref(fresh,function(x){return !now0.some(function(h){return isDish(x.main,h.name);});});
   if(lag)fresh=pref(fresh,function(x){return highPro(x.text);});var P3=fresh.length?fresh[(doy+simpleHash(salt||"")%97)%fresh.length]:null;
   var car=slotCarrierOf(R,meal,p);if(car.primary&&rests.some(function(h){return h.tier===1&&learnKey(car.primary)===h.key;}))car={primary:car.secondary,secondary:null,confidenceDays:0};
@@ -3200,7 +3205,7 @@ function learnFor(events,nowMs,p,c,file,salt,par){
     hardBlockedMains:names(rests.concat(cool).map(function(h){return h.name;}).concat(known.filter(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)||F.learnedVegWeekday&&animalOf(x.text)!=="none";}).map(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)?heavyPart(x):x.main;}))),
     firstTwoBlocked:names(known.filter(function(x){return !firstTwo(x);}).map(function(x){return x.main;})),
     laterMains:names(hist.filter(function(h){return h.state==="after60"||h.state==="pass1"&&h.passAge<L.PASS1_PAUSE_DAYS;}).map(function(h){return h.name;})),
-    activeTimeFlags:F,lunchPast:meal==="snack"&&file.lateLunch==="late",learned:!!P1&&!cold,often:!!P1&&!cold&&learnDays(P1.h,L.HISTORY_WINDOW_DAYS)>=L.HABIT_MIN_DAYS,recheck:!!again,heldBack:F.fastWeekdayBreakfast&&hist.some(function(h){return h.home&&h.ready>0&&slowBreakfast(h.name,true);})};}
+    activeTimeFlags:F,lunchPast:meal==="snack"&&file.lateLunch==="late",learned:!!P1&&!cold,often:!!P1&&!cold&&learnDays(P1.h,L.HISTORY_WINDOW_DAYS)>=L.HABIT_MIN_DAYS,recheck:!!again,heldBack:F.fastWeekdayBreakfast&&hist.some(function(h){return h.home&&h.ready>0&&slowBreakfast(h.name,true,south);})};}
 function likeBefore(h,meal){return learnLiked({log:h.log.filter(function(e){return e.k!=="pass";})},meal);}
 /* dishes at rest, in the older short list the request has always carried */
 function restingDishes(events,nowMs,par){var R=learnLog(events,nowMs,par),l=Object.keys(R.H).map(function(k){return R.H[k];}).filter(function(h){return h.state==="rest21"||h.state==="rest60";});
@@ -3221,6 +3226,8 @@ function readLearn(x){if(x==null)return {v:null};if(typeof x!=="object"||Array.i
 function learnAt(file,c){var l=file&&file.learn;return l&&c&&!c.text&&l.meal===c.meal?l:null;}
 /* a brief that breaks a food rule is not given; the phone filters too, but the profile the server reads decides */
 function briefOf(L,k,p){var a=L.plateBriefs[k];return a&&!crosses(a,p)&&!dishNotFor(a,p)?a:"";}
+/* the proteins that rest the longest (tier 3). The list of held back dishes names "paneer bhurji"; this line is for the cubes beside another dish (Gemini, 1 Jan 2027) */
+var RESTPRO=[["Paneer",/\b(?:paneer|chhanar?)\b/i],["Rajma",/\b(?:rajma|kidney beans?)\b/i],["Chole",/\b(?:chole|chh?ola?y|kabuli chana|chickpeas?)\b/i],["Mutton",/\b(?:mutton|lamb)\b/i]];
 function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2Anchor",p),d=briefOf(L,"plate3Anchor",p),F=L.activeTimeFlags,k=L.slotCarrier,o=[],c1=k.primary&&!crosses(k.primary,p)?k.primary:"",c2=k.secondary&&!crosses(k.secondary,p)?k.secondary:c1;
   var on=function(x,cr){return x+(cr&&!REGIONAL.hasOwnProperty(x)&&!OWNGRAIN.test(x)?", with "+cr:"");};
   o.push("");o.push("THE THREE PLATES (chosen by the app from what this home eats and when; keep this order)");
@@ -3228,28 +3235,29 @@ function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2
   if(b)o.push("- Plate 2 is built on "+on(b,L.recheck?c1:c2)+".");if(d)o.push("- Plate 3 is built on "+d+".");
   if(!a||!b||!d)o.push("- "+[a?"":"Plate 1",b?"":"Plate 2",d?"":"Plate 3"].filter(Boolean).join(" and ")+": another everyday home dish of the region, none of those held back below.");
   o.push("- Add ordinary home sides to each so it reaches the target above. If protein falls short, add one everyday protein food.");
-  if(L.hardBlockedMains.length)o.push("- None of the plates has: "+L.hardBlockedMains.join("; ")+".");
+  if(L.hardBlockedMains.length)o.push("- None of the plates has: "+L.hardBlockedMains.join("; ")+"."+([a,b,d].some(function(x){return x&&L.hardBlockedMains.some(function(n){return isDish(mainOf(x),n);});})?" The dishes named above for each plate stay as written.":""));
+  var rp=RESTPRO.filter(function(r){return L.hardBlockedMains.some(function(n){return r[1].test(n);});}).map(function(r){return r[0];});if(rp.length)o.push("- At rest in every form, so not as cubes, a small side or a topping on another plate either: "+rp.join(", ").toLowerCase()+".");
   if(L.firstTwoBlocked.length)o.push("- Not on plate 1 or plate 2: "+L.firstTwoBlocked.join("; ")+".");
   var l1=L.laterMains;if(l1.length)o.push("- Not on plate 1: "+l1.join("; ")+".");
-  if(F.lateDinnerTonight)o.push("- It is past 9:30 pm: no paneer, rajma, chole, lobia or other whole dried pulse, no chana dal, dalma, bajra khichdi or egg curry, nothing fried, no cream or rich gravy, nothing over 20 minutes to cook. Soft dal, khichdi, rasam or light sambar, soft gourds and tender greens."+(p.health==="diabetes"?" Every plate keeps its grain.":" About 25 to 30 percent less grain by weight than usual, inside the target above."));
-  if(F.fastWeekdayBreakfast)o.push("- Weekday morning: plates 1 and 2 take 15 minutes or less and need nothing soaked.");
+  if(F.lateDinnerTonight)o.push("- It is past 9:30 pm: no paneer, rajma, chole, lobia or other whole dried pulse, no chana dal, dalma, bajra khichdi, egg curry or sprouts raw or steamed, nothing fried, no cream or rich gravy, nothing over 20 minutes to cook. Soft dal, khichdi, rasam or light sambar, soft gourds and tender greens."+(p.health==="diabetes"?" Every plate keeps its grain.":" About 25 to 30 percent less grain by weight than usual, inside the target above."));
+  if(F.fastWeekdayBreakfast)o.push("- Weekday morning: plates 1 and 2 take 15 minutes or less and need nothing soaked."+(homeRegion(c,p)==="s"?" Idli or dosa batter kept ready in the fridge is fine.":""));
   if(F.lateLunchLightSnack)o.push("- Lunch was late: plates 1 and 2 are a light bite such as buttermilk, whole fruit, cucumber and tomato, or a little roasted chana or makhana. No upma, poha, paratha, dosa, fried food, paneer or cheese on them.");
-  if(F.learnedVegWeekday)o.push("- This home keeps today vegetarian: no egg, meat, chicken or fish on any plate. Protein comes from dal, sambar, sprouts or curd.");
+  if(F.learnedVegWeekday)o.push("- This home keeps today vegetarian: no egg, meat, chicken or fish on any plate. Protein comes from dal, sambar, "+(F.lateDinnerTonight?"":"sprouts ")+"or curd.");
   return o;}
 /* whether a regional line may be named to the model as an example today */
-function learnShows(L,t){var F=L.activeTimeFlags;return !(F.lateDinnerTonight&&lateHeavy(t))&&!(F.learnedVegWeekday&&animalOf(t)!=="none")&&!L.hardBlockedMains.some(function(n){return isDish(mainOf(t),n)||dishTier(n)===3&&parts1(t).some(function(x){return isDish(x,n);});})&&!L.firstTwoBlocked.some(function(n){return isDish(mainOf(t),n);});}
+function learnShows(L,t){var F=L.activeTimeFlags;return !(F.lateDinnerTonight&&lateHeavy(t))&&!(F.learnedVegWeekday&&animalOf(t)!=="none")&&!L.hardBlockedMains.some(function(n){return restsWith(mainOf(t),n)||dishTier(n)===3&&parts1(t).some(function(x){return restsWith(x,n);});})&&!L.firstTwoBlocked.some(function(n){return isDish(mainOf(t),n);});}
 
 /* ---------- the plates that come back (spec 6.1) ----------
    A plate with a dish that is held back goes. A plate that is only too slow, too heavy or too soon for the first places moves to the third. No plate is made up in place of one that went:
    the app has no grams or figures for the regional dishes, and a figure is never invented. When none is left the page says so and offers Try again, as it does for the food rules. */
 function plateBreaks(m,L,off){var F=L.activeTimeFlags,mn=mainOfPlate(m),it=m.items.filter(function(i){return !isSeason(i.food);}).map(function(i){return i.food;});
   if(F.lateDinnerTonight&&(it.some(lateHeavy)||lateHeavy(m.title)))return true;if(F.learnedVegWeekday&&it.concat([m.title]).some(function(f){return animalOf(f)!=="none";}))return true;
-  return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?learnKey(mn)===learnKey(n):t===3||isOff(n,off)?it.some(function(f){return isDish(f,n);}):isDish(mn,n);});}
+  return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?learnKey(mn)===learnKey(n):t===3||isOff(n,off)?it.some(function(f){return restsWith(f,n);}):restsWith(mn,n);});}
 /* one food offered on the plate in place of another, or added by a one-tap change: held to the same three rules as the planned plates, the late dinner, the vegetarian day and
    the dishes at rest (owner, 31 Dec, "Yes, same rules (Recommended)"). at: the item it takes the place of, -1 when it is added. Only the food offered is judged, not the plate under it */
 function swapBreaks(m,at,food,L,off){if(!L||!food)return false;var F=L.activeTimeFlags;if(F.lateDinnerTonight&&lateHeavy(food)||F.learnedVegWeekday&&animalOf(food)!=="none")return true;
   var it=m.items.map(function(i,n){return n===at?{food:food,group:i.group}:i;}),main=mainOfPlate({title:"",items:at<0?it.concat([{food:food,group:"other"}]):it})===food;
-  return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?main&&learnKey(food)===learnKey(n):t===3||isOff(n,off||[])?isDish(food,n):main&&isDish(food,n);});}
+  return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?main&&learnKey(food)===learnKey(n):t===3||isOff(n,off||[])?restsWith(food,n):main&&restsWith(food,n);});}
 function namedByDish(out,L){var own=shareBriefs(out.meals,L),used={};[true,false].forEach(function(has){out.meals.forEach(function(m,i){if(!!own[i]===has)nameByDish(m,L,own[i],used);});});return out;}
 function learnGuard(out,L,off){if(!L||out.status!=="ok"||!out.meals.length)return out;var F=L.activeTimeFlags,b2=L.recheck?L.plateBriefs.plate2Anchor:"",l=out.meals.filter(function(m){return !plateBreaks(m,L,off||[]);});
   if(!l.length){out.meals=[];out.status="empty";out.held=true;return out;}   /* held: dropped for today's gaps and time rules, so the page does not blame the food rules */
@@ -5233,6 +5241,78 @@ thali=function(items,size,label,dial){
   return s;
 };
 
+/* ===== The Privacy Policy and Security Practices Statement, shown in the app and at /privacy (owner, 1 Jan 2027). The words are Gemini's, in the privacy lawyer's place: checked by Gemini, not by a lawyer.
+   Five statements were not true of the app and say what it does instead: the health options there are, an age below 18, the random number, the choices a request carries, and when a request goes out. The table of Section 5 is a list, so it reads on a 320 px phone.
+   {name}, {address}, {officer} and {email} come from the server's settings; without all four the page is not offered, so no gap is ever shown. Change the date with the words. ===== */
+var POLICYDATE="1 January 2027";
+/* [heading, blocks]: a string is a paragraph, a list is a list; **bold** */
+var POLICY=[
+  ["",["**Privacy Policy and Security Practices Statement.** Last updated: "+POLICYDATE+".",
+    "Next Plate (**\u201CNext Plate\u201D**, **\u201Cwe\u201D**, **\u201Cus\u201D**, or **\u201Cour\u201D**) is an everyday home-meal planning web application for adults (18 years and older) in India. Next Plate is operated by **{name}**, with its address at **{address}**.",
+    "This Privacy Policy and Security Practices Statement is published in accordance with **Section 43A of the Information Technology Act, 2000**, **Rules 4, 5, 7, and 8 of the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 (\u201CSPDI Rules\u201D)**, and the **Digital Personal Data Protection Act, 2023 (\u201CDPDP Act\u201D)** read with the **Digital Personal Data Protection Rules, 2025 (\u201CDPDP Rules\u201D)**."]],
+  ["1. Adults (18+) only and not medical advice",[[
+    "**Adults 18+ only:** Next Plate is intended solely for individuals aged **18 years or older**. We do not knowingly collect or process personal data of children under 18. An age below 18 is not accepted, and no plate is planned with it.",
+    "**Everyday meal guidance, not medical care:** Next Plate plans everyday Indian home meals in cooked grams. It is **not** clinical care, medical nutrition therapy, diagnosis, treatment, or medical advice, and does not replace your doctor or registered dietitian. Follow your doctor\u2019s instructions for any health condition, insulin, or blood-sugar tablets."]]],
+  ["2. What personal and health data Next Plate uses",[
+    "Next Plate has **no user accounts, passwords, sign-up names, phone-number logins, or advertising trackers**. Giving your answers is optional; however, Next Plate cannot work out meal portions or plan plates if you choose not to share them.",[
+    "**Set-up answers (saved in your phone browser\u2019s storage):** age, sex, height, weight, physical activity level, home food region, diet type (such as vegetarian, vegetarian + egg, or non-vegetarian), foods you leave out (such as milk, wheat, or nuts), your goal, the nutrient you want extra help with, and the daily calorie and protein targets calculated from those answers.",
+    "**Health and medicine answers (Sensitive Personal Data / Health Data, saved on your phone):** the health options you select (diabetes, high blood pressure, a kidney condition, pregnancy or breastfeeding, or none of these) and whether you take insulin or blood-sugar-lowering tablets.",
+    "**Meal log and same-day check-in taps (saved on your phone for up to 90 days):** meals you log, dishes shown to you, dishes you swap or pass over, which meal you open and the local clock time and day of the week, and optional same-day taps (mood, appetite, desk day or active day, cooking at home or eating out, the kind of food, cooking oil, and how the plate is divided).",
+    "**Words you type:** dish names, cravings, or foods eaten that you type into a food box. **Do not type your name, phone number, email address, or anyone else\u2019s identity into any food box.** Our server removes common phone-number and email patterns before sending requests onward, though unusual formats could still pass through if typed.",
+    "**Brief connection logs (processed by our server and cloud host):** your device\u2019s internet address (IP address) in standard web-host access logs, a random number made on your phone (kept there until you tap Remove my data, and used only to count that day\u2019s requests against daily usage caps), request duration, token counts, and short numeric status or error codes (never error message text or prompt words)."]]],
+  ["3. Why we use this data",[
+    "We use the details in Section 2 **only** to:",[
+    "Calculate everyday calorie and protein targets and apply safety rules on your phone (for example, keeping cooked grain on the plate when diabetes is selected, and refusing automatic meal-calorie reductions when insulin or blood-sugar tablets are selected);",
+    "Turn up to **90 days** of your on-device meal history into a short dish-and-timing summary (dish names, counts, and meal-time flags\u2014not a raw 90-day diary) so plates rotate naturally around what your kitchen cooks;",
+    "Generate meal plates and dish swaps in cooked grams through Google\u2019s Gemini AI service; and",
+    "Keep the service reliable, cap runaway automated requests, and check for technical errors."],
+    "We **do not** sell or rent your data, run ads, build marketing profiles, keep a user database on our server, or show your answers to the coach who shared the link with you."]],
+  ["4. Where your data goes and transfers outside India",[
+    "**Saved on your phone:** Your set-up answers, health answers, and 90-day meal log are stored locally in your browser (localStorage) on your device.",
+    "**Sent through our cloud host (Railway, outside India):** Only after you tap **\u201CI agree (18+)\u201D**, and each time a plate or swap is planned (also when you open the app), a typed meal is counted or a dish is looked up in Rescue, does your phone send your set-up and health answers, calculated calorie/protein targets, current meal, time, check-in taps, the 90-day dish summary, and any words you typed over encrypted HTTPS through our server hosted on **Railway Corp.** (cloud servers located outside India, such as in the United States or European Union). Our server holds those answers in memory only long enough to return your plates and **writes no copy of your answers or meal summary to any database or log**.",
+    "**Processed by Google Gemini Paid API (outside India):** Our server forwards the meal-planning prompt over encrypted HTTPS to **Google LLC / Google Cloud (Gemini API \u2014 Paid Service)** on servers outside India. Under Google\u2019s Paid-Service Data Processing and Abuse Monitoring terms:",[
+    "Google **does not** use paid API requests or replies to train its AI models;",
+    "Google retains API requests and replies for **up to 55 days** solely to check for misuse/policy violations and meet legal or regulatory obligations;",
+    "Authorized **Google reviewers** may read flagged requests during that 55-day window, after which Google deletes the requests automatically."],
+    "Transfers outside India take place with your explicit consent and under processor security commitments aligned with **Rule 7 of the SPDI Rules, 2011** and **Section 16 of the DPDP Act, 2023**."]],
+  ["5. How long data is kept",[[
+    "**Your phone browser** (set-up answers, health answers, consent mark, and meal log): until you tap **Remove my data**. Meal log items older than **90 days** clear automatically on your phone.",
+    "**Next Plate server memory** (set-up/health answers, 90-day meal summary, typed food words): **not stored**. Cleared from memory as soon as the plate reply returns.",
+    "**Cloud host (Railway) and server logs** (visitor internet address (IP), random daily request count, token/timing stats, short error codes): brief operational log rotation, and up to statutory log-retention periods where required under Indian law.",
+    "**Google Gemini (Paid API)** (individual meal-planning prompts and AI replies): **up to 55 days** for misuse and legal checks, then deleted automatically by Google."]]],
+  ["6. Your rights and taking back consent (\u201CRemove my data\u201D)",[
+    "Under Indian data-protection law (including the SPDI Rules, 2011 and Sections 6, 11, 12, 13, and 14 of the DPDP Act, 2023):",[
+    "**Take back consent and clear your phone anytime:** Open **My food \u2192 Remove my data** (or tap **Remove my data from this phone** on an updated consent notice). That immediately deletes your set-up answers, health answers, consent record, and 90-day meal log from your phone browser and stops all future sends.",
+    "**What \u201CRemove my data\u201D cannot reach:** Because Next Plate creates no user account and sends no personal ID to Google, clearing your phone cannot pull back unlinked past requests already sitting in Google\u2019s 55-day misuse-check log; those expire and delete automatically at Google within **55 days**.",
+    "**See, change, or correct your answers:** Because your answers live on your phone, you can view, edit, or delete them anytime inside **My food**.",
+    "**Questions, rights requests, nomination, and complaints:** Write to our Grievance Officer below. We reply and resolve complaints within **30 days**. If a complaint is not resolved satisfactorily after contacting us, you may make a complaint to the **Data Protection Board of India** in accordance with Indian law."]]],
+  ["7. Security Practices Statement (Rule 8, SPDI Rules and Section 8(5), DPDP Act)",[
+    "We maintain reasonable administrative, technical, and operational security safeguards suited to health-related meal-planning data:",[
+    "**No central user database:** We store no server database of client profiles, health conditions, or meal diaries, reducing central breach exposure.",
+    "**Encrypted transport:** All network traffic between your phone browser, our cloud host (Railway), and Google\u2019s Gemini API uses encrypted **TLS (HTTPS)**.",
+    "**Automated PII scrubbing and log hygiene:** Before calling Google, our server scrubs common phone-number and email formats from typed food boxes, and server error logs record only numeric status and short fault codes\u2014never prompt text or health answers.",
+    "**Paid API isolation and key protection:** Production API credentials live in restricted server environment variables with per-day request limits and Google Cloud Paid-Service terms disabling model training on client prompts.",
+    "**Incident handling:** If a security breach ever affects our server infrastructure, we act promptly to contain the issue and make notifications required under applicable Indian law (including CERT-In rules and Section 8(6) of the DPDP Act)."]]],
+  ["8. Operator and Grievance Officer details",[[
+    "**Operator / Data Fiduciary:** {name}","**Postal address:** {address}","**Grievance Officer and privacy contact:** {officer}","**Email:** {email}","**Resolution time:** within **30 days** of receiving your message."]]]];
+/* Opens over whatever is on the screen, My food included, and closes back to it: My food's own unsaved answers stay as they are underneath. The phone's Back closes it, as it does every sheet.
+   At /privacy it is the whole page, for a person who has no code yet: the app behind it plans and sends nothing, and Close goes on to the app */
+var POL=null,ATPOLICY=/\/privacy$/.test(location.pathname)&&consentOwner();
+function rich(host,t){String(t).split("**").forEach(function(s,i){if(s)host.appendChild(i%2?el("b",null,s):document.createTextNode(s));});return host;}
+function policyFill(t){var o=PARAM.consent.owner;return t.replace(/\{(name|address|officer|email)\}/g,function(m,k){return o[k].trim();});}
+function policyEntry(){if(!POL||POL.hist||ATPOLICY||BACKING)return;try{history.pushState({npSheet:1},"");POL.hist=true;}catch(e){}}
+function policyOpen(){if(POL||!consentOwner())return;var sh=el("div","sheet"),c=el("div","sheet-card");sh.id="policy";POL={el:sh,from:document.activeElement,hist:false};
+  c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");sheetHead(c,"Privacy Policy","Close",policyClose,"policy");
+  POLICY.forEach(function(s){var d=el("div","qs data");if(s[0])d.appendChild(el("h2",null,s[0]));s[1].forEach(function(b){
+    if(typeof b==="string"){d.appendChild(rich(el("p"),policyFill(b)));return;}var u=el("ul","why-list");b.forEach(function(x){u.appendChild(rich(el("li"),policyFill(x)));});d.appendChild(u);});c.appendChild(d);});
+  sh.appendChild(c);sh.addEventListener("click",function(e){if(e.target===sh&&!ATPOLICY)policyClose();});$("sheet").parentNode.insertBefore(sh,$("sheet").nextSibling);
+  if(UI.sheet)$("sheet").setAttribute("inert","");else behind(true);policyEntry();
+  setTimeout(function(){var d=$("policy-done");if(d)d.focus({preventScroll:true});},30);}
+function policyClose(){if(!POL)return;if(ATPOLICY){location.replace("/");return;}var p=POL,f=p.from;POL=null;p.el.parentNode.removeChild(p.el);if(UI.sheet)$("sheet").removeAttribute("inert");else behind(false);
+  if(p.hist)try{BACKING=true;history.back();}catch(e){BACKING=false;}
+  if(!f||!document.contains(f))f=document.querySelector("#sheet:not([hidden]) .policy-link")||document.querySelector(".policy-link");   /* the words were drawn again under the page */
+  if(f)try{f.focus({preventScroll:true});}catch(e){}}
+
 /* ===== Next Plate v6, Phase 1: Today is driven by the food file. Drawing helpers (plate, vines, curve) come from src/v5/app.js via build6.js ===== */
 
 /* ---------- state ---------- */
@@ -5839,7 +5919,7 @@ function typingIn(){var a=document.activeElement;return a&&(a.id==="rin"||a.id==
 function typeOn(t){var n=t&&$(t.a.id);if(!n||n===t.a||n.readOnly||n.value!==t.v||n.closest("[hidden]"))return;try{n.focus({preventScroll:true});n.setSelectionRange(t.s,t.e);}catch(e){}}
 /* large phone text: the drawn letters on the plate's rim and the vine behind the words step aside, since the tabs already name the meals (release audit, F61) */
 function bigText(){var a=$("app"),s=el("span");s.style.cssText="position:absolute;visibility:hidden";s.className="tz";a.appendChild(s);var z=parseFloat(getComputedStyle(s).fontSize)/10;a.removeChild(s);a.classList.toggle("bigtext",z>1.35);}
-function render(){
+function render(){if(ATPOLICY){policyOpen();return;}   /* /privacy: the policy is the page (src/v6/policy.js) */
   var tb=typingIn();bigText();refresh();UI.drawnR=STAMP?STAMP.r:0;renderChrome();   /* the revision this screen is drawn from (act() refuses a tap on an older one) */
   ["setup","plate","build","rescue"].forEach(function(v){$("v-"+v).hidden=true;});
   if(!P.done&&!KEYCODE){$("v-setup").hidden=false;renderNoCode();return;}
@@ -5964,9 +6044,12 @@ function browserCard(host){var k=KEYCODE?inAppKind():"";if(!k)return;var c=el("d
 var OKKEY="np6ok",OKMEM=0;
 function consentWas(){try{return (JSON.parse(localStorage.getItem(OKKEY)||"null")||{}).v;}catch(e){return null;}}
 function consentNeed(){if(typeof consentOn!=="function"||!consentOn())return false;return consentWas()!==PARAM.consent.v&&OKMEM!==PARAM.consent.v;}
-function consentWords(host){PARAM.consent.words.concat([consentContact()]).forEach(function(t){host.appendChild(el("p",null,t));});var u=consentPolicy();if(u){var a=el("a","linkbtn policy-link","Privacy Policy");a.href=u;a.target="_blank";a.rel="noopener";host.appendChild(a);}}
+/* the words, the last paragraph with the Privacy Policy link and who to write to in it. below: "Remove my data" stands under them */
+function consentWords(host,below){var w=PARAM.consent.words,u=consentPolicy();w.forEach(function(t,i){var p=rich(el("p"),t.replace("{below}",below?" or below":""));
+  if(i===w.length-1){p.appendChild(document.createTextNode(" "));if(u){p.appendChild(policyLink(u));p.appendChild(document.createTextNode(". "));}p.appendChild(document.createTextNode(consentContact()));}host.appendChild(p);});}
+function policyLink(u){var a=el("a","policy-link","Privacy Policy");a.href=u;if(u==="/privacy")a.addEventListener("click",function(e){e.preventDefault();policyOpen();});else{a.target="_blank";a.rel="noopener";}return a;}
 function consentYes(){if(!consentNeed())return;try{localStorage.setItem(OKKEY,JSON.stringify({v:PARAM.consent.v,at:Date.now()}));}catch(e){OKMEM=PARAM.consent.v;}}
-function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c);
+function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c,need);
   x.setAttribute("role","checkbox");x.setAttribute("aria-checked",need?"false":"true");
   x.addEventListener("click",function(){UI.wipe=false;consentYes();render();var y=$("agree");if(y)y.focus({preventScroll:true});});
   c.appendChild(x);v.appendChild(c);if(need)wipeBox(v,render);}
@@ -6145,7 +6228,7 @@ function heroCard(m,v,r){
   txt.appendChild(el("h2",m.title.length>34?"long":null,m.title));if(v.suffix)txt.appendChild(el("p","suffix",v.suffix));
   txt.appendChild(el("p","sub",engineSub(v.items)));
   /* the habit is said once: with the sentence "Built around the dishes you usually have" below, the tag for it is left out (build audit of 31 Dec, fix 4) */
-  var tags=hooksSaid((m.planned||[]).filter(function(id){return id!=="home_usual"||whyCode(m,v).indexOf("habit:")!==0;}),r.meal||C.meal,r.hooks);
+  var said=whyCode(m,v),tags=hooksSaid((m.planned||[]).filter(function(id){return !(id==="home_usual"&&said.indexOf("habit:")===0||id==="late_now"&&/^late(?:_trim)?$/.test(said));}),r.meal||C.meal,r.hooks);   /* nor "a late dinner" beside the sentence "Past 9:30 pm" (Gemini, 1 Jan 2027) */
   if(tags.length){var pa=el("p","planned");pa.id="planned";pa.appendChild(document.createTextNode("Planned around: "));tags.forEach(function(t,i){if(i)pa.appendChild(document.createTextNode("\u00A0· "));pa.appendChild(el("span",null,t));});txt.appendChild(pa);}
   main.appendChild(txt);
   var rd=el("div","read4 six");
@@ -6537,7 +6620,7 @@ function foodTick(){if(UI.sheet!=="food"||!TICK0)return;var a=TICK0,b=tickNow();
 var SHEETHIST=false,BACKING=false;
 function sheetEntry(){if(SHEETHIST||BACKING)return;try{history.pushState({npSheet:1},"");SHEETHIST=true;}catch(e){}}
 function sheetEntryOff(){if(!SHEETHIST)return;SHEETHIST=false;try{BACKING=true;history.back();}catch(e){BACKING=false;}}
-if(window.addEventListener)window.addEventListener("popstate",function(){if(BACKING){BACKING=false;if(UI.sheet)sheetEntry();return;}if(!SHEETHIST)return;SHEETHIST=false;if(UI.sheet)closeSheet();});
+if(window.addEventListener)window.addEventListener("popstate",function(){if(BACKING){BACKING=false;if(UI.sheet)sheetEntry();policyEntry();return;}if(POL&&POL.hist){POL.hist=false;policyClose();return;}if(!SHEETHIST)return;SHEETHIST=false;if(UI.sheet)closeSheet();});
 if(window.addEventListener)window.addEventListener("hashchange",function(){if(/[#&]k=/.test(location.hash))location.reload();});   /* a coach's link opened in a tab that already shows the app */
 function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY0[0];P.cm=BODY0[1];P.kg=BODY0[2];}
   var fd=food&&answers()!==ANS0;UI.sheet="";UI.wipe=false;
@@ -6550,11 +6633,11 @@ function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY
   $("sheet").hidden=true;behind(false);if(SHEETFROM&&SHEETFROM.focus)try{SHEETFROM.focus({preventScroll:true});}catch(e){}SHEETFROM=null;
   if(fd||kpHeld()||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(POL)policyClose();else if(UI.sheet)closeSheet();});
 /* another tab changed the store or the medicine hold: read it now and redraw. This only makes it sooner: every write, every request and every redraw reads the store first */
 function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY||e.key===KPKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
-function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
+function sheetHead(c,title,doneLabel,onDone,id){id=id||"sheet";c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id=id+"-title";c.setAttribute("aria-labelledby",id+"-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,id+"-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell,tap){
   if(UI.lbusy||UI.lock)return;if(dayOf(Date.now())!==DAY)refresh();   /* the day first (round 21; safety audit of 4acaf3a, m19): a log sheet open across 4 am stores today's flag under today, as Plate and Rescue do through render() */if(storeCheck()===false&&!(typeof typedReferral==="function"&&typedReferral(text||"",profileOut(),unwell||"ask")))return;UI.lbusy=true;   /* a store gone in another tab sends nothing, but typed text is still read first (round 19, M2) */UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
   var body={profile:profileOut(),ctx:{meal:C.meal,time:clockText(),text:text||"",photo:false}};body.ctx.unwell=unwell||"ask";
@@ -6609,7 +6692,7 @@ function renderSheet(){
   dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent. A random number made on this phone goes with each request, only to count the plates it asks for in a day."));
   dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, a summary of your meals from up to 90 days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
-  if(typeof consentOn==="function"&&consentOn())consentWords(dq);
+  if(typeof consentOn==="function"&&consentOn())consentWords(dq,true);
   wipeBox(dq,renderSheet);
   c.appendChild(dq);sh.appendChild(c);bodyGate();
 }

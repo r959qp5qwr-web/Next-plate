@@ -60,25 +60,30 @@ PARAM.clinic={
   soakedMin:null,                  /* Sheet B row 10: the least cooking minutes for a pulse that is soaked overnight */
   riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
 };
-/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer.
+/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, second check, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer. **bold** is drawn bold.
    v goes up when the words change, and everyone is asked again; "changed" is the line on top for a phone that said yes to that earlier version. Off while v, the words, the contact, the button or the short line is empty.
+   {below} is " or below" where "Remove my data" stands under the words, and nothing in set-up, where there is no such button yet.
    owner: the legal name, the postal address in India, the grievance officer's name, the email and the privacy policy link. Only the owner gives these and none is made up. They are typed in the server's settings
-   (OWNER_NAME, OWNER_ADDRESS, OWNER_OFFICER, OWNER_EMAIL, OWNER_POLICY), so they stay out of this public repository. Until all of the first four are there, the last line is the coach line below, and no empty bracket shows.
-   When they come after the page went live without them, v goes up too: the words a person reads have changed */
-PARAM.consent={v:3,words:[
-  "For adults (18+) only. Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Giving answers is optional, though plates need them.",
-  "Your age, sex, height, weight, diet, foods left out, health and diabetes-medicine answers, and meal log stay on this phone. To plan a plate, they\u2014plus a 90-day summary of meals and dishes shown, and words you type (do not type names or phone numbers)\u2014go via our server (Railway) to Google Gemini, both outside India. We keep no answers (only brief technical stats and Railway IP logs). Google keeps requests up to 55 days for misuse and legal checks; staff may read flagged ones.",
-  "Open My food and tap Remove my data anytime to clear this phone and stop new sends (past Google requests expire in 55 days)."],
+   (LEGAL_NAME, POSTAL_ADDRESS, GRIEVANCE_OFFICER, PRIVACY_EMAIL, PRIVACY_POLICY_URL), so they stay out of this public repository. With the first four there, the words end on them and the app's own Privacy Policy
+   (src/v6/policy.js) can be opened; until then they end on the coach line, and no empty bracket shows. When they come after the page went live without them, v goes up too: the words a person reads have changed */
+PARAM.consent={v:4,words:[
+  "**Adults 18+ only.** Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Sharing answers is optional, though needed to plan plates.",
+  "Your set-up (age, sex, height, weight, activity, region, diet, foods left out, health and diabetes medicines, calorie/protein and nutrient targets), meal taps (meal, time, mood, appetite, active/desk day, home/out), meal log, and typed words are saved on this phone\u2014not on our server. When you plan a plate, they and a 90-day meal summary go via our cloud host to Google Gemini, both outside India. Do not type names or phone numbers.",
+  "Our host logs your internet address, a random daily request count, and error codes. Google keeps requests up to 55 days for misuse and legal checks; Google\u2019s reviewers may read flagged ones.",
+  "Tap **Remove my data** anytime (in **My food**{below}) to clear this phone and stop new sends; past Google requests expire in 55 days."],
   owner:{name:"",address:"",officer:"",email:"",policy:""},
   contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree (18+)",
-  changed:{1:"Updated: meal summaries sent now cover up to 90 days (was 7)."},
-  short:"Adults 18+. Your set-up, health, and 90-day meal summary go via our server to Google\u2019s AI (outside India) to plan everyday meals. Not medical advice."};
+  changed:{1:"Updated: Meal summaries now cover up to 90 days (was 7). Our cloud host and Google Gemini run outside India, keep brief connection logs, and let Google\u2019s reviewers read flagged requests."},
+  short:"Adults 18+. Set-up, health, meal taps, and a 90-day meal summary go via our cloud host to Google\u2019s AI (outside India). Not medical advice."};
 if(typeof NPOWNER==="object"&&NPOWNER)Object.keys(PARAM.consent.owner).forEach(function(k){if(ownerOK(k,NPOWNER[k]))PARAM.consent.owner[k]=NPOWNER[k].trim();});
 /* an owner's detail fit to show a client: no bracket or "TBD" left in it, an email with an @, a policy link that is https (Critic round 76, F2). The server asks the same for /health */
 function ownerOK(k,x){return filled(x)&&!/[[\]{}<>]|\b(?:tbd|tbc|todo|n\/a|x{3,})\b/i.test(x)&&(k!=="email"||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim()))&&(k!=="policy"||/^https:\/\/[^\s"']+$/.test(x.trim()));}
+/* the four details that name who runs the app are all there */
+function consentOwner(){var o=PARAM.consent.owner;return ["officer","name","address","email"].every(function(k){return ownerOK(k,o[k]);});}
 /* the last line of the words: who to write to, once the owner's details are there, else the coach line */
-function consentContact(){var o=PARAM.consent.owner;return ["officer","name","address","email"].every(function(k){return ownerOK(k,o[k]);})?"Data rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
-function consentPolicy(){var u=PARAM.consent.owner.policy;return ownerOK("policy",u)?u:"";}
+function consentContact(){var o=PARAM.consent.owner;return consentOwner()?"Rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
+/* where the Privacy Policy is: an https address the owner gave, else the app's own page at /privacy; none while the owner's details are missing */
+function consentPolicy(){var u=PARAM.consent.owner.policy;return !consentOwner()?"":ownerOK("policy",u)?u:"/privacy";}
 function filled(x){return typeof x==="string"&&!!x.trim();}
 function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
 /* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */

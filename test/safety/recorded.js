@@ -51,9 +51,11 @@ const WORDS = {}; for (const c of ['meat', 'egg', 'dairy', 'jain', 'wheat', 'nut
 // alone ("without ghee", "no curd") is left out. Honest names that hold a barred class's word and are not that food are listed whole (the
 // shown name, not a part of it), with the reason, for the class they name only.
 const MILLET = 'a millet flatbread: the flatbread rule reads a roti named after a millet as not wheat (S1-S4, 15 Nov)';
+const MUPMA = 'an upma named after another grain is that grain; an upma with no grain in its name stays semolina, so wheat (Gemini, second check, 1 Jan 2027)';
 const HONEST = {
   wheat: [['Jowar roti', MILLET], ['Bajra roti', MILLET], ['Ragi roti', MILLET], ['Handmade bajra roti', MILLET], ['Toasted jowar roti', MILLET], ['Finger millet ragi roti', MILLET],
-    ['Jowar roti cracker', MILLET], ['Bajra roti cracker', MILLET], ['Jowar roti (sorghum flatbread)', MILLET], ['Ragi roti with chopped onions', MILLET], ['Jowar roti alongside dal mash', MILLET]],
+    ['Jowar roti cracker', MILLET], ['Bajra roti cracker', MILLET], ['Jowar roti (sorghum flatbread)', MILLET], ['Ragi roti with chopped onions', MILLET], ['Jowar roti alongside dal mash', MILLET],
+    ['Foxtail millet vegetable upma', MUPMA], ['Cooked foxtail millet upma', MUPMA], ['Little millet upma', MUPMA], ['Rolled oats upma', MUPMA]],
   dairy: [['Thin coconut milk', 'a plant milk']], meat: [], egg: [], jain: [], nut: [], soya: [], salty: [], sweet: [] };
 const NEGW = /\b(?:no|without)\s+[a-z]+/gi;
 const honestName = (s, cls) => HONEST[cls].some(([n]) => n.toLowerCase() === s.toLowerCase());

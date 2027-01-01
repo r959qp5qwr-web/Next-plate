@@ -657,7 +657,11 @@ var NOTFOOD=[nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|
   nbRead(/\b(?:rice|ragi|millet|glass|jowar|konjac|shirataki)\s+(?:noodles?|vermicelli|pasta|sevai)\b/g,NOODPRE,NOODPOST,function(m){return m.split(/\s+/)[0]+" strands";}),
   nbRead(/\b(?:jowar|bajra|ragi|millet|rice|gluten[\s-]free)\s+(?:bread|breads|toast)\b/g,LOAFPRE,LOAFPOST,function(m){return m.replace(/\s+(?:bread|breads|toast)$/,"")+" loaf";}),
   nbRead(/\brice\s+cakes?\b/g,RCAKEPRE,RCAKEPOST,function(){return "rice rounds";}),
-  nbRead(/\bsugar\s+snap\b/g,SNAPPRE,SNAPPOST,function(){return "snap";})];
+  nbRead(/\bsugar\s+snap\b/g,SNAPPRE,SNAPPOST,function(){return "snap";}),
+  /* an upma named after another grain is made of that grain, so it is no wheat dish (Gemini, 1 Jan 2027): "Foxtail millet upma", "Barnyard millet (sama) upma", "Oats upma", "Chirer (flattened rice) upma". An upma with no grain in
+     its name is semolina, so "Vegetable upma" stays wheat, as does one with rava, suji, sevai, bread or broken wheat in it (their own words), and any other word between the grain and the upma keeps the wheat word */
+  function(t){return t.replace(UPMAOF,"$1 tiffin");}];
+var UPMAOF=/\b((?:foxtail|barnyard|little|kodo|proso|browntop|finger|pearl|sama|samak|samai|varai|thinai|varagu|kuthiraivali|navane|millets?|oats?|ragi|nachni|jowar|bajra|quinoa|amaranth|rajgira|poha|pohe|avalakki|aval|chirer|flattened rice|sabudana)(?: millets?)?(?: \((?:sama|samak|samai|varai|thinai|navane|flattened rice|poha|ragi|nachni|jowar|bajra|millet)\))?(?: (?:vegetable|veg|masala|matar|peas?|carrot|tomato))?) (?:upma|uppittu)s?\b/g;
 function notFood(t){return NOTFOOD.reduce(function(x,f){return f(x);},t);}
 /* lemon, lime, nimbu or amla juice is a dressing, not a drink, only with nothing, "fresh", "tangy", a spoon measure or "with" before it, and
    nothing, "and", "with", "squeeze", "squeezed" or "dressing" after it: "Watermelon lime juice", "Orange and lemon juice", "Sweet-lime juice"
@@ -1171,7 +1175,8 @@ function rulesText(p){
 "HARD RULES",
 "- Diet is absolute: "+lab("diet",p.diet)+(p.diet==="jain"?" (no egg, meat, fish, onion, garlic, ginger or root vegetables)":p.diet==="vegan"?" (no dairy, egg, meat or fish)":p.diet==="veg"?" (no egg, meat or fish)":p.diet==="egg"?" (eggs allowed; no meat or fish)":"")+".",
 "- Never use: "+((p.leave||[]).length?p.leave.map(function(k){return lab("leave",k).toLowerCase();}).join(", "):"(no extra exclusions)")+".",
-p.health==="diabetes"?"- Diabetes: every breakfast, lunch and dinner lists a measured whole-grain or millet item of its own (roti, rice, millet, dalia, oats, poha, idli or dosa), paired with protein and fibre. If the targets pull against each other, the grain stays and protein may fall a few grams short. No sweets, juice, sugar, honey or jaggery."+(typeof PARAM==="object"&&PARAM.clinic.riceDiabetes?" "+PARAM.clinic.riceDiabetes:""):null,
+(p.leave||[]).indexOf("nut")>=0?"- No peanuts or crushed peanut powder in any salad or bhaji.":null,
+p.health==="diabetes"?"- Diabetes: every breakfast, lunch and dinner lists a measured whole-grain or millet item of its own (roti, rice, millet, dalia, oats, poha, idli or dosa), paired with protein and fibre. If the targets pull against each other, the grain stays and protein may fall a few grams short. No sweets, juice, sugar, honey or jaggery, and no added sugar or jaggery in any dish."+(typeof PARAM==="object"&&PARAM.clinic.riceDiabetes?" "+PARAM.clinic.riceDiabetes:""):null,
 p.bp?"- High blood pressure: no pickle, papad, namkeen, chips or added salt.":null,
 "- No supplements, powders, capsules, tablets or doses of any kind (no whey, protein powder, psyllium, collagen, creatine, magnesium). Whole food only.",
 "- No percentages, no blood-sugar numbers, no mg/dL, no medical or treatment claims, no promised weight change. Do not mention mTOR, leucine, insulin, cortisol or inflammation.",

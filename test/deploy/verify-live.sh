@@ -15,7 +15,8 @@ curl -fsS --max-time 30 "$BASE/" -o "$TMP/live.html" || { echo "could not read $
 git show "$REF:$PAGEP" > "$TMP/repo.html" 2>/dev/null || { echo "git show $REF:$PAGEP failed (fetch that commit first)"; exit 2; }
 # the owner's details for the "I agree" words are put in by the server, in one small script before the page's own: taken out before the two are compared, and said here
 if grep -q "<script>var NPOWNER=" "$TMP/live.html"; then sed -i "s#<script>var NPOWNER={[^<]*}</script>##" "$TMP/live.html"; echo "the owner's details are in the page"; else echo "the owner's details are NOT in the page: the words show the coach line"; fi
-case "$HEALTH" in *'"owner":false'*) echo "one or more of the five owner settings is empty or a stand-in (OWNER_NAME, OWNER_ADDRESS, OWNER_OFFICER, OWNER_EMAIL, OWNER_POLICY)";; esac
+case "$HEALTH" in *'"owner":false'*) echo "one or more of the owner settings is empty or a stand-in (LEGAL_NAME, POSTAL_ADDRESS, GRIEVANCE_OFFICER, PRIVACY_EMAIL, PRIVACY_POLICY_URL)";; esac
+case "$HEALTH" in *'"gate":false'*) echo "the legal gate is OFF: set REQUIRE_LEGAL_CONFIG=1 on the live service";; esac
 L="$(sha256sum "$TMP/live.html" | cut -d' ' -f1)"; R="$(sha256sum "$TMP/repo.html" | cut -d' ' -f1)"
 echo "live  $L  $(wc -c < "$TMP/live.html") bytes"
 echo "repo  $R  $(wc -c < "$TMP/repo.html") bytes  ($REF:$PAGEP)"

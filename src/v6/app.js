@@ -604,7 +604,7 @@ function typingIn(){var a=document.activeElement;return a&&(a.id==="rin"||a.id==
 function typeOn(t){var n=t&&$(t.a.id);if(!n||n===t.a||n.readOnly||n.value!==t.v||n.closest("[hidden]"))return;try{n.focus({preventScroll:true});n.setSelectionRange(t.s,t.e);}catch(e){}}
 /* large phone text: the drawn letters on the plate's rim and the vine behind the words step aside, since the tabs already name the meals (release audit, F61) */
 function bigText(){var a=$("app"),s=el("span");s.style.cssText="position:absolute;visibility:hidden";s.className="tz";a.appendChild(s);var z=parseFloat(getComputedStyle(s).fontSize)/10;a.removeChild(s);a.classList.toggle("bigtext",z>1.35);}
-function render(){
+function render(){if(ATPOLICY){policyOpen();return;}   /* /privacy: the policy is the page (src/v6/policy.js) */
   var tb=typingIn();bigText();refresh();UI.drawnR=STAMP?STAMP.r:0;renderChrome();   /* the revision this screen is drawn from (act() refuses a tap on an older one) */
   ["setup","plate","build","rescue"].forEach(function(v){$("v-"+v).hidden=true;});
   if(!P.done&&!KEYCODE){$("v-setup").hidden=false;renderNoCode();return;}
@@ -729,9 +729,12 @@ function browserCard(host){var k=KEYCODE?inAppKind():"";if(!k)return;var c=el("d
 var OKKEY="np6ok",OKMEM=0;
 function consentWas(){try{return (JSON.parse(localStorage.getItem(OKKEY)||"null")||{}).v;}catch(e){return null;}}
 function consentNeed(){if(typeof consentOn!=="function"||!consentOn())return false;return consentWas()!==PARAM.consent.v&&OKMEM!==PARAM.consent.v;}
-function consentWords(host){PARAM.consent.words.concat([consentContact()]).forEach(function(t){host.appendChild(el("p",null,t));});var u=consentPolicy();if(u){var a=el("a","linkbtn policy-link","Privacy Policy");a.href=u;a.target="_blank";a.rel="noopener";host.appendChild(a);}}
+/* the words, the last paragraph with the Privacy Policy link and who to write to in it. below: "Remove my data" stands under them */
+function consentWords(host,below){var w=PARAM.consent.words,u=consentPolicy();w.forEach(function(t,i){var p=rich(el("p"),t.replace("{below}",below?" or below":""));
+  if(i===w.length-1){p.appendChild(document.createTextNode(" "));if(u){p.appendChild(policyLink(u));p.appendChild(document.createTextNode(". "));}p.appendChild(document.createTextNode(consentContact()));}host.appendChild(p);});}
+function policyLink(u){var a=el("a","policy-link","Privacy Policy");a.href=u;if(u==="/privacy")a.addEventListener("click",function(e){e.preventDefault();policyOpen();});else{a.target="_blank";a.rel="noopener";}return a;}
 function consentYes(){if(!consentNeed())return;try{localStorage.setItem(OKKEY,JSON.stringify({v:PARAM.consent.v,at:Date.now()}));}catch(e){OKMEM=PARAM.consent.v;}}
-function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c);
+function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c,need);
   x.setAttribute("role","checkbox");x.setAttribute("aria-checked",need?"false":"true");
   x.addEventListener("click",function(){UI.wipe=false;consentYes();render();var y=$("agree");if(y)y.focus({preventScroll:true});});
   c.appendChild(x);v.appendChild(c);if(need)wipeBox(v,render);}
@@ -910,7 +913,7 @@ function heroCard(m,v,r){
   txt.appendChild(el("h2",m.title.length>34?"long":null,m.title));if(v.suffix)txt.appendChild(el("p","suffix",v.suffix));
   txt.appendChild(el("p","sub",engineSub(v.items)));
   /* the habit is said once: with the sentence "Built around the dishes you usually have" below, the tag for it is left out (build audit of 31 Dec, fix 4) */
-  var tags=hooksSaid((m.planned||[]).filter(function(id){return id!=="home_usual"||whyCode(m,v).indexOf("habit:")!==0;}),r.meal||C.meal,r.hooks);
+  var said=whyCode(m,v),tags=hooksSaid((m.planned||[]).filter(function(id){return !(id==="home_usual"&&said.indexOf("habit:")===0||id==="late_now"&&/^late(?:_trim)?$/.test(said));}),r.meal||C.meal,r.hooks);   /* nor "a late dinner" beside the sentence "Past 9:30 pm" (Gemini, 1 Jan 2027) */
   if(tags.length){var pa=el("p","planned");pa.id="planned";pa.appendChild(document.createTextNode("Planned around: "));tags.forEach(function(t,i){if(i)pa.appendChild(document.createTextNode("\u00A0· "));pa.appendChild(el("span",null,t));});txt.appendChild(pa);}
   main.appendChild(txt);
   var rd=el("div","read4 six");
@@ -1302,7 +1305,7 @@ function foodTick(){if(UI.sheet!=="food"||!TICK0)return;var a=TICK0,b=tickNow();
 var SHEETHIST=false,BACKING=false;
 function sheetEntry(){if(SHEETHIST||BACKING)return;try{history.pushState({npSheet:1},"");SHEETHIST=true;}catch(e){}}
 function sheetEntryOff(){if(!SHEETHIST)return;SHEETHIST=false;try{BACKING=true;history.back();}catch(e){BACKING=false;}}
-if(window.addEventListener)window.addEventListener("popstate",function(){if(BACKING){BACKING=false;if(UI.sheet)sheetEntry();return;}if(!SHEETHIST)return;SHEETHIST=false;if(UI.sheet)closeSheet();});
+if(window.addEventListener)window.addEventListener("popstate",function(){if(BACKING){BACKING=false;if(UI.sheet)sheetEntry();policyEntry();return;}if(POL&&POL.hist){POL.hist=false;policyClose();return;}if(!SHEETHIST)return;SHEETHIST=false;if(UI.sheet)closeSheet();});
 if(window.addEventListener)window.addEventListener("hashchange",function(){if(/[#&]k=/.test(location.hash))location.reload();});   /* a coach's link opened in a tab that already shows the app */
 function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY0[0];P.cm=BODY0[1];P.kg=BODY0[2];}
   var fd=food&&answers()!==ANS0;UI.sheet="";UI.wipe=false;
@@ -1315,11 +1318,11 @@ function closeSheet(){var food=UI.sheet==="food";if(food&&bodyNeed()){P.age=BODY
   $("sheet").hidden=true;behind(false);if(SHEETFROM&&SHEETFROM.focus)try{SHEETFROM.focus({preventScroll:true});}catch(e){}SHEETFROM=null;
   if(fd||kpHeld()||!STAMP||UI.drawnR!==STAMP.r)render();   /* drawn again after a save, or when the store moved while the sheet was open; otherwise the screen is the store's and focus goes back to what opened it */
   if(food){var pd=UI.pend||[];UI.pend=[];pd.forEach(function(f){f();});}}
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&UI.sheet)closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(POL)policyClose();else if(UI.sheet)closeSheet();});
 /* another tab changed the store or the medicine hold: read it now and redraw. This only makes it sooner: every write, every request and every redraw reads the store first */
 function onStore(e){if(e&&(e.key===null||e.key==="np6"||e.key===MEDSKEY||e.key===KPKEY)){if(storeCheck()===false)return;if(UI.sheet!=="food")render();}}   /* a read that fails draws again too: no plate from this page's memory (round 18) */   /* behind the log or targets sheet too; My food keeps what it shows */
 if(window.addEventListener)window.addEventListener("storage",onStore);
-function sheetHead(c,title,doneLabel,onDone){c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id="sheet-title";c.setAttribute("aria-labelledby","sheet-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,"sheet-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
+function sheetHead(c,title,doneLabel,onDone,id){id=id||"sheet";c.appendChild(el("div","grab"));var h=el("div","sheet-h"),t=el("h2",null,title);t.id=id+"-title";c.setAttribute("aria-labelledby",id+"-title");h.appendChild(t);var dn=btn(doneLabel==="Close"?"btn":"btn primary",doneLabel||"Done",null,id+"-done");dn.style.minHeight="44px";dn.style.padding="0 20px";dn.addEventListener("click",onDone);h.appendChild(dn);c.appendChild(h);}
 function logOther(text,unwell,tap){
   if(UI.lbusy||UI.lock)return;if(dayOf(Date.now())!==DAY)refresh();   /* the day first (round 21; safety audit of 4acaf3a, m19): a log sheet open across 4 am stores today's flag under today, as Plate and Rescue do through render() */if(storeCheck()===false&&!(typeof typedReferral==="function"&&typedReferral(text||"",profileOut(),unwell||"ask")))return;UI.lbusy=true;   /* a store gone in another tab sends nothing, but typed text is still read first (round 19, M2) */UI.lerr="";UI.lask=null;UI.ltext=text;UI.lmeal=C.meal;renderSheet();
   var body={profile:profileOut(),ctx:{meal:C.meal,time:clockText(),text:text||"",photo:false}};body.ctx.unwell=unwell||"ask";
@@ -1374,7 +1377,7 @@ function renderSheet(){
   dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent. A random number made on this phone goes with each request, only to count the plates it asks for in a day."));
   dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, a summary of your meals from up to 90 days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
-  if(typeof consentOn==="function"&&consentOn())consentWords(dq);
+  if(typeof consentOn==="function"&&consentOn())consentWords(dq,true);
   wipeBox(dq,renderSheet);
   c.appendChild(dq);sh.appendChild(c);bodyGate();
 }

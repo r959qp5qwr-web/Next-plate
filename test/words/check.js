@@ -12,7 +12,7 @@ const FORMS = ['real', 'quiet(?:er|est|ly|ness)?', 'simply', 'seamless\\w*', 'ef
 const RX = new RegExp('(^|[^a-z])(' + FORMS.join('|') + ')(?![a-z])', 'ig');
 const allow = JSON.parse(fs.readFileSync(path.join(__dirname, 'allow.json'), 'utf8'));
 const files = execSync('git ls-files -co --exclude-standard', { cwd: ROOT }).toString().split('\n').filter(f => /\.(md|txt)$/i.test(f) && !/^node_modules\//.test(f));
-const APP = ['src/v6/app.js', 'src/v5/app.js', 'src/v6/params.js', 'src/v6/plate.js', 'src/v5/markup.html', 'src/v6/engine.js', 'src/v5/core.js', 'src/v5/server.ts'];
+const APP = ['src/v6/app.js', 'src/v5/app.js', 'src/v6/params.js', 'src/v6/plate.js', 'src/v6/policy.js', 'src/v5/markup.html', 'src/v6/engine.js', 'src/v5/core.js', 'src/v5/server.ts'];
 // Code and comments of the current app, its checks, the gate and the current films are notes too: every line is read (Critic round 7).
 const CODE = execSync('git ls-files -co --exclude-standard', { cwd: ROOT }).toString().split('\n')
   .filter(f => /\.(js|mjs|ts|py|sh|css|html)$/.test(f) && /^(src\/v5\/|src\/v6\/|build6\.js|test\/|\.claude\/hooks\/|demo\/reel\/[^/]+\.(js|mjs)$|demo\/reel\/film4\/|demo\/reel\/film5\/|demo\/reel\/promo2?3?\/|eval\/v6\/[^/]+\.js$)/.test(f)

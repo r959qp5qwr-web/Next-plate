@@ -49,6 +49,7 @@ const J = (s, b) => r => r.fulfill({ status: s, contentType: 'application/json',
 const SLOW = async r => { await new Promise(x => setTimeout(x, 60000)); try { await r.continue(); } catch (e) {} };
 const OFF = r => r.abort('internetdisconnected');
 // every seeded phone has opened the coach's link once, so it carries the code (owner, 14 Nov: a phone with no code is told so before set-up)
+const OWNED = () => { Object.assign(PARAM.consent.owner, { name: 'LEGAL NAME', address: 'POSTAL ADDRESS, CITY, PIN CODE', officer: 'GRIEVANCE OFFICER', email: 'an.unbroken.address.of.forty.letters@example.org', policy: '' }); };   // stand-ins, never shipped
 const CODE = 'REVIEWCODE', NEW = { p: {}, k: CODE };
 // owner, 14 Nov, option survey (R2-B5 068): what every surface says when meal planning is not switched on
 const NS = "Meal planning isn't switched on for this link. Send your coach a WhatsApp message to say so.";
@@ -251,10 +252,13 @@ const STATES = [
   ['setup-3-open', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await h.settle(); if (!await p.isDisabled('#setup-next') || !/None of these, to go on/.test(await p.textContent('#v-setup'))) throw new Error('the button is on before the health question, or gives no reason'); }],
   ['setup-3-words', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.click('#health-none'); await h.settle(); if (!/up to 55 days/.test(await p.textContent('#agree-words'))) throw new Error('the full words are not open above the button'); await h.inView(p, '#agree-words', 'the full words'); }],
   /* the words once the owner's details are there: stand-ins in capitals, never shipped */
-  ['setup-3-owner', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.evaluate(() => Object.assign(PARAM.consent.owner, { name: 'LEGAL NAME', address: 'POSTAL ADDRESS, CITY, PIN CODE', officer: 'GRIEVANCE OFFICER', email: 'an.unbroken.address.of.forty.letters@example.org', policy: 'https://example.org/privacy' })); await p.click('#health-none'); await h.settle();
+  ['setup-3-owner', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.evaluate(OWNED); await p.click('#health-none'); await h.settle();
     if (!/GRIEVANCE OFFICER, LEGAL NAME, POSTAL ADDRESS[^]*Data Protection Board of India/.test(await p.textContent('#agree-words')) || !await p.$('#agree-words a.policy-link')) throw new Error('the owner\'s details do not show in the words'); await p.locator('#setup-next').scrollIntoViewIfNeeded(); await h.settle(300); await h.inView(p, '#agree-words .policy-link', 'with the button on the screen, the policy link above it'); }],
+  /* the Privacy Policy, opened from the words and from My food, top and end */
+  ['policy', NEW, async (p, h) => { await p.click('#diet-veg'); await p.click('#region-n'); await p.evaluate(OWNED); await p.click('#health-none'); await p.click('#agree-words .policy-link'); await p.waitForSelector('#policy'); await h.settle(500); if (!/operated by LEGAL NAME/.test(await p.innerText('#policy'))) throw new Error('the owner\'s details are not in the policy'); }],
+  ['policy-end', seed(), async (p, h) => { await p.evaluate(OWNED); await p.click('#myfood'); await p.click('#sheet .policy-link'); await p.waitForSelector('#policy'); await h.settle(400); await p.evaluate(() => { const c = document.querySelector('#policy .sheet-card'); c.scrollTop = c.scrollHeight; }); await h.settle(200); if (!/GRIEVANCE OFFICER/.test(await p.innerText('#policy .qs:last-child'))) throw new Error('the policy does not end on who to write to'); }],
   ['agree-again', seed(), async (p, h) => { await p.evaluate(() => localStorage.setItem('np6ok', JSON.stringify({ v: 1, at: 1 }))); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#agree'); await h.settle(600);
-    if (!/^Updated: meal summaries sent now cover up to 90 days \(was 7\)\./.test((await p.textContent('#agree-card')).trim()) || await p.$('#plate-card')) throw new Error('a phone that said yes to the earlier words is not told what changed'); await p.locator('#wipe').scrollIntoViewIfNeeded(); await h.settle(200); await h.inView(p, '#wipe', 'the way out the words promise'); }],
+    if (!/^Updated: Meal summaries now cover up to 90 days \(was 7\)\. Our cloud host/.test((await p.textContent('#agree-card')).trim()) || await p.$('#plate-card')) throw new Error('a phone that said yes to the earlier words is not told what changed'); await p.locator('#wipe').scrollIntoViewIfNeeded(); await h.settle(200); await h.inView(p, '#wipe', 'the way out the words promise'); }],
   ['agree-remove', seed(), async (p, h) => { await p.evaluate(() => localStorage.setItem('np6ok', JSON.stringify({ v: 1, at: 1 }))); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#agree'); await h.settle(600); await p.locator('#wipe').scrollIntoViewIfNeeded(); await p.click('#wipe'); await h.settle(700); await h.inView(p, '#wipe-q', 'the remove-data question before the yes'); }],
   ['setup-from-link', { p: {} }, async (p, h) => { const u = new URL(p.url()); u.search = '?k=LINKCODE1'; await p.goto(u.href, { waitUntil: 'domcontentloaded' }); await h.settle(400);
     const read = () => p.evaluate(() => ({ k: (JSON.parse(localStorage.getItem('np6') || 'null') || {}).k, q: location.search }));
@@ -1149,9 +1153,9 @@ function audit(T) {
   const scroller = (e) => { let a = e.parentElement; while (a && a !== document.body) { const s = getComputedStyle(a); if (/(auto|scroll)/.test(s.overflowX) && a.scrollWidth > a.clientWidth + 1) return a; a = a.parentElement; } return null; };
   const view = document.querySelector('.view:not([hidden]),section[id^="v-"]:not([hidden])') || document.body;
   const all = [...document.querySelectorAll('body *')].filter(e => !e.closest('script,style,template') && vis(e));
-  const sheetUp = !!document.querySelector('#sheet:not([hidden])');
-  const texty = all.filter(e => !decorative(e) && (!sheetUp || e.closest('#sheet') || e.closest('#toast')) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim().length > 0));
-  const controls = all.filter(e => e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=radio],[role=checkbox],[role=tab]') && !e.closest('[aria-hidden="true"]') && (!sheetUp || e.closest('#sheet')));
+  const TOP = document.querySelector('#policy') ? '#policy' : '#sheet', sheetUp = !!document.querySelector(TOP + ':not([hidden])');   // the Privacy Policy lies over My food, which takes no tap under it
+  const texty = all.filter(e => !decorative(e) && (!sheetUp || e.closest(TOP) || e.closest('#toast')) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim().length > 0));
+  const controls = all.filter(e => e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=radio],[role=checkbox],[role=tab]') && !e.closest('[aria-hidden="true"]') && (!sheetUp || e.closest(TOP)));
   // 0 menu reading was removed (owner, 17 Nov, option survey, "Remove menu reading (Recommended)"; docs/ux/UX-CRITERIA.md D9): no state
   // offers a menu entry again, by its element ids or its words
   { const me = document.querySelector('#mcam,#mfile,#mtype,#mtext,#mgo,.menu-in,.menu-box'), mt = /read (?:this |the )?menu|type the menu|photograph (?:the |another page of the )?menu|menu photo|photo of the menu/i.exec(document.body.innerText || '');
@@ -1182,16 +1186,19 @@ function audit(T) {
     c.font = `${ph.fontStyle} ${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`; const px = (k) => parseFloat(cs[k]) || 0, room = e.getBoundingClientRect().width - px('paddingLeft') - px('paddingRight') - px('borderLeftWidth') - px('borderRightWidth'); const need = c.measureText(e.placeholder).width;
     if (e.tagName === 'INPUT' && need > room + 1) add('placeholder-clipped', e, `needs ${Math.round(need)}px, has ${Math.round(room)}px`); });
   // 3 text and controls do not overlap each other (decoration excluded); the fixed composer and tabs never cover the last content
-  const sheetOpen = [...document.querySelectorAll('#sheet')].some(x => !x.hidden && vis(x));
-  const layer = (e) => { let a = e; while (a && a !== document.body) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky' || a.id === 'sheet' || a.id === 'toast') return a; a = a.parentElement; } return document.body; };
-  const live = (e) => !sheetOpen || !!e.closest('#sheet');
+  const sheetOpen = [...document.querySelectorAll(TOP)].some(x => !x.hidden && vis(x));
+  const layer = (e) => { let a = e; while (a && a !== document.body) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky' || a.id === 'sheet' || a.id === 'policy' || a.id === 'toast') return a; a = a.parentElement; } return document.body; };
+  const live = (e) => !sheetOpen || !!e.closest(TOP);
+  // two runs of words in one paragraph (a bold phrase, a link) are measured line by line: the box round a phrase that wraps covers words that are not its own
+  const run = (e) => { if (getComputedStyle(e).display !== 'inline' || !e.closest('p,li')) return null; const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter(q => q.width > 0.5); };
+  const apart = (a, b) => { if (a.closest('p,li') !== b.closest('p,li')) return false; const x = run(a), y = run(b); return !!x && !!y && !x.some(m => y.some(n => Math.min(m.right, n.right) - Math.max(m.left, n.left) > T.overlapPx && Math.min(m.bottom, n.bottom) - Math.max(m.top, n.top) > T.overlapPx)); };
   const shown = (e) => { let r = e.getBoundingClientRect(), L = r.left, T = r.top, R = r.right, B = r.bottom, a = e.parentElement;   // the part of the box its scroll areas let through
     while (a && a !== document.body) { const s = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY)) { const q = a.getBoundingClientRect(); L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } a = a.parentElement; }
     return R - L > 0.5 && B - T > 0.5 ? { left: L, top: T, right: R, bottom: B } : null; };
   const boxes = texty.concat(controls).filter(e => !decorative(e) && live(e) && !e.closest('#toast,.said')).map(e => [e, shown(e), layer(e)]).filter(x => x[1]);
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, ra, fa] = boxes[i], [b, rb, fb] = boxes[j]; if (fa !== fb) continue; if (a.contains(b) || b.contains(a)) continue;
     const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-    if (ox > T.overlapPx && oy > T.overlapPx) add('overlap', a, `overlaps ${desc(b)} by ${Math.round(ox)}x${Math.round(oy)}px`); }
+    if (ox > T.overlapPx && oy > T.overlapPx && !apart(a, b)) add('overlap', a, `overlaps ${desc(b)} by ${Math.round(ox)}x${Math.round(oy)}px`); }
   // 3b a toast never lies over a warning, a referral, the hold card (Critic round 45, F1) or the next step after a counted meal (Critic round 46, F1): measured now, and each time a toast showed in this state (toastWatch)
   { const seen = new Set(), hits = (window.__toastHits || []).concat(window.__toastCover ? window.__toastCover() : []);
     if (!window.__toastCover) out.push({ rule: 'toast-covers', el: '#toast', detail: 'the toast check (toastWatch) is not installed on this page' });
@@ -1265,7 +1272,7 @@ async function stepCheck(p, w) { return p.evaluate((w) => { const out = [];
   (w.value || []).forEach(([s, v]) => { const e = document.querySelector(s); if (!e || e.value !== v) out.push(s + ' lost what was typed (' + (e ? JSON.stringify(e.value) : 'no box') + ')'); });
   if (w.text && !document.body.innerText.toLowerCase().includes(w.text.toLowerCase())) out.push('the message does not say "' + w.text + '"');
   return out; }, w); }
-async function inViewCheck(p, sel) { return p.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), bar = document.querySelector('#sheet:not([hidden])') ? innerHeight : Math.min(...[...document.querySelectorAll('#tabs,.composer')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().top), innerHeight); return r.top < bar - 40 && r.bottom > 60; }, sel); }
+async function inViewCheck(p, sel) { return p.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), bar = document.querySelector('#sheet:not([hidden]),#policy') ? innerHeight : Math.min(...[...document.querySelectorAll('#tabs,.composer')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().top), innerHeight); return r.top < bar - 40 && r.bottom > 60; }, sel); }
 // A12 drill: plant one fault per rule on a ready page and require the review to catch each one (BD-91)
 async function drill(b, base) {
   const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
@@ -1346,8 +1353,8 @@ async function drill(b, base) {
       viol = await p.evaluate(audit, C.T); viol = viol.concat(p.__late || []);
       if (run.big !== 1) viol = viol.filter(v => C.BIGTEXT_RULES.includes(v.rule));            // at 130 % only layout breakage counts; sizes and contrast are judged at 100 %
       const dir = path.join(OUT, 'screens', `${run.w}-${run.scheme}${run.big !== 1 ? '-big' : ''}`); fs.mkdirSync(dir, { recursive: true });
-      const sheetUp = await p.evaluate(() => !!document.querySelector('#sheet:not([hidden]) .sheet-card'));
-      const scrollSel = sheetUp ? '#sheet .sheet-card' : '#scroll';
+      const sheetUp = await p.evaluate(() => document.querySelector('#policy') ? '#policy' : document.querySelector('#sheet:not([hidden]) .sheet-card') ? '#sheet' : '');
+      const scrollSel = sheetUp ? sheetUp + ' .sheet-card' : '#scroll';
       const stops = await p.evaluate((sel) => { const s = document.querySelector(sel); if (!s) return [0]; const fid = document.activeElement && document.activeElement.id; if (sel === '#sheet .sheet-card' && fid === 'wipe-keep') return [s.scrollTop];
         // a sheet opened at one question is shown from where it lands (second screen review, R2-B8 122-2)
         const y0 = sel === '#sheet .sheet-card' && /^(body-age|health-kidney|health-preg)$/.test(fid || '') ? s.scrollTop : 0;

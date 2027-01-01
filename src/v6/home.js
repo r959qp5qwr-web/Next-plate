@@ -1,41 +1,41 @@
 /* ===== Everyday home dishes by region and meal (release audit, F19), dish families for variety, and foods that need soaking (F48, F50).
    The dishes are examples for the model and the turn in the rotation; the model still writes every plate (SPEC-v5 D1). Drafted with Gemini on 26 Dec.
-   155 lines were written by Claude on 31 Dec at the owner's word ("You write them, Claude"). All 240 were checked by Gemini on 1 Jan 2027, in the dietitian's place (owner: "There is no dietician, use Gemini"); 92 lines are its wording.
+   155 lines were written by Claude on 31 Dec at the owner's word ("You write them, Claude"). All 240 were checked by Gemini on 1 Jan 2027, in the dietitian's place (owner: "There is no dietician, use Gemini"); 92 lines were its wording then, and 21 more it swapped in with its second check the same day.
    No dietitian has checked them. No line says koshimbir or ambali: both are often made with curd, and the name alone does not tell a client who leaves out milk (screen review, round 73). ===== */
 var HOMEDISH={
   s:{breakfast:["idli with vegetable sambar","dosa with vegetable sambar","wheat rava (suji) upma with curd","lemon poha (avalakki) with roasted chana","pesarattu (soaked green gram dosa) with coconut chutney",
       "ragi rotti with greens","broken wheat upma with peas and carrot","steamed rice puttu with kala chana curry","foxtail millet upma with beans and carrot","ragi dosa with vegetable sambar",
-      "oats upma with vegetables","onion and tomato uttapam with vegetable sambar","akki rotti with vegetable sambar","rava dosa with vegetable sambar","ven pongal with vegetable sambar"],
+      "oats upma with vegetables","onion and tomato uttapam with vegetable sambar","akki rotti with vegetable sambar","ragi idli with vegetable sambar","ven pongal with vegetable sambar"],
     lunch:["vegetable sambar with rice, beans poriyal and curd","ragi mudde with greens and toor dal huli","moong dal kootu with rice and cabbage poriyal","fish curry (meen kuzhambu) with rice and beans poriyal","chicken saaru with rice and cucumber salad",
       "kala chana huli with rice and gourd palya","bottle gourd moong dal kootu with rice and cucumber salad","drumstick sambar with rice and carrot poriyal","spinach toor dal (palakura pappu) with rice and beetroot poriyal","tomato toor dal (tomato pappu) with rice and ivy gourd poriyal",
       "ash gourd huli with rice and beans palya","toor dal bassaru with ragi mudde and greens palya","brinjal palya with jowar roti and toor dal thovve","moong dal (parippu) curry with rice and cabbage thoran","ridge gourd toor dal (beerakaya pappu) with rice and carrot poriyal"],
     snack:["soaked moong dal and cucumber kosambari with lemon","kala chana sundal","spiced buttermilk with roasted chana","boiled egg with cucumber","roasted peanuts with cucumber",
-      "cucumber and carrot salad with roasted chana","puffed rice (mandakki) with tomato, cucumber and peanuts","green gram (pachai payaru) sundal with grated coconut","guava slices with roasted chana","steamed corn with cucumber salad",
-      "boiled peanuts with lemon","white peas (pattani) sundal with cucumber and coconut","vegetable moong dal soup","steamed sweet potato with peanuts","horse gram (kollu) sundal with onion and cucumber"],
+      "cucumber and carrot salad with roasted chana","steamed banana stem (vazhaithandu) poriyal with grated coconut","green gram (pachai payaru) sundal with grated coconut","guava slices with lemon and roasted pumpkin seeds","besan and spinach chilla strips with tomato chutney",
+      "boiled peanuts with lemon","raw mango, cucumber and carrot salad with roasted sesame","vegetable moong dal soup","warm tomato and toor dal rasam soup with cucumber","horse gram (kollu) sundal with onion and cucumber"],
     dinner:["chapati with vegetable kurma and moong dal","tomato rasam with rice, greens and curd","egg roast with chapati and cabbage poriyal","cowpea (alasande) curry with rice and ridge gourd palya","moong dal thovve with chapati and beans palya",
       "amaranth palya with rice and tomato rasam","moong dal with chapati and snake gourd poriyal","idli with moong dal sambar and carrot poriyal","broken wheat khichdi with moong dal and cucumber salad","toor dal with rice and bottle gourd palya",
       "pumpkin moong dal kootu with rice and beans poriyal","masoor dal with rice and beetroot poriyal","methi palya with jowar roti and toor dal thovve","radish sambar with rice and cabbage palya","ragi dosa with vegetable sambar and cucumber salad"]},
-  n:{breakfast:["methi paratha with curd","broken wheat (dalia) upma with peas and roasted chana","besan chilla with mint chutney","egg bhurji with roti","vegetable poha with curd",
+  n:{breakfast:["jowar and methi rotti with tomato chutney","broken wheat (dalia) upma with peas and roasted chana","besan chilla with mint chutney","egg bhurji with roti","vegetable poha with curd",
       "moong dal chilla with coriander mint chutney","barnyard millet (sama) upma with peas and carrot","vegetable oats with peas and carrot","oats chilla with tomato chutney","besan and palak chilla with tomato chutney",
-      "bajra and besan chilla with tomato chutney","soya bhurji with roti and tomato","whole wheat chana sattu paratha with tomato chutney","moong dal and methi chilla with tomato chutney","matar poha with lemon and peanuts"],
+      "bajra and besan chilla with tomato chutney","soya bhurji with roti and tomato","whole wheat chana sattu paratha with tomato chutney","moong dal and methi chilla with tomato chutney","grated lauki and besan chilla with coriander mint chutney"],
     lunch:["toor dal tadka with rice, bhindi sabzi and salad","rajma with rice and cucumber salad","vegetable curd kadhi with rice and beans sabzi","chicken curry with roti and tori sabzi","egg curry with roti and lauki sabzi",
       "moong dal with roti and palak sabzi","masoor dal with rice and tori sabzi","panchmel dal with roti and gobi matar sabzi","toor dal with roti and baingan bharta","moong dal with jowar roti and tinda sabzi",
       "soya chunks curry with rice and cucumber salad","lobia (rongi) curry with rice and pumpkin (kaddu) sabzi","masoor dal with bajra roti and gajar matar sabzi","toor dal with rice and karela sabzi","moong dal with rice and cabbage peas sabzi"],
     snack:["roasted chana with buttermilk","sprouted moong salad with onion, tomato and lemon","roasted makhana with buttermilk","guava with curd","boiled egg with cucumber",
-      "cucumber and tomato salad with roasted chana","murmura (puffed rice) chaat with peanuts","kala chana salad with cucumber, tomato and lemon","corn chaat with cucumber salad","tomato and moong dal soup",
-      "boiled lobia (black-eyed pea) salad with cucumber and lemon","roasted makhana with spiced roasted chana","boiled kabuli chana salad with cucumber, tomato and lemon","sweet potato (shakarkandi) chaat with peanuts","salted chana sattu drink with lemon and cucumber"],
+      "cucumber and tomato salad with roasted chana","besan and coriander chilla strips with coriander mint chutney","kala chana salad with cucumber, tomato and lemon","warm spinach and masoor dal soup with lemon","tomato and moong dal soup",
+      "boiled lobia (black-eyed pea) salad with cucumber and lemon","pan-toasted soya tofu cubes with cucumber and lemon","boiled kabuli chana salad with cucumber, tomato and lemon","guava and cucumber salad with roasted pumpkin seeds","salted chana sattu drink with lemon and cucumber"],
     dinner:["palak moong dal with rice and cabbage sabzi","lauki chana dal with roti and salad","paneer bhurji with roti and cucumber salad","moong dal khichdi with curd","masoor dal with rice and beans sabzi",
       "moong dal with jowar roti and lauki sabzi","masoor dal with roti and methi sabzi","broken wheat (dalia) and moong dal khichdi with cucumber salad","toor dal with roti and mixed vegetable sabzi","moong dal with roti and parwal sabzi",
       "capsicum besan sabzi with bajra roti and moong dal","masoor dal khichdi with cucumber salad","moong dal with rice and chaulai saag","toor dal with rice and mushroom matar sabzi","soya tofu and matar sabzi with rice and cucumber salad"]},
   w:{breakfast:["vegetable pohe with roasted chana and lemon","whole wheat methi thepla with curd","jowar and besan thalipeeth with curd","steamed besan dhokla with green chutney","moong dal chilla with coriander mint chutney",
       "wheat rava (suji) upma with vegetables and peanuts","rice ghavan (instant rice crepe) with coconut chutney","vermicelli (sevai) upma with peas","masala oats with peas and carrot","jowar pohe with peanuts",
-      "nachni (ragi) and besan chilla with tomato chutney","sprouted matki pohe with lemon and coriander","dudhi thepla with green chutney","broken wheat (dalia) khichdi with peas and moong dal","dudhi muthia with green chutney"],
+      "nachni (ragi) and besan chilla with tomato chutney","sprouted matki pohe with lemon and coriander","bajra and methi rotti with tomato chutney","broken wheat (dalia) khichdi with peas and moong dal","dudhi muthia with green chutney"],
     lunch:["toor dal with rotli, dudhi shaak and kachumber","matki usal with jowar bhakri and kachumber","besan pithla with jowar bhakri and bhendi bhaji","fish curry with rice and cabbage bhaji","chicken rassa with jowar bhakri and cucumber salad",
       "varan with rice and tondli bhaji","toor dal with rice and gavar peanut bhaji","moong dal with bajra bhakri and methi bhaji","ringan shaak with rotli and toor dal","chana dal amti with rice and cabbage bhaji",
       "toor dal with jowar bhakri and cauliflower peas bhaji","dudhi chana dal with rotli and kachumber","radish (mula) bhaji with jowar bhakri and toor dal","moong dal with rotli and padwal bhaji","turiya moong dal with rotli and kachumber"],
     snack:["spiced buttermilk with roasted chana","steamed whole wheat and besan methi muthia with tomato chutney","chawli (black-eyed pea) usal with cucumber and lemon","sprouted moong with lemon","boiled egg with cucumber",
-      "kurmura bhel with tomato, cucumber and peanuts","cucumber and tomato kachumber with roasted chana","roasted chana (futana) with cucumber and tomato","boiled kala chana usal with onion and lemon","green peas (vatana) usal with cucumber and lemon",
-      "corn with lemon and cucumber salad","boiled peanuts with lemon","vegetable moong dal soup","roasted makhana with spiced roasted chana","sweet potato with peanuts"],
+      "besan and coriander pudla strips with coriander mint chutney","cucumber and tomato kachumber with roasted chana","pan-toasted soya tofu cubes with cucumber and lemon","boiled kala chana usal with onion and lemon","green peas (vatana) usal with cucumber and lemon",
+      "warm tomato and masoor dal saar with cucumber","boiled peanuts with lemon","vegetable moong dal soup","roasted makhana with cucumber and tomato","guava slices with lemon and roasted sesame"],
     dinner:["moong dal khichdi with curd kadhi","masoor amti with jowar bhakri and vangi peanut bhaji","whole moong shaak with rotli and salad","toor dal with jowar bhakri and palak bhaji","egg curry with jowar bhakri and kachumber",
       "toor dal with rice and dodka bhaji","pumpkin (lal bhopla) bhaji with jowar bhakri and moong dal","masoor dal khichdi with kachumber","toor dal with rotli and cabbage peas bhaji","bajra khichdi with moong dal and kachumber",
       "mixed vegetable shaak with rotli and moong dal","shevga amti with rice and kachumber","palak moong dal with rice and carrot kachumber","tomato saar with rice, moong dal and beetroot kachumber","moong dal with rotli and karela bhaji"]},
@@ -45,38 +45,25 @@ var HOMEDISH={
     lunch:["masoor dal with rice and potol bhaja","macher jhol (light fish curry) with rice and greens","dalma with rice and greens","chhana (milk cottage cheese) dalna with rice and greens","soya chunk tarkari with rice and beans",
       "moong dal with rice and bhindi bhaja","cholar dal with rice and kumro tarkari","masoor dal with rice and jhinge tarkari","toor dal with rice and potol tarkari","santula with rice and moong dal",
       "lau moong dal with rice and greens","begun tarkari with rice and toor dal","phulkopi jhol with rice and masoor dal","moong dal with rice and beans gajar tarkari","masoor dal with rice and uchhe tarkari"],
-    snack:["muri with cucumber, tomato and roasted chana","kala chana ghugni with cucumber, onion and lemon","guava with plain curd","boiled egg with cucumber","sprouted moong with lemon",
-      "roasted makhana with cucumber","roasted chana with cucumber","yellow peas (matar) ghugni with cucumber and lemon","corn with lemon and cucumber salad","boiled peanuts with lemon",
-      "vegetable moong dal soup","boiled chhola (kala chana) makha with cucumber, tomato and lemon","cucumber, tomato and onion salad with roasted chana","sweet potato with peanuts","salted chana sattu drink with lemon and cucumber"],
+    snack:["besan and onion chilla strips with cucumber","kala chana ghugni with cucumber, onion and lemon","guava with plain curd","boiled egg with cucumber","sprouted moong with lemon",
+      "roasted makhana with cucumber","roasted chana with cucumber","yellow peas (matar) ghugni with cucumber and lemon","warm masoor dal and tomato soup with lemon","boiled peanuts with lemon",
+      "vegetable moong dal soup","boiled chhola (kala chana) makha with cucumber, tomato and lemon","cucumber, tomato and onion salad with roasted chana","guava slices with lemon and roasted pumpkin seeds","salted chana sattu drink with lemon and cucumber"],
     dinner:["moong dal with ruti and cabbage tarkari","chicken jhol with ruti and lau","moong dal khichuri with beans","egg curry with ruti and lau ghonto","dalma with ruti and salad",
       "masoor dal with rice and green papaya (pepe) tarkari","mixed vegetable tarkari with ruti and moong dal","masoor dal khichuri with cauliflower","palak shaak with rice and masoor dal","begun pora with rice and masoor dal",
       "lau chana dal with ruti and cucumber salad","beans tarkari with ruti and toor dal","phulkopi peas tarkari with rice and moong dal","moong dal with ruti and kumro shaak","toor dal with rice and mulo tarkari"]}};
 /* Who a dish on the lists is not offered to (Gemini in the dietitian's place, 1 Jan 2027, line by line): the name does not say that homes often make it with that food, or it is not for a client with diabetes.
-   The last five are not in its table: the reason it gave for the same dish on another line covers them, so they are held back until it says otherwise */
+   The last four it confirmed in its second check, and it let the chicken rassa go out to clients with no nuts */
 var NOTFOR={
   "lemon poha (avalakki) with roasted chana":["nut"],
-  "rava dosa with vegetable sambar":["diabetes","dairy","nut","wheat"],
   "ven pongal with vegetable sambar":["dairy","nut"],
-  "puffed rice (mandakki) with tomato, cucumber and peanuts":["diabetes"],
-  "steamed corn with cucumber salad":["diabetes"],
-  "steamed sweet potato with peanuts":["diabetes"],
   "chapati with vegetable kurma and moong dal":["dairy","nut","wheat"],
-  "methi paratha with curd":["dairy","wheat"],
   "vegetable poha with curd":["dairy","nut"],
-  "matar poha with lemon and peanuts":["diabetes","nut"],
   "panchmel dal with roti and gobi matar sabzi":["dairy","wheat"],
-  "murmura (puffed rice) chaat with peanuts":["diabetes","nut","wheat"],
-  "corn chaat with cucumber salad":["diabetes"],
-  "sweet potato (shakarkandi) chaat with peanuts":["diabetes","nut"],
   "steamed besan dhokla with green chutney":["dairy","nut"],
   "vermicelli (sevai) upma with peas":["diabetes","wheat"],
-  "dudhi thepla with green chutney":["dairy","nut","wheat"],
   "dudhi muthia with green chutney":["dairy","nut","wheat"],
   "varan with rice and tondli bhaji":["dairy","nut"],
   "ringan shaak with rotli and toor dal":["nut","wheat"],
-  "kurmura bhel with tomato, cucumber and peanuts":["diabetes","nut","wheat"],
-  "corn with lemon and cucumber salad":["diabetes"],
-  "sweet potato with peanuts":["diabetes"],
   "toor dal with rice and dodka bhaji":["nut"],
   "bajra khichdi with moong dal and kachumber":["dairy"],
   "ruti with cholar dal":["diabetes","dairy","nut","wheat"],
@@ -84,13 +71,11 @@ var NOTFOR={
   "dalma with rice and greens":["dairy"],
   "cholar dal with rice and kumro tarkari":["diabetes","dairy","nut"],
   "santula with rice and moong dal":["dairy"],
-  "muri with cucumber, tomato and roasted chana":["diabetes"],
   "dalma with ruti and salad":["dairy","wheat"],
   "steamed whole wheat and besan methi muthia with tomato chutney":["dairy"],
   "chakuli pitha (rice and urad dal crepe) with vegetable dalma":["dairy"],
   "vegetable pohe with roasted chana and lemon":["nut"],
-  "sprouted matki pohe with lemon and coriander":["nut"],
-  "chicken rassa with jowar bhakri and cucumber salad":["nut"]};
+  "sprouted matki pohe with lemon and coriander":["nut"]};
 function dishNotFor(d,p){var l=NOTFOR.hasOwnProperty(d)?NOTFOR[d]:[];return l.some(function(k){return k==="diabetes"?p.health==="diabetes":(p.leave||[]).indexOf(k)>=0||k==="dairy"&&p.diet==="vegan";});}
 var HOMEKEY={north:"n",south:"s",west:"w",east:"e"};
 function homeRegion(c,p){return HOMEKEY[c&&c.cuisine]||(p&&HOMEDISH[p.region]?p.region:"n");}
@@ -99,7 +84,7 @@ var DISHFAM=[["chilla",/\b(?:chilla|cheela|chila|pudla)s?\b/],["idli or dosa",/\
   ["paratha",/\b(?:paratha|parantha|thepla|thalipeeth|rotti)s?\b/],["khichdi",/\b(?:khichdi|khichuri|pongal)\b/],["dhokla",/\b(?:dhokla|khaman|muthia|muthiya)\b/],["sprouts",/\b(?:sprouted|kosambari)\b/],["lobia",/\b(?:cowpea|chawli|alasande|lobia)s?\b/],["paneer",/\bchhanar? /],
   /* the names homes in each region use (with Gemini's dish list of 26 Dec): fish, chicken and egg dishes count as those, whatever they are called */
   ["fish",/\b(?:meen|macher|machher|machli|rui|rohu|katla|bangda|surmai|pomfret|ilish|hilsa|sardine|prawn|prawns|chingri)\b/],["chicken",/\b(?:koli|kozhi|murgh|murgir|kombdi)\b/],["egg",/\b(?:motte|mutta|anda|dimer|dim(?! sum)|omelette|omelet)\b/],
-  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug|hesaru)\b/]],
+  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug|hesaru)\b/],["banana stem",/\b(?:banana stem|vazhaithandu)\b/]],
   FAMSAME={rajma:"rajma or chana",chole:"rajma or chana",chana:"rajma or chana",usal:"rajma or chana",sundal:"rajma or chana",ghugni:"rajma or chana",matki:"rajma or chana",kootu:"dal",huli:"dal",varan:"dal",amti:"dal",dalma:"dal",eggs:"egg",moong:"moong",peanuts:"peanuts"};
 function mainFamily(title){
   var t=String(title||"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," "),one=function(x){
