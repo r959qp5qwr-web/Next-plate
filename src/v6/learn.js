@@ -92,7 +92,7 @@ function highPro(t){var n=normalizeFoodSynonyms(t);return HIGHPRO.test(t)||VEGPR
 var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|lau|bottle gourd|ridge gourd|tori|turai|heerekai|gourd|pumpkin|ash gourd|palak|greens)\b/i,
   LATEHEAVY=/\b(?:fry|fried|bhaja|pakoda|pakora|samosa|bonda|cream|creamy|malai|korma|kurma|butter masala)\b/i,
   /* and the home dishes Gemini's checks of 1 Jan 2027 put before 9:30 pm: too long on the stove, or they sit heavy, as sprouts do raw or steamed */
-  LATEDISH=/\b(?:sprout(?:s|ed)?|egg (?:roast|curry)|(?:chana|cholar) dal|dalma|bajra khichdi|besan sabzi|vangi(?: peanut)? bhaji|tofu and matar)\b/i,
+  LATEDISH=/\b(?:sprout(?:s|ed)?|egg (?:roast|curry)|(?:chana|cholar) dal|dalma|bajra khichdi|besan sabzi|vangi(?: peanut)? bhaji|tofu (?:and )?matar)\b/i,
   /* a short soak (30 minutes to a few hours) that the plate's own line does not name; foxtail millet is not a 15 minute breakfast */
   SHORTSOAK=/\b(?:(?:chana|cholar|panchmel) dal|pesarattu|kosambari|bajra khichdi)\b/i,SLOWMILLET=/\bfoxtail millet\b/i,
   QUICKBF=/\b(?:poha|pohe|avalakki|aval|chirer|upma|porridge|kanji|oats|chilla|cheela|eggs?|omelette|omelet|thalipeeth|ghavan)\b/i,SLOWBF=/\b(?:paratha|parantha|thepla|dhokla|muthia|pongal|khichdi|dalia|rotti|bisi bele)s?\b/i,

@@ -321,6 +321,9 @@ T0 = 'The longer dish lists';
     const el = z => (z.ask().prompt.match(/- Past 9:30 pm, boiled egg[^\n]*/) || [''])[0]; ok('the AI is told, and a vegetarian is not told of eggs', /at most ONE of the three plates, 100 g cooked at most/.test(el(x)) && el(phone([], 12, 'dinner', { diet: 'veg' }, 22.2)) === '' && el(phone([], 12, 'dinner')) === '', el(x)); }
   // 5: the words of "I agree"
   ok('the "I agree" words: version 5, 90 days, who reads and who does not', PARAM.consent.v === 5 && PARAM.consent.words.length === 4 && /a random number from your phone \(used to cap daily requests\)/.test(PARAM.consent.words[2]) && [].concat(...Object.values(PARAM.consent.changed)).some(c => /run outside India and keep brief connection logs; Google\u2019s reviewers may read flagged requests\./.test(c)), PARAM.consent.changed);
+  // found by the replay: a listed line too heavy for a late dinner stays so under the short name it is learned by
+  { const all = [].concat(...Object.values(HOMEDISH).map(x => x.lunch.concat(x.dinner))).filter(lateHeavy), open = all.filter(d => !lateHeavy(heavyPart({ main: learnName(mainOf(d)), text: d }))); ok('every late mark holds for the learned name too', all.length > 20 && !open.length, [all.length, open]);
+    const x = phone([had(1, 'dinner', ['Soya tofu matar sabzi', 'Rice']), had(12, 'lunch', ['Lauki sabzi', 'Roti'])], 20, 'dinner', N, 22.2); ok('soya tofu matar is not planned at 10 pm', !inBrief(x, 'soya tofu matar'), x.b); }
   T0 = 'The longer dish lists';
   // 30 days of four meals each, for the clients whose lists were too short (Gemini's root cause, 1 Jan): no brief breaks a rule, and few plates are left without one
   for (const [name, leave, health, most] of [['no wheat', ['wheat'], 'none', 3], ['no nuts', ['nut'], 'none', 6], ['no wheat and no milk', ['wheat', 'dairy'], 'none', 10], ['diabetes', [], 'diabetes', 4]]) { let none = 0, asked = 0, broke = 0; const p = { region: 's', diet: 'veg', leave, health };
