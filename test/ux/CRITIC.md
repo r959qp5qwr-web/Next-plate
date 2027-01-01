@@ -1,50 +1,42 @@
 VERDICT: PASS
-BUILD: 7acab1d62680dcf0754f4dbed8dc77821544955079f9b8d6ae5f976194538d7c
+BUILD: 5812ce192ff2bb1bce43a9e03fcf3959aff88963c1d45c7273881736ef4999aa
 
-Critic round 77, commit e4d39eb, compared with 6f92c7e. No finding is above cosmetic. Seven cosmetic points are listed below, then notes on Gemini's wording.
-C1 is a sentence of the Privacy Policy that is not true of the app. Nobody can see it yet (the policy is hidden until the owner's four details are in). Put it right before those go in.
+Critic round 78, commit 2b916a9, compared with e4d39eb (my round 77 build). No finding is above cosmetic. Of the seven points of round 77, six are fixed and one is left open. One new cosmetic point comes from a sentence I proposed myself.
 
-## Cosmetic, in the build
-- **C1. The policy says more than is true about the random number.** Section 2, "Brief connection logs" (src/v6/policy.js): the number is "used only to count that day's requests against daily usage caps".
-  - The app also uses it on the phone: src/v6/app.js:220-221 hands it to learnFor as "salt", and src/v6/learn.js:174 and 240 use it to vary how long a dish rests and which dish leads the third plate.
-  - It is not sent anywhere for that, so no one is harmed, but docs/SAFETY-INVARIANTS.md says "The Privacy Policy says what the app does". The report to Gemini says the same wrong thing.
-  - Correction: "sent only to count that day's requests against daily usage caps, and used on your phone to vary the dishes". (Truthful copy.)
-- **C2. A number typed just before an amount still goes to Google.** "987 654 3210 200 g rice" and "987 654 3210 9 pm" pass untouched, because the run of digits takes in the amount and the unit then protects all of it (src/v5/server.ts, scrub).
-  - Gemini's own pattern takes most of the number out there. It would also spoil "150 200 300 g", so the build's choice has a reason.
-  - 987 654 3210 alone, 080-2345 6789, (080) 2345 6789, +91 forms and emails are taken out. "150 g rice, 250 g sambar" and "9:30 pm" stay.
-  - Correction: when a unit follows, look at the run without its last group of digits, and take that out if it is 10 digits or more.
-- **C3. One of Gemini's marks is missing.** The West snack "besan and coriander pudla strips" is marked "good protein" in the table, but highPro() says no; the same dish called "chilla" in the North says yes. VEGPRO (src/v6/learn.js:81) does not know "pudla".
-  - Effect: someone in the West who is low on protein is not led to it. Correction: add pudla beside chilla. The test for the 21 swaps does not read the marks; it should.
-- **C4. At 130 % text a list dot shows beside the title.** In the policy, a bullet sliding under the fixed header leaves a dark sliver left of the "P" of "Privacy Policy" (screens/360-light-big/policy-5.png). Not seen at 100 %. Correction: let the header reach the sheet's edges. (B, alignment.)
-- **C5. Bold words have two colours.** Bold in paragraphs is the softer ink, bold in lists is full ink, on the same screen (policy-1 and policy-2, every width). Correction: full ink for both.
-- **C6. The email cannot be tapped.** In the words and in Section 8 of the policy it is plain text, so a person with a complaint has to copy it by hand. Correction: a mailto link. (B, next step.)
-- **C7. One sentence the builder rewrote is hard to read.** Section 4: "Only after you tap "I agree (18+)", and each time a plate or swap is planned (...), does your phone send ...". Correction: two sentences, "Nothing is sent before you tap "I agree (18+)". After that, your phone sends ... each time ...".
+## The points of round 77
+- **C1, the random number: fixed.** The policy now says it is "sent only to count that day's requests against daily usage caps, and used on your phone to vary the dishes". That is what the code does. The report to Gemini is corrected too.
+- **C2, a number just before an amount: fixed.** "987 654 3210 200 g rice" goes out as "[redacted] 200 g rice", and "987 654 3210 9 pm" as "[redacted] 9 pm". I tried 27 typed lines. "150 200 300 g", "650 700 1200 kcal" and "1200 1500 1800 kcal" stay whole.
+  - What is left is rare. "987 654 3210 9:30 pm" keeps ":30 pm", and "987 654 3210 200-250 g" keeps "-250 g": the number is gone, but the amount is spoiled. "987 654 3210 min" and a landline before "gm road" still pass. Five bare weights before one unit, or four of four digits, are taken for a number. The policy says unusual formats can pass.
+- **C3, pudla: fixed.** It counts as good protein. The test now reads the marks of the swapped dishes.
+- **C4, the dot beside the title: fixed.** I slid every list dot under the header at 320 and 360 px, each at 130 % and 200 % text, at 320 px at 100 %, and at 390 px at 130 %. No dot showed. With the old indent put back, the same test found one each time, so it does see them.
+- **C5, two inks for bold: fixed.** One ink on the whole page.
+- **C7, the long sentence: fixed.** It is now short sentences that read well at 320 px and at 130 %.
+- **C6, the email cannot be tapped: still open, cosmetic.** A mailto link in the words and in Section 8 would save a person with a complaint from copying it by hand. You say it was not asked for; that is the owner's choice.
 
-## Gemini's wording, built as given (not faults of the build)
-- "Updated: ... Our cloud host and Google Gemini ... let Google's reviewers read flagged requests": only Google does that, not the cloud host.
-- "a random daily request count" (in the words, and in Section 5 of the policy) does not match Section 2, which says one random number is kept until the data is removed.
+## New, cosmetic
+- **D1. "Nothing is sent before you tap "I agree (18+)"" says too much** (Section 4, src/v6/policy.js). Opening the page already gives the phone's internet address to the cloud host's log, as Section 2 of the same policy says. None of the person's answers go out before the yes; that part holds.
+  - This is my fault: I proposed those words in round 77. Correction: "None of your answers is sent before you tap ...".
+  - No one can see the policy until the owner's four details are in. Put it right before that.
+
+## Gemini's wording, built as given (not faults of the build; unchanged)
+- "Updated: ... Our cloud host and Google Gemini ... let Google's reviewers read flagged requests": only Google does that. Told to Gemini.
+- "a random daily request count" (in the words, and in Section 5 of the policy) does not match Section 2, where one number is kept until the data is removed. Told to Gemini.
 - The second paragraph of the words has two long lists in brackets. Many of these readers will skip it. It is open, large enough and complete.
-- The policy is legal English ("Data Fiduciary", "PII scrubbing", "localStorage"). That is usual for such a page, and the words before the button carry the plain version.
+- The policy is legal English. That is usual for such a page, and the words before the button carry the plain version.
 
-## Does the change to the review weaken the overlap check?
-Not in a way that matters. I ran the check from test/ux/review.js on a page with planted faults at 320 px.
-- Still caught: two bold phrases over each other in one paragraph, a link lifted onto the line above, lines too close together, two paragraphs over each other, a button over a bold phrase.
-- No longer caught: a link with its own filled background whose padding covers words in the same paragraph. The app has no such link. The Privacy Policy link has clear padding (46 px tall), which is right for a thumb.
-- Counting the policy as the top layer is right: the page and My food under it take no tap. The policy is measured at all 9 sizes.
+## The overlap check in review.js (round 77, unchanged)
+- The change does not weaken it in a way that matters. It still caught five of six planted overlaps. It misses a link with a filled background whose padding covers words in its own paragraph; the app has no such link.
 
-## What I checked
-- The drill (every planted fault caught), the words, the rules on all three pages, the films (all four pass, -16.7 to -16.8 dB), the learning test (425 of 425), wave2.js (201 checks).
-- The full review was the builder's run on this build: 212 states, 9 runs, no violations. I did not run it again, as asked. The built pages are byte for byte what the sources give (built in a copy).
-- The 21 swaps: all on the right list, the old lines gone, 15 lines in each, none barred for wheat, milk, nuts or diabetes; soya is barred for those who leave it out, and carrot and onion for Jain. South has 9 quick breakfasts. Upma named after another grain is not wheat; plain upma, and upma with rava, suji or bread, still is.
-- The words match Gemini's by eye. The differences in the policy are the ones the handoff names, and small ones of layout.
-- On a local server with stand-in details, at 320 px: /privacy with no code opens the policy, sends nothing and closes to the app; on a phone that is set up it also sends nothing. From the returning phone's card, four quick open-and-close taps and the phone's Back leave the app as it was, and nothing is sent before the yes.
-- Over My food, Escape closes the policy, then My food, with the focus back on the link, also after another tab changed the store.
-- The check of the owner's details: with none, "Next Plate is not open yet.", no plate, and /health names the four settings; with four, it opens.
-- Looked at: setup-3-words at 320 light; setup-3-owner at 320 dark, 360 dark, 390 light and 130 %; agree-again at 320 light, 390 dark and 130 %; agree-remove at 320 and 360 light; the policy at 320 light, 390 dark, 412 light (top) and parts at 130 %, its end at 320 light and 360 dark; /privacy at 320 and 820. The paper look holds in dark mode, nothing is cut, the button and the way out are clear.
+## What I checked on this build
+- The drill (every planted fault caught), the words, the rules on all three pages, the films (all four pass, -16.7 to -16.8 dB), the learning test (444 of 444), wave2.js (201 checks).
+- The full review was the builder's run: 212 states, 9 runs, no violations, at 15:41 UTC, after the page was built at 15:10. The built pages are byte for byte what the sources give (built in a copy).
+- The diff: only the fixes above, their tests and the papers. No safety line, engine rule or unit was changed.
+- Looked at: the policy at 320 light and dark, 390 dark, 360 light (its end) and 130 %; setup-3-owner and agree-again at 320 light. Nothing is cut and the paper look holds.
+- Carried over from round 77, where this code is the same: the 21 swaps, Close, Escape and the phone's Back, nothing sent at /privacy or before the yes, the check of the owner's details, and the other sizes of the consent screens.
 
 Not inspected:
-- The long gate, the fast gate as a whole, test/v5/server-limits.ts and the policy part of wave1-screens.js (not run, to keep the load light).
-- The replay figures in the handoff (no wheat 54 to 0, and the others): the builder's word.
+- The long gate (running now), test/v5/server-limits.ts and wave1-screens.js. "All 22 fast checks passed" is the builder's word; I ran four of them on this build.
+- The replay figures and the four paid test meals in the handoff: the builder's word.
 - The other 206 states by eye; for those I rely on the measured review. The missing "a late dinner" tag and the new lines in the AI's instructions: read in the code only.
 - The live AI with the new dishes, the owner's own phone, a screen reader, a phone in the hand.
 - The words and the policy with the owner's own details: they do not exist yet.
