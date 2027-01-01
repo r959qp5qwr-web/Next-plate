@@ -1,61 +1,51 @@
 VERDICT: PASS
-BUILD: e2689dea4d1a93f5d1332168e6fcf131208ea30de0eee4ed922105cb3fd0443a
+BUILD: 7acab1d62680dcf0754f4dbed8dc77821544955079f9b8d6ae5f976194538d7c
 
-Critic round 76, commit 6f92c7e, compared with 9d3231c. My first look was at 4cb27bc and gave findings without a verdict. This is the verdict on the new build.
-No finding is above cosmetic. Nine cosmetic points and some notes on Gemini's wording are listed below.
+Critic round 77, commit e4d39eb, compared with 6f92c7e. No finding is above cosmetic. Seven cosmetic points are listed below, then notes on Gemini's wording.
+C1 is a sentence of the Privacy Policy that is not true of the app. Nobody can see it yet (the policy is hidden until the owner's four details are in). Put it right before those go in.
 
-## The findings of the first look
-- **F1, no way out before the yes (was above cosmetic): fixed.** "Remove my data from this phone" stands under the card at 320, 360 and 390 px, and at 130 % text.
-  - I tapped it myself at 320 and 360: the question and both buttons come into view, and "Keep my data" leaves everything as it was.
-  - "Remove my data" clears the answers, the food record and the old yes. Set-up starts again with "Your data was removed from this phone." No request was sent.
-  - "I agree (18+)" still works with the question open. Removing from My food still works (src/v6/app.js, wipeBox).
-  - The gate is older than this commit. I passed it in earlier rounds without raising it; that was my miss.
-- **F2, a stand-in in the server settings reached a client: fixed** for brackets, TBD, a wrong email and a link that is not https. With "[LEGAL NAME]", "[POSTAL ADDRESS]", "TBD" and "[EMAIL]" the client now sees the coach line, and /health says owner false. See c6 for what is left.
-- **F3, a long email slid the page sideways: fixed.** Addresses of 17 to 38 letters stay inside the page at 320, 360 and 390 px, at 100 % and 130 % text; one of 69 letters does too (not tried at 390 px with 130 % text).
-- **F4, the late dinner check was stricter than its instruction: fixed.** The instruction now names chana dal, dalma, bajra khichdi and egg curry (src/v6/learn.js, learnBrief).
-- **The 18 misses on 4cb27bc were the checks, not the page.** I confirmed the double tap myself: one request, the plate opens. Both changed checks are fair.
+## Cosmetic, in the build
+- **C1. The policy says more than is true about the random number.** Section 2, "Brief connection logs" (src/v6/policy.js): the number is "used only to count that day's requests against daily usage caps".
+  - The app also uses it on the phone: src/v6/app.js:220-221 hands it to learnFor as "salt", and src/v6/learn.js:174 and 240 use it to vary how long a dish rests and which dish leads the third plate.
+  - It is not sent anywhere for that, so no one is harmed, but docs/SAFETY-INVARIANTS.md says "The Privacy Policy says what the app does". The report to Gemini says the same wrong thing.
+  - Correction: "sent only to count that day's requests against daily usage caps, and used on your phone to vary the dishes". (Truthful copy.)
+- **C2. A number typed just before an amount still goes to Google.** "987 654 3210 200 g rice" and "987 654 3210 9 pm" pass untouched, because the run of digits takes in the amount and the unit then protects all of it (src/v5/server.ts, scrub).
+  - Gemini's own pattern takes most of the number out there. It would also spoil "150 200 300 g", so the build's choice has a reason.
+  - 987 654 3210 alone, 080-2345 6789, (080) 2345 6789, +91 forms and emails are taken out. "150 g rice, 250 g sambar" and "9:30 pm" stay.
+  - Correction: when a unit follows, look at the run without its last group of digits, and take that out if it is 10 digits or more.
+- **C3. One of Gemini's marks is missing.** The West snack "besan and coriander pudla strips" is marked "good protein" in the table, but highPro() says no; the same dish called "chilla" in the North says yes. VEGPRO (src/v6/learn.js:81) does not know "pudla".
+  - Effect: someone in the West who is low on protein is not led to it. Correction: add pudla beside chilla. The test for the 21 swaps does not read the marks; it should.
+- **C4. At 130 % text a list dot shows beside the title.** In the policy, a bullet sliding under the fixed header leaves a dark sliver left of the "P" of "Privacy Policy" (screens/360-light-big/policy-5.png). Not seen at 100 %. Correction: let the header reach the sheet's edges. (B, alignment.)
+- **C5. Bold words have two colours.** Bold in paragraphs is the softer ink, bold in lists is full ink, on the same screen (policy-1 and policy-2, every width). Correction: full ink for both.
+- **C6. The email cannot be tapped.** In the words and in Section 8 of the policy it is plain text, so a person with a complaint has to copy it by hand. Correction: a mailto link. (B, next step.)
+- **C7. One sentence the builder rewrote is hard to read.** Section 4: "Only after you tap "I agree (18+)", and each time a plate or swap is planned (...), does your phone send ...". Correction: two sentences, "Nothing is sent before you tap "I agree (18+)". After that, your phone sends ... each time ...".
 
-## Cosmetic
-- **c1.** agree-again, all widths. "I agree (18+)" is a pale outlined button here and a clay one in set-up, for the same words. B5, B9. src/v6/app.js:734. Smallest fix: the clay button.
-- **c2.** Set-up step 3, all widths. The full words start with no heading, right after "Never give me". B1, B7. Smallest fix: a short heading, in Gemini's words.
-- **c3.** setup-3-open, worst at 320 px. "Tap what applies, or None of these, to go on." stands under the button, one to two screens below the question. B6. Smallest fix: the same line under the answers.
-- **c4.** Kidney condition or pregnancy. The client is told Next Plate suggests no meals, then asked to agree to sending data "to plan a plate"; on a phone that agreed before, the yes comes before the doctor message. Nothing is sent for them. B6. Older behaviour. Smallest fix: the doctor message first.
-- **c5.** My food, all widths. Its own lines under "Your data" and the full words below them say the same things twice. B7. src/v6/app.js, renderSheet.
-- **c6.** Server settings. Capitals without a bracket ("LEGAL NAME") or a single dash still count as a detail. None is in the repository; it needs someone to type it. src/v6/params.js, ownerOK. Smallest fix: read the page once after typing the five details.
-- **c7.** agree-again. After "Keep my data" the keyboard place is lost, which matters only to screen reader users. A7. Smallest fix: put it back on "Remove my data from this phone".
-- **c8.** Standing from round 75: a sprouted moong salad listed first can give the plate its name, and a kadhi beside the usual sabzi can take the name. B7.
-- **c9.** Standing from round 75: at 360 px and 130 % text the second "Planned around" line can start with the dot. B2.
+## Gemini's wording, built as given (not faults of the build)
+- "Updated: ... Our cloud host and Google Gemini ... let Google's reviewers read flagged requests": only Google does that, not the cloud host.
+- "a random daily request count" (in the words, and in Section 5 of the policy) does not match Section 2, which says one random number is kept until the data is removed.
+- The second paragraph of the words has two long lists in brackets. Many of these readers will skip it. It is open, large enough and complete.
+- The policy is legal English ("Data Fiduciary", "PII scrubbing", "localStorage"). That is usual for such a page, and the words before the button carry the plain version.
 
-## Notes on the "I agree" wording (Gemini's words; the owner decides)
-- **The one I would change before going live.** Paragraph 2 opens by saying the age, weight, health answers and meal log "stay on this phone". The next sentence says they go to Google. Both are on the screen above the yes, so it is not hidden, but a hurried reader can take away the opposite. Say first what is sent, then that a copy stays on the phone. On agree-again there is no small line under the button to put it right.
-- That paragraph is 83 words. At 360 px and 130 % text a line begins with a dash.
-- "Railway", "technical stats" and "IP logs" are not words these readers know. "Staff may read" does not say whose staff.
-- "Updated" names only the 90 days. The words also say for the first time that staff may read requests, that Railway keeps logs, and "both outside India" (before: "may be").
-- The words say "Open My food", and on agree-again My food is closed; the button for it is now right below.
-- My food says a random number goes with each request. The words above the button do not.
-- "(30-day reply)" is a promise the owner will have to keep. The email is plain text, not a link.
-- The small line under the button agrees with the full words and is true.
+## Does the change to the review weaken the overlap check?
+Not in a way that matters. I ran the check from test/ux/review.js on a page with planted faults at 320 px.
+- Still caught: two bold phrases over each other in one paragraph, a link lifted onto the line above, lines too close together, two paragraphs over each other, a button over a bold phrase.
+- No longer caught: a link with its own filled background whose padding covers words in the same paragraph. The app has no such link. The Privacy Policy link has clear padding (46 px tall), which is right for a thumb.
+- Counting the policy as the top layer is right: the page and My food under it take no tap. The policy is measured at all 9 sizes.
 
-## Can a client reach the button?
-Yes, by scrolling; nothing is cut. It starts 2.0 screens down at 320x568 (3.0 at 130 % text), 1.4 at 360x780 (2.0 at 130 %) and 1.3 at 390x844. The round 69 point, the button cut at 320x568, is gone.
-
-## Dish names
-- I read all 240: no banned word, digit or household unit, and no line twice in a list. All 37 held-back names are on a list. Every set of foods left out keeps at least 3 dishes.
-- No name that says milk, wheat or nuts is offered to a client who leaves that out. The 41 names with brackets pass the reply check as they would without.
-- Questions for Gemini, since no dietitian has checked these: ven pongal and rice puttu are offered with diabetes while rava dosa is not; West lines with kachumber, which some homes make with peanuts, are offered to clients who leave out nuts.
-
-## Measured on this build, by me or read from its report
-- Full review, 1 Jan 2027, 08:57 UTC: 9 runs, 210 states, 1,890 checks, no violations, every state reached, no page errors. The list of exceptions is empty.
-- Drill: every planted fault was caught. Rules: hold on all three pages. Words: none outside the 68 listed exceptions. Films: all four pass (-16.7 to -16.8 dB).
-- Learning test 362 of 362. wave2.js 199 checks. server-limits.ts all passed. wave1-screens.js, the "agree" part, all passed.
-- intake-golden.json: only the prompt changed, in 96 of 168 cells; no schema and no answer changed.
-- Looked at on this build: agree-again, agree-remove and setup-3-owner at 320, 360 and 390 px and 360 px at 130 % text, each in light or dark, not both. setup-3-open, setup-3-words, setup-3-referred and My food I looked at on 4cb27bc, where the words are the same; the first screen of every state at 320 light, and part of them at 390 dark and 360 at 130 %.
+## What I checked
+- The drill (every planted fault caught), the words, the rules on all three pages, the films (all four pass, -16.7 to -16.8 dB), the learning test (425 of 425), wave2.js (201 checks).
+- The full review was the builder's run on this build: 212 states, 9 runs, no violations. I did not run it again, as asked. The built pages are byte for byte what the sources give (built in a copy).
+- The 21 swaps: all on the right list, the old lines gone, 15 lines in each, none barred for wheat, milk, nuts or diabetes; soya is barred for those who leave it out, and carrot and onion for Jain. South has 9 quick breakfasts. Upma named after another grain is not wheat; plain upma, and upma with rava, suji or bread, still is.
+- The words match Gemini's by eye. The differences in the policy are the ones the handoff names, and small ones of layout.
+- On a local server with stand-in details, at 320 px: /privacy with no code opens the policy, sends nothing and closes to the app; on a phone that is set up it also sends nothing. From the returning phone's card, four quick open-and-close taps and the phone's Back leave the app as it was, and nothing is sent before the yes.
+- Over My food, Escape closes the policy, then My food, with the focus back on the link, also after another tab changed the store.
+- The check of the owner's details: with none, "Next Plate is not open yet.", no plate, and /health names the four settings; with four, it opens.
+- Looked at: setup-3-words at 320 light; setup-3-owner at 320 dark, 360 dark, 390 light and 130 %; agree-again at 320 light, 390 dark and 130 %; agree-remove at 320 and 360 light; the policy at 320 light, 390 dark, 412 light (top) and parts at 130 %, its end at 320 light and 360 dark; /privacy at 320 and 820. The paper look holds in dark mode, nothing is cut, the button and the way out are clear.
 
 Not inspected:
-- The fast gate as a whole (I ran five of its parts; "22 of 22" is the builder's word), the long gate, and the other parts of wave1-screens.js.
-- Every later screen of every state by eye; for those I rely on the measured review.
-- The live AI with the new dish names and the new late dinner line, and the filter for phone numbers against live typing.
-- The owner's own phone, a phone in the hand, and a screen reader.
-- The words with the owner's own details, and the privacy policy: neither exists yet.
-- Whether Railway and Google handle the data only outside India, and whether the words meet the law. No lawyer has read them.
-- The films by ear; they did not change in this commit.
+- The long gate, the fast gate as a whole, test/v5/server-limits.ts and the policy part of wave1-screens.js (not run, to keep the load light).
+- The replay figures in the handoff (no wheat 54 to 0, and the others): the builder's word.
+- The other 206 states by eye; for those I rely on the measured review. The missing "a late dinner" tag and the new lines in the AI's instructions: read in the code only.
+- The live AI with the new dishes, the owner's own phone, a screen reader, a phone in the hand.
+- The words and the policy with the owner's own details: they do not exist yet.
+- Whether the words or the policy meet the law, and what Railway and Google keep in fact. No lawyer has read them.
