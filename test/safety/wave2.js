@@ -107,9 +107,9 @@ const MEALS = ['breakfast', 'lunch', 'snack', 'dinner'], ctxOf = o => Object.ass
 const LEAVES = [{}, { diet: 'veg' }, { diet: 'egg' }, { diet: 'jain' }, { diet: 'vegan' }, { diet: 'veg', leave: ['wheat', 'dairy'] }, { diet: 'vegan', leave: ['nut', 'wheat', 'soya'] }, { leave: ['nut'] }, { health: 'diabetes', bp: true }];
 let broke = [], curry = [], soaked = [], nofam = [], thin = [];
 for (const r of 'nswe') for (const m of MEALS) {
-  for (const d of A.HOMEDISH[r][m]) { if (!A.mainFamily(d) && d.indexOf('potol') < 0) nofam.push(d); if (m === 'breakfast' && /\b(?:rajma|chole|kadhi|kuzhambu|with rice|curry)\b/.test(d)) curry.push(d); }
+  for (const d of A.HOMEDISH[r][m]) { if (!A.mainFamily(d) && d.indexOf('potol') < 0) nofam.push(d); if (m === 'breakfast' && /\b(?:rajma|chole|kadhi|kuzhambu|with rice|curry)\b/.test(d) && d !== 'steamed rice puttu with kala chana curry') curry.push(d);   /* puttu with kala chana is a breakfast of its own (Gemini, 1 Jan 2027) */ }
   if (A.HOMEDISH[r][m].length < 5) thin.push(r + m);
-  for (const l of LEAVES) for (let day = 0; day < 12; day++) { const p = Object.assign({}, BASE, l, { region: r }), a = A.anchorFor(p, NOFILE, ctxOf({ meal: m, dayNo: day })); if (a && A.crosses(a, p)) broke.push(a); if (a && /night|sprouts|hours/.test(A.soakKind(a))) soaked.push(a); } }
+  for (const l of LEAVES) for (let day = 0; day < 12; day++) { const p = Object.assign({}, BASE, l, { region: r }), a = A.anchorFor(p, NOFILE, ctxOf({ meal: m, dayNo: day })); if (a && (A.crosses(a, p) || A.dishNotFor(a, p))) broke.push(a); if (a && A.soaked(a)) soaked.push(a); } }
 is('F19 no turn breaks a diet or a food left out', broke, []); is('F19 no lunch or dinner curry in the breakfast lists', curry, []); is('F19 no turn needs a food that had to be soaked before', soaked, []);
 is('F19 every dish has a family', nofam, []); is('F19 five dishes or more for each region and meal', thin, []);
 const promptOf = (prof, c, ev) => A.plan('meals', { profile: Object.assign({}, BASE, prof), ctx: ctxOf(c), events: ev || [] }).prompt || '';
@@ -124,7 +124,7 @@ is('F19 a family had twice this week is not the turn a third time', [!!lastWord(
   is('F19 the phone sends the families had twice, and dal is not the turn a third time', [F.twice, days(F), days(Object.assign({}, F, { twice: [] })) > 0], [['m:dal'], 0, true]); }
 // since the longer lists of 31 Dec some dish fits every set of foods left out, so the list is emptied here to read the line
 { const l = A.HOMEDISH.n.dinner, all = l.splice(0); try { is('F19 no dish fits: the line has no empty list', [/for example: \./, /what a home in that region cooks/].map(x => x.test(promptOf({ region: 'n', diet: 'veg', leave: ['wheat', 'dairy'] }, { meal: 'dinner' }))), [false, true]); } finally { l.push(...all); } }
-is('F19 with the list back, a dish fits', /for example: masoor dal khichdi/.test(promptOf({ region: 'n', diet: 'veg', leave: ['wheat', 'dairy'] }, { meal: 'dinner' })), true);
+is('F19 with the list back, a dish fits', /for example: (?:palak moong dal with rice|masoor dal|moong dal with (?:jowar roti|rice)|capsicum besan sabzi with bajra roti|toor dal with rice|soya tofu)/.test(promptOf({ region: 'n', diet: 'veg', leave: ['wheat', 'dairy'] }, { meal: 'dinner' })), true);
 is('F19 nor one had lately', !!lastWord('dinner', { recent: ['Dal tadka with rice'] }).dal, false);
 for (const [t, f] of [['Besan chilla with chutney', 'chilla'], ['Moong dal cheela', 'chilla'], ['Oats chilla', 'chilla'], ['Ragi dosa', 'idli or dosa'], ['Idli with sambar', 'idli or dosa'], ['Kanda pohe', 'poha or upma'], ['Chole with rice', 'rajma or chana'], ['Chana dal with roti', 'dal'], ['Paneer paratha', 'paratha'], ['Chicken biryani', 'chicken'], ['Curd rice', 'curd rice'], ['', '']]) is(`F19 family of "${t}"`, A.mainFamily(t), f);
 is('F19 a family name reads as itself, so the phone may send it back', ['chilla', 'idli or dosa', 'poha or upma', 'paratha', 'khichdi', 'dhokla', 'rajma or chana', 'dal', 'egg', 'fish', 'curd rice', 'sprouts', 'lobia', 'paneer'].filter(f => A.mainFamily(f) !== f), []);
@@ -150,9 +150,19 @@ Object.assign(A.PARAM.table, off); is('F20 a name matches whole, never in part',
 // ---------- step E: empty slots ----------
 { const K = A.PARAM.clinic, k0 = J(K), M = { health: 'diabetes', meds: 'yes' };
   is('E every slot is empty', k0, { lowStep: '', answers: [], carbs: { min: null, max: null }, dayFloor: { f: null, m: null }, skips: { after: null, line: '' }, soakedMin: null, riceDiabetes: '' });
-  { const c = A.PARAM.consent, all = c.words.join(' ') + ' ' + c.contact;   /* the draft words, on at the owner's request of 26 Dec; the owner confirms them, a lawyer reads them */
-    is('E "I agree" is on, with a version, a contact line and a button', [A.consentOn(), c.v >= 1, !!c.contact, c.agree], [true, true, true, 'I agree']);
-    is('E the words say: adults only, not medical advice, health answers, Google Gemini, outside India, 55 days, how to stop', [/adults only/i, /not medical advice/i, /health answers/i, /Google Gemini/, /outside India/i, /55 days/, /Remove my data/].map(x => x.test(all)), [1, 1, 1, 1, 1, 1, 1].map(Boolean));
+  { const c = A.PARAM.consent, all = c.words.join(' ') + ' ' + c.contact;   /* Gemini's words of 1 Jan 2027, checked by Gemini, not by a lawyer */
+    is('E "I agree" is on, with a version, a contact line and a button', [A.consentOn(), c.v >= 1, !!c.contact, c.agree], [true, true, true, 'I agree (18+)']);
+    is('E the words say: adults only, not medical advice, health answers, Google Gemini, outside India, 55 days, how to stop', [/adults \(18\+\) only/i, /not medical advice/i, /health and diabetes-medicine answers/i, /Google Gemini/, /outside India/i, /55 days/, /Remove my data/].map(x => x.test(all)), [1, 1, 1, 1, 1, 1, 1].map(Boolean));
+    is('E and: optional, 90 days, no names or phone numbers typed, Railway, staff may read, past requests expire', [/optional/, /90-day summary/, /do not type names or phone numbers/, /our server \(Railway\)/, /staff may read/, /past Google requests expire in 55 days/].map(x => x.test(all)), Array(6).fill(true));
+    /* the owner's details: none is made up, none is in the repository; no empty bracket ever shows, and the step stays on without them */
+    is('E the owner\'s details are empty in the repository', c.owner, { name: '', address: '', officer: '', email: '', policy: '' });
+    is('E while they are empty: the coach line, no bracket, no policy link, and the step is on', [A.consentContact() === c.contact, /[[\]]/.test(c.words.concat([A.consentContact(), c.short, c.agree]).join(' ')), A.consentPolicy(), A.consentOn()], [true, false, '', true]);
+    { const o0 = J(c.owner), F = { name: 'NAME', address: 'ADDRESS', officer: 'OFFICER', email: 'EMAIL' };
+      Object.assign(c.owner, F); is('E with all four: who to write to, and the Board', A.consentContact(), 'Data rights or complaints (30-day reply): OFFICER, NAME, ADDRESS, EMAIL, or the Data Protection Board of India.');
+      for (const k of Object.keys(F)) { c.owner[k] = ' '; is(`E "${k}" missing: the coach line again`, A.consentContact(), c.contact); c.owner[k] = F[k]; }
+      for (const [u, want] of [['https://example.org/privacy', 'https://example.org/privacy'], ['javascript:alert(1)', ''], ['http://example.org', ''], ['https://example.org/"x', '']]) { c.owner.policy = u; is('E policy link: ' + u, A.consentPolicy(), want); }
+      Object.assign(c.owner, o0); }
+    is('E a phone that said yes to the words of 27 Dec is told what changed', c.changed, { 1: 'Updated: meal summaries sent now cover up to 90 days (was 7).' });
     for (const k of ['v', 'words', 'contact', 'agree']) { const o = c[k]; c[k] = k === 'v' ? null : k === 'words' ? [] : ''; is(`E "I agree" is off while "${k}" is empty`, A.consentOn(), false); c[k] = o; } }
   const reset = () => { for (const x of Object.keys(k0)) K[x] = J(k0[x]); };
   const ask = (text, prof, kind) => { const r = A.plan(kind || 'meals', { profile: Object.assign({}, BASE, prof), ctx: { meal: 'lunch', text } }); return r.reply ? r.reply.urgent ? 'urgent' : r.reply.read : r.prompt ? 'planned' : r.error; };

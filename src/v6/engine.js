@@ -136,7 +136,7 @@ function hooksFor(p,file,c,pl,par){
    had lately or twice this week, and respects the food rules. Gemini writes the plate. */
 function anchorFor(p,file,c){
   if(c.text||c.dayNo==null)return "";
-  var no=offAt(file,c.meal),ok=homeDishes(c,p).filter(function(d){return !/night|sprouts|hours/.test(soakKind(d))&&!isOff(d,no);}),av=tiredOf(file,c.meal);   /* the turn is a dish that can be cooked now: nothing that had to be soaked before */
+  var no=offAt(file,c.meal),ok=homeDishes(c,p).filter(function(d){return !soaked(d)&&!isOff(d,no);}),av=tiredOf(file,c.meal);   /* the turn is a dish that can be cooked now: nothing that had to be soaked before */
   var fresh=ok.filter(function(d){return !av[mainFamily(d)];});if(fresh.length)ok=fresh;
   return ok.length?ok[c.dayNo%ok.length]:"";
 }

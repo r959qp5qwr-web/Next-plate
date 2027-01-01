@@ -60,14 +60,23 @@ PARAM.clinic={
   soakedMin:null,                  /* Sheet B row 10: the least cooking minutes for a pulse that is soaked overnight */
   riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
 };
-/* The "I agree" step (F32, F33). DRAFT WORDS, on in the release candidate at the owner's request (26 Dec, "using a clear placeholder or existing studio contact hook that I can confirm in 1 minute").
-   The owner confirms the words and the contact line; a lawyer reads them. To name the studio, change "contact" only. v goes up when the words change, and everyone is asked again. Off while any of these is empty. */
-PARAM.consent={v:2,words:[
-  "For adults only. Next Plate plans everyday meals. It is not medical advice, and it does not replace your doctor.",
-  "To plan a plate, your set-up answers (health answers too), a summary of your meals and the dishes shown to you in the last 90 days, and what you type go through our server to Google Gemini. Both may be outside India. Google keeps them for up to 55 days to check for misuse.",
-  "We keep no copy of your answers. They stay on this phone. To stop and clear them, open My food and tap Remove my data."],
-  contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree",
-  short:"For adults. Your answers, health too, go to Google\u2019s AI to plan your plate. This is not medical advice."};   /* the line beside the set-up button; a summary, so it changes with the words above */
+/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer.
+   v goes up when the words change, and everyone is asked again; "changed" is the line on top for a phone that said yes to that earlier version. Off while v, the words, the contact, the button or the short line is empty.
+   owner: the legal name, the postal address in India, the grievance officer's name, the email and the privacy policy link. Only the owner gives these and none is made up. They are typed in the server's settings
+   (OWNER_NAME, OWNER_ADDRESS, OWNER_OFFICER, OWNER_EMAIL, OWNER_POLICY), so they stay out of this public repository. Until all of the first four are there, the last line is the coach line below, and no empty bracket shows.
+   When they come after the page went live without them, v goes up too: the words a person reads have changed */
+PARAM.consent={v:3,words:[
+  "For adults (18+) only. Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Giving answers is optional, though plates need them.",
+  "Your age, sex, height, weight, diet, foods left out, health and diabetes-medicine answers, and meal log stay on this phone. To plan a plate, they\u2014plus a 90-day summary of meals and dishes shown, and words you type (do not type names or phone numbers)\u2014go via our server (Railway) to Google Gemini, both outside India. We keep no answers (only brief technical stats and Railway IP logs). Google keeps requests up to 55 days for misuse and legal checks; staff may read flagged ones.",
+  "Open My food and tap Remove my data anytime to clear this phone and stop new sends (past Google requests expire in 55 days)."],
+  owner:{name:"",address:"",officer:"",email:"",policy:""},
+  contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree (18+)",
+  changed:{1:"Updated: meal summaries sent now cover up to 90 days (was 7)."},
+  short:"Adults 18+. Your set-up, health, and 90-day meal summary go via our server to Google\u2019s AI (outside India) to plan everyday meals. Not medical advice."};
+if(typeof NPOWNER==="object"&&NPOWNER)Object.keys(PARAM.consent.owner).forEach(function(k){if(filled(NPOWNER[k]))PARAM.consent.owner[k]=NPOWNER[k].trim();});
+/* the last line of the words: who to write to, once the owner's details are there, else the coach line */
+function consentContact(){var o=PARAM.consent.owner;return [o.officer,o.name,o.address,o.email].every(filled)?"Data rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
+function consentPolicy(){var u=PARAM.consent.owner.policy;return filled(u)&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:"";}
 function filled(x){return typeof x==="string"&&!!x.trim();}
 function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
 /* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */

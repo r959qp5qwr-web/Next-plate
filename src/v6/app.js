@@ -725,12 +725,13 @@ function browserCard(host){var k=KEYCODE?inAppKind():"";if(!k)return;var c=el("d
       show=function(){if($("link-text"))return;var i=el("input");i.id="link-text";i.readOnly=true;i.value=myLink();i.setAttribute("aria-label","Your link");c.appendChild(i);i.focus();i.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}if(ok){c.removeChild(i);done();}else say("Hold the link to copy it.");};
     try{navigator.clipboard.writeText(myLink()).then(done,show);}catch(e){show();}});
   r.appendChild(cp);c.appendChild(r);host.appendChild(c);}
-/* "I agree" (F33): in set-up the yes is the last button, with one short line and the full words under "Read more" (owner, 27 Dec: "One question at a time"); nothing is kept or sent before it. A phone set up earlier gets the card below. Asked again when the words change (PARAM.consent.v). Off while the words are empty. The yes is kept on this phone; "Remove my data" takes it away */
+/* "I agree" (F33): in set-up the yes is the last button, with the full words open above it and one short line under it (Gemini's notice check, 1 Jan 2027, in place of "Read more"); nothing is kept or sent before it. A phone set up earlier gets the card below, and one that said yes to earlier words is told on top what changed. Asked again when the words change (PARAM.consent.v). Off while the words are empty. The yes is kept on this phone; "Remove my data" takes it away */
 var OKKEY="np6ok",OKMEM=0;
-function consentNeed(){if(typeof consentOn!=="function"||!consentOn())return false;var o=null;try{o=JSON.parse(localStorage.getItem(OKKEY)||"null");}catch(e){}return !(o&&o.v===PARAM.consent.v)&&OKMEM!==PARAM.consent.v;}
-function consentWords(host){PARAM.consent.words.concat([PARAM.consent.contact]).forEach(function(t){host.appendChild(el("p",null,t));});}
+function consentWas(){try{return (JSON.parse(localStorage.getItem(OKKEY)||"null")||{}).v;}catch(e){return null;}}
+function consentNeed(){if(typeof consentOn!=="function"||!consentOn())return false;return consentWas()!==PARAM.consent.v&&OKMEM!==PARAM.consent.v;}
+function consentWords(host){PARAM.consent.words.concat([consentContact()]).forEach(function(t){host.appendChild(el("p",null,t));});var u=consentPolicy();if(u){var a=el("a","linkbtn policy-link","Privacy Policy");a.href=u;a.target="_blank";a.rel="noopener";host.appendChild(a);}}
 function consentYes(){if(!consentNeed())return;try{localStorage.setItem(OKKEY,JSON.stringify({v:PARAM.consent.v,at:Date.now()}));}catch(e){OKMEM=PARAM.consent.v;}}
-function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";consentWords(c);
+function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c);
   x.setAttribute("role","checkbox");x.setAttribute("aria-checked",need?"false":"true");
   x.addEventListener("click",function(){consentYes();render();var y=$("agree");if(y)y.focus({preventScroll:true});});
   c.appendChild(x);v.appendChild(c);}
@@ -752,11 +753,11 @@ function renderSetup(){
   if(s===1)tiles(v,"region",function(x){return P.region===x;},function(x){P.region=x;setupGo(2);});
   else{
     healthQs(v,again,true);var refer=has("kidney")||has("preg"),ok=setupOK();if(!refer)leaveQs(v,again);
-    var go=btn("btn primary wide",(ask?"I agree. ":"")+(refer?"Continue":"Show my plate"),null,"setup-next");if(!ok){go.disabled=true;go.style.opacity=".5";}
+    if(ask){var w=el("div","words-full");w.id="agree-words";consentWords(w);v.appendChild(w);}
+    var go=btn("btn primary wide",ask?PARAM.consent.agree:refer?"Continue":"Show my plate",null,"setup-next");if(!ok){go.disabled=true;go.style.opacity=".5";}
     go.addEventListener("click",setupEnd);v.appendChild(go);
     if(!ok)v.appendChild(el("p","fine",P.health?"Answer the medicine question to go on.":"Tap what applies, or None of these, to go on."));
-    if(ask){var p=el("p","fine disc agree-line",PARAM.consent.short),more=btn("linkbtn",UI.words?"Close":"Read more",null,"agree-more");p.id="agree-line";go.setAttribute("aria-describedby","agree-line");if(UI.words)more.setAttribute("aria-label","Close the full words");more.setAttribute("aria-expanded",UI.words?"true":"false");
-      more.addEventListener("click",function(){UI.words=!UI.words;again();if(UI.words)$("agree-more").scrollIntoView({block:"start",behavior:"auto"});});v.appendChild(p);v.appendChild(more);if(UI.words){var w=el("div","words-full");w.id="agree-words";consentWords(w);v.appendChild(w);}}}
+    if(ask){var p=el("p","fine disc agree-line",PARAM.consent.short);p.id="agree-line";go.setAttribute("aria-describedby","agree-line");v.appendChild(p);}}
   var bk=btn("linkbtn setup-back","Back",null,"setup-back");bk.addEventListener("click",function(){setupGo(UI.step-1);});v.appendChild(bk);
 }
 /* a phone that never opened the coach's link (no code in the address, none kept) is told so before set-up, on the card the plate shows
@@ -1361,7 +1362,7 @@ function renderSheet(){
   goalQs(c,again);foodQs(c,again);healthQs(c,again);bodyQs(c,again);
   var dq=el("div","qs data");dq.appendChild(el("h2",null,"Your data"));
   dq.appendChild(el("p",null,"Your answers and your food record are kept on this phone. There is no account, and no name is sent. A random number made on this phone goes with each request, only to count the plates it asks for in a day."));
-  dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, your meals from the last few days and what you type."));
+  dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, a summary of your meals from up to 90 days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
   if(typeof consentOn==="function"&&consentOn())consentWords(dq);
   if(!UI.wipe){var wb=btn("btn danger-link","Remove my data from this phone",null,"wipe");wb.addEventListener("click",function(){UI.wipe=true;renderSheet();var x=$("wipe-keep");if(x)x.focus({preventScroll:true});});dq.appendChild(wb);}

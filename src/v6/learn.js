@@ -5,7 +5,7 @@
      3. each of the three plates has a brief: the home's own dish that is due, another pot from the same kitchen, a fresh regional dish;
      4. the clock and the weekday change the food: late dinners, weekday breakfasts, the snack after a late lunch, a vegetarian weekday.
    The server reads the summary by strict bounds (readLearn) and checks the plates that come back against it (learnGuard). No size, health rule or food rule is set here.
-   No dish in the app has a measured cooking time, protein figure or "gentle" mark: the word lists below sort dishes into those groups by the spec's own examples. For the dietitian to check. */
+   No dish in the app has a measured cooking time, protein figure or "gentle" mark: the word lists below sort dishes into those groups by the spec's own examples and Gemini's check of the dish names (1 Jan 2027, in the dietitian's place). */
 function learnMemo(fn){var m={},n=0;return function(t){t=String(t==null?"":t);if(m.hasOwnProperty(t))return m[t];if(++n>4000){m={};n=1;}return m[t]=fn(t);};}
 /* the same dish under another name: the words that say what it is; for egg, chicken, fish and meat the way it is cooked counts too ("Boiled egg" is not "Egg curry") */
 var STYLED=/^(?:egg|chicken|fish|mutton|prawn|meat)$/;
@@ -71,13 +71,18 @@ var subFamily=learnMemo(function(t){var a=animalOf(t);if(a==="egg")return "egg_h
   return dishTier(t)===1?"base":"dry_veg_sabzi";});
 /* a good source of protein by what it is made of; no gram figure is stored for a home dish, so none is claimed */
 var HIGHPRO=/\b(?:paneer|chhanar?|eggs?|chicken|fish|prawns?|mutton|meat|soya|tofu|macher|meen)\b/i,
-  /* and the vegetarian home foods (build audit of 31 Dec, fix 2): sprouts, usal, sundal, the whole pulses, the thick dals under their regional names, besan and moong chilla, curd */
-  VEGPRO=/\b(?:sprouts?|sprouted|matki|usal|sundal|chana|ghugni|chole|chh?ola?y|rajma|lobia|cowpeas?|alasande|chawli|varan|dalma|(?:besan|moong) chilla|curd|dahi)\b|\b(?:toor|moong|masoor|urad|panchmel|palak|cholar) dal\b(?! (?:khichdi|khichuri))|\bmasoor amti\b/i;
+  /* and the vegetarian home foods (build audit of 31 Dec, fix 2; Gemini's dish check of 1 Jan 2027): sprouts, usal, sundal, the whole pulses, the thick dals under their regional names, besan and moong chilla, pithla, dhokla, sattu.
+     A watery rasam does not count, nor curd or peanuts at the side of another dish: curd and peanuts count when they are the dish */
+  VEGPRO=/\b(?:sprouts?|sprouted|matki|usal|sundal|chana|ghugni|chole|chh?ola?y|rajma|lobia|cowpeas?|alasande|chawli|varan|dalma|pesarattu|pithla|dhokla|sattu|whole moong|parippu|kootu|bassaru|(?:besan|moong)(?: dal)?(?: and [a-z]+)? chilla)\b|\b(?:toor|moong|masoor|urad|panchmel|palak|spinach|tomato|ridge gourd|cholar) dal\b(?! rasam)|\bmasoor amti\b|^(?:(?:plain|fresh|low[- ]fat|homemade|thick|a bowl of) )*(?:curd|dahi)\b(?! (?:rice|kadhi|chutney))|^(?:(?:roasted|boiled) )?peanuts?\b(?! chutney)/i;
 function highPro(t){return HIGHPRO.test(t)||VEGPRO.test(t);}
 /* late dinner (spec 5.1), weekday breakfast (5.2) and the snack after a late lunch (5.3), by the spec's own lists */
 var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|lau|bottle gourd|ridge gourd|tori|turai|heerekai|gourd|pumpkin|ash gourd|palak|greens)\b/i,
   LATEHEAVY=/\b(?:fry|fried|bhaja|pakoda|pakora|samosa|bonda|cream|creamy|malai|korma|kurma|butter masala)\b/i,
-  QUICKBF=/\b(?:poha|pohe|avalakki|aval|chirer|upma|porridge|kanji|oats|chilla|cheela|eggs?|omelette|omelet|thalipeeth)\b/i,SLOWBF=/\b(?:paratha|parantha|thepla|dhokla|muthia|pongal|khichdi|dalia|rotti|bisi bele)s?\b/i,
+  /* and the home dishes Gemini's check of 1 Jan 2027 puts before 9:30 pm: too long on the stove, or they sit heavy */
+  LATEDISH=/\b(?:egg (?:roast|curry)|(?:chana|cholar) dal|dalma|bajra khichdi|besan sabzi|vangi(?: peanut)? bhaji|tofu and matar)\b/i,
+  /* a short soak (30 minutes to a few hours) that the plate's own line does not name; foxtail millet is not a 15 minute breakfast */
+  SHORTSOAK=/\b(?:(?:chana|cholar|panchmel) dal|pesarattu|kosambari|bajra khichdi)\b/i,SLOWMILLET=/\bfoxtail millet\b/i,
+  QUICKBF=/\b(?:poha|pohe|avalakki|aval|chirer|upma|porridge|kanji|oats|chilla|cheela|eggs?|omelette|omelet|thalipeeth|ghavan)\b/i,SLOWBF=/\b(?:paratha|parantha|thepla|dhokla|muthia|pongal|khichdi|dalia|rotti|bisi bele)s?\b/i,
   LIGHTSNACK=/\b(?:buttermilk|chaas|majjige|fruit|guava|apple|papaya|orange|cucumber|roasted chana|makhana)\b/i,HEAVYSNACK=/\b(?:upma|poha|pohe|parathas?|thepla|dosa|idli|muthia|dhokla|sandwich|noodles|pakodas?|pakoras?|samosas?|vadas?|fried|paneer|cheese)\b/i,
   FULLSNACK=/\b(?:roasted chana|boiled eggs?|sprouted moong|sundal|curd|buttermilk)\b/i,
   /* a fruit, a nut or a drink eaten with a meal is not the dish a meal is built on */
@@ -86,9 +91,11 @@ var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|l
   BITE=/^(?:(?:roasted|boiled) )?(?:chana|makhana|peanuts?|sprouts?)$/i,
   /* already a grain dish: no second grain is named beside it */
   OWNGRAIN=/\b(?:poha|pohe|avalakki|aval|chirer|upma|parathas?|thepla|thalipeeth|dhokla|muthia|khichdi|khichuri|pongal|bisi bele|pulao|pulav|biryani|dalia|oats|porridge|rotti|idli|dosa|puttu|appam|pesarattu|chilla|cheela|curd rice)\b/i;
-function lateHeavy(t){return dishTier(t)===3||WHOLEPULSE.test(t)||LATEHEAVY.test(t);}
-function soaked(t){return /night|sprouts|hours/.test(soakKind(t));}
-function slowBreakfast(t,learned){return dishTier(t)===3||soaked(t)||(soakKind(t)==="batter"?!learned:learned?SLOWBF.test(t):!QUICKBF.test(t));}
+function lateHeavy(t){return dishTier(t)===3||WHOLEPULSE.test(t)||LATEHEAVY.test(t)||LATEDISH.test(t);}
+/* the part of a line that is too heavy for a late dinner: its main dish, or the one beside it */
+function heavyPart(x){return lateHeavy(x.main)?x.main:parts1(x.text).filter(lateHeavy)[0]||x.main;}
+function soaked(t){return /night|sprouts|hours/.test(soakKind(t))||SHORTSOAK.test(t);}
+function slowBreakfast(t,learned){return dishTier(t)===3||soaked(t)||SLOWMILLET.test(t)||(soakKind(t)==="batter"?!learned:learned?SLOWBF.test(t):!QUICKBF.test(t));}
 
 /* ---------- the clock ---------- */
 function simpleHash(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
@@ -226,7 +233,7 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   function names(l){var o=[];l.forEach(function(n){n=learnName(n);if(n&&!supp(n)&&o.indexOf(n)<0)o.push(n);});return o.slice(0,BLOCKMAX);}
   var known=own.concat(reg,more);
   return {meal:meal,weekday:R.wd,slotCarrier:car,plateBriefs:{plate1Anchor:say(P1,true),plate2Anchor:say(P2,true),plate3Anchor:say(P3,false)},
-    hardBlockedMains:names(rests.concat(cool).map(function(h){return h.name;}).concat(known.filter(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)||F.learnedVegWeekday&&animalOf(x.text)!=="none";}).map(function(x){return x.main;}))),
+    hardBlockedMains:names(rests.concat(cool).map(function(h){return h.name;}).concat(known.filter(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)||F.learnedVegWeekday&&animalOf(x.text)!=="none";}).map(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)?heavyPart(x):x.main;}))),
     firstTwoBlocked:names(known.filter(function(x){return !firstTwo(x);}).map(function(x){return x.main;})),
     laterMains:names(hist.filter(function(h){return h.state==="after60"||h.state==="pass1"&&h.passAge<L.PASS1_PAUSE_DAYS;}).map(function(h){return h.name;})),
     activeTimeFlags:F,lunchPast:meal==="snack"&&file.lateLunch==="late",learned:!!P1&&!cold,often:!!P1&&!cold&&learnDays(P1.h,L.HISTORY_WINDOW_DAYS)>=L.HABIT_MIN_DAYS,recheck:!!again,heldBack:F.fastWeekdayBreakfast&&hist.some(function(h){return h.home&&h.ready>0&&slowBreakfast(h.name,true);})};}
@@ -249,7 +256,7 @@ function readLearn(x){if(x==null)return {v:null};if(typeof x!=="object"||Array.i
 /* the summary for this meal; none when the client typed an ask, or an older page sent none */
 function learnAt(file,c){var l=file&&file.learn;return l&&c&&!c.text&&l.meal===c.meal?l:null;}
 /* a brief that breaks a food rule is not given; the phone filters too, but the profile the server reads decides */
-function briefOf(L,k,p){var a=L.plateBriefs[k];return a&&!crosses(a,p)?a:"";}
+function briefOf(L,k,p){var a=L.plateBriefs[k];return a&&!crosses(a,p)&&!dishNotFor(a,p)?a:"";}
 function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2Anchor",p),d=briefOf(L,"plate3Anchor",p),F=L.activeTimeFlags,k=L.slotCarrier,o=[],c1=k.primary&&!crosses(k.primary,p)?k.primary:"",c2=k.secondary&&!crosses(k.secondary,p)?k.secondary:c1;
   var on=function(x,cr){return x+(cr&&!REGIONAL.hasOwnProperty(x)&&!OWNGRAIN.test(x)?", with "+cr:"");};
   o.push("");o.push("THE THREE PLATES (chosen by the app from what this home eats and when; keep this order)");

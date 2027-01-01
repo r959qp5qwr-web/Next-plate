@@ -19,6 +19,8 @@
                       PAGE_FILE loads a local file instead (testing)
      OFFLINE_SHELL    "off" takes the page kept on phones for no signal (/sw.js) off again (default on)
      PAGE_SHA256      optional; the page's SHA-256. Only a page that matches is served, from GitHub or, when it cannot be reached, from a public mirror. Change it with PAGE_REF
+     OWNER_NAME, OWNER_ADDRESS, OWNER_OFFICER, OWNER_EMAIL, OWNER_POLICY
+                      the owner's details in the "I agree" words: legal name, postal address, grievance officer, email, privacy policy link (https). /health says when all five are there
    Counters live in memory, so a restart resets them. A try that brings the client nothing is given back.
    Sent to Google: meal, time, mode, mood, cuisine, appetite, cooking/ordering, oil, plate ratio, meals eaten today, typed words,
    a menu photo when given, diet, region, leave-outs, age, sex, weight, activity, diabetes or high BP if set.
@@ -64,7 +66,10 @@ const UNSHELL = `self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("np-")).map(x=>caches.delete(x)))).then(()=>self.registration.unregister())));
 `;
 const FONTS = new Map<string, Uint8Array>();            // the page's own type files, from hosted/v6/fonts at the same commit
+const OWNER = Object.fromEntries(["name", "address", "officer", "email", "policy"].map(k => [k, env("OWNER_" + k.toUpperCase(), "")]));
+const OWNED = Object.values(OWNER).every(Boolean);
 function openPage(t: string) {
+  if (Object.values(OWNER).some(Boolean)) t = t.replace('<script id="np-core">', () => `<script>var NPOWNER=${JSON.stringify(OWNER).replace(/</g, "\\u003c")}</script><script id="np-core">`);
   const open = '<script id="np-core">', a = t.indexOf(open) + open.length;
   (0, eval)(t.slice(a, t.indexOf("</script>", a)));
   // only the page's own scripts run (by their hash), it talks to this site only, and no other site can frame it
@@ -131,6 +136,12 @@ function netOf(req: Request, own: string): string {
   return [...a, ...(x.includes("::") ? Array(Math.max(0, 8 - a.length - b.length)).fill("0") : []), ...b].slice(0, 4).join(":");
 }
 function roll() { const d = new Date().toISOString().slice(0, 10); if (ledger.day !== d) { ledger.day = d; ledger.asks = 0; ledger.byIp.clear(); } }
+/* A phone number or an email a person typed does not go to Google (Gemini's notice check, 1 Jan 2027): an Indian mobile number as it is written, ten digits together, five and five, three-three-four with hyphens, or any spacing
+   after +91. Grams, calories, sugar and pressure readings are never that long. The core has already read the typed words for danger signs when this runs */
+const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, "(removed)")
+  .replace(/(?<![\d.])(?:\+91(?:[\s-]?\d){10}|(?:91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}|[6-9]\d\d-\d{3}-\d{4})(?!\d)/g, "(removed)");
+/* Google's own short code for an error, such as INVALID_ARGUMENT. Its message can hold words a person typed, so it is never written to the log */
+const codeOf = (body: string) => /"status":\s*"([A-Z_]{3,40})"/.exec(body)?.[1] ?? "no code";
 const json = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 async function gemini(prompt: string, schema: any, image: string | null, signal: AbortSignal): Promise<{ ok: true; data: any } | { ok: false; code: string; status: number; free: boolean }> {
@@ -154,7 +165,7 @@ async function gemini(prompt: string, schema: any, image: string | null, signal:
   } catch (e) { console.error("gemini fetch failed:", String(e)); return { ok: false, code: "upstream_error", status: 502, free: false }; }
   const body = await up.text().catch(() => "");
   if (!up.ok) {
-    console.error("gemini error:", up.status, body.slice(0, 400));
+    console.error("gemini error:", up.status, codeOf(body));
     if (NO_CREDIT.test(body)) { credit = false; return { ok: false, code: "not_set_up", status: 503, free: true }; }
     return { ok: false, code: up.status === 429 || up.status === 503 ? "busy" : "upstream_error", status: up.status === 429 || up.status === 503 ? 429 : 502, free: true };
   }
@@ -198,7 +209,7 @@ async function handle(kind: string, req: Request, ip: string) {
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90_000);
   req.signal.addEventListener("abort", () => ctrl.abort());
   const t0 = Date.now();
-  const r = await gemini(pl.prompt, pl.schema, image, ctrl.signal);
+  const prompt = scrub(pl.prompt), r = await gemini(prompt, pl.schema, image, ctrl.signal);
   clearTimeout(timer);
   if (!r.ok) {
     // the client got nothing, so the try is given back, unless the phone itself broke off. The day's count goes back only when Google did not run (nothing was paid for)
@@ -207,7 +218,7 @@ async function handle(kind: string, req: Request, ip: string) {
   }
   const out = pl.check(r.data, { live: true });
   console.log(kind, out.status, out.meals ? out.meals.length : "", JSON.stringify(out.dropped || {}), Date.now() - t0, "ms");
-  return json(200, isEval ? { ...out, raw: r.data, prompt: pl.prompt, ms: Date.now() - t0 } : out);
+  return json(200, isEval ? { ...out, raw: r.data, prompt, ms: Date.now() - t0 } : out);
 }
 
 const STARTING = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60"><title>Next Plate</title><body style="margin:0;padding:40px 24px;background:#F2ECE1;color:#1D1A16;font:18px/27px Georgia,serif"><p>Next Plate is starting. This page opens by itself in a minute or two.</p></body></html>';
@@ -218,7 +229,7 @@ Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname.startsWith("/api/")) { const kind = url.pathname.slice(5); if (!PAGE || KINDS.includes(kind)) return handle(kind, req, netOf(req, srv.requestIP(req)?.address || "?")); }
-    if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, page: PAGE_FILE ? "file" : PAGE_REF });
+    if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, owner: OWNED, page: PAGE_FILE ? "file" : PAGE_REF });
     if (req.method === "GET" && url.pathname === "/sw.js" && SW) return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
     const font = req.method === "GET" && /^\/fonts\/([a-z-]+)\.woff2$/.exec(url.pathname);
     if (font && FONTS.has(font[1])) return new Response(FONTS.get(font[1])!, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
