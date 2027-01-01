@@ -11,7 +11,7 @@ No finding is above cosmetic. Nine cosmetic points and some notes on Gemini's wo
   - "I agree (18+)" still works with the question open. Removing from My food still works (src/v6/app.js, wipeBox).
   - The gate is older than this commit. I passed it in earlier rounds without raising it; that was my miss.
 - **F2, a stand-in in the server settings reached a client: fixed** for brackets, TBD, a wrong email and a link that is not https. With "[LEGAL NAME]", "[POSTAL ADDRESS]", "TBD" and "[EMAIL]" the client now sees the coach line, and /health says owner false. See c6 for what is left.
-- **F3, a long email slid the page sideways: fixed.** Addresses of 17 to 69 letters stay inside the page at 320, 360 and 390 px, at 100 % and 130 % text.
+- **F3, a long email slid the page sideways: fixed.** Addresses of 17 to 38 letters stay inside the page at 320, 360 and 390 px, at 100 % and 130 % text; one of 69 letters does too (not tried at 390 px with 130 % text).
 - **F4, the late dinner check was stricter than its instruction: fixed.** The instruction now names chana dal, dalma, bajra khichdi and egg curry (src/v6/learn.js, learnBrief).
 - **The 18 misses on 4cb27bc were the checks, not the page.** I confirmed the double tap myself: one request, the plate opens. Both changed checks are fair.
 
@@ -49,7 +49,7 @@ Yes, by scrolling; nothing is cut. It starts 2.0 screens down at 320x568 (3.0 at
 - Drill: every planted fault was caught. Rules: hold on all three pages. Words: none outside the 68 listed exceptions. Films: all four pass (-16.7 to -16.8 dB).
 - Learning test 362 of 362. wave2.js 199 checks. server-limits.ts all passed. wave1-screens.js, the "agree" part, all passed.
 - intake-golden.json: only the prompt changed, in 96 of 168 cells; no schema and no answer changed.
-- Looked at: agree-again, agree-remove, setup-3-owner and setup-3-words at 320, 360 and 390 px and 360 px at 130 % text, in light or dark; the first screen of every state at 320 light, and part of them at 390 dark and 360 at 130 %.
+- Looked at on this build: agree-again, agree-remove and setup-3-owner at 320, 360 and 390 px and 360 px at 130 % text, each in light or dark, not both. setup-3-open, setup-3-words, setup-3-referred and My food I looked at on 4cb27bc, where the words are the same; the first screen of every state at 320 light, and part of them at 390 dark and 360 at 130 %.
 
 Not inspected:
 - The fast gate as a whole (I ran five of its parts; "22 of 22" is the builder's word), the long gate, and the other parts of wave1-screens.js.
