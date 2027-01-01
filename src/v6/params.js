@@ -73,10 +73,12 @@ PARAM.consent={v:3,words:[
   contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree (18+)",
   changed:{1:"Updated: meal summaries sent now cover up to 90 days (was 7)."},
   short:"Adults 18+. Your set-up, health, and 90-day meal summary go via our server to Google\u2019s AI (outside India) to plan everyday meals. Not medical advice."};
-if(typeof NPOWNER==="object"&&NPOWNER)Object.keys(PARAM.consent.owner).forEach(function(k){if(filled(NPOWNER[k]))PARAM.consent.owner[k]=NPOWNER[k].trim();});
+if(typeof NPOWNER==="object"&&NPOWNER)Object.keys(PARAM.consent.owner).forEach(function(k){if(ownerOK(k,NPOWNER[k]))PARAM.consent.owner[k]=NPOWNER[k].trim();});
+/* an owner's detail fit to show a client: no bracket or "TBD" left in it, an email with an @, a policy link that is https (Critic round 76, F2). The server asks the same for /health */
+function ownerOK(k,x){return filled(x)&&!/[[\]{}<>]|\b(?:tbd|tbc|todo|n\/a|x{3,})\b/i.test(x)&&(k!=="email"||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim()))&&(k!=="policy"||/^https:\/\/[^\s"']+$/.test(x.trim()));}
 /* the last line of the words: who to write to, once the owner's details are there, else the coach line */
-function consentContact(){var o=PARAM.consent.owner;return [o.officer,o.name,o.address,o.email].every(filled)?"Data rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
-function consentPolicy(){var u=PARAM.consent.owner.policy;return filled(u)&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:"";}
+function consentContact(){var o=PARAM.consent.owner;return ["officer","name","address","email"].every(function(k){return ownerOK(k,o[k]);})?"Data rights or complaints (30-day reply): "+[o.officer,o.name,o.address,o.email].join(", ")+", or the Data Protection Board of India.":PARAM.consent.contact;}
+function consentPolicy(){var u=PARAM.consent.owner.policy;return ownerOK("policy",u)?u:"";}
 function filled(x){return typeof x==="string"&&!!x.trim();}
 function figSet(x){return typeof x==="number"&&isFinite(x)&&x>0;}
 /* the doctor's step for a low sugar: only when the text itself says low sugar or a reading from 20 to 69, by the readers the referral already uses, and nothing in it reads as a high sugar or another danger sign */

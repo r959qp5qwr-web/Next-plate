@@ -267,7 +267,7 @@ function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2
   if(L.hardBlockedMains.length)o.push("- None of the plates has: "+L.hardBlockedMains.join("; ")+".");
   if(L.firstTwoBlocked.length)o.push("- Not on plate 1 or plate 2: "+L.firstTwoBlocked.join("; ")+".");
   var l1=L.laterMains;if(l1.length)o.push("- Not on plate 1: "+l1.join("; ")+".");
-  if(F.lateDinnerTonight)o.push("- It is past 9:30 pm: no paneer, rajma, chole, lobia or other whole dried pulse, nothing fried, no cream or rich gravy, nothing over 20 minutes to cook. Soft dal, khichdi, rasam or light sambar, soft gourds and tender greens."+(p.health==="diabetes"?" Every plate keeps its grain.":" About 25 to 30 percent less grain by weight than usual, inside the target above."));
+  if(F.lateDinnerTonight)o.push("- It is past 9:30 pm: no paneer, rajma, chole, lobia or other whole dried pulse, no chana dal, dalma, bajra khichdi or egg curry, nothing fried, no cream or rich gravy, nothing over 20 minutes to cook. Soft dal, khichdi, rasam or light sambar, soft gourds and tender greens."+(p.health==="diabetes"?" Every plate keeps its grain.":" About 25 to 30 percent less grain by weight than usual, inside the target above."));
   if(F.fastWeekdayBreakfast)o.push("- Weekday morning: plates 1 and 2 take 15 minutes or less and need nothing soaked.");
   if(F.lateLunchLightSnack)o.push("- Lunch was late: plates 1 and 2 are a light bite such as buttermilk, whole fruit, cucumber and tomato, or a little roasted chana or makhana. No upma, poha, paratha, dosa, fried food, paneer or cheese on them.");
   if(F.learnedVegWeekday)o.push("- This home keeps today vegetarian: no egg, meat, chicken or fish on any plate. Protein comes from dal, sambar, sprouts or curd.");

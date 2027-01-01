@@ -157,9 +157,10 @@ Object.assign(A.PARAM.table, off); is('F20 a name matches whole, never in part',
     /* the owner's details: none is made up, none is in the repository; no empty bracket ever shows, and the step stays on without them */
     is('E the owner\'s details are empty in the repository', c.owner, { name: '', address: '', officer: '', email: '', policy: '' });
     is('E while they are empty: the coach line, no bracket, no policy link, and the step is on', [A.consentContact() === c.contact, /[[\]]/.test(c.words.concat([A.consentContact(), c.short, c.agree]).join(' ')), A.consentPolicy(), A.consentOn()], [true, false, '', true]);
-    { const o0 = J(c.owner), F = { name: 'NAME', address: 'ADDRESS', officer: 'OFFICER', email: 'EMAIL' };
-      Object.assign(c.owner, F); is('E with all four: who to write to, and the Board', A.consentContact(), 'Data rights or complaints (30-day reply): OFFICER, NAME, ADDRESS, EMAIL, or the Data Protection Board of India.');
+    { const o0 = J(c.owner), F = { name: 'NAME', address: 'ADDRESS', officer: 'OFFICER', email: 'email@example.org' };
+      Object.assign(c.owner, F); is('E with all four: who to write to, and the Board', A.consentContact(), 'Data rights or complaints (30-day reply): OFFICER, NAME, ADDRESS, email@example.org, or the Data Protection Board of India.');
       for (const k of Object.keys(F)) { c.owner[k] = ' '; is(`E "${k}" missing: the coach line again`, A.consentContact(), c.contact); c.owner[k] = F[k]; }
+      for (const [k, v] of [['name', '[LEGAL NAME]'], ['address', 'TBD'], ['officer', 'tbd'], ['email', '[EMAIL]'], ['email', 'write to us'], ['name', 'XXXX'], ['address', '<address>']]) { c.owner[k] = v; is(`E a stand-in is no detail: ${k} "${v}"`, A.consentContact(), c.contact); c.owner[k] = F[k]; }
       for (const [u, want] of [['https://example.org/privacy', 'https://example.org/privacy'], ['javascript:alert(1)', ''], ['http://example.org', ''], ['https://example.org/"x', '']]) { c.owner.policy = u; is('E policy link: ' + u, A.consentPolicy(), want); }
       Object.assign(c.owner, o0); }
     is('E a phone that said yes to the words of 27 Dec is told what changed', c.changed, { 1: 'Updated: meal summaries sent now cover up to 90 days (was 7).' });

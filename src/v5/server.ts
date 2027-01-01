@@ -67,7 +67,7 @@ self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.al
 `;
 const FONTS = new Map<string, Uint8Array>();            // the page's own type files, from hosted/v6/fonts at the same commit
 const OWNER = Object.fromEntries(["name", "address", "officer", "email", "policy"].map(k => [k, env("OWNER_" + k.toUpperCase(), "")]));
-const OWNED = Object.values(OWNER).every(Boolean);
+const owned = () => { const ok = (globalThis as any).ownerOK; return typeof ok === "function" && Object.entries(OWNER).every(([k, v]) => ok(k, v)); };   // the page's own test: a stand-in such as "[NAME]" or "TBD" is no detail
 function openPage(t: string) {
   if (Object.values(OWNER).some(Boolean)) t = t.replace('<script id="np-core">', () => `<script>var NPOWNER=${JSON.stringify(OWNER).replace(/</g, "\\u003c")}</script><script id="np-core">`);
   const open = '<script id="np-core">', a = t.indexOf(open) + open.length;
@@ -229,7 +229,7 @@ Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname.startsWith("/api/")) { const kind = url.pathname.slice(5); if (!PAGE || KINDS.includes(kind)) return handle(kind, req, netOf(req, srv.requestIP(req)?.address || "?")); }
-    if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, owner: OWNED, page: PAGE_FILE ? "file" : PAGE_REF });
+    if (req.method === "GET" && url.pathname === "/health") return json(PAGE ? 200 : 503, { ok: !!PAGE, model: MODEL, ai: !!KEY, code: CODES.length > 0, credit, owner: owned(), page: PAGE_FILE ? "file" : PAGE_REF });
     if (req.method === "GET" && url.pathname === "/sw.js" && SW) return new Response(SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
     const font = req.method === "GET" && /^\/fonts\/([a-z-]+)\.woff2$/.exec(url.pathname);
     if (font && FONTS.has(font[1])) return new Response(FONTS.get(font[1])!, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });

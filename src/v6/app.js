@@ -733,8 +733,18 @@ function consentWords(host){PARAM.consent.words.concat([consentContact()]).forEa
 function consentYes(){if(!consentNeed())return;try{localStorage.setItem(OKKEY,JSON.stringify({v:PARAM.consent.v,at:Date.now()}));}catch(e){OKMEM=PARAM.consent.v;}}
 function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c);
   x.setAttribute("role","checkbox");x.setAttribute("aria-checked",need?"false":"true");
-  x.addEventListener("click",function(){consentYes();render();var y=$("agree");if(y)y.focus({preventScroll:true});});
-  c.appendChild(x);v.appendChild(c);}
+  x.addEventListener("click",function(){UI.wipe=false;consentYes();render();var y=$("agree");if(y)y.focus({preventScroll:true});});
+  c.appendChild(x);v.appendChild(c);if(need)wipeBox(v,render);}
+/* "Remove my data" and its question: in My food, and under the words on a phone that has yet to say yes to them (Critic round 76, F1) */
+function wipeBox(host,redraw){
+  if(!UI.wipe){var wb=btn("btn danger-link","Remove my data from this phone",null,"wipe");wb.addEventListener("click",function(){UI.wipe=true;redraw();var x=$("wipe-keep");if(x)x.focus({preventScroll:true});});host.appendChild(wb);}
+  else{var cf=el("div","confirm");cf.setAttribute("role","alertdialog");cf.setAttribute("aria-labelledby","wipe-q");var q=el("p",null,"Remove your answers, your food record and today's plates from this phone? This cannot be undone.");q.id="wipe-q";cf.appendChild(q);
+    var kr=el("div","pick-acts"),kp=btn("btn","Keep my data",null,"wipe-keep"),rm=btn("btn danger","Remove my data",null,"wipe-yes");
+    kp.addEventListener("click",function(){UI.wipe=false;redraw();});
+    rm.addEventListener("click",function(){try{var es={e:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:0};   /* a new epoch: every other tab of the page reloads and writes nothing back */
+      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);localStorage.removeItem(KPKEY);localStorage.removeItem(OKKEY);localStorage.removeItem("np6id");sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
+    add(kr,kp,rm);cf.appendChild(kr);host.appendChild(cf);}
+  if(UI.wipe)setTimeout(function(){var q=$("wipe-q");if(q)q.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});},40);}
 /* one question at a time (owner, 27 Dec, option survey "One question at a time (Recommended)"): a tap answers and moves on. Goal starts at "Hold steady"; goal, nutrient,
    age, height, weight and activity are in My food, and the first plate has a line that opens them */
 function setupGo(n){UI.step=n;linkOff();render();$("scroll").scrollTop=0;var h=$("setup-h");if(h)h.focus({preventScroll:true});tapRest();}
@@ -1365,14 +1375,8 @@ function renderSheet(){
   dq.appendChild(el("p",null,"Google Gemini plans for you. It gets your answers, a summary of your meals from up to 90 days and what you type."));
   dq.appendChild(el("p",null,"This happens each time Next Plate plans a plate (also when you open it), counts a meal you typed or rescues a dish."));
   if(typeof consentOn==="function"&&consentOn())consentWords(dq);
-  if(!UI.wipe){var wb=btn("btn danger-link","Remove my data from this phone",null,"wipe");wb.addEventListener("click",function(){UI.wipe=true;renderSheet();var x=$("wipe-keep");if(x)x.focus({preventScroll:true});});dq.appendChild(wb);}
-  else{var cf=el("div","confirm");cf.setAttribute("role","alertdialog");cf.setAttribute("aria-labelledby","wipe-q");var q=el("p",null,"Remove your answers, your food record and today's plates from this phone? This cannot be undone.");q.id="wipe-q";cf.appendChild(q);
-    var kr=el("div","pick-acts"),kp=btn("btn","Keep my data",null,"wipe-keep"),rm=btn("btn danger","Remove my data",null,"wipe-yes");
-    kp.addEventListener("click",function(){UI.wipe=false;renderSheet();});
-    rm.addEventListener("click",function(){try{var es={e:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:0};   /* a new epoch: every other tab of the page reloads and writes nothing back */
-      localStorage.removeItem("np6");localStorage.removeItem("np5");localStorage.removeItem(MEDSKEY);localStorage.removeItem(KPKEY);localStorage.removeItem(OKKEY);localStorage.removeItem("np6id");sessionStorage.clear();sessionStorage.setItem("np-removed","1");localStorage.setItem("np6",JSON.stringify(KEYCODE?{k:KEYCODE,s:es}:{s:es}));}catch(e){}STOREGONE=true;location.replace(location.pathname);});
-    add(kr,kp,rm);cf.appendChild(kr);dq.appendChild(cf);}
-  c.appendChild(dq);sh.appendChild(c);bodyGate();if(UI.wipe)setTimeout(function(){var q=$("wipe-q");if(q)q.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});},40);
+  wipeBox(dq,renderSheet);
+  c.appendChild(dq);sh.appendChild(c);bodyGate();
 }
 $("sheet").addEventListener("click",function(e){if(e.target===$("sheet"))closeSheet();});
 $("myfood").addEventListener("click",function(){openSheet("food");});

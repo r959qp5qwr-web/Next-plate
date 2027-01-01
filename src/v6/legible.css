@@ -371,7 +371,7 @@
 #app .four{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px}
 #app .btn.wide{width:100%;min-height:56px;margin-top:24px;font-size:20px}
 #app .agree-line{margin:12px 0 0}
-#app .words-full{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}#app .words-full p{margin:0 0 12px}#app .policy-link{text-decoration:underline;text-underline-offset:3px}#app #agree-card #agree-changed{font-weight:700}
+#app .words-full{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}#app .words-full p{margin:0 0 12px}#app .words-full p,#app #agree-card p,#app .qs.data p{overflow-wrap:anywhere}#app #v-setup #wipe,#app #v-setup #agree-card+.confirm{margin-top:16px}#app #v-setup #agree-card+.confirm #wipe-q{margin-top:0}#app .policy-link{text-decoration:underline;text-underline-offset:3px}#app #agree-card #agree-changed{font-weight:700}
 #app #v-setup .cap{margin:20px 0 8px}
 #app .linkbtn.setup-back{display:flex;margin-top:4px}
 #app #v-setup .linkbtn{padding:0}
