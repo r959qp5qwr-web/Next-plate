@@ -1733,7 +1733,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(ln?learnGuard(namedByDish(checkReply6(d,p,hooks,pl,c.meal,o,us),ln),ln,off):dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(ln?learnGuard(namedByDish(checkReply6(d,p,hooks,pl,c.meal,o,us),ln),ln,off,p):dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);
       r.meals.forEach(function(m){if(ln&&us.length&&!isDish(mainOfPlate(m),mainOf(us[0])))m.planned=(m.planned||[]).filter(function(id){return id!=="home_usual";});   /* the tag is for the plate built on the usual dish, not one that has it as the side (screen review, round 74) */
         m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){

@@ -60,20 +60,20 @@ PARAM.clinic={
   soakedMin:null,                  /* Sheet B row 10: the least cooking minutes for a pulse that is soaked overnight */
   riceDiabetes:""                  /* Sheet B: the rule on white rice with diabetes, in the words the AI is given. The grain stays either way */
 };
-/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, second check, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer. **bold** is drawn bold.
+/* The "I agree" step (F32, F33). The words are Gemini's of 1 Jan 2027, third check, as it wrote them (owner: "use Gemini" for the specialist roles): checked by Gemini, not by a lawyer. **bold** is drawn bold.
    v goes up when the words change, and everyone is asked again; "changed" is the line on top for a phone that said yes to that earlier version. Off while v, the words, the contact, the button or the short line is empty.
    {below} is " or below" where "Remove my data" stands under the words, and nothing in set-up, where there is no such button yet.
    owner: the legal name, the postal address in India, the grievance officer's name, the email and the privacy policy link. Only the owner gives these and none is made up. They are typed in the server's settings
    (LEGAL_NAME, POSTAL_ADDRESS, GRIEVANCE_OFFICER, PRIVACY_EMAIL, PRIVACY_POLICY_URL), so they stay out of this public repository. With the first four there, the words end on them and the app's own Privacy Policy
    (src/v6/policy.js) can be opened; until then they end on the coach line, and no empty bracket shows. When they come after the page went live without them, v goes up too: the words a person reads have changed */
-PARAM.consent={v:4,words:[
-  "**Adults 18+ only.** Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Sharing answers is optional, though needed to plan plates.",
-  "Your set-up (age, sex, height, weight, activity, region, diet, foods left out, health and diabetes medicines, calorie/protein and nutrient targets), meal taps (meal, time, mood, appetite, active/desk day, home/out), meal log, and typed words are saved on this phone\u2014not on our server. When you plan a plate, they and a 90-day meal summary go via our cloud host to Google Gemini, both outside India. Do not type names or phone numbers.",
-  "Our host logs your internet address, a random daily request count, and error codes. Google keeps requests up to 55 days for misuse and legal checks; Google\u2019s reviewers may read flagged ones.",
-  "Tap **Remove my data** anytime (in **My food**{below}) to clear this phone and stop new sends; past Google requests expire in 55 days."],
+PARAM.consent={v:5,words:[
+  "**Adults 18+ only.** Next Plate plans everyday meals. It is not medical advice and does not replace your doctor. Sharing answers is optional, though plates need them.",
+  "Your set-up (age, sex, height, weight, activity, region, diet, foods left out, health and diabetes medicines, targets), meal taps (meal, time, mood, appetite, active/desk day, home/out, food style, oil, plate split), meal log, and typed words stay saved on this phone\u2014not on our server. To plan or count meals, they and a 90-day summary go via our cloud host to Google Gemini, both outside India. Do not type names or phone numbers.",
+  "Our host logs your internet address, a random number from your phone (used to cap daily requests), and error codes. Google keeps requests up to 55 days for misuse and legal checks; Google\u2019s reviewers may read flagged ones.",
+  "Tap **Remove my data** in **My food**{below} anytime to clear this phone and stop new sends; past Google requests expire in 55 days."],
   owner:{name:"",address:"",officer:"",email:"",policy:""},
   contact:"Questions or a complaint: message the coach who sent you this link.",agree:"I agree (18+)",
-  changed:{1:"Updated: Meal summaries now cover up to 90 days (was 7). Our cloud host and Google Gemini run outside India, keep brief connection logs, and let Google\u2019s reviewers read flagged requests."},
+  changed:{1:"Updated: Meal summaries now cover up to 90 days (was 7). Our cloud host and Google Gemini run outside India and keep brief connection logs; Google\u2019s reviewers may read flagged requests."},
   short:"Adults 18+. Set-up, health, meal taps, and a 90-day meal summary go via our cloud host to Google\u2019s AI (outside India). Not medical advice."};
 if(typeof NPOWNER==="object"&&NPOWNER)Object.keys(PARAM.consent.owner).forEach(function(k){if(ownerOK(k,NPOWNER[k]))PARAM.consent.owner[k]=NPOWNER[k].trim();});
 /* an owner's detail fit to show a client: no bracket or "TBD" left in it, an email with an @, a policy link that is https (Critic round 76, F2). The server asks the same for /health */
@@ -101,6 +101,7 @@ function consentOn(){var c=PARAM.consent;return figSet(c.v)&&c.words.length>0&&c
 var LEARNING_PARAMS=Object.freeze({
   HISTORY_WINDOW_DAYS:90,
   TIER1_COOLDOWN_DAYS:0,
+  TIER1_EATEN_REST_DAYS:2,UNPICKED_WINDOW_DAYS:3,UNPICKED_REST_DAYS:3,MOONG_PAIR_DAYS:3,LATE_EGG_MAX_G:100,   /* Gemini's third check, 1 Jan 2027: an everyday line eaten yesterday; a line offered on two of three days and not eaten; whole moong beside moong sprouts; boiled egg after 9:30 pm */
   TIER2_MIN_COOLDOWN_DAYS:6,TIER2_TARGET_GAP_DAYS:8,TIER2_MAX_TARGET_DAYS:10,
   TIER2_FAV_EATS_28D:3,TIER2_FAV_MIN_COOLDOWN_DAYS:4,TIER2_FAV_TARGET_GAP_DAYS:4.5,
   TIER3_MIN_COOLDOWN_DAYS:11,TIER3_TARGET_GAP_DAYS:13.5,TIER3_MAX_TARGET_DAYS:16,

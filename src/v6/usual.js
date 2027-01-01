@@ -71,7 +71,7 @@ function readHome(x){var bad=false,rd=function(a,max,cnt){a=Array.isArray(a)?a:[
   var o={usual:rd(x.usual,USUALMAX*3,true),off:rd(x.off,USUALMAX,false)};return bad?null:o;}
 function offAt(file,meal){return (file.off||[]).filter(function(x){return x.s===slotGroup(meal);}).map(function(x){return x.food;});}
 /* a dish is the one passed over when it holds every word that says what that one was ("Paneer bhurji" is off, "Palak paneer" is not) */
-function isOff(food,off){var w=dishWords(food);return off.some(function(o){return dishWords(o).every(function(x){return w.indexOf(x)>=0;});});}
+function isOff(food,off){var w=foodWords(food);return off.some(function(o){return foodWords(o).every(function(x){return w.indexOf(x)>=0;});});}
 function usualAt(file,c,p){if(c.text)return [];var ln=learnAt(file,c),own=ln&&ln.learned?briefOf(ln,"plate1Anchor",p):"",cr=ln&&ln.slotCarrier.primary;if(ln)return own&&cr&&!crosses(cr,p)?[own,cr]:[];
   var off=offAt(file,c.meal);
   var l=(file.usual||[]).filter(function(x){return x.s===slotGroup(c.meal)&&!NOTUSUAL.test(x.food)&&!crosses(x.food,p)&&!isOff(x.food,off);}).map(function(x){return x.food;});return l.length>=2?l:[];}

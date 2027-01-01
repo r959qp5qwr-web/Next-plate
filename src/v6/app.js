@@ -566,8 +566,8 @@ function swapAt(m,kind){var g=m.grain&&m.grain.food,at=-1;for(var i=0;i<m.items.
      log a plate that is not the one shown (S10; final audit M1) */
   return kind==="protein"&&at>=0&&at===swapAt(m,"base")?-1:at;}
 /* what may be offered on this plate at this moment. The food on the plate and a choice already made stay; a food held back today is left out (src/v6/learn.js, swapBreaks) */
-function heldFood(m,at,food){return swapBreaks(m,at,food,FILE&&FILE.learn,FILE?offAt(FILE,C.meal):[]);}
-function openSwaps(m,kind,sel){var at=swapAt(m,kind);return at<0?[]:m.swaps[kind].map(function(s,i){return i;}).filter(function(i){return !i||i===sel||!heldFood(m,at,m.swaps[kind][i].food);});}
+function heldFood(m,at,food,grams){return swapBreaks(m,at,food,FILE&&FILE.learn,FILE?offAt(FILE,C.meal):[],grams);}
+function openSwaps(m,kind,sel){var at=swapAt(m,kind);return at<0?[]:m.swaps[kind].map(function(s,i){return i;}).filter(function(i){return !i||i===sel||!heldFood(m,at,m.swaps[kind][i].food,m.swaps[kind][i].grams);});}
 function curMeal(){var r=curRes();if(!r||!r.meals||!r.meals.length)return null;if(UI.sel>=r.meals.length)UI.sel=0;return r.meals[UI.sel];}
 function clearSlot(meal){var d=DAY;commit(function(){var gone=[];EV=EV.filter(function(e){var x=dayOf(e.t)===d&&e.meal===meal&&(isMealEv(e)||e.type==="skipped");if(x)gone.push(evKey(e));return !x;});if(gone.length)EVPEND.push({gone:gone});});}   /* a clear the phone could not store is kept in EVPEND */
 /* an asked plate, once the meal is logged, gives way so the logged card shows (screen review B2) */
@@ -923,7 +923,7 @@ function heroCard(m,v,r){
   var heldT=medsHeld(),waitT=!heldT&&!m.tuned&&!m.tuneFailed;if(waitT)tune(curKey(),UI.sel);   /* under the hold no one-tap change, swap or Try again is drawn and nothing is sent for them (owner, 24 Nov, "Hide them (Recommended)") */
   var tn=el("div","tune alc");tn.appendChild(el("p","cap",waitT?"One-tap changes and swaps: ready in a few seconds":"One-tap changes"));
   var off=[];[["protein","dumbbell"],["glucose","lab"],["express","bolt"],["gut","leaf"]].forEach(function(x){
-    var a=m.alchemy[x[0]];if(a&&a.item&&!UI.alc[x[0]]&&heldFood(m,-1,a.item))a=null;var b=btn("tbtn",ALCHLABEL[x[0]],UI.alc[x[0]]?"check":x[1],"alc-"+x[0]);   /* on shows a tick, off is outlined (screen review B1) */setPressed(b,!!UI.alc[x[0]]);if(!a)off.push(ALCHLABEL[x[0]]);
+    var a=m.alchemy[x[0]];if(a&&a.item&&!UI.alc[x[0]]&&heldFood(m,-1,a.item,a.itemGrams))a=null;var b=btn("tbtn",ALCHLABEL[x[0]],UI.alc[x[0]]?"check":x[1],"alc-"+x[0]);   /* on shows a tick, off is outlined (screen review B1) */setPressed(b,!!UI.alc[x[0]]);if(!a)off.push(ALCHLABEL[x[0]]);
     if(!a){b.disabled=true;b.title=waitT?"Getting ready":"Not offered for this plate";}
     b.addEventListener("click",act(null,function(){if(!a)return;var snap={alc:JSON.parse(JSON.stringify(UI.alc)),swb:UI.swb,swp:UI.swp};UI.alc[x[0]]=!UI.alc[x[0]];if(UI.alc[x[0]]&&a.grainAfter!=null&&UI.swb){UI.swb=0;$("said").textContent="The grain swap is undone: this change works on the planned grain.";}   /* S10 */
       /* a change that takes off or trims a food works on that food as planned: another change on the same food goes off, and so does a swap that took its place (S10) */

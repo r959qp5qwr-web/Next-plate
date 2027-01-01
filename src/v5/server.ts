@@ -148,9 +148,12 @@ function roll() { const d = new Date().toISOString().slice(0, 10); if (ledger.da
    or brackets between them, such as 987 654 3210 or 080-2345 6789, unless a unit follows it (g, kcal, ml, pm, minutes). With a unit after it, the last group of digits is the
    amount and what stands before is judged alone, from 10 digits on: 987 654 3210 200 g keeps the 200 g, and 650 700 1200 kcal stays whole. The core has already read the typed words for danger signs when this runs */
 const UNIT = /^\s*(?:g|gms?|grams?|kgs?|ml|l|kcals?|cals?|am|pm|mins?|hrs?)(?![a-z])/i, GONE = "[redacted]";
+/* three blood sugar readings in a row, "98 110 120", are no phone number: three numbers of two or three digits with only spaces between them, each from 40 to 499 (Gemini, third check, 1 Jan 2027) */
+const sugars = (run: string) => /^\d{2,3}\s+\d{2,3}\s+\d{2,3}$/.test(run) && run.split(/\s+/).every(x => +x >= 40 && +x <= 499);
 const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, GONE)
   .replace(/(?<![\d.])(?:\+91(?:[\s-]?\d){10}|(?:91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}|[6-9]\d\d-\d{3}-\d{4})(?!\d)/g, GONE)
   .replace(/(?<!\w)\+?\(?\d(?:[ \t\u00A0().-]{0,3}\d)+/g, (run, at, all) => {
+    if (sugars(run)) return run;
     const size = (s: string) => s.replace(/\D/g, "").length, n = size(run);
     if (!UNIT.test(all.slice(at + run.length, at + run.length + 12))) return n < 8 || n > 14 ? run : GONE;
     const last = /[ \t\u00A0().-]+\d+$/.exec(run), m = last ? size(run.slice(0, last.index)) : 0; return last && m >= 10 && m <= 14 ? GONE + last[0] : run; });

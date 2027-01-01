@@ -1357,7 +1357,8 @@ async function drill(b, base) {
       const scrollSel = sheetUp ? sheetUp + ' .sheet-card' : '#scroll';
       const stops = await p.evaluate((sel) => { const s = document.querySelector(sel); if (!s) return [0]; const fid = document.activeElement && document.activeElement.id; if (sel === '#sheet .sheet-card' && fid === 'wipe-keep') return [s.scrollTop];
         // a sheet opened at one question is shown from where it lands (second screen review, R2-B8 122-2)
-        const y0 = sel === '#sheet .sheet-card' && /^(body-age|health-kidney|health-preg)$/.test(fid || '') ? s.scrollTop : 0;
+        const y0 = sel === '#sheet .sheet-card' && /^(body-age|health-kidney|health-preg)$/.test(fid || '') ? s.scrollTop
+          : sel === '#policy .sheet-card' && s.scrollTop > 0 ? Math.max(0, s.scrollHeight - 14 * s.clientHeight * 0.9) : 0;   // the policy opened at its end: its last 14 screens, so a narrow phone shows it all between the two states (Critic round 79, E1)
         const n = Math.min(14, Math.ceil((s.scrollHeight - y0) / (s.clientHeight * 0.9))); return [...Array(n).keys()].map(i => y0 + i * s.clientHeight * 0.9); }, scrollSel);
       for (let i = 0; i < stops.length; i++) { await p.evaluate(([sel, y]) => { const s = document.querySelector(sel); if (s) s.scrollTop = y; }, [scrollSel, stops[i]]); await h.settle(150); await p.screenshot({ path: path.join(dir, `${name}-${i + 1}.png`) }); }
     } catch (e) { err = String(e.message || e).split('\n')[0]; if (process.env.NP_DEBUG) console.error(name, run.w, run.big, String(e.stack || e).slice(0, 3000)); }

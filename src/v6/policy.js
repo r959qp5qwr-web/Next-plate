@@ -35,7 +35,7 @@ var POLICY=[
   ["5. How long data is kept",[[
     "**Your phone browser** (set-up answers, health answers, consent mark, and meal log): until you tap **Remove my data**. Meal log items older than **90 days** clear automatically on your phone.",
     "**Next Plate server memory** (set-up/health answers, 90-day meal summary, typed food words): **not stored**. Cleared from memory as soon as the plate reply returns.",
-    "**Cloud host (Railway) and server logs** (visitor internet address (IP), random daily request count, token/timing stats, short error codes): brief operational log rotation, and up to statutory log-retention periods where required under Indian law.",
+    "**Cloud host (Railway) and server logs** (visitor internet address (IP), a random number from the phone (used to cap daily requests), token/timing stats, short error codes): brief operational log rotation, and up to statutory log-retention periods where required under Indian law.",
     "**Google Gemini (Paid API)** (individual meal-planning prompts and AI replies): **up to 55 days** for misuse and legal checks, then deleted automatically by Google."]]],
   ["6. Your rights and taking back consent (\u201CRemove my data\u201D)",[
     "Under Indian data-protection law (including the SPDI Rules, 2011 and Sections 6, 11, 12, 13, and 14 of the DPDP Act, 2023):",[
@@ -56,12 +56,14 @@ var POLICY=[
    At /privacy it is the whole page, for a person who has no code yet: the app behind it plans and sends nothing, and Close goes on to the app */
 var POL=null,ATPOLICY=/\/privacy$/.test(location.pathname)&&consentOwner();
 function rich(host,t){String(t).split("**").forEach(function(s,i){if(s)host.appendChild(i%2?el("b",null,s):document.createTextNode(s));});return host;}
-function policyFill(t){var o=PARAM.consent.owner;return t.replace(/\{(name|address|officer|email)\}/g,function(m,k){return o[k].trim();});}
+function policyFill(t){var o=PARAM.consent.owner;return t.replace(/\{(name|address|officer)\}/g,function(m,k){return o[k].trim();});}
+/* a line of the policy. The email is a link that opens the phone's own mail app (Gemini, third check, 1 Jan 2027) */
+function policyText(host,t){var e=PARAM.consent.owner.email.trim();t.split("{email}").forEach(function(s,i){if(i){var a=el("a","policy-mail",e);a.href="mailto:"+encodeURIComponent(e).replace("%40","@");host.appendChild(a);}rich(host,policyFill(s));});return host;}
 function policyEntry(){if(!POL||POL.hist||ATPOLICY||BACKING)return;try{history.pushState({npSheet:1},"");POL.hist=true;}catch(e){}}
 function policyOpen(){if(POL||!consentOwner())return;var sh=el("div","sheet"),c=el("div","sheet-card");sh.id="policy";POL={el:sh,from:document.activeElement,hist:false};
   c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");sheetHead(c,"Privacy Policy","Close",policyClose,"policy");
   POLICY.forEach(function(s){var d=el("div","qs data");if(s[0])d.appendChild(el("h2",null,s[0]));s[1].forEach(function(b){
-    if(typeof b==="string"){d.appendChild(rich(el("p"),policyFill(b)));return;}var u=el("ul","why-list");b.forEach(function(x){u.appendChild(rich(el("li"),policyFill(x)));});d.appendChild(u);});c.appendChild(d);});
+    if(typeof b==="string"){d.appendChild(policyText(el("p"),b));return;}var u=el("ul","why-list");b.forEach(function(x){u.appendChild(policyText(el("li"),x));});d.appendChild(u);});c.appendChild(d);});
   sh.appendChild(c);sh.addEventListener("click",function(e){if(e.target===sh&&!ATPOLICY)policyClose();});$("sheet").parentNode.insertBefore(sh,$("sheet").nextSibling);
   if(UI.sheet)$("sheet").setAttribute("inert","");else behind(true);policyEntry();
   setTimeout(function(){var d=$("policy-done");if(d)d.focus({preventScroll:true});},30);}

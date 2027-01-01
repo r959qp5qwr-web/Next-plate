@@ -7,9 +7,9 @@
    The server reads the summary by strict bounds (readLearn) and checks the plates that come back against it (learnGuard). No size, health rule or food rule is set here.
    No dish in the app has a measured cooking time, protein figure or "gentle" mark: the word lists below sort dishes into those groups by the spec's own examples and Gemini's check of the dish names (1 Jan 2027, in the dietitian's place). */
 function learnMemo(fn){var m={},n=0;return function(t){t=String(t==null?"":t);if(m.hasOwnProperty(t))return m[t];if(++n>4000){m={};n=1;}return m[t]=fn(t);};}
-/* the same dish under another name: the words that say what it is; for egg, chicken, fish and meat the way it is cooked counts too ("Boiled egg" is not "Egg curry") */
+/* the same dish under another name: the words that say what it is, every food under one name (src/v6/synonyms.js); for egg, chicken, fish and meat the way it is cooked counts too ("Boiled egg" is not "Egg curry") */
 var STYLED=/^(?:egg|chicken|fish|mutton|prawn|meat)$/;
-var learnWords=learnMemo(function(t){var s=dishWords(t);if(!s.some(function(w){return STYLED.test(w);}))return s;var l=t.toLowerCase(),o=s.slice();
+var learnWords=learnMemo(function(t){var s=foodWords(t);if(!s.some(function(w){return STYLED.test(w);}))return s;var l=t.toLowerCase(),o=s.slice();
   if(/\b(?:curry|gravy|masala|rassa|saaru|jhol|korma|kuzhambu)\b/.test(l))o.push("curry");if(/\b(?:fry|fried)\b/.test(l))o.push("fry");if(/\bboiled\b/.test(l))o.push("boiled");return o.filter(function(w,i){return o.indexOf(w)===i;});});
 function learnKey(t){return learnWords(t).slice().sort().join("_");}
 /* a food is the named dish when it holds every word of its name */
@@ -17,6 +17,8 @@ function isDish(food,name){var w=learnWords(food),k=learnWords(name);return k.le
 /* whether a food rests because that dish does. As above, but a chilla with another vegetable or flour in its name is a dish of its own (Gemini, 1 Jan 2027): a besan chilla at rest does not hold back a besan and palak chilla */
 var CHILLA=/\b(?:chilla|cheela|chila|pudla)s?\b/i,CHILLAPLAIN=/^(?:strip|plain|small|thin|mini|soft|crisp|savoury|warm|vegetable|veg|dal)$/;
 function restsWith(food,name){if(!isDish(food,name))return false;if(!CHILLA.test(food)||!CHILLA.test(name))return true;var k=learnWords(name);return learnWords(food).every(function(x){return k.indexOf(x)>=0||CHILLAPLAIN.test(x);});}
+/* a dish held against a name on the day's lists: an everyday base only when it is that base and nothing more ("idli" at rest holds back no ragi idli), any other dish as restsWith says */
+function listHas(food,name){return dishTier(name)===1?learnKey(food)===learnKey(name):restsWith(food,name);}
 /* a name short enough to send: long ones keep the words that say what the dish is */
 var learnName=learnMemo(function(t){return dishName(t)||dishName(dishWords(t).slice(0,4).join(" "));});
 var parts1=learnMemo(function(t){return dishParts(t,true);});
@@ -24,23 +26,29 @@ var parts1=learnMemo(function(t){return dishParts(t,true);});
 /* ---------- tiers (spec 4.1): 1 daily, 2 rotating, 3 feature ---------- */
 var T1SETS=[[/^(?:rice)$/,/^(?:rice|sonamasuri|sona|masoori|masuri|ponni|parboiled|basmati|usna|ukda|lal|kolam|matta|jeera|cumin|hand|pounded)$/],
     [/^(?:roti|ruti|rotli|mudde|millet)$/,/^(?:roti|ruti|rotli|mudde|millet|jowar|jolada|bajra|ragi|nachni|makki|multigrain|atta|foxtail|tandoori)$/],
-    [/^(?:idli|dosa|puttu|appam)$/,/^(?:idli|dosa|puttu|appam|ragi)$/],
+    [/^(?:idli|dosa|puttu|appam)$/,/^(?:idli|dosa|puttu|appam)$/],
     [/^(?:curd|buttermilk|chaas|chaach|majjige)$/,/^(?:curd|buttermilk|chaas|chaach|majjige|spiced|bowl)$/],
-    [/^(?:dal|varan)$/,/^(?:dal|varan|toor|tur|arhar|moong|mung|masoor|yellow|split)$/],
+    [/^(?:dal|varan)$/,/^(?:dal|varan|toor|tur|arhar|moong|mung|masoor|yellow|split|parippu)$/],
     [/^(?:sambar|rasam)$/,/^(?:sambar|rasam|vegetable|veg|tomato|pepper|jeera|lemon|garlic)$/],
     [/^(?:salad|cucumber|kachumber|koshimbir)$/,/^(?:salad|cucumber|carrot|tomato|onion|beetroot|radish|kachumber|koshimbir|slice|stick)$/]],
+  /* a tiffin of its own, which rests as a dish does (Gemini, third check, 1 Jan 2027): ragi dosa, ragi idli, ragi rotti, akki rotti and uttapam. A plain idli and a plain dosa stay everyday */
+  T2TIFFIN=/\b(?:ragi|nachni) (?:dosa|idli|rotti)s?\b|\bakki rottis?\b|\buttapams?\b/i,
   T2SURE=/\b(?:usal|sundal|chirer|macher jhol|light fish|stew|grilled|poached|stir[- ]?fr(?:y|ied))\b/i,
   T3PANEER=/\b(?:paneer|chhanar?)\b/i,
   T3WORDS=/\b(?:rajma|kidney beans?|chole|chh?ola?y|kabuli|chickpeas?|chana masala|makhani|(?:whole|black) urad|lobia|cowpeas?|alasande|chawli|black[- ]eyed|poori|puri|pooris|puris|bhatura|bhature|parotta|porotta|masala dosa|ghee roast|biryani|pulao|pulav|pav bhaji|vadas?|vadai|mutton|lamb|fry|fried)\b/i,
   T3MEAT=/\b(?:chicken|fish|meen|prawns?|meat|keema|koli|kozhi|murgh?)\b.*\b(?:curry|masala|rassa|saaru|jhol|gravy|korma|kuzhambu|tikka|roast)\b/i;
-var dishTier=learnMemo(function(t){if(T3PANEER.test(t))return 3;var w=dishWords(t);
+var dishTier=learnMemo(function(x){var t=normalizeFoodSynonyms(x);if(T3PANEER.test(t))return 3;if(T2TIFFIN.test(t))return 2;var w=dishWords(t);
   if(w.length&&!/\bmasala dosa\b/i.test(t)&&T1SETS.some(function(s){return w.some(function(x){return s[0].test(x);})&&w.every(function(x){return s[1].test(x);});}))return 1;
-  if(T2SURE.test(t))return 2;return T3WORDS.test(t)||T3MEAT.test(t)?3:2;});
+  if(T2SURE.test(t)||T2SURE.test(x))return 2;return T3WORDS.test(t)||T3MEAT.test(t)?3:2;});
+/* the tier at one kind of meal: a plain jowar or bajra rotti is a tiffin at breakfast and the bread of the meal at lunch and dinner */
+function tierAt(t,g){return g==="b"&&/\b(?:jowar|jolada|bajra) rottis?\b/i.test(t)?2:dishTier(t);}
 /* the dish a plate or a regional line is about, and the key its rest is counted on: what stands before "with" (Gemini, 1 Jan 2027). "Spiced buttermilk with roasted chana" is the buttermilk and "Cucumber and carrot salad with
-   roasted chana" the salad, so one handful of chana no longer rests three snacks. A plain base in front (rice, a bread, idli, a plain dal, sambar or rasam) is no dish of its own: there it is the first dish that is not one */
+   roasted chana" the salad, so one handful of chana no longer rests three snacks. A plain base in front (rice, a bread, idli, a plain dal, sambar or rasam) is no dish of its own: there it is the first dish that is not one, after "with" or after "and", and the greens when the line has no other dish (Gemini, third check): "moong dal (parippu) curry with rice and cabbage thoran" rests as the thoran, "tomato rasam with rice, greens and curd" as the greens */
+var GREENSIDE=/^(?:\w+ )?greens$/i;
 var OWNHEAD=/\b(?:buttermilk|chaas|chaach|majjige|salad|cucumber|kachumber|koshimbir)\b/i;
 var mainOf=learnMemo(function(t){var hd=String(t).split(/\s+with\s+/i)[0];if(OWNHEAD.test(hd)&&dishTier(hd)===1)return hd.trim();var ps=[hd].concat(parts1(String(t).slice(hd.length).replace(/^\s*with\s+/i,"")));
-  for(var i=0;i<ps.length;i++)if(ps[i]&&dishTier(ps[i])>1&&!isSeason(ps[i])&&!NOTMAIN.test(ps[i].trim()))return ps[i].trim();return hd.trim();});
+  for(var i=0;i<ps.length;i++)if(ps[i]&&dishTier(ps[i])>1&&!isSeason(ps[i])&&!NOTMAIN.test(ps[i].trim()))return ps[i].trim();
+  if(dishTier(hd)===1)for(i=1;i<ps.length;i++)if(GREENSIDE.test(String(ps[i]||"").trim()))return ps[i].trim();return hd.trim();});
 function mainOfPlate(m){if(m&&m.dish&&(m.items||[]).some(function(i){return i.food===m.dish;}))return m.dish;var l=(m&&m.items||[]).filter(function(i){return !isSeason(i.food)&&dishTier(i.food)>1&&!isGrain(i.food);}),x=l.filter(function(i){return i.group==="protein";})[0]||l.filter(function(i){return i.group==="greens";})[0]||l[0];return x?x.food:mainOf(m&&m.title||"");}
 /* The home dish a plate is built on (owner, 31 Dec, "Yes, home dish first (Recommended)"): the plate's name starts with it, and it is the dish the log keeps, not the paneer, egg or curd beside it.
    It is the dish the app chose for the plate; when none of the three briefs is on it, the first dish the reply lists that is not plain rice, a bread or a salad. A typed ask has no brief and keeps the name it had.
@@ -68,18 +76,18 @@ var ANYEGG={diet:"veg",leave:[]},ANYMEAT={diet:"egg",leave:[]};
 var animalOf=learnMemo(function(t){return !t?"none":crosses(t,ANYMEAT)?"meat_fish":crosses(t,ANYEGG)?"egg":"none";});
 /* kinds of pot, so plates 1, 2 and 3 are not the same one under another name */
 var GREENLEAF=/\b(?:palak|spinach|methi|greens?|amaranth|saag|sarson|keerai|soppu)\b/i,WHOLEPULSE=/\b(?:rajma|chole|chh?ola?y|kabuli|chickpeas?|kala chana|kidney beans?|lobia|cowpeas?|alasande|chawli|black[- ]eyed|whole (?:urad|moong|masoor)|black urad|makhani|matki|horse gram|kulthi|dried peas|vatana)\b/i;
-var subFamily=learnMemo(function(t){var a=animalOf(t);if(a==="egg")return "egg_home";if(a==="meat_fish")return /\b(?:fish|prawns?|meen|macher)\b/i.test(t)?"fish":"meat";if(T3PANEER.test(t))return "paneer";
+var subFamily=learnMemo(function(x){var a=animalOf(x),t=normalizeFoodSynonyms(x);if(a==="egg")return "egg_home";if(a==="meat_fish")return /\b(?:fish|prawns?|meen|macher)\b/i.test(t)?"fish":"meat";if(T3PANEER.test(t))return "paneer";
   if(/\b(?:usal|sprout\w*|sundal|kosambari|matki)\b/i.test(t))return "sprouts_usal";if(WHOLEPULSE.test(t))return "whole_pulse";
   if(/\b(?:khichdi|khichuri|pongal|bisi bele|huggi)\b/i.test(t))return "khichdi";
   if(/\b(?:dal|dalma|varan|amti|thovve|kootu|huli|masoor|toor)\b/i.test(t))return GREENLEAF.test(t)?"leafy_dal":"dal";if(/\b(?:sambar|rasam|kadhi|kurma)\b/i.test(t))return "thin_curry";
-  var f=mainFamily(t);if(/^(?:chilla|idli or dosa|poha or upma|paratha|dhokla|oats|dalia|makhana|peanuts|guava|muri|soya|tofu|biryani|pulao|curd rice)$/.test(f))return f;
+  var f=mainFamily(x);if(/^(?:chilla|idli or dosa|poha or upma|paratha|dhokla|oats|dalia|makhana|peanuts|guava|muri|soya|tofu|biryani|pulao|curd rice)$/.test(f))return f;
   return dishTier(t)===1?"base":"dry_veg_sabzi";});
 /* a good source of protein by what it is made of; no gram figure is stored for a home dish, so none is claimed */
 var HIGHPRO=/\b(?:paneer|chhanar?|eggs?|chicken|fish|prawns?|mutton|meat|soya|tofu|macher|meen)\b/i,
   /* and the vegetarian home foods (build audit of 31 Dec, fix 2; Gemini's dish check of 1 Jan 2027): sprouts, usal, sundal, the whole pulses, the thick dals under their regional names, besan and moong chilla, pithla, dhokla, sattu.
      A watery rasam does not count, nor curd or peanuts at the side of another dish: curd and peanuts count when they are the dish */
   VEGPRO=/\b(?:sprouts?|sprouted|matki|usal|sundal|chana|ghugni|chole|chh?ola?y|rajma|lobia|cowpeas?|alasande|chawli|varan|dalma|pesarattu|pithla|dhokla|sattu|whole moong|parippu|kootu|bassaru|(?:besan|moong)(?: dal)?(?: and [a-z]+)? (?:chilla|pudla))\b|\b(?:toor|moong|masoor|urad|panchmel|palak|spinach|tomato|ridge gourd|cholar) dal\b(?! rasam)|\bmasoor amti\b|^(?:(?:plain|fresh|low[- ]fat|homemade|thick|a bowl of) )*(?:curd|dahi)\b(?! (?:rice|kadhi|chutney))|^(?:(?:roasted|boiled) )?peanuts?\b(?! chutney)/i;
-function highPro(t){return HIGHPRO.test(t)||VEGPRO.test(t);}
+function highPro(t){var n=normalizeFoodSynonyms(t);return HIGHPRO.test(t)||VEGPRO.test(t)||HIGHPRO.test(n)||VEGPRO.test(n);}
 /* late dinner (spec 5.1), weekday breakfast (5.2) and the snack after a late lunch (5.3), by the spec's own lists */
 var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|lau|bottle gourd|ridge gourd|tori|turai|heerekai|gourd|pumpkin|ash gourd|palak|greens)\b/i,
   LATEHEAVY=/\b(?:fry|fried|bhaja|pakoda|pakora|samosa|bonda|cream|creamy|malai|korma|kurma|butter masala)\b/i,
@@ -98,7 +106,7 @@ var GENTLE=/\b(?:moong|masoor|khichdi|khichuri|rasam|sambar|thovve|lauki|dudhi|l
   BITE=/^(?:(?:roasted|boiled) )?(?:chana|makhana|peanuts?|sprouts?)$/i,
   /* already a grain dish: no second grain is named beside it */
   OWNGRAIN=/\b(?:poha|pohe|avalakki|aval|chirer|upma|parathas?|thepla|thalipeeth|dhokla|muthia|khichdi|khichuri|pongal|bisi bele|pulao|pulav|biryani|dalia|oats|porridge|rotti|idli|dosa|puttu|appam|pesarattu|chilla|cheela|curd rice)\b/i;
-function lateHeavy(t){return dishTier(t)===3||WHOLEPULSE.test(t)||LATEHEAVY.test(t)||LATEDISH.test(t);}
+function lateHeavy(t){var n=normalizeFoodSynonyms(t);return dishTier(t)===3||WHOLEPULSE.test(t)||WHOLEPULSE.test(n)||LATEHEAVY.test(t)||LATEDISH.test(t)||LATEDISH.test(n);}
 /* the part of a line that is too heavy for a late dinner: its main dish, or the one beside it */
 function heavyPart(x){return lateHeavy(x.main)?x.main:parts1(x.text).filter(lateHeavy)[0]||x.main;}
 function soaked(t){return /night|sprouts|hours/.test(soakKind(t))||SHORTSOAK.test(t);}
@@ -132,7 +140,7 @@ function learnLog(events,nowMs,par){
   var L=learnParams(par),today=dayOf(nowMs),D={},slots={},H={},R={today:today,wd:weekdayOf(today),slots:slots,H:H,shown:[],byDay:D};
   events.forEach(function(e){if(!e||SLOTS.indexOf(e.meal)<0)return;var d=dayOf(e.t),a=dayAge(d,today);if(a<0||a>L.HISTORY_WINDOW_DAYS)return;var s=d+":"+e.meal,x=slots[s]=slots[s]||{d:d,age:a,wd:weekdayOf(d),meal:e.meal,evs:[],ate:null};x.evs.push(e);
     if(isMealEv(e)||e.type==="skipped")x.ate=e;(D[d]=D[d]||[]).push(e);});
-  function at(g,name){var n=learnName(name),k=learnKey(n);if(!n||!k||supp(n))return null;var id=g+":"+k,x=H[id]=H[id]||{g:g,key:k,name:n,tier:dishTier(n),log:[]};return x;}
+  function at(g,name){var n=learnName(name),k=learnKey(n);if(!n||!k||supp(n))return null;var id=g+":"+k,x=H[id]=H[id]||{g:g,key:k,name:n,tier:tierAt(n,g),log:[]};return x;}
   Object.keys(slots).forEach(function(s){var x=slots[s],g=slotGroup(x.meal),eat=x.ate&&isMealEv(x.ate)?x.ate:null,put={};
     function add(name,w,home,t){if(!name||isSeason(name))return;var h=at(g,name);if(!h)return;var p=put[h.key];if(p){if(w>p.w)p.w=w;if(home)p.home=true;return;}put[h.key]=p={k:"eat",d:x.d,age:x.age,wd:x.wd,meal:x.meal,w:w,home:home,t:t};h.log.push(p);}
     var before=function(ty){return x.evs.some(function(e){return e.type===ty&&(!eat||e.t<=eat.t);});};
@@ -203,13 +211,15 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   var hist=Object.keys(R.H).map(function(k){return R.H[k];}).filter(function(h){return h.g===g;}),liked=hist.filter(function(h){return h.tier===2;}).map(function(h){return learnLiked(h,meal);});
   hist.forEach(function(h){var like=learnLiked(h,meal);h.like=like;h.gap=learnGap(h,R,salt||"",L,liked.filter(function(x){return x>like;}).length>=5);h.ready=learnReady(h.gap);h.home=h.log.some(function(e){return e.k==="eat"&&e.home;});});
   var rests=hist.filter(function(h){return h.state==="rest21"||h.state==="rest60";}),cool=hist.filter(function(h){return h.tier>1&&h.ready===0;}).sort(function(a,b){return a.gap.since-b.gap.since;});
-  var held=function(t){var mn=mainOf(t),ps=parts1(t);return rests.some(function(h){return h.tier===1?learnKey(mn)===h.key:ps.concat([mn]).some(function(x){return restsWith(x,h.name);});})||cool.some(function(h){return h.tier===3?ps.some(function(x){return restsWith(x,h.name);}):restsWith(mn,h.name);});};
+  /* whole moong and moong sprouts are two foods, with three days between them (Gemini, third check) */
+  var MOONGS={wholemoong:["sproutedmoong","sprouted moong"],sproutedmoong:["wholemoong","whole moong"]},near=[];hist.forEach(function(h){if(h.gap.since<L.MOONG_PAIR_DAYS)foodMarks(h.name).forEach(function(k){if(MOONGS.hasOwnProperty(k)&&near.indexOf(MOONGS[k])<0)near.push(MOONGS[k]);});});
+  var held=function(t){var mn=mainOf(t),ps=parts1(t);return near.some(function(k){return foodMarks(mn).indexOf(k[0])>=0;})||rests.some(function(h){return h.tier===1?learnKey(mn)===h.key:ps.concat([mn]).some(function(x){return restsWith(x,h.name);});})||cool.some(function(h){return h.tier===3?ps.some(function(x){return restsWith(x,h.name);}):restsWith(mn,h.name);});};
   var barred=function(t){return held(t)||F.lateDinnerTonight&&lateHeavy(t)||F.learnedVegWeekday&&animalOf(t)!=="none";};
   var south=homeRegion(c,p)==="s";
   /* passed over earlier today: not put straight back while there is another dish */
   var now0=hist.filter(function(h){return h.log.some(function(e){return e.k==="pass"&&e.age===0;})&&!h.log.some(function(e){return e.k==="eat"&&e.age===0;});});
   /* the region's list for this meal; for lunch and dinner the other one's list stands in when this one has nothing left to give */
-  function listed(cx){return homeDishes(cx,p).map(function(t,i){var m=learnName(mainOf(t))||mainOf(t),k=learnKey(m),h=R.H[g+":"+k];return {text:t,main:m,key:k,h:h,idx:i,learned:false,tier:h?Math.max(h.tier,dishTier(t)):dishTier(m)===1?1:Math.max(dishTier(m),T3PANEER.test(t)||T3WORDS.test(t)?3:0)};});}
+  function listed(cx){return homeDishes(cx,p).map(function(t,i){var m=learnName(mainOf(t))||mainOf(t),k=learnKey(m),h=R.H[g+":"+k];return {text:t,main:m,key:k,h:h,idx:i,learned:false,tier:tierAt(m,g)===1?1:h?Math.max(h.tier,dishTier(t)):Math.max(tierAt(m,g),T3PANEER.test(t)||T3WORDS.test(t)?3:0)};});}
   var reg=listed(c),more=g==="m"?listed(Object.assign({},c,{meal:meal==="lunch"?"dinner":"lunch"})):[];
   var own=hist.filter(function(h){return h.home&&!NOTUSUAL.test(h.name)&&!NOTMAIN.test(h.name)&&!(meal!=="snack"&&BITE.test(h.name))&&!crosses(h.name,p)&&(h.tier>1||meal==="breakfast"&&/idli|dosa|puttu|appam/.test(h.key)||meal==="snack"&&/curd|buttermilk/.test(h.key));}).map(function(h,i){return {text:h.name,main:h.name,key:h.key,h:h,idx:i,learned:true,tier:h.tier};});
   var low=null,sp=file.slotProtein||{};SLOTS.forEach(function(m){if(sp[m]!=null&&(low==null||sp[m]<sp[low]))low=m;});var lag=low===meal&&Object.keys(sp).length>=2;
@@ -218,9 +228,17 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   function slotN(x){return x.h?learnDays(x.h,90,function(e){return e.meal===meal;}):0;}
   function best(l){var n=l.length;return l.map(function(x,i){return {x:x,s:score(x),n:slotN(x),d:x.h&&x.h.gap.since!==Infinity?x.h.gap.since:0,r:(doy+i)%n};}).sort(function(a,b){return Math.abs(b.s-a.s)>1e-9?b.s-a.s:b.n-a.n||b.d-a.d||b.r-a.r;}).map(function(y){return y.x;})[0]||null;}
   function pref(l,fn){var k=l.filter(fn);return k.length?k:l;}
-  function open1(x){var s=x.h?x.h.state:"normal";return !barred(x.text)&&(!x.h||x.h.ready>0||x.tier===1)&&s!=="rest21"&&s!=="rest60"&&s!=="recheck"&&s!=="after60"&&!(s==="pass1"&&x.h.passAge<L.PASS1_PAUSE_DAYS);}
-  function open2(x){var s=x.h?x.h.state:"normal";return !barred(x.text)&&(!x.h||x.h.ready>0||x.tier===1)&&s!=="rest21"&&s!=="rest60"&&s!=="recheck";}
-  function firstTwo(x){return !(F.fastWeekdayBreakfast&&slowBreakfast(x.learned?x.main:x.text,x.learned||!!(x.h&&x.h.home),south))&&!(F.lateLunchLightSnack&&HEAVYSNACK.test(x.text));}
+  /* an everyday line such as idli with sambar, or buttermilk with roasted chana, and the same plain dish when this home has it, curd too (Gemini, third check, rules 1.3 A and B). A: eaten at this meal yesterday, it is not planned today when two other lines of the list are open.
+     B, for every line of the list: offered on plate 1 or 2 on two of three days and not eaten, it stays off plates 1 and 2 until the third day after the second offer. Today's own plates do not count: the meal is still open */
+  function ateHere(x){return x.tier===1&&!!x.h&&x.h.log.some(function(e){return e.k==="eat"&&e.meal===meal&&e.age<L.TIER1_EATEN_REST_DAYS;});}
+  var offers=R.shown.filter(function(x){return x.meal===meal&&x.age>=1&&x.age<=L.UNPICKED_WINDOW_DAYS+1;}).map(function(x){var a=R.slots[x.d+":"+meal].ate,e=x.e;return {age:x.age,ate:a&&isMealEv(a)?(Array.isArray(a.foods)?a.foods:[]).concat(a.main||[],parts1(a.title||"")):[],top:(Array.isArray(e.mains)&&e.mains.length?e.mains:(e.titles||[]).map(mainOf)).slice(0,2)};});
+  function unpicked(x){var d=[];offers.forEach(function(o){if(d.indexOf(o.age)<0&&o.top.some(function(n){return n&&listHas(n,x.main);})&&!o.ate.some(function(f){return listHas(f,x.main);}))d.push(o.age);});
+    return d.some(function(b){return b<L.UNPICKED_REST_DAYS&&d.some(function(a){return a>b&&a-b<L.UNPICKED_WINDOW_DAYS;});});}
+  var tired={};reg.concat(more,own.filter(function(x){return x.tier===1;})).forEach(function(x){if(unpicked(x))tired[x.key]=1;});
+  function open1(x){var s=x.h?x.h.state:"normal";return !resting[x.key]&&!barred(x.text)&&(!x.h||x.h.ready>0||x.tier===1)&&s!=="rest21"&&s!=="rest60"&&s!=="recheck"&&s!=="after60"&&!(s==="pass1"&&x.h.passAge<L.PASS1_PAUSE_DAYS);}
+  function open2(x){var s=x.h?x.h.state:"normal";return !resting[x.key]&&!barred(x.text)&&(!x.h||x.h.ready>0||x.tier===1)&&s!=="rest21"&&s!=="rest60"&&s!=="recheck";}
+  var resting={},eaten=reg.concat(own).filter(ateHere);eaten.forEach(function(x){resting[x.key]=1;});if(eaten.length&&reg.filter(open2).length<2)resting={};
+  function firstTwo(x){return !tired[x.key]&&!(F.fastWeekdayBreakfast&&slowBreakfast(x.learned?x.main:x.text,x.learned||!!(x.h&&x.h.home),south))&&!(F.lateLunchLightSnack&&HEAVYSNACK.test(x.text));}
   var fits=function(l){return F.lateDinnerTonight?pref(l,function(x){return GENTLE.test(x.text);}):F.lateLunchLightSnack?pref(l,function(x){return LIGHTSNACK.test(x.text);}):l;};
   /* a plain breakfast dish such as idli or dosa has no gap of its own; the one eaten yesterday gives way when there is another */
   var notYest=function(l){return pref(l,function(x){return !(x.tier===1&&x.h&&x.h.gap.since<=1);});};
@@ -237,13 +255,13 @@ function learnFor(events,nowMs,p,c,file,salt,par){
   var fresh=[],third=function(l,days){return l.filter(function(x){return open2(x)&&!soaked(x.text)&&!(x.h&&x.h.gap.since<days)&&!(P1&&x.key===P1.key)&&!(P2&&x.key===P2.key);});};
   [[reg,14],[more,14],[reg,0],[more,0]].forEach(function(q){if(!fresh.length)fresh=third(q[0],q[1]);});fresh=spaced(fresh);
   fresh=pref(fresh,function(x){var s=subFamily(x.main);return !(P1&&s===subFamily(P1.main))&&!(P2&&s===subFamily(P2.main));});fresh=pref(fresh,function(x){return !now0.some(function(h){return isDish(x.main,h.name);});});
-  if(lag)fresh=pref(fresh,function(x){return highPro(x.text);});var P3=fresh.length?fresh[(doy+simpleHash(salt||"")%97)%fresh.length]:null;
+  fresh=pref(fresh,function(x){return !tired[x.key];});if(lag)fresh=pref(fresh,function(x){return highPro(x.text);});var P3=fresh.length?fresh[(doy+simpleHash(salt||"")%97)%fresh.length]:null;
   var car=slotCarrierOf(R,meal,p);if(car.primary&&rests.some(function(h){return h.tier===1&&learnKey(car.primary)===h.key;}))car={primary:car.secondary,secondary:null,confidenceDays:0};
-  function say(x,withCar){return !x?null:x.learned?x.text:withCar&&car.primary&&dishTier(x.main)>1&&learnName(x.main)?learnName(x.main):x.text;}
+  function say(x,withCar){return !x?null:x.learned?x.text:withCar&&car.primary&&dishTier(x.main)>1&&!GREENSIDE.test(x.main)&&learnName(x.main)?learnName(x.main):x.text;}
   function names(l){var o=[];l.forEach(function(n){n=learnName(n);if(n&&!supp(n)&&o.indexOf(n)<0)o.push(n);});return o.slice(0,BLOCKMAX);}
   var known=own.concat(reg,more);
   return {meal:meal,weekday:R.wd,slotCarrier:car,plateBriefs:{plate1Anchor:say(P1,true),plate2Anchor:say(P2,true),plate3Anchor:say(P3,false)},
-    hardBlockedMains:names(rests.concat(cool).map(function(h){return h.name;}).concat(known.filter(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)||F.learnedVegWeekday&&animalOf(x.text)!=="none";}).map(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)?heavyPart(x):x.main;}))),
+    hardBlockedMains:names(rests.concat(cool).map(function(h){return h.name;}).concat(reg.filter(function(x){return resting[x.key];}).map(function(x){return x.main;}),near.map(function(k){return k[1];}),known.filter(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)||F.learnedVegWeekday&&animalOf(x.text)!=="none";}).map(function(x){return F.lateDinnerTonight&&lateHeavy(x.text)?heavyPart(x):x.main;}))),
     firstTwoBlocked:names(known.filter(function(x){return !firstTwo(x);}).map(function(x){return x.main;})),
     laterMains:names(hist.filter(function(h){return h.state==="after60"||h.state==="pass1"&&h.passAge<L.PASS1_PAUSE_DAYS;}).map(function(h){return h.name;})),
     activeTimeFlags:F,lunchPast:meal==="snack"&&file.lateLunch==="late",learned:!!P1&&!cold,often:!!P1&&!cold&&learnDays(P1.h,L.HISTORY_WINDOW_DAYS)>=L.HABIT_MIN_DAYS,recheck:!!again,heldBack:F.fastWeekdayBreakfast&&hist.some(function(h){return h.home&&h.ready>0&&slowBreakfast(h.name,true,south);})};}
@@ -269,6 +287,10 @@ function learnAt(file,c){var l=file&&file.learn;return l&&c&&!c.text&&l.meal===c
 function briefOf(L,k,p){var a=L.plateBriefs[k];return a&&!crosses(a,p)&&!dishNotFor(a,p)?a:"";}
 /* the proteins that rest the longest (tier 3). The list of held back dishes names "paneer bhurji"; this line is for the cubes beside another dish (Gemini, 1 Jan 2027) */
 var RESTPRO=[["Paneer",/\b(?:paneer|chhanar?)\b/i],["Rajma",/\b(?:rajma|kidney beans?)\b/i],["Chole",/\b(?:chole|chh?ola?y|kabuli chana|chickpeas?)\b/i],["Mutton",/\b(?:mutton|lamb)\b/i]];
+/* one added protein food on all three plates is no choice for a person who does not want it (Gemini, third check, 1 Jan 2027). Its sentence for the AI, word for word; an egg, curd or soya this person
+   does not eat, or not today, is not named in it. The check of the reply is oneProtein below */
+function oneProteinText(can){var l=function(a,w){return a.length>1?a.slice(0,-1).join(", ")+(a.length>2?", ":" ")+w+" "+a[a.length-1]:a[0]||"";},eg=["boiled egg","soya chunks","soya tofu"].filter(can),src=["pulses/dals","gram flour (besan/sattu)","sprouts/seeds"].concat(can("curd")?["curd (if allowed)"]:[],can("boiled egg")?["egg (if allowed)"]:[],can("soya tofu")?["soya/tofu"]:[]);
+  return "Do not add the same extra protein side dish"+(eg.length?" (such as "+l(eg,"or")+")":"")+" onto more than ONE of the three plates unless that protein is already in the plate's requested anchor name. Across Plates 1, 2, and 3, vary the protein source using "+l(src,"or")+".";}
 function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2Anchor",p),d=briefOf(L,"plate3Anchor",p),F=L.activeTimeFlags,k=L.slotCarrier,o=[],c1=k.primary&&!crosses(k.primary,p)?k.primary:"",c2=k.secondary&&!crosses(k.secondary,p)?k.secondary:c1;
   var on=function(x,cr){return x+(cr&&!REGIONAL.hasOwnProperty(x)&&!OWNGRAIN.test(x)?", with "+cr:"");};
   o.push("");o.push("THE THREE PLATES (chosen by the app from what this home eats and when; keep this order)");
@@ -276,7 +298,10 @@ function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2
   if(b)o.push("- Plate 2 is built on "+on(b,L.recheck?c1:c2)+".");if(d)o.push("- Plate 3 is built on "+d+".");
   if(!a||!b||!d)o.push("- "+[a?"":"Plate 1",b?"":"Plate 2",d?"":"Plate 3"].filter(Boolean).join(" and ")+": another everyday home dish of the region, none of those held back below.");
   o.push("- Add ordinary home sides to each so it reaches the target above. If protein falls short, add one everyday protein food.");
-  if(L.hardBlockedMains.length)o.push("- None of the plates has: "+L.hardBlockedMains.join("; ")+"."+([a,b,d].some(function(x){return x&&L.hardBlockedMains.some(function(n){return isDish(mainOf(x),n);});})?" The dishes named above for each plate stay as written.":""));
+  o.push("- "+oneProteinText(function(f){return !crosses(f,p)&&!(F.learnedVegWeekday&&animalOf(f)!=="none");}));var ok=function(l){return l.filter(function(f){return !crosses(f,p)&&!L.hardBlockedMains.some(function(n){return listHas(f,n);});});},list=function(l){return l.length>1?l.slice(0,-1).join(", ")+" or "+l[l.length-1]:l[0]||"";};
+  if(L.meal==="breakfast"&&!crosses("tofu",p))o.push("- Breakfast: no tofu or soya added to plate 1 or plate 2 when the name above does not have it, and on at most ONE of the three plates. Those two reach their protein with Indian pulse and gram flour foods: "+list(ok(["besan chilla","moong dal chilla","sattu","roasted chana"].concat(F.fastWeekdayBreakfast?[]:["sprouted moong"],["peanuts","pumpkin seeds"])))+".");
+  if(F.lateDinnerTonight&&!F.learnedVegWeekday&&!crosses("boiled egg",p))o.push("- Past 9:30 pm, boiled egg or egg whites go on at most ONE of the three plates, "+LEARNING_PARAMS.LATE_EGG_MAX_G+" g cooked at most (about 2 eggs). The other plates reach their protein with "+list(ok(["thicker moong or masoor dal","curd","fish"]))+".");
+  if(L.hardBlockedMains.length)o.push("- None of the plates has: "+L.hardBlockedMains.join("; ")+"."+([a,b,d].some(function(x){return x&&L.hardBlockedMains.some(function(n){return listHas(mainOf(x),n);});})?" The dishes named above for each plate stay as written.":""));
   var rp=RESTPRO.filter(function(r){return L.hardBlockedMains.some(function(n){return r[1].test(n);});}).map(function(r){return r[0];});if(rp.length)o.push("- At rest in every form, so not as cubes, a small side or a topping on another plate either: "+rp.join(", ").toLowerCase()+".");
   if(L.firstTwoBlocked.length)o.push("- Not on plate 1 or plate 2: "+L.firstTwoBlocked.join("; ")+".");
   var l1=L.laterMains;if(l1.length)o.push("- Not on plate 1: "+l1.join("; ")+".");
@@ -286,7 +311,7 @@ function learnBrief(L,c,p){var a=briefOf(L,"plate1Anchor",p),b=briefOf(L,"plate2
   if(F.learnedVegWeekday)o.push("- This home keeps today vegetarian: no egg, meat, chicken or fish on any plate. Protein comes from dal, sambar, "+(F.lateDinnerTonight?"":"sprouts ")+"or curd.");
   return o;}
 /* whether a regional line may be named to the model as an example today */
-function learnShows(L,t){var F=L.activeTimeFlags;return !(F.lateDinnerTonight&&lateHeavy(t))&&!(F.learnedVegWeekday&&animalOf(t)!=="none")&&!L.hardBlockedMains.some(function(n){return restsWith(mainOf(t),n)||dishTier(n)===3&&parts1(t).some(function(x){return restsWith(x,n);});})&&!L.firstTwoBlocked.some(function(n){return isDish(mainOf(t),n);});}
+function learnShows(L,t){var F=L.activeTimeFlags;return !(F.lateDinnerTonight&&lateHeavy(t))&&!(F.learnedVegWeekday&&animalOf(t)!=="none")&&!L.hardBlockedMains.some(function(n){return listHas(mainOf(t),n)||dishTier(n)===3&&parts1(t).some(function(x){return restsWith(x,n);});})&&!L.firstTwoBlocked.some(function(n){return listHas(mainOf(t),n);});}
 
 /* ---------- the plates that come back (spec 6.1) ----------
    A plate with a dish that is held back goes. A plate that is only too slow, too heavy or too soon for the first places moves to the third. No plate is made up in place of one that went:
@@ -294,17 +319,33 @@ function learnShows(L,t){var F=L.activeTimeFlags;return !(F.lateDinnerTonight&&l
 function plateBreaks(m,L,off){var F=L.activeTimeFlags,mn=mainOfPlate(m),it=m.items.filter(function(i){return !isSeason(i.food);}).map(function(i){return i.food;});
   if(F.lateDinnerTonight&&(it.some(lateHeavy)||lateHeavy(m.title)))return true;if(F.learnedVegWeekday&&it.concat([m.title]).some(function(f){return animalOf(f)!=="none";}))return true;
   return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?learnKey(mn)===learnKey(n):t===3||isOff(n,off)?it.some(function(f){return restsWith(f,n);}):restsWith(mn,n);});}
+/* the added proteins the cap is on: egg, soya chunks and tofu; at breakfast soya and tofu count as one. Not the plate's own dish, nor one its brief asked for */
+function proteinOf(t,meal){var k=foodMarks(t),o=[];if(animalOf(t)==="egg")o.push("egg");if(meal==="breakfast"){if(/\b(?:soya|soy|tofu)\b/i.test(normalizeFoodSynonyms(t)))o.push("soya");}else ["soyachunks","soyatofu"].forEach(function(x){if(k.indexOf(x)>=0)o.push(x);});return o;}
+function extraPro(m,brief,L){var asked=brief?proteinOf(brief,L.meal):[],o=[];m.items.forEach(function(i){if(i.food!==m.dish)proteinOf(i.food,L.meal).forEach(function(k){if(asked.indexOf(k)<0&&o.indexOf(k)<0)o.push(k);});});return o;}
+var PLAINEGG=/\begg whites?\b|\b(?:boiled|poached|steamed) eggs?\b|^(?:\w+ )?eggs?$/i,EGGDISH=/\b(?:curry|bhurji|roast|masala|fry|fried|omelett?e|sandwich|rice|salad)\b/i;
+function plainEgg(f){return animalOf(f)==="egg"&&PLAINEGG.test(f)&&!EGGDISH.test(f);}
+/* after 9:30 pm a plain egg is 100 g at most. The grams over it come off, and the plate's figures go down by what the app's own food table (src/v6/foods.js, USDA) says those grams carry. With no such figure
+   (egg whites), or a plate that no longer adds up or falls under its usual size on tablets, the plate is not offered: no figure is made up */
+function eggCut(m,p){var it=m.items.filter(function(i){return plainEgg(i.food);}),g=it.reduce(function(a,i){return a+i.grams;},0),over=g-LEARNING_PARAMS.LATE_EGG_MAX_G;if(over<=0)return true;
+  var i=it[0],row=it.length===1&&!/white/i.test(i.food)&&/\bboiled\b/i.test(i.food)?tableRow("boiled egg"):null;if(!row)return false;
+  var n={};["kcal","protein","carbs","fats","fiber"].forEach(function(k,x){n[k]=Math.round(m[k]-row[x+2]*over/100);});if(!figsAgree(n)||!plateIn(n)||p&&p.medsUsual&&n.kcal<p.medsUsual)return false;
+  i.grams-=over;for(var k in n)m[k]=n[k];m.swaps={protein:[],base:[]};m.alchemy={};m.tuned=false;return true;}   /* the swaps were weighed against the plate before the cut: the phone asks for them again */
+/* of the plates that carry the same added protein the first stays and the others go; after 9:30 pm the same for a plain egg, asked for or not */
+function oneProtein(l,L,p,ask){var seen={},egg=false;return l.filter(function(m){var late=L.activeTimeFlags.lateDinnerTonight&&m.items.some(function(i){return plainEgg(i.food);});if(late&&(egg||!eggCut(m,p)))return false;
+  var x=extraPro(m,ask(m),L);if(x.some(function(k){return seen[k];}))return false;x.forEach(function(k){seen[k]=1;});if(late)egg=true;return true;});}
 /* one food offered on the plate in place of another, or added by a one-tap change: held to the same three rules as the planned plates, the late dinner, the vegetarian day and
-   the dishes at rest (owner, 31 Dec, "Yes, same rules (Recommended)"). at: the item it takes the place of, -1 when it is added. Only the food offered is judged, not the plate under it */
-function swapBreaks(m,at,food,L,off){if(!L||!food)return false;var F=L.activeTimeFlags;if(F.lateDinnerTonight&&lateHeavy(food)||F.learnedVegWeekday&&animalOf(food)!=="none")return true;
-  var it=m.items.map(function(i,n){return n===at?{food:food,group:i.group}:i;}),main=mainOfPlate({title:"",items:at<0?it.concat([{food:food,group:"other"}]):it})===food;
+   the dishes at rest (owner, 31 Dec, "Yes, same rules (Recommended)"). at: the item it takes the place of, -1 when it is added. Only the food offered is judged, not the plate under it.
+   A swap whose own dish is on the day's list is not offered, whatever it takes the place of and whatever name it goes by; the next one is (Gemini, third check). grams: its weight, for a boiled egg after 9:30 pm */
+function swapBreaks(m,at,food,L,off,grams){if(!L||!food)return false;var F=L.activeTimeFlags;if(F.lateDinnerTonight&&plainEgg(food)&&grams>LEARNING_PARAMS.LATE_EGG_MAX_G||F.lateDinnerTonight&&lateHeavy(food)||F.learnedVegWeekday&&animalOf(food)!=="none")return true;
+  if(at>=0)return L.hardBlockedMains.some(function(n){return listHas(food,n);});
+  var main=mainOfPlate({title:"",items:m.items.concat([{food:food,group:"other"}])})===food;
   return L.hardBlockedMains.some(function(n){var t=dishTier(n);return t===1?main&&learnKey(food)===learnKey(n):t===3||isOff(n,off||[])?restsWith(food,n):main&&restsWith(food,n);});}
 function namedByDish(out,L){var own=shareBriefs(out.meals,L),used={};[true,false].forEach(function(has){out.meals.forEach(function(m,i){if(!!own[i]===has)nameByDish(m,L,own[i],used);});});return out;}
-function learnGuard(out,L,off){if(!L||out.status!=="ok"||!out.meals.length)return out;var F=L.activeTimeFlags,b2=L.recheck?L.plateBriefs.plate2Anchor:"",l=out.meals.filter(function(m){return !plateBreaks(m,L,off||[]);});
+function learnGuard(out,L,off,p){if(!L||out.status!=="ok"||!out.meals.length)return out;var F=L.activeTimeFlags,b2=L.recheck?L.plateBriefs.plate2Anchor:"",all=out.meals,own=shareBriefs(all,L),ask=function(m){return own[all.indexOf(m)];},l=oneProtein(all.filter(function(m){return !plateBreaks(m,L,off||[]);}),L,p,ask);
   if(!l.length){out.meals=[];out.status="empty";out.held=true;return out;}   /* held: dropped for today's gaps and time rules, so the page does not blame the food rules */
   var has=function(m,n){return m.items.some(function(i){return isDish(i.food,n);});},second=b2?l.filter(function(m){return has(m,b2);}).slice(0,1):[],rest=l.filter(function(m){return second.indexOf(m)<0;});
   if(b2)rest=rest.filter(function(m){return !has(m,b2);});
-  var third=function(m){var f=m.items.map(function(i){return i.food;});return L.firstTwoBlocked.some(function(n){return isDish(mainOfPlate(m),n);})||F.fastWeekdayBreakfast&&m.minutes>LEARNING_PARAMS.WEEKDAY_FAST_BF_MAX_PREP_MIN||F.lateLunchLightSnack&&f.some(function(x){return HEAVYSNACK.test(x);})||F.lateDinnerTonight&&m.minutes>20;},
+  var third=function(m){var f=m.items.map(function(i){return i.food;});return L.firstTwoBlocked.some(function(n){return listHas(mainOfPlate(m),n);})||L.meal==="breakfast"&&extraPro(m,ask(m),L).indexOf("soya")>=0||F.fastWeekdayBreakfast&&m.minutes>LEARNING_PARAMS.WEEKDAY_FAST_BF_MAX_PREP_MIN||F.lateLunchLightSnack&&f.some(function(x){return HEAVYSNACK.test(x);})||F.lateDinnerTonight&&m.minutes>20;},
     notFirst=function(m){return L.laterMains.some(function(n){return has(m,n);});};
   var ok=rest.filter(function(m){return !third(m);}),slow=rest.filter(third),a=ok.filter(function(m){return !notFirst(m);}),bb=ok.filter(notFirst),seq=a.concat(bb);
   if(second.length)seq=seq.length?[seq[0]].concat(second,seq.slice(1)):slow.length?[slow.shift()].concat(second):second;
