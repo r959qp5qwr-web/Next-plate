@@ -1,40 +1,50 @@
 VERDICT: PASS
-BUILD: 2832226f54050a3e14810bb1d176452b6d82c7e3d67bbc74931e3dcbdae6d6b2
+BUILD: 6c75c87de4668b43e420db34db1ce02e9b6fb066f37f68d34294252b4bdab097
 
-Critic round 79, commit 20d7665, compared with 2b916a9 (my round 78 build). One sentence changed. No finding is above cosmetic. D1 is fixed, C6 is still open, and there is one new cosmetic point about the review's pictures, not about the app.
+Critic round 80, commit 5629660 with two corrected lines in the papers (docs/SAFETY-INVARIANTS.md and handoff-next-plate.md, not yet committed when I wrote this), compared with 362dce1 (my round 79 build). It builds Gemini's third check. No finding is above cosmetic on the screens. One point (F1) should be tried with the live AI before this goes live.
 
-## The change
-- **D1, "Nothing is sent before you tap": fixed.** Section 4 of the policy now says "None of your answers is sent before you tap "I agree (18+)". After that, your phone sends ...". That is true: the internet address reaches the cloud host when the page opens, the answers do not go out before the yes.
-- The sentence is in both built pages, and the old one is in neither. The diff holds src/v6/policy.js and the two built pages, nothing else. The built pages are byte for byte what the sources give (built in a copy).
-- I measured policy and policy-end myself with the review, at all 9 sizes (320 to 412 px, light and dark, 360 px at 130 % text): no violations.
-- On the page as the server sends it, at 320 px at 100, 130 and 200 % text and 360 px at 130 %: nothing runs off the side, nothing is cut at the top or at the end, the last line has 28 px under it, no request is sent and there are no page errors.
-- Looked at: the sentence at 320 light and dark, 390 dark and 360 at 130 %; the end of the policy at 320 (100, 130 and 200 %), 360 at 130 % and 390 light. It reads well.
+## Findings, most serious first
+- **F1. The client can get one plate in place of three. Not a screen fault; try it before going live.** (src/v6/learn.js, oneProtein and eggCut)
+  - When the AI adds the same protein to all three plates, two are now dropped and one is shown. I gave the old and the new build the same written replies: tofu on all three dinners went from 3 plates to 1, and boiled egg on all three after 9:30 pm from 3 to 1.
+  - Gemini's text says the live AI did this in both live test runs. The AI is now told not to, but nobody has tried the new instructions live.
+  - When all three late plates carry more than 100 g of egg whites, no plate is left. The client reads "None of the plates made for you fit this meal today" with "Try again".
+  - There is a way on in both cases: with one plate the button says "New plates". Each try uses up one of the day's requests.
+  - Correction: a few live test meals (dinner after 9:30 pm, and breakfast with no wheat and no milk). If plates still go missing, take the extra food off the plate or ask again, and do not drop the plate.
+- **F3. Cosmetic. The email in the "I agree" words cannot be tapped** (setup-3-owner, all sizes). In the Privacy Policy it now can, and the policy link stands just before it. This is what is left of C6.
+- **F4. Cosmetic. The email line of the policy has 9 px more space above it than the lines around it** (policy-end, all sizes), from the fix that keeps a long address off the word "Email:". It reads well.
+- **F5. Cosmetic. A few names slip past the new rules.** "Doodhi" and "Razma" are not in the name table, so a swap to "Doodhi bhaji" is still offered when lauki sabzi rests. "Mug" is in Gemini's table as whole moong, so "a mug of buttermilk" is read as moong; that changes only which dishes rest. After 9:30 pm "Anda boiled" keeps its 150 g, and a plate with "Egg, boiled" over 100 g is dropped, not cut.
+- **F6. Cosmetic, from C2, rare and unchanged.** "987 654 3210 9:30 pm" loses the number but spoils the time, and "987 654 3210 min" and a landline before "gm road" still pass. The policy says unusual formats can pass.
 
-## Open, cosmetic
-- **C6. The email cannot be tapped.** In the words and in Section 8 of the policy it is plain text. A mailto link would save a person with a complaint from copying it by hand. It was not asked for; that is the owner's choice.
-- **E1. The review takes no picture of the end of the policy on the smallest screens** (test/ux/review.js: at most 14 pictures a state). At 320 px and at 360 px with 130 % text, the last picture of policy-end stops at Sections 6 and 7, so who to write to is not in it. The end is measured there, and I looked at it with my own pictures.
-  - I missed this in rounds 77 and 78. The end at 320 px that I named in round 77 was the builder's own picture, not the review's.
-  - Correction: let policy-end take its pictures from where it lands, as the sheets opened at one question do.
-- **From C2, rare.** "987 654 3210 9:30 pm" and "987 654 3210 200-250 g" lose the number but spoil the amount. "987 654 3210 min" and a landline before "gm road" still pass. Five bare weights before one unit, or four of four digits, are taken for a number. The policy says unusual formats can pass.
+## Fixed since round 79
+- **F2, found and corrected in this round: a safety paper did not match the code.** S10 in docs/SAFETY-INVARIANTS.md and the handoff said the USDA food table changes no figure while its limits are empty, but the late egg rule uses its boiled egg row (155 kcal, 12.6 g protein, 10.6 g fat per 100 g). Both now name that one exception, and I checked both against eggCut in src/v6/learn.js: they are right. The figure comes from a public table and is not made up, so rule 5 holds. The pages, the sources and the tests did not change with it, so the measurements below stand.
+- **C6, in the policy.** The email opens the mail app. On the page as the server sends it, the link is 44 px high or more at 320 px (100, 130 and 200 % text), 360 px (130 %) and 390 px, with a long and a short address. Nothing is cut or off the side, and no request is sent.
+- **The overlap the review found on 3fcd4fc** (the link's box lay 8 px over "Email:"). On 5629660 I measure none.
+- **E1.** The pictures of the policy now reach its last line at 320 px and at 360 px with 130 % text, and the two sets together show all of it. The change in review.js touches only where pictures start, not what is measured.
 
-## Gemini's wording, built as given (not faults of the build; unchanged)
-- "Updated: ... Our cloud host and Google Gemini ... let Google's reviewers read flagged requests": only Google does that. Told to Gemini.
-- "a random daily request count" (in the words, and in Section 5 of the policy) does not match Section 2, where one number is kept until the data is removed. Told to Gemini.
-- The second paragraph of the words has two long lists in brackets. Many of these readers will skip it. It is open, large enough and complete.
-- The policy is legal English. That is usual for such a page, and the words before the button carry the plain version.
+## What I checked on the changes
+- **Words.** The four paragraphs and the "Updated" line are Gemini's, letter for letter. Version 5. Looked at on 320, 360 and 390 px and at 130 % text.
+- **Number scrubber.** "98 110 120", "140 185 160" and "98 110 120 mg/dl" go as typed. "987 654 321", "98-110-120", "98 110 1200" and the phone forms I tried are still taken out, but for the rare ones in F6.
+- **Dishes.** 640 meals for 160 made-up clients, old build and new: no dish that breaks a client's food rules, no two places with one dish, one place without a dish in both builds. The new lines to the AI name no food that the client leaves out.
+- **The name table** decides what rests, which swaps show, and what counts as added protein or as too heavy late in the evening. The food rules still read the words as written.
+- **Late egg.** 150 g becomes 100 g, and the grams, the figures and the sentence under the plate agree. On diabetes medicines a plate that would fall under the usual size is not shown. The grain stays.
+- **Time.** Working out the day's dishes takes about as long as before (40 to 50 ms here).
+- **The built pages** are byte for byte what the sources give (built in my own copy).
+- **Run by me on this build:** words, rules on all three pages, films (all four, -16.7 to -16.8 dB), learning 524 of 524, wave2.js 201 checks, and the "I agree" and policy parts of wave1-screens.js. All passed. Both lists of exceptions are unchanged, and the one for the screens is empty.
+- **The full review on this build** (18:25 UTC, run by the builder, report read by me): 212 states, 1,908 checks, no violations. Of its 8,085 pictures, 71 differ from the run before the last fix: 61 are of the policy, and 10 are of states caught mid-change.
 
-## What else I ran on this build
-- The drill (every planted fault caught), the words, the rules on all three pages, the films (all four pass), the learning test (444 of 444), wave2.js (201 checks).
+## Gemini's wording, built as given (not faults of the build)
+- "Our host logs ... a random number from your phone": the server counts with that number in memory and writes it to no log. The words say more than happens, which is the safe side. The policy says the same in Section 5.
+- "active/desk day, home/out, food style, oil, plate split" is shorthand for things a new client has not seen yet.
+- The four paragraphs are about 160 words. Gemini's heading says 122.
 
-## Carried over, where the code is the same
-- Round 78: the random number, the number before an amount, pudla, the list dots beside the title, one ink for bold.
-- Round 77: the 21 swaps, Close, Escape and the phone's Back, nothing sent before the yes, the check of the owner's details, the consent screens (320, 360 and 390 px and 130 % text, not every one in both light and dark), and the overlap check in review.js. That check still caught five of six planted overlaps; the sixth is a kind of link the app does not have.
+## For the report to Gemini
+- When I read the draft, its "Checks" section was an empty placeholder and it gave the build as 3fcd4fc; that is now 5629660. The builder says points 11 and 12 are corrected and that F1, F3, F5 and F6 go in as open facts. I have not read the new draft.
 
 Not inspected:
-- The full review on this exact build. The last full run (212 states, no violations, 15:41 UTC) was on the page before this sentence changed. The stop gate runs it again after me; if it finds anything, this verdict does not cover it.
-- The long gate (running now), test/v5/server-limits.ts and wave1-screens.js.
-- The replay figures and the four paid test meals in the handoff: the builder's word.
-- The other 206 states by eye; for those I rely on the measured review. The missing "a late dinner" tag and the new lines in the AI's instructions: read in the code only.
-- The live AI with the new dishes, the owner's own phone, a screen reader, a phone in the hand.
+- The live AI with the new instructions.
+- The long gate, not finished. I read the fast gate's results on this build (22 of 22 passed), and did not run the drill or server-limits.ts myself this time, to keep the load down.
+- The replay figures in the builder's report: I read them and did not run them again.
+- Every state by eye. I saw the first picture of all 212 states at 320 px light, ten main states at 360 px with 130 % text and at 390 px dark, and the changed screens closely. For the rest I rely on the measured review.
+- The owner's own phone, a screen reader, a phone in the hand, the films by ear.
 - The words and the policy with the owner's own details: they do not exist yet.
 - Whether the words or the policy meet the law, and what Railway and Google keep in fact. No lawyer has read them.
