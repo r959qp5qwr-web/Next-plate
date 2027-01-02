@@ -3414,9 +3414,9 @@ function oneProtein(l,L,p,ask){var seen={},egg=false;return l.filter(function(m)
    flour earlier in its name and no word for what was made of it. What comes after "with" or "made of" is not the food itself: "Plain curd with cumin powder" is curd, and "Sattu with water" is a drink */
 var DRYEND=/\b(?:powder|flour|atta|podi)s?$/i,DRYBARE=/^(?:(?:dry|plain|roasted|bhuna|chana|gram|fresh|fine) )*(?:besan|sattu|chhatu)$/i,DRYWORD=/\b(?:powder|flour)s?\b/i,DRYMIXED=/\bwith\s.*\b(?:water|buttermilk|chaas|milk|curd|dahi)\b/i,DRYMADE=/\b(?:drink|sharbat|porridge|kanji|ambali|malt|soup|chill?as?|cheelas?|pudlas?|rottis?|rotis?|rotlis?|ruti|chapatis?|phulkas?|bhakris?|parathas?|theplas?|thalipeeth|dosas?|idlis?|uttapams?|crepes?|ghavan|pitha|mudde|balls?|dhokla|muthia|kadhi|pithla|upma|bread|noodles|idiyappam|puttu|appams?|adais?|sevai|kozhukattai|halwa|sheera|ladd?oos?|pancakes?|dumplings?|gatte|curry|sabzi|strips?|puris?|pooris?|luchis?|naans?|kulchas?|bhaturas?|tortillas?|wraps?|pakor[ai]s?|pakodas?|bhaji(?:y?a)?s?|bajjis?|vadas?|bondas?|appe|paniyarams?|amboli|tikkis?|cutlets?|ghol|buttermilk|lassi|litti|khichdi|khichuri|omelett?e?s?|cakes?|laddus?)\b/i;
 function dryPowder(food,grams){var f=String(food||"").trim(),x=f.replace(/\s+(?:(?:topped |dusted |sprinkled )?with|made (?:of|from))\s.*$/i,"");return grams>LEARNING_PARAMS.DRY_POWDER_MAX_G&&!DRYMIXED.test(f)&&(DRYEND.test(x)||DRYBARE.test(x)||DRYWORD.test(x)&&!DRYMADE.test(x));}
-/* a plate with one is not shown while another is left, nor at dinner one with a sattu drink nobody asked for: asked is the person's own words and usual dishes, L the day's plates, and a plate whose own dish has sattu keeps it.
+/* a plate with one is not shown while another is left, nor at dinner one with a sattu drink nobody asked for: asked: in the person's own words (sattuAsked in engine.js), L the day's plates, and a plate whose own dish has sattu keeps it.
    check: the rest of the day's checks, run on the plates without one first */
-function withoutDry(out,check,meal,asked,L){var own=L&&meal==="dinner"?shareBriefs(out.meals,L):[],dry=function(m,k){return m.items.some(function(i){return dryPowder(i.food,i.grams)||meal==="dinner"&&!asked&&!SATTU.test(own[k]||"")&&sattuDrink(i.food);});},all=out.meals,l=all.filter(function(m){return !dry(m);}),on=function(ms){return check(Object.assign({},out,{meals:ms}));};if(l.length===all.length)return check(out);
+function withoutDry(out,check,meal,asked,L){var own=L&&meal==="dinner"?shareBriefs(out.meals,L):[],dry=function(m,k){return m.items.some(function(i){return dryPowder(i.food,i.grams)||meal==="dinner"&&!asked&&!SATTU.test(own[k]||"")&&sattuDrink(i.food);});},all=out.meals,l=all.filter(function(m,k){return !dry(m,k);}),on=function(ms){return check(Object.assign({},out,{meals:ms}));};if(l.length===all.length)return check(out);
   var r=l.length?on(l):null;if(r&&r.meals.length)return r;r=on(all);if(r.meals.length>1)r.meals=r.meals.slice(0,1);return r;}
 /* one food offered on the plate in place of another, or added by a one-tap change: held to the same three rules as the planned plates, the late dinner, the vegetarian day and
    the dishes at rest (owner, 31 Dec, "Yes, same rules (Recommended)"). at: the item it takes the place of, -1 when it is added. Only the food offered is judged, not the plate under it.
@@ -3701,7 +3701,7 @@ function briefText(p,c,file,pl,hooks,noVariety){
 /* lite = the three plates only (fast). The swaps and one-tap changes for a plate are asked for separately (kind "tune"). */
 /* plates 2 and 3 stay near the target too, and a small snack has seeds as a garnish only (Gemini, fifth check, 2 Jan 2027). Asked of the AI, not checked: no plate is taken away for it */
 function nearText(meal,kcal,p){var s=meal==="snack";return " Plates 2 and 3 should also stay reasonably close to it, within about "+(s&&kcal<120?"20 kcal":"15 percent")+"."+(s&&kcal<100?" Keep seeds"+(crosses("roasted peanuts",p)?"":" or nuts")+" to garnish weights of 4 to 6 g.":"");}
-/* sattu was asked for: in the person's own words, among their usual dishes, or in a dish chosen for the plates */
+/* sattu was asked for: in the person's own words or in a dish chosen for the plates; with no learning summary the plates are built on the usual dishes, so those count then */
 function sattuAsked(c,us,ln){return [c.text||""].concat(us||[],ln?["plate1Anchor","plate2Anchor","plate3Anchor"].map(function(k){return ln.plateBriefs[k]||"";}):[]).some(function(x){return SATTU.test(x);});}
 function buildPlatesPrompt(p,c,file,pl,hooks,lite){
   var t=c.target,ln=learnAt(file,c),nm=c.text?potsNamed(c.text):[];
@@ -3727,7 +3727,7 @@ c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a cra
 briefText(p,c,file,pl,hooks),
 "",
 rulesText(p),
-dryText(c.meal,sattuAsked(c,usualAt(file,c,p),ln)),
+dryText(c.meal,sattuAsked(c,ln?null:usualAt(file,c,p),ln)),
 crunchText(c.meal,p),
 "- If they ask about symptoms, medicines, lab reports, pregnancy, kidney disease, eating disorders or a child's diet, or anything that is not what to eat, return status \"refer\" with one sentence sending them to their coach or doctor, and no meals.",
 "",
@@ -5219,7 +5219,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);},c.meal,sattuAsked(c,us,null),ln),nm,p,pl);
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);},c.meal,sattuAsked(c,ln?null:us,null),ln),nm,p,pl);
       r.meals.forEach(function(m){if(ln&&us.length&&!isDish(mainOfPlate(m),mainOf(us[0])))m.planned=(m.planned||[]).filter(function(id){return id!=="home_usual";});   /* the tag is for the plate built on the usual dish, not one that has it as the side (screen review, round 74) */
         m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){

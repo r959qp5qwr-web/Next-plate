@@ -224,7 +224,7 @@ function briefText(p,c,file,pl,hooks,noVariety){
 /* lite = the three plates only (fast). The swaps and one-tap changes for a plate are asked for separately (kind "tune"). */
 /* plates 2 and 3 stay near the target too, and a small snack has seeds as a garnish only (Gemini, fifth check, 2 Jan 2027). Asked of the AI, not checked: no plate is taken away for it */
 function nearText(meal,kcal,p){var s=meal==="snack";return " Plates 2 and 3 should also stay reasonably close to it, within about "+(s&&kcal<120?"20 kcal":"15 percent")+"."+(s&&kcal<100?" Keep seeds"+(crosses("roasted peanuts",p)?"":" or nuts")+" to garnish weights of 4 to 6 g.":"");}
-/* sattu was asked for: in the person's own words, among their usual dishes, or in a dish chosen for the plates */
+/* sattu was asked for: in the person's own words or in a dish chosen for the plates; with no learning summary the plates are built on the usual dishes, so those count then */
 function sattuAsked(c,us,ln){return [c.text||""].concat(us||[],ln?["plate1Anchor","plate2Anchor","plate3Anchor"].map(function(k){return ln.plateBriefs[k]||"";}):[]).some(function(x){return SATTU.test(x);});}
 function buildPlatesPrompt(p,c,file,pl,hooks,lite){
   var t=c.target,ln=learnAt(file,c),nm=c.text?potsNamed(c.text):[];
@@ -250,7 +250,7 @@ c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a cra
 briefText(p,c,file,pl,hooks),
 "",
 rulesText(p),
-dryText(c.meal,sattuAsked(c,usualAt(file,c,p),ln)),
+dryText(c.meal,sattuAsked(c,ln?null:usualAt(file,c,p),ln)),
 crunchText(c.meal,p),
 "- If they ask about symptoms, medicines, lab reports, pregnancy, kidney disease, eating disorders or a child's diet, or anything that is not what to eat, return status \"refer\" with one sentence sending them to their coach or doctor, and no meals.",
 "",
@@ -1742,7 +1742,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);},c.meal,sattuAsked(c,us,null),ln),nm,p,pl);
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);},c.meal,sattuAsked(c,ln?null:us,null),ln),nm,p,pl);
       r.meals.forEach(function(m){if(ln&&us.length&&!isDish(mainOfPlate(m),mainOf(us[0])))m.planned=(m.planned||[]).filter(function(id){return id!=="home_usual";});   /* the tag is for the plate built on the usual dish, not one that has it as the side (screen review, round 74) */
         m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){
