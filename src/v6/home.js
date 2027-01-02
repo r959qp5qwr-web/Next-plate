@@ -1,6 +1,6 @@
 /* ===== Everyday home dishes by region and meal (release audit, F19), dish families for variety, and foods that need soaking (F48, F50).
    The dishes are examples for the model and the turn in the rotation; the model still writes every plate (SPEC-v5 D1). Drafted with Gemini on 26 Dec.
-   155 lines were written by Claude on 31 Dec at the owner's word ("You write them, Claude"). All 240 were checked by Gemini on 1 Jan 2027, in the dietitian's place (owner: "There is no dietician, use Gemini"); 92 lines were its wording then, and 21 more it swapped in with its second check the same day.
+   155 lines were written by Claude on 31 Dec at the owner's word ("You write them, Claude"). All 240 were checked by Gemini on 1 Jan 2027, in the dietitian's place (owner: "There is no dietician, use Gemini"); 92 lines were its wording then, and 21 more it swapped in with its second check the same day. Its fourth check (2 Jan) put two into West breakfast, in place of sevai upma and dudhi muthia.
    No dietitian has checked them. No line says koshimbir or ambali: both are often made with curd, and the name alone does not tell a client who leaves out milk (screen review, round 73). ===== */
 var HOMEDISH={
   s:{breakfast:["idli with vegetable sambar","dosa with vegetable sambar","wheat rava (suji) upma with curd","lemon poha (avalakki) with roasted chana","pesarattu (soaked green gram dosa) with coconut chutney",
@@ -28,8 +28,8 @@ var HOMEDISH={
       "moong dal with jowar roti and lauki sabzi","masoor dal with roti and methi sabzi","broken wheat (dalia) and moong dal khichdi with cucumber salad","toor dal with roti and mixed vegetable sabzi","moong dal with roti and parwal sabzi",
       "capsicum besan sabzi with bajra roti and moong dal","masoor dal khichdi with cucumber salad","moong dal with rice and chaulai saag","toor dal with rice and mushroom matar sabzi","soya tofu and matar sabzi with rice and cucumber salad"]},
   w:{breakfast:["vegetable pohe with roasted chana and lemon","whole wheat methi thepla with curd","jowar and besan thalipeeth with curd","steamed besan dhokla with green chutney","moong dal chilla with coriander mint chutney",
-      "wheat rava (suji) upma with vegetables and peanuts","rice ghavan (instant rice crepe) with coconut chutney","vermicelli (sevai) upma with peas","masala oats with peas and carrot","jowar pohe with peanuts",
-      "nachni (ragi) and besan chilla with tomato chutney","sprouted matki pohe with lemon and coriander","bajra and methi rotti with tomato chutney","broken wheat (dalia) khichdi with peas and moong dal","dudhi muthia with green chutney"],
+      "wheat rava (suji) upma with vegetables and peanuts","rice ghavan (instant rice crepe) with coconut chutney","barnyard millet (bhagar) upma with peas and carrot","masala oats with peas and carrot","jowar pohe with peanuts",
+      "nachni (ragi) and besan chilla with tomato chutney","sprouted matki pohe with lemon and coriander","bajra and methi rotti with tomato chutney","broken wheat (dalia) khichdi with peas and moong dal","idli with vegetable sambar"],
     lunch:["toor dal with rotli, dudhi shaak and kachumber","matki usal with jowar bhakri and kachumber","besan pithla with jowar bhakri and bhendi bhaji","fish curry with rice and cabbage bhaji","chicken rassa with jowar bhakri and cucumber salad",
       "varan with rice and tondli bhaji","toor dal with rice and gavar peanut bhaji","moong dal with bajra bhakri and methi bhaji","ringan shaak with rotli and toor dal","chana dal amti with rice and cabbage bhaji",
       "toor dal with jowar bhakri and cauliflower peas bhaji","dudhi chana dal with rotli and kachumber","radish (mula) bhaji with jowar bhakri and toor dal","moong dal with rotli and padwal bhaji","turiya moong dal with rotli and kachumber"],
@@ -60,8 +60,6 @@ var NOTFOR={
   "vegetable poha with curd":["dairy","nut"],
   "panchmel dal with roti and gobi matar sabzi":["dairy","wheat"],
   "steamed besan dhokla with green chutney":["dairy","nut"],
-  "vermicelli (sevai) upma with peas":["diabetes","wheat"],
-  "dudhi muthia with green chutney":["dairy","nut","wheat"],
   "varan with rice and tondli bhaji":["dairy","nut"],
   "ringan shaak with rotli and toor dal":["nut","wheat"],
   "toor dal with rice and dodka bhaji":["nut"],
@@ -84,7 +82,7 @@ var DISHFAM=[["chilla",/\b(?:chilla|cheela|chila|pudla)s?\b/],["idli or dosa",/\
   ["paratha",/\b(?:paratha|parantha|thepla|thalipeeth|rotti)s?\b/],["khichdi",/\b(?:khichdi|khichuri|pongal)\b/],["dhokla",/\b(?:dhokla|khaman|muthia|muthiya)\b/],["sprouts",/\b(?:sprouted|kosambari)\b/],["lobia",/\b(?:cowpea|chawli|alasande|lobia)s?\b/],["paneer",/\bchhanar? /],
   /* the names homes in each region use (with Gemini's dish list of 26 Dec): fish, chicken and egg dishes count as those, whatever they are called */
   ["fish",/\b(?:meen|macher|machher|machli|rui|rohu|katla|bangda|surmai|pomfret|ilish|hilsa|sardine|prawn|prawns|chingri)\b/],["chicken",/\b(?:koli|kozhi|murgh|murgir|kombdi)\b/],["egg",/\b(?:motte|mutta|anda|dimer|dim(?! sum)|omelette|omelet)\b/],
-  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug|hesaru)\b/],["banana stem",/\b(?:banana stem|vazhaithandu)\b/]],
+  ["khichdi",/\b(?:huggi|bisi bele)\b/],["dal",/\b(?:thovve|musur|bassaru)\b/],["moong",/\b(?:mug dal|moog|hesaru)\b/],["banana stem",/\b(?:banana stem|vazhaithandu)\b/]],
   FAMSAME={rajma:"rajma or chana",chole:"rajma or chana",chana:"rajma or chana",usal:"rajma or chana",sundal:"rajma or chana",ghugni:"rajma or chana",matki:"rajma or chana",kootu:"dal",huli:"dal",varan:"dal",amti:"dal",dalma:"dal",eggs:"egg",moong:"moong",peanuts:"peanuts"};
 function mainFamily(title){
   var t=String(title||"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," "),one=function(x){

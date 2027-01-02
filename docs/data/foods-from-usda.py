@@ -2,6 +2,7 @@
 # Every figure is the file's own, per 100 g as served; none is typed by hand. Usage: python3 docs/data/foods-from-usda.py <folder with food.csv and food_nutrient.csv>
 import csv, sys, os, json
 # id in the USDA file | words its description must hold (a guard against a wrong id) | the names that match, whole names only. A dal as cooked at home holds more water than boiled lentils, so "dal" is no alias.
+# The file has no cooked egg white: its row for the fresh one stands in, as Gemini's fourth check (2 Jan 2027) says; an egg white loses little water when it is boiled.
 ROWS = """168878|Rice, white, cooked|steamed rice,steamed white rice,white rice,boiled rice,plain rice,cooked rice
 169759|parboiled, unenriched, cooked|parboiled rice,steamed parboiled rice,boiled parboiled rice
 173263|brown, parboiled, cooked|steamed brown rice,brown rice,cooked brown rice,boiled brown rice
@@ -21,6 +22,8 @@ ROWS = """168878|Rice, white, cooked|steamed rice,steamed white rice,white rice,
 171284|Yogurt, plain, whole milk|plain curd,curd,dahi,plain dahi,plain yogurt
 170886|Yogurt, plain, low fat|low fat curd,low fat dahi
 173424|Egg, whole, hard-boiled|boiled egg,boiled eggs,hard boiled egg,hard boiled eggs
+172183|Egg, white, raw, fresh|boiled egg whites,boiled egg white,egg whites,egg white
+172186|Egg, whole, poached|poached egg,poached eggs
 172185|Egg, whole, omelet|plain omelette,omelette,plain omelet
 171477|breast, meat only, roasted|roasted chicken breast,grilled chicken breast
 171478|breast, meat only, stewed|boiled chicken breast,poached chicken breast

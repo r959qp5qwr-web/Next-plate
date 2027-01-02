@@ -7,7 +7,7 @@
    List 2 looks back seven days; the "I agree" words (PARAM.consent) cover a summary of 90.
    None of it changes a size, a health rule or a food rule: the target and the checks are the same, and silence is never read as a yes. */
 var USUALMAX=8,USUALDAYS=2;
-var DISHSAME={chawal:"rice",bhaat:"rice",bhat:"rice",dahi:"curd",mosaru:"curd",yogurt:"curd",yoghurt:"curd",phulka:"roti",chapathi:"roti",chapati:"roti",chapatis:"roti",chappathi:"roti",chapatti:"roti",rotti:"roti",saaru:"rasam",saru:"rasam",chaaru:"rasam",huli:"sambar",sambhar:"sambar",daal:"dal",dhal:"dal",
+var DISHSAME={channa:"chana",chawal:"rice",bhaat:"rice",bhat:"rice",dahi:"curd",mosaru:"curd",yogurt:"curd",yoghurt:"curd",phulka:"roti",chapathi:"roti",chapati:"roti",chapatis:"roti",chappathi:"roti",chapatti:"roti",rotti:"roti",saaru:"rasam",saru:"rasam",chaaru:"rasam",huli:"sambar",sambhar:"sambar",daal:"dal",dhal:"dal",
   anda:"egg",aloo:"potato",gobi:"cauliflower",gobhi:"cauliflower",palak:"spinach",bhindi:"okra",baingan:"brinjal",eggplant:"brinjal",idly:"idli",avalakki:"poha",aval:"poha",uppittu:"upma",kidney:"rajma",chickpea:"chole",chickpeas:"chole",chholay:"chole",chhole:"chole",bhakri:"roti",bhakhri:"roti",raita:"curd",pitla:"besan",pithla:"besan",zunka:"besan",kosambari:"kosambari"};
 /* words that say how, not what: two dishes are not the same dish because both are a palya or both are steamed */
 var DISHHOW=/^(?:plain|steamed|boiled|cooked|homemade|home|made|style|hot|warm|fresh|leftover|some|a|an|the|of|little|bit|low|oil|less|light|simple|mixed|curry|sabzi|sabji|subzi|palya|poriyal|thoran|kura|bhaji|fry|stir|fried|gravy|masala|tadka|side|dish|whole|wheat|set|and|with|in|green|red|white|brown)$/;

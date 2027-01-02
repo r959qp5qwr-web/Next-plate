@@ -659,9 +659,10 @@ var NOTFOOD=[nbRead(/\b(soya|soy|mushroom|kathal|jackfruit|veg|vegetable|paneer|
   nbRead(/\brice\s+cakes?\b/g,RCAKEPRE,RCAKEPOST,function(){return "rice rounds";}),
   nbRead(/\bsugar\s+snap\b/g,SNAPPRE,SNAPPOST,function(){return "snap";}),
   /* an upma named after another grain is made of that grain, so it is no wheat dish (Gemini, 1 Jan 2027): "Foxtail millet upma", "Barnyard millet (sama) upma", "Oats upma", "Chirer (flattened rice) upma". An upma with no grain in
-     its name is semolina, so "Vegetable upma" stays wheat, as does one with rava, suji, sevai, bread or broken wheat in it (their own words), and any other word between the grain and the upma keeps the wheat word */
+     its name is semolina, so "Vegetable upma" stays wheat, as does one with rava, suji, sevai, bread or broken wheat in it (their own words), and any other word between the grain and the upma keeps the wheat word.
+     Bhagar is barnyard millet in the West, and a tempering elsewhere: it counts only right after a grain's own name, as in "Barnyard millet (bhagar) upma" (2 Jan 2027) */
   function(t){return t.replace(UPMAOF,"$1 tiffin");}];
-var UPMAOF=/\b((?:foxtail|barnyard|little|kodo|proso|browntop|finger|pearl|sama|samak|samai|varai|thinai|varagu|kuthiraivali|navane|millets?|oats?|ragi|nachni|jowar|bajra|quinoa|amaranth|rajgira|poha|pohe|avalakki|aval|chirer|flattened rice|sabudana)(?: millets?)?(?: \((?:sama|samak|samai|varai|thinai|navane|flattened rice|poha|ragi|nachni|jowar|bajra|millet)\))?(?: (?:vegetable|veg|masala|matar|peas?|carrot|tomato))?) (?:upma|uppittu)s?\b/g;
+var UPMAOF=/\b((?:foxtail|barnyard|little|kodo|proso|browntop|finger|pearl|sama|samak|samai|varai|thinai|varagu|kuthiraivali|navane|millets?|oats?|ragi|nachni|jowar|bajra|quinoa|amaranth|rajgira|poha|pohe|avalakki|aval|chirer|flattened rice|sabudana)(?: millets?)?(?: \((?:sama|samak|samai|varai|thinai|navane|flattened rice|poha|ragi|nachni|jowar|bajra|millet|bhagar)\)| bhagar)?(?: (?:vegetable|veg|masala|matar|peas?|carrot|tomato))?) (?:upma|uppittu)s?\b/g;
 function notFood(t){return NOTFOOD.reduce(function(x,f){return f(x);},t);}
 /* lemon, lime, nimbu or amla juice is a dressing, not a drink, only with nothing, "fresh", "tangy", a spoon measure or "with" before it, and
    nothing, "and", "with", "squeeze", "squeezed" or "dressing" after it: "Watermelon lime juice", "Orange and lemon juice", "Sweet-lime juice"

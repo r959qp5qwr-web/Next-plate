@@ -145,18 +145,22 @@ function netOf(req: Request, own: string): string {
 }
 function roll() { const d = new Date().toISOString().slice(0, 10); if (ledger.day !== d) { ledger.day = d; ledger.asks = 0; ledger.byIp.clear(); } }
 /* A phone number or an email a person typed does not go to Google (Gemini's notice check and second check, 1 Jan 2027): an email, an Indian mobile number as it is written, and any run of 8 to 14 digits with spaces, hyphens, dots
-   or brackets between them, such as 987 654 3210 or 080-2345 6789, unless a unit follows it (g, kcal, ml, pm, minutes). With a unit after it, the last group of digits is the
-   amount and what stands before is judged alone, from 10 digits on: 987 654 3210 200 g keeps the 200 g, and 650 700 1200 kcal stays whole. The core has already read the typed words for danger signs when this runs */
+   or brackets between them, such as 987 654 3210 or 080-2345 6789. A unit (g, kcal, ml, pm, minutes) speaks only for the amount before it, the last number, of one to four digits: 987 654 3210 200 g keeps the 200 g, 987 654 3210 min keeps
+   nothing of the number, and two amounts such as 1200-1500 kcal stay. A clock time at the end stays too: 987 654 3210 9:30 pm keeps 9:30 pm (Gemini, fourth check, 2 Jan 2027). The core has already read the typed words for danger signs when this runs */
 const UNIT = /^\s*(?:g|gms?|grams?|kgs?|ml|l|kcals?|cals?|am|pm|mins?|hrs?)(?![a-z])/i, GONE = "[redacted]";
 /* three blood sugar readings in a row, "98 110 120", are no phone number: three numbers of two or three digits with only spaces between them, each from 40 to 499 (Gemini, third check, 1 Jan 2027) */
 const sugars = (run: string) => /^\d{2,3}\s+\d{2,3}\s+\d{2,3}$/.test(run) && run.split(/\s+/).every(x => +x >= 40 && +x <= 499);
+const size = (s: string) => s.replace(/\D/g, "").length, phone = (n: number) => n >= 8 && n <= 14;
+const judged = (run: string, unit: boolean) => {
+  if (sugars(run)) return run;
+  const last = unit ? /[ \t\u00A0().-]+\d{1,4}$/.exec(run) : null;
+  if (last && phone(size(run.slice(0, last.index)))) return GONE + last[0];
+  return !phone(size(run)) || unit && /^\d{1,4}[ \t\u00A0-]+\d{1,4}$/.test(run) ? run : GONE; };
 const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, GONE)
   .replace(/(?<![\d.])(?:\+91(?:[\s-]?\d){10}|(?:91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}|[6-9]\d\d-\d{3}-\d{4})(?!\d)/g, GONE)
   .replace(/(?<!\w)\+?\(?\d(?:[ \t\u00A0().-]{0,3}\d)+/g, (run, at, all) => {
-    if (sugars(run)) return run;
-    const size = (s: string) => s.replace(/\D/g, "").length, n = size(run);
-    if (!UNIT.test(all.slice(at + run.length, at + run.length + 12))) return n < 8 || n > 14 ? run : GONE;
-    const last = /[ \t\u00A0().-]+\d+$/.exec(run), m = last ? size(run.slice(0, last.index)) : 0; return last && m >= 10 && m <= 14 ? GONE + last[0] : run; });
+    const next = all.slice(at + run.length, at + run.length + 12), clock = (/^:\d{2}(?!\d)/.test(next) ? /[ \t\u00A0().-]+\d{1,2}$/ : /^\s*[ap]m(?![a-z])/i.test(next) ? /[ \t\u00A0()-]+\d{1,2}\.\d{2}$/ : /$^/).exec(run);
+    return clock ? judged(run.slice(0, clock.index), false) + clock[0] : judged(run, UNIT.test(next)); });
 /* Google's own short code for an error, such as INVALID_ARGUMENT. Its message can hold words a person typed, so it is never written to the log */
 const codeOf = (body: string) => /"status":\s*"([A-Z_]{3,40})"/.exec(body)?.[1] ?? "no code";
 const json = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });

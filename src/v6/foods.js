@@ -20,6 +20,8 @@ var COOKED100=[
   [171284,"plain curd|curd|dahi|plain dahi|plain yogurt",61,3.5,4.7,3.2,0],
   [170886,"low fat curd|low fat dahi",63,5.2,7,1.6,0],
   [173424,"boiled egg|boiled eggs|hard boiled egg|hard boiled eggs",155,12.6,1.1,10.6,0],
+  [172183,"boiled egg whites|boiled egg white|egg whites|egg white",52,10.9,0.7,0.2,0],
+  [172186,"poached egg|poached eggs",143,12.5,0.7,9.5,0],
   [172185,"plain omelette|omelette|plain omelet",154,10.6,0.6,11.7,0],
   [171477,"roasted chicken breast|grilled chicken breast",165,31,0,3.6,0],
   [171478,"boiled chicken breast|poached chicken breast",151,29,0,3,0],

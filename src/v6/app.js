@@ -731,7 +731,10 @@ function consentWas(){try{return (JSON.parse(localStorage.getItem(OKKEY)||"null"
 function consentNeed(){if(typeof consentOn!=="function"||!consentOn())return false;return consentWas()!==PARAM.consent.v&&OKMEM!==PARAM.consent.v;}
 /* the words, the last paragraph with the Privacy Policy link and who to write to in it. below: "Remove my data" stands under them */
 function consentWords(host,below){var w=PARAM.consent.words,u=consentPolicy();w.forEach(function(t,i){var p=rich(el("p"),t.replace("{below}",below?" or below":""));
-  if(i===w.length-1){p.appendChild(document.createTextNode(" "));if(u){p.appendChild(policyLink(u));p.appendChild(document.createTextNode(". "));}p.appendChild(document.createTextNode(consentContact()));}host.appendChild(p);});}
+  if(i===w.length-1){p.appendChild(document.createTextNode(" "));if(u){p.appendChild(policyLink(u));p.appendChild(document.createTextNode(". "));}contactLine(p);}host.appendChild(p);});}
+/* who to write to; the email can be tapped, as in the Privacy Policy (Gemini, fourth check, 2 Jan 2027) */
+function contactLine(p){var t=consentContact(),e=consentOwner()?PARAM.consent.owner.email:"",i=e?t.lastIndexOf(e):-1;if(i<0){p.appendChild(document.createTextNode(t));return;}
+  p.appendChild(document.createTextNode(t.slice(0,i)));p.appendChild(mailLink(e.trim()));p.appendChild(document.createTextNode(t.slice(i+e.length)));}
 function policyLink(u){var a=el("a","policy-link","Privacy Policy");a.href=u;if(u==="/privacy")a.addEventListener("click",function(e){e.preventDefault();policyOpen();});else{a.target="_blank";a.rel="noopener";}return a;}
 function consentYes(){if(!consentNeed())return;try{localStorage.setItem(OKKEY,JSON.stringify({v:PARAM.consent.v,at:Date.now()}));}catch(e){OKMEM=PARAM.consent.v;}}
 function consentCard(v){if(typeof consentOn!=="function"||!consentOn())return;var c=el("div","confirm"),need=consentNeed(),x=btn("choice",PARAM.consent.agree,null,"agree");c.id="agree-card";var ch=need&&PARAM.consent.changed[consentWas()];if(ch){var cl=el("p",null,ch);cl.id="agree-changed";c.appendChild(cl);}consentWords(c,need);

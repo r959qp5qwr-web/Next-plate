@@ -58,7 +58,9 @@ var POL=null,ATPOLICY=/\/privacy$/.test(location.pathname)&&consentOwner();
 function rich(host,t){String(t).split("**").forEach(function(s,i){if(s)host.appendChild(i%2?el("b",null,s):document.createTextNode(s));});return host;}
 function policyFill(t){var o=PARAM.consent.owner;return t.replace(/\{(name|address|officer)\}/g,function(m,k){return o[k].trim();});}
 /* a line of the policy. The email is a link that opens the phone's own mail app (Gemini, third check, 1 Jan 2027) */
-function policyText(host,t){var e=PARAM.consent.owner.email.trim();t.split("{email}").forEach(function(s,i){if(i){var a=el("a","policy-mail",e);a.href="mailto:"+encodeURIComponent(e).replace("%40","@");host.appendChild(a);}rich(host,policyFill(s));});return host;}
+/* the owner's email as a link that opens a mail to it: here and in the "I agree" words */
+function mailLink(e){var a=el("a","policy-mail",e);a.href="mailto:"+encodeURIComponent(e).replace("%40","@");return a;}
+function policyText(host,t){var e=PARAM.consent.owner.email.trim();t.split("{email}").forEach(function(s,i){if(i)host.appendChild(mailLink(e));rich(host,policyFill(s));});return host;}
 function policyEntry(){if(!POL||POL.hist||ATPOLICY||BACKING)return;try{history.pushState({npSheet:1},"");POL.hist=true;}catch(e){}}
 function policyOpen(){if(POL||!consentOwner())return;var sh=el("div","sheet"),c=el("div","sheet-card");sh.id="policy";POL={el:sh,from:document.activeElement,hist:false};
   c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");sheetHead(c,"Privacy Policy","Close",policyClose,"policy");

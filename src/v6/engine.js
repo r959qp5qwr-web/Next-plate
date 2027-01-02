@@ -223,7 +223,7 @@ function briefText(p,c,file,pl,hooks,noVariety){
 }
 /* lite = the three plates only (fast). The swaps and one-tap changes for a plate are asked for separately (kind "tune"). */
 function buildPlatesPrompt(p,c,file,pl,hooks,lite){
-  var t=c.target,nm=c.text?potsNamed(c.text):[];
+  var t=c.target,ln=learnAt(file,c),nm=c.text?potsNamed(c.text):[];
   return [
 "You are the dietitian inside Next Plate, a pocket-dietitian app. You plan the person's next meal in everyday food, with honest numbers, around how their day is actually going.",
 "",
@@ -246,11 +246,12 @@ c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a cra
 briefText(p,c,file,pl,hooks),
 "",
 rulesText(p),
+DRYTEXT,
 "- If they ask about symptoms, medicines, lab reports, pregnancy, kidney disease, eating disorders or a child's diet, or anything that is not what to eat, return status \"refer\" with one sentence sending them to their coach or doctor, and no meals.",
 "",
 "WHAT TO RETURN",
 "- status \"ok\" and 3 meals (no more, no fewer), best first, clearly different from each other (different main ingredient in each).",
-"- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to 6 items each with food (a plain name), made_with (everything that goes into it: its main raw ingredients, cooking fat and paste, as 2 to 8 plain English words separated by commas, for example \"rice, urad dal, fenugreek\" or \"mutton, yogurt, onion, garlic, ghee\"), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
+"- Each meal: title (its main dish in plain letters), prepMinutes (0 if ordered or ready), 3 to "+(ln&&ln.activeTimeFlags.lateDinnerTonight?4:6)+" items each with food (a plain name), made_with (everything that goes into it: its main raw ingredients, cooking fat and paste, as 2 to 8 plain English words separated by commas, for example \"rice, urad dal, fenugreek\" or \"mutton, yogurt, onion, garlic, ghee\"), grams, group (protein, greens, carbs, fats or other) and contains, the meal's own contains, kcal, protein, carbs, fats, fiber. No sentences: the app writes every line the person reads.",
 "- taste: 2 or 3 single words for how this dish tastes or feels to eat (e.g. smoky, tangy, crunchy). Taste words only, never health words.",
 "- grain: the meal's whole-grain or millet item: food copied letter for letter from items, made_of what that grain is made of (for example \"whole wheat\", \"brown rice\", \"foxtail millet\", \"jowar\"; never a vegetable, pulse, nut or seed), and its grams. A meal with no grain gives food \"\", made_of \"\" and grams 0.",
 "- planned_around: the ids from WHAT TO PLAN AROUND that this meal really acts on (1 to 4 ids; only ids listed there).",
@@ -280,6 +281,7 @@ profileText(p,null),
 p.medsUsual?"- They take insulin or sulfonylurea tablets, or are not sure: no swap or change takes the plate under "+p.medsUsual+" kcal, the usual size of this meal: at least that, never below.":null,
 "",
 rulesText(p),
+DRYTEXT,
 "",
 "WHAT TO RETURN",
 TUNETEXT(p)
@@ -1733,7 +1735,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(ln?learnGuard(namedByDish(checkReply6(d,p,hooks,pl,c.meal,o,us),ln),ln,off,p):dropOff(checkReply6(d,p,hooks,pl,c.meal,o,us),off),nm,p,pl);
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);}),nm,p,pl);
       r.meals.forEach(function(m){if(ln&&us.length&&!isDish(mainOfPlate(m),mainOf(us[0])))m.planned=(m.planned||[]).filter(function(id){return id!=="home_usual";});   /* the tag is for the plate built on the usual dish, not one that has it as the side (screen review, round 74) */
         m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){
