@@ -1,50 +1,56 @@
-VERDICT: PASS
-BUILD: 6c75c87de4668b43e420db34db1ce02e9b6fb066f37f68d34294252b4bdab097
+VERDICT: FAIL
+BUILD: d02b2a2d885b9f1671b3fa190f9f1525897c4bf425f4785bbdb56b9e0eb44d20
 
-Critic round 80, commit 5629660 with two corrected lines in the papers (docs/SAFETY-INVARIANTS.md and handoff-next-plate.md, not yet committed when I wrote this), compared with 362dce1 (my round 79 build). It builds Gemini's third check. No finding is above cosmetic on the screens. One point (F1) should be tried with the live AI before this goes live.
+Critic round 81, commit 3d1188c compared with e5766e7 (my round 80 build). It builds the ten rules of Gemini's fourth check. Nothing is wrong on the screens. One dish-resting rule got worse with the last name added, and one late-evening rule has a gap. Both are one edit in src/v6/synonyms.js, which I tried in my own copy.
 
 ## Findings, most serious first
-- **F1. The client can get one plate in place of three. Not a screen fault; try it before going live.** (src/v6/learn.js, oneProtein and eggCut)
-  - When the AI adds the same protein to all three plates, two are now dropped and one is shown. I gave the old and the new build the same written replies: tofu on all three dinners went from 3 plates to 1, and boiled egg on all three after 9:30 pm from 3 to 1.
-  - Gemini's text says the live AI did this in both live test runs. The AI is now told not to, but nobody has tried the new instructions live.
-  - When all three late plates carry more than 100 g of egg whites, no plate is left. The client reads "None of the plates made for you fit this meal today" with "Try again".
-  - There is a way on in both cases: with one plate the button says "New plates". Each try uses up one of the day's requests.
-  - Correction: a few live test meals (dinner after 9:30 pm, and breakfast with no wheat and no milk). If plates still go missing, take the extra food off the plate or ask again, and do not drop the plate.
-- **F3. Cosmetic. The email in the "I agree" words cannot be tapped** (setup-3-owner, all sizes). In the Privacy Policy it now can, and the policy link stands just before it. This is what is left of C6.
-- **F4. Cosmetic. The email line of the policy has 9 px more space above it than the lines around it** (policy-end, all sizes), from the fix that keeps a long address off the word "Email:". It reads well.
-- **F5. Cosmetic. A few names slip past the new rules.** "Doodhi" and "Razma" are not in the name table, so a swap to "Doodhi bhaji" is still offered when lauki sabzi rests. "Mug" is in Gemini's table as whole moong, so "a mug of buttermilk" is read as moong; that changes only which dishes rest. After 9:30 pm "Anda boiled" keeps its 150 g, and a plate with "Egg, boiled" over 100 g is dropped, not cut.
-- **F6. Cosmetic, from C2, rare and unchanged.** "987 654 3210 9:30 pm" loses the number but spoils the time, and "987 654 3210 min" and a landline before "gm road" still pass. The policy says unusual formats can pass.
+- **F1. Minor, and new in this build. Sprouted moong can come back while it rests, under the name "green moong sprouts".** (src/v6/synonyms.js:14-15, commit 0cbafd1)
+  - "Green moong" was added to the names of whole moong. So "Green moong sprouts" is now read as whole moong, and no longer as sprouted moong. ("Sprouted green moong" was not matched before either.)
+  - Measured with written replies, snack, vegetarian, North. The client had "Sprouted moong chaat" and it rests. Three and five days later a plate "Green moong sprouts chaat" is shown. On e5766e7 and 9d7520f it is taken out. The swap list has the same fault (measured on day five).
+  - It works the other way too: after "Green moong sprouts chaat", "Moong sprouts chaat" is shown again from day three.
+  - Why it matters: sprouted moong is on the snack lists of the North, the West and the East, and the live AI writes "green moong" (that is why the name was added). The client sees the same dish again inside its rest, which is what this work is meant to stop.
+  - After 9:30 pm sprouts are still held back under every name I tried.
+  - Smallest correction: add "green moong sprouts|sprouted green moong" to the sprouted moong row, and a test for it.
+- **F2. Minor. After 9:30 pm soya granules still get through under other common names.** (src/v6/synonyms.js:28, LATEDISH in src/v6/learn.js:97)
+  - "Soya chunks", "Soya wadi", "Soya granules" and "Nutrela" are held back. "Soy granules", "Soya keema", "Soya mince", "Soya nuggets", "Soya chaap" and "Soya vadi" are shown on a plate and offered as a swap.
+  - Soya keema and soya mince are granules, and Gemini's rule names granules. Before this build none of these names was held, so it is a gap and not a step back.
+  - Smallest correction: add "soy granules|soya keema|soya mince" to the same row. Nuggets, chaap and vadi are for Gemini to decide.
+- **Both corrections tried in my own copy:** F1 is gone in all cases above, the three names of F2 are held, the learning test is 603 of 603, 640 meals for made-up clients show no dish against a food rule, and the three live requests stay word for word the same.
+- **F3. Cosmetic. A dish with "flour" in its name can lose its plate.** Over 15 g, "Ragi flour malt", "Rice flour sevai", "Rice flour adai", "Ragi flour kozhukattai" and "Ragi flour halwa" count as dry flour (DRYMADE, src/v6/learn.js:350). The other way round, "Sattu", "Besan", "Ground roasted chana" and "Powdered roasted chana" at 30 g pass. A plate is never taken when it is the last one.
+- **F4. Cosmetic, rare. A phone number before a five-digit amount now goes through whole.** "987 654 3210 12345 kcal" is 15 digits, so it is no longer seen as a number; e5766e7 took it out. Nobody writes 12345 kcal, and the policy says unusual formats can pass.
+- **F5. Cosmetic. The email link's empty edge can lie over the next button.** In 2 of 45 cases, both with an address of 48 letters: 3 px over "Remove my data from this phone" (My food, 320 px) and 1 px over "I agree" (returning card, 390 px). The words do not touch, and "Remove my data" asks first. It happens when a long address ends on the last line of the words.
 
-## Fixed since round 79
-- **F2, found and corrected in this round: a safety paper did not match the code.** S10 in docs/SAFETY-INVARIANTS.md and the handoff said the USDA food table changes no figure while its limits are empty, but the late egg rule uses its boiled egg row (155 kcal, 12.6 g protein, 10.6 g fat per 100 g). Both now name that one exception, and I checked both against eggCut in src/v6/learn.js: they are right. The figure comes from a public table and is not made up, so rule 5 holds. The pages, the sources and the tests did not change with it, so the measurements below stand.
-- **C6, in the policy.** The email opens the mail app. On the page as the server sends it, the link is 44 px high or more at 320 px (100, 130 and 200 % text), 360 px (130 %) and 390 px, with a long and a short address. Nothing is cut or off the side, and no request is sent.
-- **The overlap the review found on 3fcd4fc** (the link's box lay 8 px over "Email:"). On 5629660 I measure none.
-- **E1.** The pictures of the policy now reach its last line at 320 px and at 360 px with 130 % text, and the two sets together show all of it. The change in review.js touches only where pictures start, not what is measured.
+## The email link in "I agree" (the only change a client can see)
+- Measured by me on set-up, the returning card and My food, at 320, 360 (set-up only) and 390 px, at 100, 130 and 200 % text, with a short and a long address: 45 cases. The link is 45 px high or more, wraps with the sentence, stays inside the screen, and never meets the Privacy Policy link. Nothing is cut. It opens the mail app.
+- The review's own pictures show it on set-up only. On the returning card and in My food I made my own.
 
-## What I checked on the changes
-- **Words.** The four paragraphs and the "Updated" line are Gemini's, letter for letter. Version 5. Looked at on 320, 360 and 390 px and at 130 % text.
-- **Number scrubber.** "98 110 120", "140 185 160" and "98 110 120 mg/dl" go as typed. "987 654 321", "98-110-120", "98 110 1200" and the phone forms I tried are still taken out, but for the rare ones in F6.
-- **Dishes.** 640 meals for 160 made-up clients, old build and new: no dish that breaks a client's food rules, no two places with one dish, one place without a dish in both builds. The new lines to the AI name no food that the client leaves out.
-- **The name table** decides what rests, which swaps show, and what counts as added protein or as too heavy late in the evening. The food rules still read the words as written.
-- **Late egg.** 150 g becomes 100 g, and the grams, the figures and the sentence under the plate agree. On diabetes medicines a plate that would fall under the usual size is not shown. The grain stays.
-- **Time.** Working out the day's dishes takes about as long as before (40 to 50 ms here).
-- **The built pages** are byte for byte what the sources give (built in my own copy).
-- **Run by me on this build:** words, rules on all three pages, films (all four, -16.7 to -16.8 dB), learning 524 of 524, wave2.js 201 checks, and the "I agree" and policy parts of wave1-screens.js. All passed. Both lists of exceptions are unchanged, and the one for the screens is empty.
-- **The full review on this build** (18:25 UTC, run by the builder, report read by me): 212 states, 1,908 checks, no violations. Of its 8,085 pictures, 71 differ from the run before the last fix: 61 are of the policy, and 10 are of states caught mid-change.
+## What holds
+- **Snacks:** the sentence on varying added protein goes only from 160 kcal, for small and large clients at six appetites. Onion is left out for a Jain client. With no known target it counts as small.
+- **Poha:** every rice-flake name I tried rests together. Jowar, ragi, bajra and matki poha, chivda, chilla and cutlet keep their own rest.
+- **Snack salads:** held for five days after the meal, back from the sixth or seventh. Beside another snack and at lunch they start no rest.
+- **Eggs after 9:30 pm:** egg whites, poached egg, "Anda boiled" and "Egg boiled" become 100 g and the figures go down by the right amounts. Both rows are the USDA file's own.
+- **West breakfast:** 15 lines, both new ones fit for no wheat, no milk, no nuts and diabetes. Idli on a weekday comes with the words on batter kept in the fridge.
+- **Requests without a learning summary:** only the dry powder sentence and the West lines changed, as the commit says.
+- **Built pages:** byte for byte what the sources give (built in my own copy). The list of exceptions for the screens is empty, the one for words is unchanged.
+- **Run by me on this build:** words, rules on all three pages, learning 603 of 603, wave2.js 201 checks, and the "I agree" and policy parts of wave1-screens.js. All passed.
+- **The full review** (ended 06:55 UTC, run by the builder, report read by me): 212 states, 1,908 checks, no violations, every planted fault caught. Fast gate 22 of 22.
+- **Pictures:** I saw the first picture of all 212 states at 320 px light, the changed screens at 320 px light and dark and at 360 px with 130 % text, and eight main states at 390 px dark and 360 px with 130 % text. The look is unchanged, nothing is cut or crowded.
 
-## Gemini's wording, built as given (not faults of the build)
-- "Our host logs ... a random number from your phone": the server counts with that number in memory and writes it to no log. The words say more than happens, which is the safe side. The policy says the same in Section 5.
-- "active/desk day, home/out, food style, oil, plate split" is shorthand for things a new client has not seen yet.
-- The four paragraphs are about 160 words. Gemini's heading says 122.
-
-## For the report to Gemini
-- When I read the draft, its "Checks" section was an empty placeholder and it gave the build as 3fcd4fc; that is now 5629660. The builder says points 11 and 12 are corrected and that F1, F3, F5 and F6 go in as open facts. I have not read the new draft.
+## Faults in the draft report to Gemini
+- **The snack target is wrong.** Section 4 and open fact 3 say "about 80 kcal". The request that was sent, and the line on the plate, say about 70 kcal and 5 g protein. So plate 2 is 106 kcal against 70.
+- **3.8** should say what the new name does to sprouts, or that it is corrected (F1).
+- **1.3 in Section 2, and 3.3:** "no soya chunks, wadi or granules" is true for those three names only (F2).
+- **3.10:** "8 to 14 digits never pass with a unit" is too strong. "2345 6789 g" and "2345 6789 pm" pass as two amounts, and see F4. Lists of amounts are cut more widely than the two examples: "300 500 200 kcal", "20 30 40 50 g", "100-150-200 g".
+- **3.2:** "Sattu" alone also passes, like "besan", and "similar dishes" has the gaps in F3.
+- **One more fact for Gemini:** without the bare "mug", "Mug usal" (whole moong in Marathi homes) is no longer known as moong. After 9:30 pm it is now let through; before, it was held. This comes from Gemini's wording and is no fault of the build.
+- **Right as far as I could test:** all nine plates with their grams, totals, kcal and protein against the saved replies; nothing removed or cut; the same three requests on 9d7520f and 3d1188c; every figure in Section 5 and in open facts 1 and 5, counted again from the replay files; the USDA numbers in 3.7; 79 new learning checks.
 
 Not inspected:
-- The live AI with the new instructions.
-- The long gate, not finished. I read the fast gate's results on this build (22 of 22 passed), and did not run the drill or server-limits.ts myself this time, to keep the load down.
-- The replay figures in the builder's report: I read them and did not run them again.
-- Every state by eye. I saw the first picture of all 212 states at 320 px light, ten main states at 360 px with 130 % text and at 390 px dark, and the changed screens closely. For the rest I rely on the measured review.
-- The owner's own phone, a screen reader, a phone in the hand, the films by ear.
-- The words and the policy with the owner's own details: they do not exist yet.
-- Whether the words or the policy meet the law, and what Railway and Google keep in fact. No lawyer has read them.
+- The long gate: it was running when I wrote this. The drill and server-limits.ts I did not run myself.
+- The live AI: I read the three saved replies and made no request.
+- The replays: I counted their output again and did not run them again.
+- Every state by eye in every size. For the rest I rely on the measured review.
+- The films: not changed in this round, not measured again.
+- The owner's own phone, a screen reader, a phone in the hand.
+- The words with the owner's own details: they do not exist yet.
+- Whether the words or the policy meet the law. No lawyer has read them.

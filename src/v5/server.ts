@@ -153,7 +153,7 @@ const sugars = (run: string) => /^\d{2,3}\s+\d{2,3}\s+\d{2,3}$/.test(run) && run
 const size = (s: string) => s.replace(/\D/g, "").length, phone = (n: number) => n >= 8 && n <= 14;
 const judged = (run: string, unit: boolean) => {
   if (sugars(run)) return run;
-  const last = unit ? /[ \t\u00A0().-]+\d{1,4}$/.exec(run) : null;
+  const last = unit ? (size(run) > 14 ? /[ \t\u00A0().-]+\d+$/ : /[ \t\u00A0().-]+\d{1,4}$/).exec(run) : null;   // over 14 digits it is a number and an amount, however long the amount
   if (last && phone(size(run.slice(0, last.index)))) return GONE + last[0];
   return !phone(size(run)) || unit && /^\d{1,4}[ \t\u00A0-]+\d{1,4}$/.test(run) ? run : GONE; };
 const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, GONE)
