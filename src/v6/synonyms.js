@@ -3,16 +3,17 @@
    It says what is the same dish and when it comes back. It never decides what a person may eat: the food rules (crosses) read the words as written, as before.
    [the food's own mark, its name in this app, the names that mean it]. A longer name is read before a shorter one inside it: "split bengal gram" is chana dal, "bengal gram" is kala chana.
    Names added here beside Gemini's, each so that a longer name is not read as the shorter one in it: bengal gram dal, green gram dal, black gram dal, chickpea dal, roasted bengal gram, phool kobi; and two spellings the app already knew, jolada and cheela.
-   Its fourth check (2 Jan 2027) took the bare "mug" out ("a mug of buttermilk" is no moong) and added doodhi, razma, rajmah, choley, tur, toovar and tuwar dal, dahee, moog, and "channa" wherever a name says "chana". */
+   Its fourth check (2 Jan 2027) took the bare "mug" out ("a mug of buttermilk" is no moong) and added doodhi, razma, rajmah, choley, tur, toovar and tuwar dal, dahee, moog, and "channa" wherever a name says "chana".
+   Its live test the same day showed one more: "Boiled green moong" came as a swap while whole moong rested, so green moong is whole moong, and green moong dal is moong dal. */
 var SAMEFOOD=[
   ["kalachana","kala chana","kala chana|black chana|black chickpeas|brown chickpeas|bengal gram|whole bengal gram|chhola|chana ghugni|kadala"],
   ["kabulichana","kabuli chana","kabuli chana|white chickpeas|chickpeas|chole|chhole|choley|chana masala|white chana"],
   ["chanadal","chana dal","chana dal|split bengal gram|bengal gram dal|chickpea dal|cholar dal|gram dal|senaga pappu|kadale bele"],
   ["roastedchana","roasted chana","roasted chana|bhuna chana|futana|phutana|dalia split|roasted gram|roasted bengal gram|pottukadalai|hurigadale"],
   ["besan","besan","besan|gram flour|chickpea flour"],
-  ["wholemoong","whole moong","whole moong|green gram|whole green gram|sabut moong|pachai payaru|cherupayar|hesaru kaalu|moog"],
+  ["wholemoong","whole moong","whole moong|green moong|whole green moong|green gram|whole green gram|sabut moong|pachai payaru|cherupayar|hesaru kaalu|moog"],
   ["sproutedmoong","sprouted moong","sprouted moong|moong sprouts|green gram sprouts|sprouted green gram|ankurit moong"],
-  ["moongdal","moong dal","moong dal|yellow moong dal|green gram dal|split green gram|split yellow gram|dhuli moong|parippu|pesara pappu|hesaru bele|mug dal|moog dal"],
+  ["moongdal","moong dal","moong dal|yellow moong dal|green gram dal|split green gram|split yellow gram|dhuli moong|parippu|pesara pappu|hesaru bele|mug dal|moog dal|green moong dal|split green moong"],
   ["toordal","toor dal","toor dal|tur dal|tuvar dal|toovar dal|tuwar dal|arhar dal|pigeon pea lentil|split pigeon peas|kandi pappu|togari bele|thur dal|varan"],
   ["masoordal","masoor dal","masoor dal|red lentils|split red lentils|pink lentils|malka masoor|musur dal"],
   ["uraddal","urad dal","urad dal|black gram|black gram dal|split black gram|minapa pappu|uddina bele|biuli dal|kalai dal"],
