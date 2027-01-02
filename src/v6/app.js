@@ -566,7 +566,7 @@ function swapAt(m,kind){var g=m.grain&&m.grain.food,at=-1;for(var i=0;i<m.items.
      log a plate that is not the one shown (S10; final audit M1) */
   return kind==="protein"&&at>=0&&at===swapAt(m,"base")?-1:at;}
 /* what may be offered on this plate at this moment. The food on the plate and a choice already made stay; a food held back today is left out (src/v6/learn.js, swapBreaks) */
-function heldFood(m,at,food,grams){return swapBreaks(m,at,food,FILE&&FILE.learn,FILE?offAt(FILE,C.meal):[],grams);}
+function heldFood(m,at,food,grams){return swapBreaks(m,at,food,FILE&&FILE.learn,FILE?offAt(FILE,C.meal):[],grams,C.meal);}
 function openSwaps(m,kind,sel){var at=swapAt(m,kind);return at<0?[]:m.swaps[kind].map(function(s,i){return i;}).filter(function(i){return !i||i===sel||!heldFood(m,at,m.swaps[kind][i].food,m.swaps[kind][i].grams);});}
 function curMeal(){var r=curRes();if(!r||!r.meals||!r.meals.length)return null;if(UI.sel>=r.meals.length)UI.sel=0;return r.meals[UI.sel];}
 function clearSlot(meal){var d=DAY;commit(function(){var gone=[];EV=EV.filter(function(e){var x=dayOf(e.t)===d&&e.meal===meal&&(isMealEv(e)||e.type==="skipped");if(x)gone.push(evKey(e));return !x;});if(gone.length)EVPEND.push({gone:gone});});}   /* a clear the phone could not store is kept in EVPEND */

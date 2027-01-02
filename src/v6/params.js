@@ -103,6 +103,7 @@ var LEARNING_PARAMS=Object.freeze({
   TIER1_COOLDOWN_DAYS:0,
   TIER1_EATEN_REST_DAYS:2,UNPICKED_WINDOW_DAYS:3,UNPICKED_REST_DAYS:3,MOONG_PAIR_DAYS:3,LATE_EGG_MAX_G:100,   /* Gemini's third check, 1 Jan 2027: an everyday line eaten yesterday; a line offered on two of three days and not eaten; whole moong beside moong sprouts; boiled egg after 9:30 pm */
   SNACK_VARY_MIN_KCAL:160,DRY_POWDER_MAX_G:15,   /* Gemini's fourth check, 2 Jan 2027: the size a snack needs before the three plates vary their added protein; the most of a dry powder or flour a plate may list */
+  SWAP_MIN_GRAIN_G:25,   /* its fifth check, the same day: less cooked grain or dal than this does not take the place of a vegetable */
   TIER2_MIN_COOLDOWN_DAYS:6,TIER2_TARGET_GAP_DAYS:8,TIER2_MAX_TARGET_DAYS:10,
   TIER2_FAV_EATS_28D:3,TIER2_FAV_MIN_COOLDOWN_DAYS:4,TIER2_FAV_TARGET_GAP_DAYS:4.5,
   TIER3_MIN_COOLDOWN_DAYS:11,TIER3_TARGET_GAP_DAYS:13.5,TIER3_MAX_TARGET_DAYS:16,

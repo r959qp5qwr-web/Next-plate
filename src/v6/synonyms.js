@@ -5,7 +5,8 @@
    Names added here beside Gemini's, each so that a longer name is not read as the shorter one in it: bengal gram dal, green gram dal, black gram dal, chickpea dal, roasted bengal gram, phool kobi; and two spellings the app already knew, jolada and cheela.
    Its fourth check (2 Jan 2027) took the bare "mug" out ("a mug of buttermilk" is no moong) and added doodhi, razma, rajmah, choley, tur, toovar and tuwar dal, dahee, moog, and "channa" wherever a name says "chana".
    Its live test the same day showed one more: "Boiled green moong" came as a swap while whole moong rested, so green moong is whole moong, and green moong dal is moong dal.
-   The screen reviewer's round 81 the same day added: green moong sprouts are sprouted moong; soy granules, soya keema, mince, nuggets and vadi are soya chunks; "mug usal" is whole moong usal, since the bare "mug" no longer says so. */
+   The screen reviewer's round 81 the same day added: green moong sprouts are sprouted moong; soy granules, soya keema, mince, nuggets and vadi are soya chunks; "mug usal" is whole moong usal, since the bare "mug" no longer says so.
+   Its fifth check, also that day: soy, soybean, soya bean and nutri for soya in the names of the chunks. */
 var SAMEFOOD=[
   ["kalachana","kala chana","kala chana|black chana|black chickpeas|brown chickpeas|bengal gram|whole bengal gram|chhola|chana ghugni|kadala"],
   ["kabulichana","kabuli chana","kabuli chana|white chickpeas|chickpeas|chole|chhole|choley|chana masala|white chana"],
@@ -27,7 +28,7 @@ var SAMEFOOD=[
   ["whitepeas","dried peas","white peas|dried white peas|safed matar|safed vatana|pattani|yellow peas"],
   ["greenpeas","green peas","green peas|matar|fresh peas|hara matar|green vatana"],
   ["peanuts","peanuts","peanuts|groundnuts|moongphali|shengdana|singdana|verkadalai|kadlekai"],
-  ["soyachunks","soya chunks","soya chunks|soy chunks|meal maker|nutrela|soya wadi|soya badi|soya vadi|soya granules|soy granules|soya keema|soya mince|soya nuggets|soy nuggets"],
+  ["soyachunks","soya chunks","soya chunks|soy chunks|meal maker|nutrela|soya wadi|soya badi|soya vadi|soya granules|soy granules|soya keema|soya mince|soya nuggets|soy nuggets|soy keema|soy mince|soy vadi|soy wadi|soybean chunks|soya bean chunks|soyabean chunks|nutri nuggets"],
   ["soyachunks","soya chunks bhurji","soya bhurji"],
   ["soyatofu","soya tofu","tofu|soya tofu|soy tofu|bean curd|soya paneer"],
   ["paneer","paneer","paneer|cottage cheese|indian cottage cheese|chhana|chhena|chhanar"],

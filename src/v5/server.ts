@@ -150,6 +150,9 @@ function roll() { const d = new Date().toISOString().slice(0, 10); if (ledger.da
 const UNIT = /^\s*(?:g|gms?|grams?|kgs?|ml|l|kcals?|cals?|am|pm|mins?|hrs?)(?![a-z])/i, GONE = "[redacted]";
 /* three blood sugar readings in a row, "98 110 120", are no phone number: three numbers of two or three digits with only spaces between them, each from 40 to 499 (Gemini, third check, 1 Jan 2027) */
 const sugars = (run: string) => /^\d{2,3}\s+\d{2,3}\s+\d{2,3}$/.test(run) && run.split(/\s+/).every(x => +x >= 40 && +x <= 499);
+/* an Indian number written in threes and a four, with or without 91 or a 0 before it, and a landline: each is taken out by itself before the run as a whole is judged, so two of them side by side both go (Gemini, fifth check, 2 Jan 2027).
+   A number that runs on into a clock time, 987 654 3210:30, is left to the next step */
+const INDIAN = /(?<![\d.])(?:(?:\+?91[\s.-]?)?[6-9]\d{2}[\s.-]?\d{3}[\s.-]?\d{4}|0\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{4})(?!\d|:\d{2})/g;
 const size = (s: string) => s.replace(/\D/g, "").length, phone = (n: number) => n >= 8 && n <= 14;
 const judged = (run: string, unit: boolean) => {
   if (sugars(run)) return run;
@@ -158,6 +161,7 @@ const judged = (run: string, unit: boolean) => {
   return !phone(size(run)) || unit && /^\d{1,4}[ \t\u00A0-]+\d{1,4}$/.test(run) ? run : GONE; };
 const scrub = (t: string) => t.replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[a-z]{2,}/gi, GONE)
   .replace(/(?<![\d.])(?:\+91(?:[\s-]?\d){10}|(?:91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}|[6-9]\d\d-\d{3}-\d{4})(?!\d)/g, GONE)
+  .replace(INDIAN, GONE)
   .replace(/(?<!\w)\+?\(?\d(?:[ \t\u00A0().-]{0,3}\d)+/g, (run, at, all) => {
     const next = all.slice(at + run.length, at + run.length + 12), clock = (/^:\d{2}(?!\d)/.test(next) ? /[ \t\u00A0().-]+\d{1,2}$/ : /^\s*[ap]m(?![a-z])/i.test(next) ? /[ \t\u00A0()-]+\d{1,2}\.\d{2}$/ : /$^/).exec(run);
     return clock ? judged(run.slice(0, clock.index), false) + clock[0] : judged(run, UNIT.test(next)); });

@@ -222,6 +222,10 @@ function briefText(p,c,file,pl,hooks,noVariety){
   return L.join("\n");
 }
 /* lite = the three plates only (fast). The swaps and one-tap changes for a plate are asked for separately (kind "tune"). */
+/* plates 2 and 3 stay near the target too, and a small snack has seeds as a garnish only (Gemini, fifth check, 2 Jan 2027). Asked of the AI, not checked: no plate is taken away for it */
+function nearText(meal,kcal,p){var s=meal==="snack";return " Plates 2 and 3 should also stay reasonably close to it, within about "+(s&&kcal<120?"20 kcal":"15 percent")+"."+(s&&kcal<100?" Keep seeds"+(crosses("roasted peanuts",p)?"":" or nuts")+" to garnish weights of 4 to 6 g.":"");}
+/* sattu was asked for: in the person's own words, among their usual dishes, or in a dish chosen for the plates */
+function sattuAsked(c,us,ln){return [c.text||""].concat(us||[],ln?["plate1Anchor","plate2Anchor","plate3Anchor"].map(function(k){return ln.plateBriefs[k]||"";}):[]).some(function(x){return SATTU.test(x);});}
 function buildPlatesPrompt(p,c,file,pl,hooks,lite){
   var t=c.target,ln=learnAt(file,c),nm=c.text?potsNamed(c.text):[];
   return [
@@ -232,7 +236,7 @@ profileText(p,c),
 "THIS MEAL",
 "- Meal: "+lab("meal",c.meal)+" (their local time "+c.time+")",
 t?(p.medsUsual?"- Target for this meal: at least "+Math.max(t.kcal,p.medsUsual)+" kcal, never below, and up to 10 percent above; at least "+t.protein+" g protein. A plate under "+Math.max(t.kcal,p.medsUsual)+" kcal is not shown.":   /* on medicines the floor is a minimum, not a centre: the model's scatter lands above it (at-risk sample, 15 Nov) */
-  "- Target for this meal: about "+t.kcal+" kcal and at least "+t.protein+" g protein. The first plate should land within 10 percent of the kcal target."):"- No calorie target set; keep portions moderate for an adult.",
+  "- Target for this meal: about "+t.kcal+" kcal and at least "+t.protein+" g protein. The first plate should land within 10 percent of the kcal target."+nearText(c.meal,t.kcal,p)):"- No calorie target set; keep portions moderate for an adult.",
 p.medsUsual?"- They take insulin or sulfonylurea tablets, or are not sure: every plate, with any swap or change, is at least "+p.medsUsual+" kcal (never below; up to 10 percent above), the usual size of this meal. Never only a soup or a salad.":null,
 carbRange(p,c.meal)?"- Carbohydrate for this meal, set by their doctor's rule: "+PARAM.clinic.carbs.min+" to "+PARAM.clinic.carbs.max+" g, with any swap or change. A plate outside it is not shown.":null,
 "- Appetite: "+c.appetite+" of 10.",
@@ -246,7 +250,8 @@ c.text?"- They wrote: \""+c.text+"\". Answer that with the meals. If it is a cra
 briefText(p,c,file,pl,hooks),
 "",
 rulesText(p),
-DRYTEXT,
+dryText(c.meal,sattuAsked(c,usualAt(file,c,p),ln)),
+crunchText(c.meal,p),
 "- If they ask about symptoms, medicines, lab reports, pregnancy, kidney disease, eating disorders or a child's diet, or anything that is not what to eat, return status \"refer\" with one sentence sending them to their coach or doctor, and no meals.",
 "",
 "WHAT TO RETURN",
@@ -261,6 +266,7 @@ lite?null:TUNETEXT(p)
 }
 function TUNETEXT(p){return [
 "- swaps.protein: 3 options for the main protein, each with its own grams; the first is the one already in the meal with all deltas 0. swaps.base: 2 or 3 options for the carbohydrate base, each with its own grams, the first being the current one with deltas 0. With diabetes every base option is a whole grain or millet, with its grams. Deltas are the change in kcal and grams versus the meal as written. Set each option's grams so the meal stays within 15 percent of its own calories.",
+"- Replace an item with a food filling a similar role on the plate (swap a raw vegetable/salad side for another vegetable/salad of normal 40\u201380 g serving weight\u2014do not offer a tiny < 25 g pinch of cooked grain or dal to match a low-calorie vegetable).",
 "- Each swap and each change also gives contains: for a swap, the tags of the swap food; for a change, the tags of the food it adds (add_item), or [\"plain\"] when it adds none.",
 "- Each base swap also gives made_of: what it is made of, as for grain (never a vegetable, pulse, nut or seed). Each one-tap change also gives grain_grams_after: the grams of the plate's grain item after the change (0 if it takes the grain off)."+(p.health==="diabetes"?" With diabetes every change keeps the grain item, at least half of it.":"")+"",
 "- alchemy: four one-tap changes to this exact meal, each with add_item (the one food the change adds, as a plain name, or \"\" when it adds none: a food the change adds is named with its grams), add_grams (its grams, 0 when none), cut_item (the one food the change takes off or trims, copied letter for letter from the plate's items, or \"\" when none; never the grain), cut_grams_after (its grams left after the change, 0 when it is taken off or when cut_item is \"\"), minutes (new prep time), grain_grams_after, contains, and deltas versus the meal as written. No sentences: the app writes the note from these fields.",
@@ -281,7 +287,8 @@ profileText(p,null),
 p.medsUsual?"- They take insulin or sulfonylurea tablets, or are not sure: no swap or change takes the plate under "+p.medsUsual+" kcal, the usual size of this meal: at least that, never below.":null,
 "",
 rulesText(p),
-DRYTEXT,
+dryText(p.slot,m.items.some(function(i){return SATTU.test(i.food);})),
+crunchText(p.slot,p),
 "",
 "WHAT TO RETURN",
 TUNETEXT(p)
@@ -1735,7 +1742,7 @@ plan=function(kind,body){
   var pl=planDay(p,file,c.meal,c.appetite||5,null,lateNowAt(c.meal,c.hour)),ln=learnAt(file,c);
   c.target=pl?pl.target:null;p.slot=c.meal;p.medsUsual=medsUsual(p,c.meal);
   if(kind==="meals"){var hooks=hooksFor(p,file,c,pl),lite=!!(body.ctx&&body.ctx.lite),nm=c.text?potsNamed(c.text):[],us=usualAt(file,c,p),off=c.text?[]:offAt(file,c.meal);
-    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);}),nm,p,pl);
+    return {prompt:buildPlatesPrompt(p,c,file,pl,hooks,lite),schema:platesSchema(hooks.map(function(h){return h.id;}),lite),image:false,weight:1,check:function(d,o){var r=onlyNamed(withoutDry(checkReply6(d,p,hooks,pl,c.meal,o,us),function(x){return ln?learnGuard(namedByDish(x,ln),ln,off,p):dropOff(x,off);},c.meal,sattuAsked(c,us,null),ln),nm,p,pl);
       r.meals.forEach(function(m){if(ln&&us.length&&!isDish(mainOfPlate(m),mainOf(us[0])))m.planned=(m.planned||[]).filter(function(id){return id!=="home_usual";});   /* the tag is for the plate built on the usual dish, not one that has it as the side (screen review, round 74) */
         m.reason=selectReason(m,ln,file,pl,p,c.meal);m.forYou=reasonLine(m,m.reason,pl,p,lab("meal",c.meal).toLowerCase());});return r;}};}
   if(kind==="rescue"){
