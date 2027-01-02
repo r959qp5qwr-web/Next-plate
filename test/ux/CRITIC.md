@@ -1,11 +1,26 @@
 VERDICT: PASS
-BUILD: a556e6a3611f9d5ada926ae6a0f7a4f1ff83a45ff319ecc25b9cb1cb20482701
+BUILD: 287f5619bce52495ccb9af66f7b2a82b3dabfdffab53b9f7c420ba6d76154587
 
-Round 85. Commit 6de1fcb against 0b3c7fe (PASS in round 83), with the findings of round 84 in hand.
-The finding that failed round 84 is closed: "no sugar sattu drink" at dinner gets the drink again. Nothing above cosmetic is left. The corrections did open a few small gaps (C1 to C3), listed below.
-The long gate (frozen-text-gate) is the builder's to confirm. It was still running when this was written, and this PASS does not stand in for it: it must end with no failure before anything is released.
+Round 86. Papers only: commit d31f5bd against b35a8b2, whose page passed in round 85 and is live since today.
+The papers say what is so, as far as it can be read from outside. The live page is byte for byte the page I passed. None of the owner's details were added. One cosmetic point is new (C8); C1 to C7 of round 85 stay open.
+
+## Checked for this round
+
+- The diff holds two files: handoff-next-plate.md and hosted/v6/README.md. The three built pages are the same bytes as in round 85.
+- www.nextplate.in, read only: /health says owner true, gate true and page b35a8b2. test/deploy/verify-live.sh ends with "same page", 650,391 bytes on both sides, with the owner's details in the page. /privacy and /sw.js answer 200.
+- The owner's details: a search of the added lines for the name, each part of the address, the PIN code and the email finds nothing. The postal address and the email stand in no file of this commit.
+- The figures in the "Live now" row are right: learning tests 712 of 712, fast gate 22 of 22, frozen text gate 61 of 61 (read in the builder's gate log, which ended with exit 0), 212 screens, round 85 PASS. The open condition of round 85, the long gate, is met.
+- The way back: 16ed865 is the last server change before 667aeea, as the row says. I ran the new server code on this machine with the page of 667aeea and made-up details: it opens, /health is 200, and the page is the same bytes once the details are taken out.
+- Words check: no banned words outside the 68 listed exceptions.
 
 ## Findings (all cosmetic)
+
+C8. New. Two older lines of the handoff now disagree with the new ones.
+- What: handoff-next-plate.md:336 says "Wave 1 is built on this branch and not live", while line 212 now says its settings are live since 27 Dec. handoff-next-plate.md:287 says the Phase 1 screens are "built, not live" and "wait for Deploy".
+- Why it matters: no client sees it, but this file is what the next chat starts from.
+- Correction: mark both lines as live, with the date.
+
+Open from round 85, in its words. "New" there means new in round 85:
 
 C1. New. All meals: dry powder "with lemon" now passes as food.
 - What: "Roasted chana powder with lemon", "Ragi flour with lemon", "Peanut powder with lemon", "Flaxseed powder with lemon juice", "Sattu powder with lemon", "Gram flour with lime", "Besan with lemon" and "Idli podi with lemon rice" at 30 to 40 g. All were dry on 0b3c7fe.
@@ -32,27 +47,8 @@ C6. Left as stated: "sattu nahi" and "sattu-free" count as asking. So does "don'
 
 C7. Open from round 83 and untouched: the phone number forms of its C6, the email link's edge 1 to 3 px over the next button in 2 of 45 cases, and more than 14 digits with no single amount behind them.
 
-## The findings of round 84
-
-- F1: closed. "no sugar", "without sugar", "no salt", "no roti" and "not too sweet" before a sattu drink, and "why not sattu drink", ask for it. In my test of one sattu plate and two others, all three are shown again, with and without diabetes. Plain refusals stay refusals. The builder's reason for no lookbehind is sound, and the page holds none.
-- F2: closed for the names I gave, "Ragi malt and almond powder" among them. Side effect: C1.
-- F3: closed. "Sattu with lemon" and "Sattu with onion and lemon" are taken out at dinner. On the built page with saved replies "Sattu with lemon" is not offered as a dinner swap and is offered at lunch. Side effect: C3.
-- F4: closed. Mock meat names say wheat and soya again, and goat chaap no longer does.
-- F5: the two spellings are added.
-
-## Measured
-
-- I ran: rules on the three pages, words, the learning test (712 of 712) and the Wave 2 safety test (201 checks). All pass. My own build gives the same three pages byte for byte.
-- Against 0b3c7fe: none of the 329 saved food names changes, the home lists are the same in 128 cases, 22,650 pairs of names keep their grouping, the 1,200 compared requests are the same, and the older probes give the same results.
-- From the builder's chain, read by me: the fast gate (22 of 22), the full screen review (212 states, 9 runs, 1,908 checks, no violations), and the replays of 30 and 80 days (no broken plate).
-
-## Screens
-
-No layout, style or label file changed. I made ten picture sheets again from the new review. Nine match the sheets I judged before dot for dot; the tenth differs by a mark of 6 by 1 dots in one waiting picture (rescue-wait-1). I also looked at nine plate, swap, Rescue and Builder pictures at 320 px dark. Raw Linen, grams first, nothing crowded.
-
 ## Not inspected
 
-- The long gate: the builder's to confirm. I started no gate and no full review.
-- Live AI replies, and how often the AI writes names like those in C1, C3 and C4.
-- npm run drill and npm run films were not run. The review script and the films did not change.
-- The owner's own phone, and the server with live traffic.
+- The release steps themselves: the Railway settings, the server code as it runs there, the refusal of a request without the code (401), and the phone-sized browser visit. I read only what the site shows.
+- A live plate, a phone in the hand, and WhatsApp's own browser. The release record says the same.
+- No screen review, no gate and no plate request in this round. No page, source, test or film changed.
