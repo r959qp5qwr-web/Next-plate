@@ -1,56 +1,52 @@
-VERDICT: FAIL
-BUILD: d02b2a2d885b9f1671b3fa190f9f1525897c4bf425f4785bbdb56b9e0eb44d20
+VERDICT: PASS
+BUILD: 469d19e9fe821c13aaf34f3ec08bcc2399e13e2ab6053a7d0c64bf4d0593df53
 
-Critic round 81, commit 3d1188c compared with e5766e7 (my round 80 build). It builds the ten rules of Gemini's fourth check. Nothing is wrong on the screens. One dish-resting rule got worse with the last name added, and one late-evening rule has a gap. Both are one edit in src/v6/synonyms.js, which I tried in my own copy.
+Critic round 82, commit c30f275 compared with 3d1188c (my round 81 build, FAIL). It corrects what I found there. F1 and F2, the two findings above cosmetic, are gone. What is left is cosmetic.
 
-## Findings, most serious first
-- **F1. Minor, and new in this build. Sprouted moong can come back while it rests, under the name "green moong sprouts".** (src/v6/synonyms.js:14-15, commit 0cbafd1)
-  - "Green moong" was added to the names of whole moong. So "Green moong sprouts" is now read as whole moong, and no longer as sprouted moong. ("Sprouted green moong" was not matched before either.)
-  - Measured with written replies, snack, vegetarian, North. The client had "Sprouted moong chaat" and it rests. Three and five days later a plate "Green moong sprouts chaat" is shown. On e5766e7 and 9d7520f it is taken out. The swap list has the same fault (measured on day five).
-  - It works the other way too: after "Green moong sprouts chaat", "Moong sprouts chaat" is shown again from day three.
-  - Why it matters: sprouted moong is on the snack lists of the North, the West and the East, and the live AI writes "green moong" (that is why the name was added). The client sees the same dish again inside its rest, which is what this work is meant to stop.
-  - After 9:30 pm sprouts are still held back under every name I tried.
-  - Smallest correction: add "green moong sprouts|sprouted green moong" to the sprouted moong row, and a test for it.
-- **F2. Minor. After 9:30 pm soya granules still get through under other common names.** (src/v6/synonyms.js:28, LATEDISH in src/v6/learn.js:97)
-  - "Soya chunks", "Soya wadi", "Soya granules" and "Nutrela" are held back. "Soy granules", "Soya keema", "Soya mince", "Soya nuggets", "Soya chaap" and "Soya vadi" are shown on a plate and offered as a swap.
-  - Soya keema and soya mince are granules, and Gemini's rule names granules. Before this build none of these names was held, so it is a gap and not a step back.
-  - Smallest correction: add "soy granules|soya keema|soya mince" to the same row. Nuggets, chaap and vadi are for Gemini to decide.
-- **Both corrections tried in my own copy:** F1 is gone in all cases above, the three names of F2 are held, the learning test is 603 of 603, 640 meals for made-up clients show no dish against a food rule, and the three live requests stay word for word the same.
-- **F3. Cosmetic. A dish with "flour" in its name can lose its plate.** Over 15 g, "Ragi flour malt", "Rice flour sevai", "Rice flour adai", "Ragi flour kozhukattai" and "Ragi flour halwa" count as dry flour (DRYMADE, src/v6/learn.js:350). The other way round, "Sattu", "Besan", "Ground roasted chana" and "Powdered roasted chana" at 30 g pass. A plate is never taken when it is the last one.
-- **F4. Cosmetic, rare. A phone number before a five-digit amount now goes through whole.** "987 654 3210 12345 kcal" is 15 digits, so it is no longer seen as a number; e5766e7 took it out. Nobody writes 12345 kcal, and the policy says unusual formats can pass.
-- **F5. Cosmetic. The email link's empty edge can lie over the next button.** In 2 of 45 cases, both with an address of 48 letters: 3 px over "Remove my data from this phone" (My food, 320 px) and 1 px over "I agree" (returning card, 390 px). The words do not touch, and "Remove my data" asks first. It happens when a long address ends on the last line of the words.
+## Corrected since round 81
+- **F1, sprouted moong.** "Green moong sprouts" and "Sprouted green moong" now rest as sprouted moong. I gave the page the same written replies again: one, three and five days after "Sprouted moong chaat" a plate under either name is taken out, in both directions, and the swap list holds them back. Green moong is still whole moong and green moong dal is still moong dal.
+- **F2, soya granules after 9:30 pm.** Soy granules, soya keema, soya mince, soya nuggets, soy nuggets and soya vadi are held back on a plate and as a swap. Before 9:30 pm they are still offered.
+- **"Mug usal"** is whole moong usal again and is held back after 9:30 pm. "A mug of buttermilk", "Mug of soup" and "Mug of usal" are no moong.
+- **F3, flour dishes.** Ragi flour malt, rice flour sevai, adai, kozhukattai, halwa, sheera and ladoo keep their plate.
+- **F4, the phone number before a long amount.** "987 654 3210 12345 kcal" becomes "[redacted] 12345 kcal". Of 56 forms tried on both builds, that is the only one that changed.
 
-## The email link in "I agree" (the only change a client can see)
-- Measured by me on set-up, the returning card and My food, at 320, 360 (set-up only) and 390 px, at 100, 130 and 200 % text, with a short and a long address: 45 cases. The link is 45 px high or more, wraps with the sentence, stays inside the screen, and never meets the Privacy Policy link. Nothing is cut. It opens the mail app.
-- The review's own pictures show it on set-up only. On the returning card and in My food I made my own.
+## New wrong matches I looked for
+- I compared which of 151 dish names rest together before and after: 22,650 pairs. 9 came apart and 49 came together, all of them sprouts, mug usal or the soya names, and all as they should. No dish moved to another rest group.
+- Soya mince and keema do not touch mutton keema, chicken mince, mooli wadi, dal vadi, tofu or soya milk.
+- Who may eat what did not change: the rule for a client who leaves out soya still knows every one of these names.
 
-## What holds
-- **Snacks:** the sentence on varying added protein goes only from 160 kcal, for small and large clients at six appetites. Onion is left out for a Jain client. With no known target it counts as small.
-- **Poha:** every rice-flake name I tried rests together. Jowar, ragi, bajra and matki poha, chivda, chilla and cutlet keep their own rest.
-- **Snack salads:** held for five days after the meal, back from the sixth or seventh. Beside another snack and at lunch they start no rest.
-- **Eggs after 9:30 pm:** egg whites, poached egg, "Anda boiled" and "Egg boiled" become 100 g and the figures go down by the right amounts. Both rows are the USDA file's own.
-- **West breakfast:** 15 lines, both new ones fit for no wheat, no milk, no nuts and diabetes. Idli on a weekday comes with the words on batter kept in the fridge.
-- **Requests without a learning summary:** only the dry powder sentence and the West lines changed, as the commit says.
-- **Built pages:** byte for byte what the sources give (built in my own copy). The list of exceptions for the screens is empty, the one for words is unchanged.
-- **Run by me on this build:** words, rules on all three pages, learning 603 of 603, wave2.js 201 checks, and the "I agree" and policy parts of wave1-screens.js. All passed.
-- **The full review** (ended 06:55 UTC, run by the builder, report read by me): 212 states, 1,908 checks, no violations, every planted fault caught. Fast gate 22 of 22.
-- **Pictures:** I saw the first picture of all 212 states at 320 px light, the changed screens at 320 px light and dark and at 360 px with 130 % text, and eight main states at 390 px dark and 360 px with 130 % text. The look is unchanged, nothing is cut or crowded.
+## Findings, all cosmetic
+- **C1. New. A powder named after a dish now passes as food.** "Ragi malt powder", "Malt powder", "Sevai flour" and "Halwa powder" over 15 g were dropped on 3d1188c and are shown now (DRYMADE, src/v6/learn.js:350). "Ragi porridge powder" and "Dosa powder" passed before too. The AI is told not to list dry powder. Smallest correction, when this line is next touched: a name that ends in "powder" or "flour" is dry, whatever stands before it.
+- **C2. A few spellings of soya chunks still get through after 9:30 pm:** "Soy keema", "Soy mince", "Soya kheema", "Soyabean chunks", "Soybean chunks", "Soy wadi", "Nutri nuggets", and "Soya chaap", which the builder leaves to Gemini. The AI is told not to use soya chunks at that hour. Smallest correction: read "soy" and "soyabean" as "soya", as is done for "channa" and "chana".
+- **C3. Some dishes with "flour" in the name still lose their plate over 15 g:** tortilla, puri, naan, cake, paniyaram, pakora, omelette, and "laddu" spelled with a u. The last plate is never taken.
+- **C4. The email link's empty edge**, as in round 81 (F5): 3 px over "Remove my data from this phone" and 1 px over "I agree" in 2 of 45 cases, both with an address of 48 letters. Left as it is.
+- **C5. Rare, and not new.** More than 14 digits in a row with no single amount behind them still go through: "987 654 3210 987 654 3211", or a number followed by "47 158 72". The policy says unusual formats can pass.
 
-## Faults in the draft report to Gemini
-- **The snack target is wrong.** Section 4 and open fact 3 say "about 80 kcal". The request that was sent, and the line on the plate, say about 70 kcal and 5 g protein. So plate 2 is 106 kcal against 70.
-- **3.8** should say what the new name does to sprouts, or that it is corrected (F1).
-- **1.3 in Section 2, and 3.3:** "no soya chunks, wadi or granules" is true for those three names only (F2).
-- **3.10:** "8 to 14 digits never pass with a unit" is too strong. "2345 6789 g" and "2345 6789 pm" pass as two amounts, and see F4. Lists of amounts are cut more widely than the two examples: "300 500 200 kcal", "20 30 40 50 g", "100-150-200 g".
-- **3.2:** "Sattu" alone also passes, like "besan", and "similar dishes" has the gaps in F3.
-- **One more fact for Gemini:** without the bare "mug", "Mug usal" (whole moong in Marathi homes) is no longer known as moong. After 9:30 pm it is now let through; before, it was held. This comes from Gemini's wording and is no fault of the build.
-- **Right as far as I could test:** all nine plates with their grams, totals, kcal and protein against the saved replies; nothing removed or cut; the same three requests on 9d7520f and 3d1188c; every figure in Section 5 and in open facts 1 and 5, counted again from the replay files; the USDA numbers in 3.7; 79 new learning checks.
+## What I rely on for the screens
+- app.js, all styles, the dish lists and the request sentences are the same files as in 3d1188c. I checked that with git.
+- The full review was run again on this build (ended 07:27 UTC, by the builder, report read by me): 212 states, 1,908 checks, no violations.
+- I made the picture sheets of round 81 again from the new pictures and compared them dot by dot: the first picture of all 212 states at 320 px light, the "I agree" and policy screens, and the main states at 390 px dark and 360 px with 130 % text. None differs. So what I judged by eye in round 81 stands: the look is Raw Linen, nothing is cut or crowded.
+- The 45 measurements of the email link are from round 81. Its code and its style did not change.
+
+## Run by me on this build
+- Words, rules on all three pages, learning 612 of 612, wave2.js 201 checks: all passed.
+- 640 meals for 160 made-up clients: no dish against a food rule, one place without a dish, as before.
+- The three live requests are still the same, word for word, and the saved replies pass the check with nothing taken out.
+- 1,200 requests without a learning summary: no difference from 3d1188c.
+- The built pages are byte for byte what the sources give (built in my own copy).
+- Fast gate 22 of 22, run by the builder, result read by me.
+
+## The draft report to Gemini
+- My corrections from round 81 are in: the 70 kcal target, 3.2, 3.3, 3.8 and 3.10. I counted the new replay files again, and the tables in Section 5 and open facts 1 and 5 still hold.
+- **One word in 3.8:** "Mug usal" and "Mugachi usal" do not both "stay" whole moong. "Mugachi usal" was never known before; it is added now.
+- **Section 6** names round 81 for this review. It is round 82.
+- C1, C2 and C5 can go in as open facts, with soya chaap.
 
 Not inspected:
 - The long gate: it was running when I wrote this. The drill and server-limits.ts I did not run myself.
-- The live AI: I read the three saved replies and made no request.
-- The replays: I counted their output again and did not run them again.
+- The live AI. No request was made on this build.
 - Every state by eye in every size. For the rest I rely on the measured review.
-- The films: not changed in this round, not measured again.
+- The films: not changed, not measured again.
 - The owner's own phone, a screen reader, a phone in the hand.
 - The words with the owner's own details: they do not exist yet.
 - Whether the words or the policy meet the law. No lawyer has read them.
