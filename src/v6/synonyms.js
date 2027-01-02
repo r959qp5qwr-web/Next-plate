@@ -28,7 +28,7 @@ var SAMEFOOD=[
   ["whitepeas","dried peas","white peas|dried white peas|safed matar|safed vatana|pattani|yellow peas"],
   ["greenpeas","green peas","green peas|matar|fresh peas|hara matar|green vatana"],
   ["peanuts","peanuts","peanuts|groundnuts|moongphali|shengdana|singdana|verkadalai|kadlekai"],
-  ["soyachunks","soya chunks","soya chunks|soy chunks|meal maker|nutrela|soya wadi|soya badi|soya vadi|soya granules|soy granules|soya keema|soya mince|soya nuggets|soy nuggets|soy keema|soy mince|soy vadi|soy wadi|soybean chunks|soya bean chunks|soyabean chunks|nutri nuggets|nutri keema|soya kheema|soy badi|soyabean nuggets|soybean nuggets"],
+  ["soyachunks","soya chunks","soya chunks|soy chunks|meal maker|nutrela|soya wadi|soya badi|soya vadi|soya granules|soy granules|soya keema|soya mince|soya nuggets|soy nuggets|soy keema|soy mince|soy vadi|soy wadi|soybean chunks|soya bean chunks|soyabean chunks|nutri nuggets|nutri keema|soya kheema|soy kheema|soya bean nuggets|soy badi|soyabean nuggets|soybean nuggets"],
   ["soyachunks","soya chunks bhurji","soya bhurji"],
   ["soyatofu","soya tofu","tofu|soya tofu|soy tofu|bean curd|soya paneer"],
   ["paneer","paneer","paneer|cottage cheese|indian cottage cheese|chhana|chhena|chhanar"],
